@@ -1,0 +1,9 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/master/schemas/tests.v1.schema.json
+
+# Test configuration for the YunoHost package CI (package_check). Not yet run.
+test_format = 1.0
+
+[default]
+
+    # The CI fills domain, path and is_public automatically.
+    # Add args here only when the manifest gets additional install questions.

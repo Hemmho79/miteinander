@@ -1,0 +1,50 @@
+name: release
+
+# Tag a version (git tag v0.1.0 && git push --tags): builds the tarball, publishes it as a
+# GitHub release asset and writes url, sha256 and version into manifest.toml on the default branch.
+# After that the app is installable from the GitHub address (doc/ADMIN.md).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build tarball
+        run: |
+          VERSION="${TAG#v}"
+          bash tools/release.sh "$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "SHA=$(cat release/SHA256)" >> "$GITHUB_ENV"
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "release/miteinander-${VERSION}.tar.gz" --title "$TAG" --generate-notes
+
+      - name: Update manifest on the default branch
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/miteinander-${VERSION}.tar.gz"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git fetch origin "$DEFAULT_BRANCH"
+          git switch "$DEFAULT_BRANCH"
+          python3 tools/update_manifest.py "$VERSION" "$SHA" "$URL"
+          git add manifest.toml
+          git commit -m "chore(release): manifest for ${TAG}"
+          git push origin "$DEFAULT_BRANCH"

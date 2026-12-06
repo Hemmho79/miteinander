@@ -1,0 +1,14 @@
+---
+paths:
+  - "manifest.toml"
+  - "scripts/**"
+  - "conf/**"
+  - "tools/**"
+  - ".github/workflows/**"
+---
+- Das Paket nutzt das YunoHost-Paketformat 2 mit Helpers 2.1. Nichts davon wurde bisher auf einer YunoHost-Instanz getestet. Jede Änderung ist „ungetestet“, bis `docs/ANLEITUNG_CLAUDE_CODE.md` Schritt 6 durchlaufen ist.
+- Variablen wie `$install_dir`, `$data_dir`, `$app`, `$domain`, `$port` kommen aus den Ressourcen in `manifest.toml`. Keine Pfade fest eintragen.
+- Persistente Daten ausschließlich in `$data_dir`. `upgrade` ersetzt `$install_dir` vollständig.
+- Neue Geheimnisse gehören in `$data_dir/secrets.env` (Vorlage in `scripts/_common.sh`), nie in `conf/env` und nie ins Repo.
+- Nach jeder Änderung: `bash -n` auf alle Skripte und `python3 -c "import tomllib; tomllib.load(open('manifest.toml','rb'))"`.
+- Version und Prüfsumme in `manifest.toml` nicht von Hand ändern, das macht `tools/update_manifest.py` beim Release.

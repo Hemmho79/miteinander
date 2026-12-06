@@ -1,0 +1,26 @@
+# Meilensteine
+
+Reihenfolge der Arbeit für Phase 1 (MVP: Web-PWA und Android). Jeder Meilenstein endet mit einem lauffähigen Stand, der sich auf dem Server installieren lässt. Pro Sitzung mit Claude Code ein Meilenstein oder ein Teil davon: `/milestone M2`.
+
+Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Priorität und Phase im Lastenheft (Abschnitt 6). Wer eine Anforderung hier vermisst, sucht sie dort.
+
+| Nr. | Meilenstein | Anforderungen (Auswahl) | Fertig, wenn |
+| --- | --- | --- | --- |
+| M0 | Klären und Gerüst bestätigen | Abschnitt 11 des Lastenhefts, `ARCHITEKTUR.md` | Offene Punkte „Offen für M0“ in `ARCHITEKTUR.md` entschieden, Name und Farbwelt vorläufig gesetzt, Gerüst läuft lokal (`npm run build`, `npm start`, `/api/health`). |
+| M1 | App-Rahmen | F-63, F-85, F-86, N-09 | PWA installierbar, Navigation und Kartenstil nach Designvorlage, Deutsch und Englisch umschaltbar mit Lückenprüfung (A-07), helles und dunkles Design, Playwright-Screenshots in den Prüfgrößen, Design-Review (`/design-review`) ohne offene Befunde der Stufe hoch. |
+| M2 | Solo-Ritual | F-03, F-10, F-11, F-13 (erste Fragen) | Tagesfrage beantworten, simulierter Testpartner antwortet, Aufdecken zeigt beide Antworten, Fragenpool mit Sprache und Tags, ohne Konto nutzbar. |
+| M3 | Kopplung und echtes Aufdecken | F-02, F-07, N-06, A-01, A-02 | Zwei Geräte koppeln per Passphrase in unter 60 Sekunden, Fehlversuche begrenzt, je Gerät ein Token, persönliche Passphrase, Aufdecken per SSE. Test beweist: Antwort der anderen Person ist vorher in keiner Server-Antwort enthalten. |
+| M4 | Paarkonfiguration und Abschlussritual | F-81 bis F-86, F-83, A-13, A-23 | Dialog mit höchstens fünf Schritten, nur der Name ist Pflicht, jeder Schritt überspringbar, Einwilligung je Schritt, gemeinsame Angaben erst nach Zustimmung beider (serverseitig protokolliert), Abschlussritual spielt nach dem Dialog (mit Platzhalter-Video, bis die echten Videos vorliegen). |
+| M5 | Sicherheit und Trennung | F-40 bis F-45, F-90, A-03, A-04 | „Was wird geteilt?“, Entkoppeln einseitig und sofort mit Trennungshinweis, löscht alles Gemeinsame (Test mit zwei Geräten), Quick-Exit, Schnelltrennung über die Hilfe-Seite, Datenexport, Konto löschen, App-Sperre. Hilfe-Seite mit geprüften Nummern: Inhalt vor dem Start fachlich prüfen lassen. |
+| M6 | Bezahlung | F-50 bis F-55, A-05 | Testzeit zu zweit, Plus pro Paar, Stripe eingebettet mit Webhook (Testmodus), Kündigung in höchstens zwei Klicks, Preis vor Kauf sichtbar, Verhalten bei Trennung (F-53). Rechtliches (Rechtsform, Steuern, Datenschutzerklärung) bleibt als „zu prüfen“ markiert. |
+| M7 | Gemeinsame Urlaubsplanung (Plus) | F-88.8, A-25 | Urlaubstage planen mit Feiertagen, Schulferien und Brückentagen, gemeinsamer Start, private Markierung, gleichzeitiges Aufdecken, gemeinsamer Plan nur nach Bestätigung beider, privates Kontingent, ICS-Export. Test: 14 Tage Test im Gratis-Angebot, danach nur mit Plus. |
+| M8 | Google-Anmeldung | F-08, Prüfpunkt 11 | Anmeldung per Google hinter einem Schalter, Verknüpfung mit Passphrase-Zugang, Wiederherstellung persönlicher Daten. Entscheidung nach Datenschutzprüfung, ob der Weg bleibt. |
+| M9 | Android, Erinnerungen, Härtung und Abnahme | F-12, A-06 bis A-11 | Android-Hülle, Play Billing, Web Push mit Ausweichweg, Lighthouse-PWA-Test, Netzwerkmitschnitt ohne Tracking, Penetrationstest, Datenschutz-Folgenabschätzung liegt vor, Wiederherstellung aus der YunoHost-Sicherung getestet. |
+
+Danach: Tor 2 der Roadmap (Lastenheft Abschnitt 10), erst dann iOS und die Funktionen für Phase 2.
+
+## Regeln für jeden Meilenstein
+
+- Zuerst planen lassen, dann bauen, dann prüfen. Nichts gilt als fertig, was nicht ausgeführt wurde.
+- Nach jedem Meilenstein: neuen Release-Tag setzen und das Paket auf der Testinstanz installieren oder aktualisieren (`ANLEITUNG_CLAUDE_CODE.md`, Schritt 6).
+- Nach jedem Block mit Oberfläche: `/design-review`.

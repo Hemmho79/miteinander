@@ -1,0 +1,53 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# INSTALL
+#=================================================
+
+ynh_script_progression "Setting up source files..."
+
+# Downloads the release tarball declared in [resources.sources.main] into $install_dir.
+ynh_setup_source --dest_dir="$install_dir"
+
+chmod -R o-rwx "$install_dir"
+chown -R "$app:www-data" "$install_dir"
+
+ynh_script_progression "Installing dependencies..."
+
+install_node_dependencies
+
+ynh_script_progression "Adding system configurations related to $app..."
+
+# Random secret for sessions and signed tokens, stored in the app settings.
+session_secret=$(ynh_string_random --length=48)
+ynh_app_setting_set --key=session_secret --value="$session_secret"
+
+ynh_config_add_nginx
+
+ynh_config_add --template="env" --destination="$install_dir/.env"
+chmod 400 "$install_dir/.env"
+chown "$app:$app" "$install_dir/.env"
+
+ensure_secrets_file
+
+ynh_config_add_systemd
+
+yunohost service add "$app" --description="miteinander couples app" --log="/var/log/$app/$app.log"
+
+ynh_config_add_logrotate
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemd_action --service_name="$app" --action="start" --log_path="/var/log/$app/$app.log"
+
+#=================================================
+# END OF SCRIPT
+#=================================================
+
+ynh_script_progression "Installation of $app completed"

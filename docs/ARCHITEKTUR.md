@@ -1,0 +1,84 @@
+# Architektur (Vorschlag, Stand 6. Dezember 2026)
+
+Alles hier ist ein **Vorschlag**. In Meilenstein M0 wird er bestätigt oder geändert, jede Änderung wird hier festgehalten. Das Lastenheft (`LASTENHEFT.md`) hat Vorrang.
+
+## Leitplanken aus dem Lastenheft
+
+- Ein Entwickler, Claude Code als Werkzeug, Betrieb auf einem eigenen YunoHost-Server in der EU. Also: wenige bewegliche Teile, kein Cluster, keine Warteschlangen-Infrastruktur.
+- Web-PWA und Android zuerst, iOS in Phase 2. Eine Code-Basis.
+- Datensparsamkeit: keine Tracking-SDKs, keine Aufrufe des Browsers an Dritte außer Stripe und optional Google.
+- Die Antwort der anderen Person verlässt den Server erst nach dem Aufdecken (A-02).
+
+## Aufbau
+
+Ein Node-Prozess liefert die Programmierschnittstelle (`/api/*`) und die gebaute PWA (statische Dateien) aus. Davor steht der nginx von YunoHost (TLS, Domain). Persistente Daten: eine SQLite-Datei im Datenordner.
+
+```
+Browser / Android-Hülle  --HTTPS-->  nginx (YunoHost)  -->  Node-Prozess (Fastify)
+                                                              |-- /api/*  (Logik, Aufdecken per SSE)
+                                                              |-- statische PWA (dist/web)
+                                                              `-- SQLite ($data_dir/miteinander.db)
+```
+
+## Vorgeschlagener Stack
+
+| Bereich | Vorschlag | Grund und Alternative |
+| --- | --- | --- |
+| Sprache | TypeScript (strict), Node 22 | Eine Sprache für Server und Oberfläche. Läuft als YunoHost-Ressource `nodejs`. |
+| Server | Fastify 5 | Bereits im Gerüst. Schnell, kleine Abhängigkeitsmenge. |
+| Oberfläche | React mit Vite und `vite-plugin-pwa` | Große Auswahl an Hilfen für Claude Code. Alternative: Preact oder Svelte, wenn das Paket kleiner sein soll. |
+| Datenbank | SQLite mit `better-sqlite3`, einfache SQL-Migrationen, Zugriff nur über eine Repository-Schicht | Kein eigener Datenbankserver, Sicherung als Datei. Die Schicht erlaubt später den Wechsel auf PostgreSQL (YunoHost kennt nur MySQL und PostgreSQL als Datenbank-Ressource). `node:sqlite` wäre eine Alternative ohne Build-Schritt, ist in Node 22 aber noch experimentell. |
+| Aufdecken in Echtzeit | Server-Sent Events | Einfacher als WebSocket, reicht für „beide haben geantwortet“. Der nginx ist dafür vorbereitet (`conf/nginx.conf`). |
+| Texte | i18next, Dateien `de` und `en`, Prüfskript gegen Lücken (A-07) | Muss für F-63 und A-07. |
+| Passwort-Hash | Argon2id (Paket `argon2`) | Für den Hash der Passphrase (F-07). Nur der Hash wird gespeichert. |
+| Zahlung Web | Stripe Payment Element (eingebettet) plus Webhook | Eingebettet ohne Weiterleitung, viele Zahlarten. Gebühren, Auftragsverarbeitung und Datenschutzerklärung sind noch zu prüfen. |
+| Zahlung Android | Google Play Billing über die Hülle, serverseitige Prüfung | Pflicht im Play Store für digitale Käufe. Das Recht (Plus) hängt am Paar, nicht am Gerät (F-50). |
+| Android | Trusted Web Activity (zum Beispiel mit Bubblewrap) | Die PWA wird zur App. iOS später mit Capacitor (Phase 2). |
+| Erinnerungen | Web Push (VAPID), Ausweichweg In-App-Hinweis und E-Mail | Risiko „Push unzuverlässig“ aus dem Lastenheft. Test auf echten Geräten (A-10). |
+| Feiertage und Ferien | `date-holidays` auf dem Gerät für Feiertage, Schulferien als zwischengespeicherte Dateien auf dem eigenen Server (Quelle zum Beispiel OpenHolidays, Lizenz ODbL, zu prüfen) | Der Browser spricht nur mit dem eigenen Server (A-25). Schulferien-Quelle und Lizenz sind in M7 zu klären. |
+| Tests | Vitest für Logik, Playwright für Oberfläche in den Prüfgrößen | Siehe A-24. |
+
+## Datenmodell (Skizze)
+
+Ein Paar ist eine **Gruppe mit zwei Mitgliedern**, damit mehr als zwei Personen später möglich bleiben.
+
+- `group`: Id, Sprache, Zeitfenster, Status, Plus-Berechtigung (Stand und Ablauf).
+- `member`: Gruppe, Name, optional Spitzname, Kosename (mit Sichtbarkeit), Beitrittszeitpunkt. Pro Person eigene Einstellungen.
+- `device`: Mitglied, Token-Hash, letzter Zugriff. Je Gerät ein Token (F-07).
+- `pairing`: Hash der Passphrase, Fehlversuche, Gültigkeit. Wird beim Entkoppeln ungültig.
+- `question`, `daily`: Frage aus dem Pool (mit Sprache, Tags, Freigabestatus), Zuordnung zu Gruppe und Tag.
+- `answer`: Mitglied, Tagesfrage, Inhalt, Zeitpunkt. Die Antwort-Route liefert die Antwort der anderen Person nur, wenn `daily` den Zustand „aufgedeckt“ hat.
+- `config_instance`, `config_consent`: versionierte Paarkonfiguration (F-84) mit Zustimmung je Person und Schritt, serverseitig protokolliert (F-82, N-01).
+- `entitlement`: Gruppe, Quelle (Stripe, Play, Testzeit), Beginn, Ende, Zahler.
+- `vacation_plan`, `vacation_mark`: gemeinsame Urlaubsplanung (F-88.8) mit privaten Markierungen.
+
+Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (F-42). Konto löschen entfernt die persönlichen Daten binnen 30 Tagen (F-43, A-04).
+
+## Anmeldung und persönliche Daten
+
+- **Passphrase (F-07):** sechs Wörter aus einer Liste mit mindestens 7.776 Wörtern je Sprache, vom Server zufällig gezogen, nicht wählbar. Gespeichert wird nur der Hash. Begrenzung der Fehlversuche (N-06).
+- **Gerät:** Beim Beitritt bekommt jedes Gerät ein eigenes Token. Das Token liegt im Browser, serverseitig nur der Hash.
+- **Persönliche Passphrase:** Jede Person hat eine zweite Passphrase für persönliche Daten. Der Schlüssel entsteht im Browser (Schlüsselableitung, Verschlüsselung mit AES-GCM über WebCrypto). Der Server speichert nur Chiffretext.
+- **Google (F-08, Soll):** Anmeldekennung per OpenID Connect, hinter einem Schalter in der Konfiguration. Über Google lassen sich persönliche Daten ohne persönliche Passphrase wiederherstellen, der Schlüssel liegt dann serverseitig. Das ist schwächer und gehört in die Datenschutz-Folgenabschätzung. Der Weg ist entfernbar, wenn die Prüfung eine Hürde zeigt.
+- **E-Mail oder Passkey (F-01):** Das Lastenheft nennt sie neben Passphrase. Vor dem Bau klären, ob Phase 1 sie braucht (offen für M0).
+
+## Sicherheit und Datenschutz im Code
+
+- Keine Antworten, Namen oder Konfigurationstexte in Logs (`.claude/rules/privacy.md`).
+- Sicherheits-Header setzt der Server (`server/src/index.ts`). Eine Content-Security-Policy wird in M1 ergänzt, mit den Ausnahmen für Stripe.
+- Geheimnisse nur in `$data_dir/secrets.env` auf dem Server.
+- Die Hilfe-Seite und der Quick-Exit funktionieren ohne Anmeldung und ohne Netz zu Dritten (F-45).
+
+## Betrieb
+
+- Installation und Updates über das YunoHost-Paket (`manifest.toml`, `scripts/`, `conf/`). Der Server wird als Release-Archiv gebaut (`tools/release.sh`), `scripts/install` installiert nur die Produktionsabhängigkeiten.
+- Datenbankmigrationen laufen beim Start. Vor jedem Update sichert YunoHost die App (Backup-Skript legt einen konsistenten SQLite-Schnappschuss ab).
+- Der Dienst läuft als eigener Systembenutzer mit gehärteter systemd-Einheit (`conf/systemd.service`).
+
+## Offen für M0
+
+1. Oberflächen-Bibliothek bestätigen (React, Preact oder Svelte).
+2. E-Mail und Passkey in Phase 1 oder später.
+3. Schulferien-Quelle und Lizenz.
+4. Quellcode öffentlich auf GitHub (Stand jetzt vorgesehen, das Lastenheft bleibt lokal) oder nur das Paket öffentlich (siehe `ANLEITUNG_CLAUDE_CODE.md`, Schritt 7).
+5. Farbwelt und Name (Lastenheft Abschnitt 11).
