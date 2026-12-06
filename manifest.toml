@@ -18,8 +18,8 @@ maintainers = ["Hemmho79"]
 
 [upstream]
 license = "Proprietary"  # TODO: decide the license (open question in the Lastenheft, section 11)
-website = "https://github.com/Hemmho79/miteinander"
-code = "https://github.com/Hemmho79/miteinander"
+website = "https://github.com/Hemmho79/miteinander_ynh"
+code = "https://github.com/Hemmho79/miteinander_ynh"
 
 [integration]
 yunohost = ">= 12.0.0"
@@ -49,7 +49,7 @@ ram.runtime = "150M"
 
     [resources.sources.main]
     # Built tarball of a GitHub release, written by tools/update_manifest.py after each release.
-    url = "https://github.com/Hemmho79/miteinander/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
+    url = "https://github.com/Hemmho79/miteinander_ynh/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
     sha256 = "TODO"
     format = "tar.gz"
     in_subdir = false
