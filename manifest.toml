@@ -50,7 +50,7 @@ ram.runtime = "150M"
     [resources.sources.main]
     # Built tarball of a GitHub release, written by tools/update_manifest.py after each release.
     url = "https://github.com/Hemmho79/miteinander_ynh/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
-    sha256 = "TODO"
+    sha256 = "4ebbd547469d8f0f875744dab67533258f02d2d62107f439a35e84c9f5e27f9e"
     format = "tar.gz"
     in_subdir = false
 
