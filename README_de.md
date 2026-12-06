@@ -27,7 +27,7 @@ Fragen bei der Installation:
 | Frage | Empfehlung |
 | --- | --- |
 | Domain | eine eigene (Sub-)Domain |
-| Pfad | `/` |
+| Pfad | `/` (andere Pfade werden abgelehnt) |
 | Sichtbarkeit | öffentlich (die App hat eine eigene Anmeldung) |
 
 Voraussetzung ist ein veröffentlichtes Release dieses Repositorys (ein Tag wie `v0.1.0`). Der Release-Workflow baut das Archiv und trägt dessen Adresse und Prüfsumme in `manifest.toml` ein.

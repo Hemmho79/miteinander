@@ -27,7 +27,7 @@ Questions during the install:
 | Question | Recommended |
 | --- | --- |
 | Domain | a dedicated (sub)domain |
-| Path | `/` |
+| Path | `/` (other paths are rejected) |
 | Visibility | public (the app has its own login) |
 
 The install needs a published release of this repository (a tag like `v0.1.0`). The release workflow builds the archive and writes its address and checksum into `manifest.toml`.
