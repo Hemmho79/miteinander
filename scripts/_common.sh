@@ -12,7 +12,8 @@ db_file() {
 # Install the production dependencies as the app user.
 install_node_dependencies() {
     pushd "$install_dir" > /dev/null
-    ynh_hide_warnings ynh_exec_as_app npm ci --omit=dev --no-audit --no-fund --cache="$install_dir/.npm-cache"
+    # Explicit PATH: the nodejs resource installs Node outside the default PATH.
+    ynh_hide_warnings ynh_exec_as_app env PATH="$path_with_nodejs" npm ci --omit=dev --no-audit --no-fund --cache="$install_dir/.npm-cache"
     rm -rf "$install_dir/.npm-cache"
     popd > /dev/null
 }
