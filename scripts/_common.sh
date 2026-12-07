@@ -28,6 +28,14 @@ ensure_secrets_file() {
 # GOOGLE_CLIENT_SECRET=
 EOF
     fi
+    # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.
+    # Generated once; losing MT_DATA_KEY makes stored answers unreadable, so it is part of the backup.
+    local key
+    for key in MT_HASH_KEY MT_DATA_KEY; do
+        if ! grep -q "^${key}=" "$data_dir/secrets.env"; then
+            echo "${key}=$(openssl rand -base64 32)" >> "$data_dir/secrets.env"
+        fi
+    done
     chown "$app:$app" "$data_dir/secrets.env"
     chmod 600 "$data_dir/secrets.env"
 }

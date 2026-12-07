@@ -1,6 +1,6 @@
 // Structure check of the question catalogue (F-13). Content review is a separate, human step.
 import { describe, expect, it } from "vitest";
-import { QUESTIONS } from "../solo/questions";
+import { QUESTIONS } from "./questions";
 
 describe("question catalogue", () => {
   it("has unique ids", () => {
