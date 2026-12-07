@@ -17,6 +17,9 @@
     "release": "bash tools/release.sh",
     "dev:web": "vite",
     "check:i18n": "node tools/check-i18n.mjs",
+    "check:content": "tsx tools/content/check.ts",
+    "content:review": "tsx tools/content/review.ts export",
+    "content:import": "tsx tools/content/review.ts import",
     "test:e2e": "playwright test --trace off",
     "test": "vitest run"
   },

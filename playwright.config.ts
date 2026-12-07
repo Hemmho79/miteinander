@@ -38,6 +38,6 @@ export default defineConfig({
     command: `rm -rf ${s.dir} && node dist/server/index.js`,
     url: `http://127.0.0.1:${s.port}/api/health`,
     reuseExistingServer: false,
-    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial), MT_GOOGLE: "fake", MT_PUSH: "fake", MT_PLAY: "fake", MT_SUPPORT_EMAIL: "hallo@example.org", PUBLIC_URL: `http://127.0.0.1:${s.port}` },
+    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial), MT_GOOGLE: "fake", MT_PUSH: "fake", MT_PLAY: "fake", MT_SUPPORT_EMAIL: "hallo@example.org", MT_CONTENT: "all", PUBLIC_URL: `http://127.0.0.1:${s.port}` },
   })),
 });

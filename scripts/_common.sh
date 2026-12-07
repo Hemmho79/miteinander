@@ -48,6 +48,11 @@ ensure_secrets_file() {
 # MT_SUPPORT_EMAIL=
 EOF
     fi
+    # Questions (M12, A-12): until the professional review has approved questions, the app serves the
+    # drafts. Added once, also on upgrade; set MT_CONTENT=approved after the review (doc/ADMIN.md).
+    if ! grep -q "^MT_CONTENT=" "$data_dir/secrets.env"; then
+        printf '%s\n' "# Questions: all = drafts too (test, beta), approved = reviewed questions only (doc/ADMIN.md)." "MT_CONTENT=all" >> "$data_dir/secrets.env"
+    fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.
     # Generated once; losing MT_DATA_KEY makes stored answers unreadable, so it is part of the backup.
     local key

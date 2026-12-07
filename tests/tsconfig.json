@@ -6,7 +6,13 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["e2e/**/*.ts", "../playwright.config.ts"]
+  "include": [
+    "e2e/**/*.ts",
+    "../playwright.config.ts",
+    "../tools/content/**/*.ts"
+  ]
 }

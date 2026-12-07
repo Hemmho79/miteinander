@@ -67,5 +67,13 @@ sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/metrics-cl
 
 `.env` sets `DATA_DIR`; the node binary is the one the service uses.
 
-Untested on YunoHost. The output lists activation, habit and paying for the last 30 days (no value below ten couples) and the reports per question and reason.
+Untested on YunoHost. The output lists activation, habit, paying and sharing for the last 30 days (no value below ten couples), the answer rate per wording variant (M12, F-60) and the reports per question and reason.
 
+## Questions (M12)
+
+`MT_CONTENT` in `secrets.env` decides which questions the app serves (A-12):
+
+- `all`: every question except retired ones, drafts included. Drafts show the label "Entwurf". For test and beta operation. Install and upgrade add `MT_CONTENT=all` once if the line is missing.
+- `approved`: only questions with status `approved`. Without the line, a production server uses `approved`; it refuses to start while no question is approved.
+
+The professional review (Lastenheft 11, item 6) runs in the repository, not on the server: `npm run content:review -- review.csv` writes a CSV with all questions in both languages; the reviewer fills in `new_status`; `npm run content:import -- review.csv` takes the statuses back; `npm run check:content` checks the catalogue; then commit and release a new version. Once enough questions are approved, set `MT_CONTENT=approved` and restart the service.
