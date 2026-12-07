@@ -14,11 +14,19 @@ const root = path.resolve(here, "../..");
 const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { version: string };
 
 const cfg = loadConfig();
+const questions = loadQuestions(path.join(root, "content/questions.json"));
+// A-12: in production only reviewed questions are served. Without any, refuse to start rather than
+// serve drafts silently; MT_CONTENT=all is the explicit choice for test and beta operation.
+if (cfg.content === "approved" && !questions.some((q) => q.status === "approved")) {
+  console.error("No approved questions yet. Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).");
+  process.exit(1);
+}
 const db = openDb(cfg.dataDir);
 const { app } = await buildApp({
   cfg,
   db,
-  questions: loadQuestions(path.join(root, "content/questions.json")),
+  questions,
+  content: cfg.content,
   version: pkg.version,
   webRoot: path.join(root, "dist/web"),
   payments: createPayments(cfg.payments),

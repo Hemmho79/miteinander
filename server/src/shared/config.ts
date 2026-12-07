@@ -1,5 +1,6 @@
 // Couple configuration (F-81 to F-86): shared definitions and validation for server and app.
 // Own data is set by each person alone (F-82); shared data counts only after both agreed.
+import { PACKS, type Pack } from "./logic.js";
 
 export const TOPICS = ["everyday", "memories", "appreciation", "future", "fun", "values", "communication"] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -42,9 +43,12 @@ export interface SharedValues {
   dynamic: { kind?: (typeof DYNAMICS)[number]; text?: string };
   rituals: { time?: string; since?: string };
   lock: { place: (typeof LOCK_PLACES)[number]; hands: (typeof LOCK_HANDS)[number] };
+  /** Topic packs (F-20, M12). A pack can say something about the relationship (e.g. queer), so it
+   *  needs the "relationship" consent of both, like the relationship form. Plus only. */
+  packs: { list: Pack[] };
 }
 export type SharedField = keyof SharedValues;
-export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock"];
+export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs"];
 
 export interface Proposal {
   value: SharedValues[SharedField];
@@ -85,6 +89,7 @@ export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   dynamic: "dynamic",
   rituals: "rituals",
   lock: null,
+  packs: "relationship",
 };
 
 export const SHORT_MAX = 40;
@@ -209,6 +214,13 @@ export function validateShared(field: unknown, value: unknown): { field: SharedF
         if (since !== undefined && (typeof since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(since) || Number.isNaN(Date.parse(since)))) return null;
         if (!time && !since) return null;
         return { field: "rituals", value: { ...(time ? { time } : {}), ...(since ? { since } : {}) } };
+      }
+      case "packs": {
+        if (keys.some((k) => k !== "list") || !Array.isArray(v["list"])) return null;
+        const list = v["list"] as unknown[];
+        if (list.length === 0 || list.length > PACKS.length || new Set(list).size !== list.length) return null;
+        if (!list.every((x) => typeof x === "string" && (PACKS as readonly string[]).includes(x))) return null;
+        return { field: "packs", value: { list: [...(list as Pack[])].sort() } };
       }
       case "lock": {
         if (keys.some((k) => k !== "place" && k !== "hands")) return null;

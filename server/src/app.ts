@@ -8,7 +8,7 @@ import { Couples, VOICE_MAX_BYTES, type Auth, type Fail } from "./couples.js";
 import type { DB } from "./db.js";
 import { EventHub } from "./events.js";
 import { FailureLimiter } from "./ratelimit.js";
-import type { Question } from "./shared/logic.js";
+import type { ContentMode, Question } from "./shared/logic.js";
 import { GoogleService, type OidcProvider } from "./google.js";
 import { FakePayments, type Payments } from "./payments.js";
 import { createPlay, FakePlay, type PlayConfig } from "./play.js";
@@ -44,6 +44,8 @@ export interface AppOptions {
   supportEmail?: string | null;
   /** M10: how often the daily aggregates are refreshed (F-64); missing means only on demand. */
   metricsIntervalMs?: number;
+  /** M12: which questions are served (A-12); default "all" (tests, development). */
+  content?: ContentMode;
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -111,11 +113,11 @@ export async function buildApp(
 ): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService; play: ReturnType<typeof createPlay>; metrics: MetricsService }> {
   const now = opts.now ?? Date.now;
   const hub = new EventHub();
-  const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now);
+  const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now, opts.content ?? "all");
   const payments = opts.payments ?? null;
   const play = createPlay(opts.play ?? { mode: "off" }, now);
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
-  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, new Set(opts.questions.map((q) => q.id)), now);
+  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now);
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const google = new GoogleService(
@@ -218,7 +220,7 @@ export async function buildApp(
     ];
   });
 
-  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null }));
+  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all" }));
 
   app.post("/api/pair/create", async (req, reply) => {
     if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
@@ -262,8 +264,11 @@ export async function buildApp(
   app.put("/api/config/name", withAuth((a, req, reply) => send(reply, config.setName(a, body(req)["name"]))));
   app.put("/api/config/profile", withAuth((a, req, reply) => send(reply, config.setProfile(a, body(req)["patch"]))));
   app.put("/api/config/consent", withAuth((a, req, reply) => send(reply, config.setConsent(a, body(req)["step"], body(req)["granted"]))));
-  app.post("/api/config/propose", withAuth((a, req, reply) => send(reply, config.propose(a, body(req)["field"], body(req)["value"]))));
-  app.post("/api/config/accept", withAuth((a, req, reply) => send(reply, config.accept(a, body(req)["field"]))));
+  // Topic packs are Plus (M12-C, F-20); the trial counts. Removing them is always possible.
+  const packsNeedPlus = (a: Auth, field: unknown, reply: FastifyReply) =>
+    field === "packs" && !plus.allowed(a) ? reply.code(402).send({ error: "plus_required" }) : null;
+  app.post("/api/config/propose", withAuth((a, req, reply) => packsNeedPlus(a, body(req)["field"], reply) ?? send(reply, config.propose(a, body(req)["field"], body(req)["value"]))));
+  app.post("/api/config/accept", withAuth((a, req, reply) => packsNeedPlus(a, body(req)["field"], reply) ?? send(reply, config.accept(a, body(req)["field"]))));
   app.post("/api/config/reject", withAuth((a, req, reply) => send(reply, config.reject(a, body(req)["field"]))));
   app.post("/api/config/remove", withAuth((a, req, reply) => send(reply, config.removeShared(a, body(req)["field"]))));
   app.post("/api/config/finish", withAuth((a) => config.finish(a)));

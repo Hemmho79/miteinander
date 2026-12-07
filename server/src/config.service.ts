@@ -77,6 +77,11 @@ export class CoupleConfig {
     return (this.db.prepare("SELECT status FROM grp WHERE id = ?").get(groupId) as { status: string }).status;
   }
 
+  /** Topic packs both agreed on (F-20); [] if none. */
+  packs(groupId: string): string[] {
+    return this.sharedValues(groupId).packs?.list ?? [];
+  }
+
   /** Union of all members' excluded topics. Used for question selection; never shown per person. */
   excludedTopics(groupId: string): string[] {
     const all = new Set<string>();

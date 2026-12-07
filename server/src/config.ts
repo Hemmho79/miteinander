@@ -8,6 +8,7 @@ import type { GoogleConfig } from "./google.js";
 import { newVapidPrivateKey, type PushMode } from "./push.js";
 import type { PlayConfig } from "./play.js";
 import type { PaymentsConfig } from "./payments.js";
+import type { ContentMode } from "./shared/logic.js";
 
 export interface Config {
   host: string;
@@ -36,6 +37,8 @@ export interface Config {
   publicUrl: string;
   /** M10: support contact shown in the app (F-62); null hides it. */
   supportEmail: string | null;
+  /** M12: "approved" serves only reviewed questions (A-12); "all" for test and beta operation. */
+  content: ContentMode;
 }
 
 const SECRET_NAMES = ["MT_HASH_KEY", "MT_DATA_KEY"] as const;
@@ -87,9 +90,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     vapidPrivateKey: vapidKey(env, fromFile, secretsFile),
     android: androidConfig({ ...fromFile, ...env }),
     play: playConfig({ ...fromFile, ...env }),
+    content: contentMode(env["MT_CONTENT"] ?? fromFile["MT_CONTENT"], env["NODE_ENV"]),
     supportEmail: supportEmail(env["MT_SUPPORT_EMAIL"] ?? fromFile["MT_SUPPORT_EMAIL"]),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
+}
+
+/** MT_CONTENT: "approved" or "all". Unset: "approved" in production, "all" otherwise. */
+export function contentMode(v: string | undefined, nodeEnv: string | undefined): ContentMode {
+  if (v === "approved" || v === "all") return v;
+  return nodeEnv === "production" ? "approved" : "all";
 }
 
 /** A plain address only; anything else is ignored rather than shown. */

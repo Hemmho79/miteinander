@@ -11,14 +11,49 @@ export interface LocalizedQuestion {
   maxLabel?: string;
 }
 
+/** Editorial status (F-60): only "approved" questions are served in production (A-12). */
+export const QUESTION_STATUS = ["draft", "review", "approved", "retired"] as const;
+export type QuestionStatus = (typeof QUESTION_STATUS)[number];
+
+/** Topic packs (F-20). Questions without a pack belong to the base pool. */
+export const PACKS = ["distance", "queer", "patchwork", "longterm"] as const;
+export type Pack = (typeof PACKS)[number];
+
+/** "approved": production (A-12). "all": test and beta, drafts shown with their label. */
+export type ContentMode = "approved" | "all";
+
 export interface Question {
   id: string;
   type: QuestionType;
   tags: string[];
-  status: "draft" | "approved";
+  status: QuestionStatus;
+  pack?: Pack;
   scale?: { min: number; max: number };
   de: LocalizedQuestion;
   en: LocalizedQuestion;
+  /** A/B test (F-60): a second wording of the question text; options and labels stay the same. */
+  ab?: { de: { text: string }; en: { text: string } };
+}
+
+export type Variant = "a" | "b";
+
+/** The wording a couple sees: fixed per couple and question. */
+export function variantFor(q: Pick<Question, "id" | "ab">, seed: string): Variant {
+  return q.ab ? (hash(`ab|${seed}|${q.id}`) % 2 === 0 ? "a" : "b") : "a";
+}
+
+/** The question text in a language and variant. */
+export function questionText(q: Question, lang: "de" | "en", variant: Variant = "a"): string {
+  return variant === "b" && q.ab ? q.ab[lang].text : q[lang].text;
+}
+
+/**
+ * The questions a couple can get (F-13, F-20, A-12): served status, base pool plus chosen packs.
+ * Excluded topics are applied afterwards (withoutTopics). Never empty if the pool is not.
+ */
+export function servablePool<Q extends Pick<Question, "status" | "pack">>(pool: Q[], mode: ContentMode, packs: readonly string[]): Q[] {
+  const served = pool.filter((q) => (mode === "approved" ? q.status === "approved" : q.status !== "retired"));
+  return served.filter((q) => !q.pack || packs.includes(q.pack));
 }
 
 export const REPEAT_AFTER_DAYS = 365; // F-13: repeat at the earliest after 12 months

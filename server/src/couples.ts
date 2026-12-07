@@ -6,7 +6,18 @@ import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
 import { CoupleConfig } from "./config.service.js";
 import { withoutTopics } from "./shared/config.js";
-import { dateInZone, REACTIONS, selectQuestion, validateAnswer, type AnswerValue, type Question } from "./shared/logic.js";
+import {
+  dateInZone,
+  REACTIONS,
+  selectQuestion,
+  servablePool,
+  validateAnswer,
+  variantFor,
+  type AnswerValue,
+  type ContentMode,
+  type Question,
+  type Variant,
+} from "./shared/logic.js";
 
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // F-02: invitation expires after 24 hours
 const NAME_MAX = 40;
@@ -22,6 +33,8 @@ export interface Auth {
 export interface DayView {
   date: string;
   questionId: string;
+  /** A/B wording of the question for this couple (F-60); "a" without a test. */
+  variant: Variant;
   mine: AnswerValue | null;
   myReaction: string | null;
   partnerAnswered: boolean;
@@ -98,6 +111,7 @@ export class Couples {
     private questions: Question[],
     private hub: EventHub,
     private now: () => number = Date.now,
+    private content: ContentMode = "all",
   ) {
     this.config = new CoupleConfig(db, cfg, hub, now);
   }
@@ -290,10 +304,13 @@ export class Couples {
       | { question_id: string }
       | undefined;
     const excluded = this.config.excludedTopics(g.id);
+    // Served status (A-12), base pool plus the packs both chose (F-20), then excluded topics.
+    const pool = servablePool(this.questions, this.content, this.config.packs(g.id));
     if (row) {
       // A topic excluded after today's question was chosen (F-81): choose again while nobody answered.
+      // The same when the question is no longer served (retired, or a pack was turned off).
       const q = this.questions.find((x) => x.id === row.question_id);
-      const hit = q && q.tags.some((t) => excluded.includes(t));
+      const hit = !q || q.tags.some((t) => excluded.includes(t)) || (pool.length > 0 && !pool.some((x) => x.id === q.id));
       const untouched =
         !this.db.prepare("SELECT 1 FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) &&
         !this.db.prepare("SELECT 1 FROM voice WHERE grp_id = ? AND date = ?").get(g.id, date);
@@ -303,7 +320,7 @@ export class Couples {
     const history = (
       this.db.prepare("SELECT date, question_id FROM daily WHERE grp_id = ?").all(g.id) as { date: string; question_id: string }[]
     ).map((h) => ({ date: h.date, questionId: h.question_id }));
-    const q = selectQuestion(withoutTopics(this.questions, excluded), history, date, g.seed);
+    const q = selectQuestion(withoutTopics(pool.length ? pool : this.questions, excluded), history, date, g.seed);
     this.db.prepare("INSERT OR IGNORE INTO daily (grp_id, date, question_id) VALUES (?, ?, ?)").run(g.id, date, q.id);
     return (this.db.prepare("SELECT question_id FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { question_id: string })
       .question_id;
@@ -326,9 +343,11 @@ export class Couples {
     const otherRow = rows.find((r) => r.member_id !== auth.memberId);
     const over = date < this.today(g);
     const revealed = revealedAt !== null || (over && rows.length > 0);
+    const q = this.questions.find((x) => x.id === questionId);
     return {
       date,
       questionId,
+      variant: q ? variantFor(q, g.seed) : "a",
       mine: mineRow ? this.readAnswer(mineRow, g.id, date) : null,
       myReaction: mineRow?.reaction ?? null,
       partnerAnswered: Boolean(otherRow),

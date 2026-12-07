@@ -150,6 +150,42 @@ describe("evaluation (F-64)", () => {
   });
 });
 
+describe("wording variants (F-60)", () => {
+  it("counts per variant how many couples got the question and how many both answered, from ten couples on", async () => {
+    await app.close();
+    db.close();
+    db = openDb(":memory:");
+    const abQ = { ...questions.find((q) => q.type === "text")!, id: "ab1", status: "approved", ab: { de: { text: "Andere Fassung" }, en: { text: "Other wording" } } };
+    ({ app, metrics } = await buildApp({
+      cfg: { hashKey: randomBytes(32), dataKey: randomBytes(32), logLevel: "info" },
+      db,
+      questions: [abQ] as typeof questions,
+      version: "test",
+      now: () => clock,
+      logger: false,
+      trialDays: 3650,
+    }));
+    const pairs = [];
+    for (let i = 0; i < 12; i++) pairs.push(await pair());
+    await pair([true, false]); // does not count
+    for (const p of pairs.slice(0, 7)) {
+      await call("PUT", "/api/today/answer", p.a, { value: { kind: "text", text: "x" } });
+      await call("PUT", "/api/today/answer", p.b, { value: { kind: "text", text: "y" } });
+    }
+    for (const p of pairs.slice(7)) await call("GET", "/api/today", p.a);
+    const ab = metrics.computeAb();
+    const total = Object.values(ab).reduce((n, r) => n + r.couples, 0);
+    const hits = Object.values(ab).reduce((n, r) => n + r.hits, 0);
+    expect(total).toBe(12);
+    expect(hits).toBe(7);
+    expect(Object.keys(ab).every((k) => /^ab:ab1:[ab]$/.test(k))).toBe(true);
+    metrics.snapshot();
+    // Each variant has fewer than ten couples here: counted, but no figure kept.
+    const rows = db.prepare("SELECT name, couples, hits FROM metric_day WHERE name LIKE 'ab:%'").all() as { couples: number; hits: number | null }[];
+    for (const r of rows) expect(r.hits === null).toBe(r.couples < 10);
+  });
+});
+
 describe("reports (F-62)", () => {
   it("takes a known question and a fixed reason, once per person, without who reported", async () => {
     const { a, b } = await pair([false, false]);

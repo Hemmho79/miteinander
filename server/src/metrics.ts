@@ -7,6 +7,7 @@
 import type { Auth } from "./couples.js";
 import { keyedHash } from "./crypto.js";
 import type { DB } from "./db.js";
+import { variantFor, type Question } from "./shared/logic.js";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -39,9 +40,13 @@ export class MetricsService {
   constructor(
     private db: DB,
     private hashKey: Buffer,
-    private questionIds: Set<string>,
+    private questions: Question[],
     private now: () => number,
-  ) {}
+  ) {
+    this.questionIds = new Set(questions.map((q) => q.id));
+  }
+
+  private questionIds: Set<string>;
 
   /** Only the person's own choice; whether the other person agreed is not shown (no pressure, E-02). */
   view(auth: Auth): { enabled: boolean } {
@@ -59,17 +64,17 @@ export class MetricsService {
   }
 
   /** Couples where both agreed, with the time the second person joined. */
-  private couples(): { grp: string; paired: number; members: { id: string; claim: string | null }[] }[] {
+  private couples(): { grp: string; seed: string; paired: number; members: { id: string; claim: string | null }[] }[] {
     const rows = this.db
       .prepare(
-        `SELECT g.id AS grp, m.id, m.slot, m.joined_at, m.claim_hash FROM grp g JOIN member m ON m.grp_id = g.id
+        `SELECT g.id AS grp, g.seed, m.id, m.slot, m.joined_at, m.claim_hash FROM grp g JOIN member m ON m.grp_id = g.id
          WHERE g.status = 'paired' AND NOT EXISTS (SELECT 1 FROM member x WHERE x.grp_id = g.id AND x.metrics_ok = 0)
          ORDER BY g.id, m.slot`,
       )
-      .all() as { grp: string; id: string; slot: number; joined_at: number; claim_hash: string | null }[];
-    const out = new Map<string, { grp: string; paired: number; members: { id: string; claim: string | null }[] }>();
+      .all() as { grp: string; seed: string; id: string; slot: number; joined_at: number; claim_hash: string | null }[];
+    const out = new Map<string, { grp: string; seed: string; paired: number; members: { id: string; claim: string | null }[] }>();
     for (const r of rows) {
-      const c = out.get(r.grp) ?? { grp: r.grp, paired: 0, members: [] };
+      const c = out.get(r.grp) ?? { grp: r.grp, seed: r.seed, paired: 0, members: [] };
       c.members.push({ id: r.id, claim: r.claim_hash });
       if (r.slot === 2) c.paired = r.joined_at;
       out.set(r.grp, c);
@@ -110,6 +115,37 @@ export class MetricsService {
     return result;
   }
 
+  /**
+   * F-60: per question with a second wording and per variant, how many couples got it in the last
+   * 30 days and how many of them both answered. Only consenting couples; the variant is fixed per
+   * couple (variantFor), so nothing about it needs to be stored.
+   */
+  computeAb(): Record<string, { couples: number; hits: number }> {
+    const t = this.now();
+    const withAb = new Map(this.questions.filter((q) => q.ab).map((q) => [q.id, q]));
+    const out: Record<string, { couples: number; hits: number }> = {};
+    if (withAb.size === 0) return out;
+    const from = new Date(t - 30 * DAY).toISOString().slice(0, 10);
+    const days = this.db.prepare(
+      `SELECT d.question_id, (SELECT COUNT(DISTINCT a.member_id) FROM answer a WHERE a.grp_id = d.grp_id AND a.date = d.date) AS n
+       FROM daily d WHERE d.grp_id = ? AND d.date >= ?`,
+    );
+    for (const c of this.couples()) {
+      const seen = new Map<string, boolean>();
+      for (const d of days.all(c.grp, from) as { question_id: string; n: number }[]) {
+        if (!withAb.has(d.question_id)) continue;
+        seen.set(d.question_id, (seen.get(d.question_id) ?? false) || d.n === 2);
+      }
+      for (const [qid, both] of seen) {
+        const key = `ab:${qid}:${variantFor(withAb.get(qid)!, c.seed)}`;
+        const r = (out[key] ??= { couples: 0, hits: 0 });
+        r.couples++;
+        if (both) r.hits++;
+      }
+    }
+    return out;
+  }
+
   /** Stores today's aggregates (UTC day); a later run on the same day replaces them. */
   snapshot(): void {
     const day = new Date(this.now()).toISOString().slice(0, 10);
@@ -120,6 +156,7 @@ export class MetricsService {
         const { couples, hits } = r[name];
         put.run(day, name, couples, couples >= MIN_COUPLES ? hits : null);
       }
+      for (const [name, { couples, hits }] of Object.entries(this.computeAb())) put.run(day, name, couples, couples >= MIN_COUPLES ? hits : null);
     })();
   }
 
