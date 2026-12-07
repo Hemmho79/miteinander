@@ -24,7 +24,7 @@
 6. **Personal vault:** data your device encrypts with your personal passphrase. We cannot read it.
 7. **Plus:** plan, term and a random identifier of your device as a check value. Legal basis: contract.
 8. **Server log:** time, kind and path of a request and the result. No IP address, no content. Purpose: operation and troubleshooting. Legal basis: legitimate interest (Art. 6(1)(f) GDPR). Kept for 8 weeks.
-9. **Abuse protection:** after wrong passphrases the server keeps your IP address in memory for at most 15 minutes to limit attempts. Legal basis: legitimate interest.
+9. **Abuse protection:** after wrong passphrases and when a couple is created, the server keeps your IP address in memory for at most one hour to limit abuse. Legal basis: legitimate interest.
 
 ## 4. Optional features involving third parties
 

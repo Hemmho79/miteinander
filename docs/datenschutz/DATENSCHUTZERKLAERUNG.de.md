@@ -24,7 +24,7 @@
 6. **Persönlicher Tresor:** Daten, die dein Gerät mit deiner persönlichen Passphrase verschlüsselt. Wir können sie nicht lesen.
 7. **Plus:** Tarif, Laufzeit und eine zufällige Kennung deines Geräts als Prüfwert. Rechtsgrundlage: Vertrag.
 8. **Server-Protokoll:** Zeitpunkt, Art und Pfad einer Anfrage und das Ergebnis. Keine IP-Adresse, keine Inhalte. Zweck: Betrieb und Fehlersuche. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Speicherdauer: 8 Wochen.
-9. **Schutz vor Missbrauch:** Bei falschen Passphrasen merkt sich der Server deine IP-Adresse höchstens 15 Minuten im Arbeitsspeicher, um Fehlversuche zu begrenzen. Rechtsgrundlage: berechtigtes Interesse.
+9. **Schutz vor Missbrauch:** Bei falschen Passphrasen und beim Anlegen eines Paares merkt sich der Server deine IP-Adresse höchstens eine Stunde im Arbeitsspeicher, um Missbrauch zu begrenzen. Rechtsgrundlage: berechtigtes Interesse.
 
 ## 4. Freiwillige Funktionen mit Dritten
 

@@ -12,6 +12,7 @@ export interface LimiterOptions {
 export class FailureLimiter {
   private byKey = new Map<string, number[]>();
   private all: number[] = [];
+  private swept = 0;
   constructor(private opts: LimiterOptions) {}
 
   private now(): number {
@@ -25,8 +26,26 @@ export class FailureLimiter {
     return i ? list.slice(i) : list;
   }
 
+  /** Addresses are kept no longer than the window, also when they never come back (privacy policy). */
+  private sweep(): void {
+    const t = this.now();
+    if (t - this.swept < 60_000) return;
+    this.swept = t;
+    for (const [k, list] of this.byKey) {
+      const kept = this.prune(list);
+      if (kept.length) this.byKey.set(k, kept);
+      else this.byKey.delete(k);
+    }
+  }
+
+  /** How many addresses are held right now (tests). */
+  get size(): number {
+    return this.byKey.size;
+  }
+
   /** True when the key (or everyone) has used up the allowed failures. */
   blocked(key: string): boolean {
+    this.sweep();
     this.all = this.prune(this.all);
     const own = this.prune(this.byKey.get(key) ?? []);
     if (own.length) this.byKey.set(key, own);
