@@ -104,3 +104,9 @@ Befunde aus den Screenshots: Auf dem Desktop standen Rückweg, Titel und Hinweis
 ### M9, Iteration 2 (7. Dezember 2026)
 Befund aus den Screenshots: Die Erinnerungs-Karte war auch ausgeschaltet lang, weil Gerätezustand und Push-Hinweis immer sichtbar waren. Jetzt erscheint „Dieses Gerät“ erst, wenn die Erinnerung gespeichert und eingeschaltet ist. Das Uhrzeitfeld ist das des Browsers; im Testsystem zeigt es „12:00 AM“, auf Geräten folgt es der Gerätesprache (auf den Prüfgeräten ansehen).
 
+### M10, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat die Karte „Freiwillige Auswertung“ mit drei kurzen Punkten (was gezählt wird, was nie, beide müssen zustimmen) und einem Häkchen; Chip „An“/„Aus“. Die Tagesfrage hat am Ende der Karte den unauffälligen Textknopf „Frage melden“; er öffnet einen Kasten mit vier Gründen. „Ich erlebe Gewalt in der Beziehung“ blendet statt „Meldung senden“ die Notrufnummern und „Hilfe“ ein. Die Hilfe-Seite zeigt die Support-Adresse und die Datenschutzerklärung. Die Datenschutzerklärung ist eine Dokumentseite mit Chip „Entwurf“.
+
+### M10, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Der Entwurfshinweis der Datenschutzerklärung stand in Versalien und war lang schwer lesbar, der Fließtext war zu blass. Jetzt ein normaler Hinweiskasten mit Randlinie und volle Textfarbe. „Zurück zum Start“ bekommt Abstand zur Karte.
+

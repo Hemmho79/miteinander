@@ -10,7 +10,7 @@
 
 - Du brauchst kein Konto und keine E-Mail-Adresse. Pflicht ist nur ein Name.
 - Antworten, Namen und Profilangaben liegen verschlüsselt auf unserem Server. Die andere Person sieht deine Antwort erst, wenn ihr beide geantwortet habt.
-- Keine Werbung, kein Tracking, keine Werbe-ID, keine Auswertung deiner Inhalte.
+- Keine Werbung, kein Tracking, keine Werbe-ID, keine Auswertung deiner Inhalte. Eine Auswertung der Nutzung in Summen gibt es nur, wenn ihr beide zustimmt.
 - Entkoppeln oder Konto löschen entfernt alles Gemeinsame sofort, ohne Archiv.
 - Im Solo-Modus bleibt alles auf deinem Gerät.
 
@@ -25,6 +25,8 @@
 7. **Plus:** Tarif, Laufzeit und eine zufällige Kennung deines Geräts als Prüfwert. Rechtsgrundlage: Vertrag.
 8. **Server-Protokoll:** Zeitpunkt, Art und Pfad einer Anfrage und das Ergebnis. Keine IP-Adresse, keine Inhalte. Zweck: Betrieb und Fehlersuche. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Speicherdauer: 8 Wochen.
 9. **Schutz vor Missbrauch:** Bei falschen Passphrasen und beim Anlegen eines Paares merkt sich der Server deine IP-Adresse höchstens eine Stunde im Arbeitsspeicher, um Missbrauch zu begrenzen. Rechtsgrundlage: berechtigtes Interesse.
+10. **Meldungen:** Wenn du eine Frage meldest, speichern wir die Frage, den gewählten Grund und den Tag. Damit niemand dieselbe Frage zweimal meldet, speichern wir zusätzlich einen Prüfwert aus deiner Kennung und der Frage; wer gemeldet hat, wird nicht angezeigt oder ausgewertet. Die Auswahl „Gewalt in der Beziehung“ wird nicht gesendet. Rechtsgrundlage: berechtigtes Interesse an sicheren Inhalten. [Speicherdauer festlegen; Einordnung des Prüfwerts: zu prüfen.]
+11. **Freiwillige Auswertung:** nur wenn du zustimmst, und euer Paar zählt nur, wenn ihr beide zustimmt. Der Server berechnet einmal am Tag Summen über alle zustimmenden Paare (ob beide in den ersten 48 Stunden geantwortet haben, wie oft ihr pro Woche aufdeckt, ob Plus läuft) und speichert nur diese Summen, keine Angaben zu einzelnen Paaren oder Personen; Summen unter zehn Paaren werden nicht gespeichert. Keine Inhalte, keine Namen, keine Geräte- oder IP-Daten, keine Weitergabe. Rechtsgrundlage: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Widerruf jederzeit unter „Mehr“. [Einordnung der Tagessummen als anonym: zu prüfen.]
 
 ## 4. Freiwillige Funktionen mit Dritten
 

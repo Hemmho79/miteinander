@@ -10,7 +10,7 @@
 
 - You need no account and no email address. Only a name is required.
 - Answers, names and profile details are stored encrypted on our server. The other person sees your answer only once you have both answered.
-- No ads, no tracking, no advertising ID, no analysis of your content.
+- No ads, no tracking, no advertising ID, no analysis of your content. Usage is counted in totals only if you both agree.
 - Unpairing or deleting your account removes everything you shared at once, without an archive.
 - In solo mode everything stays on your device.
 
@@ -25,6 +25,8 @@
 7. **Plus:** plan, term and a random identifier of your device as a check value. Legal basis: contract.
 8. **Server log:** time, kind and path of a request and the result. No IP address, no content. Purpose: operation and troubleshooting. Legal basis: legitimate interest (Art. 6(1)(f) GDPR). Kept for 8 weeks.
 9. **Abuse protection:** after wrong passphrases and when a couple is created, the server keeps your IP address in memory for at most one hour to limit abuse. Legal basis: legitimate interest.
+10. **Reports:** when you report a question, we store the question, the chosen reason and the day. So that nobody reports the same question twice, we also store a check value made from your identifier and the question; who reported is neither shown nor evaluated. The choice "violence in the relationship" is not sent. Legal basis: legitimate interest in safe content. [Retention period to be set; classification of the check value: to be checked.]
+11. **Optional evaluation:** only if you agree, and your couple only counts if you both agree. Once a day the server computes totals across all consenting couples (whether both answered in the first 48 hours, how often you reveal per week, whether Plus is running) and stores only these totals, nothing about single couples or people; totals for fewer than ten couples are not stored. No content, no names, no device or IP data, no disclosure. Legal basis: consent (Art. 6(1)(a) GDPR). Withdraw at any time under "More". [Classification of the daily totals as anonymous: to be checked.]
 
 ## 4. Optional features involving third parties
 

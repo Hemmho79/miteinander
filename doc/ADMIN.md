@@ -52,3 +52,20 @@ sudo tail -n 100 /var/log/miteinander/miteinander.log
 ```
 
 The log must never contain answers, names or configuration texts (privacy rule 3 in `CLAUDE.md`).
+
+## Support contact and evaluation (M10)
+
+Support address (F-62): put `MT_SUPPORT_EMAIL=…` into `secrets.env` and restart. The app shows it on the help page and in the solo report. Without a valid address no contact is shown.
+
+Evaluation (F-64): people opt in under "Mehr"; a couple counts only when both agreed. The service stores daily totals only. To read them on the server (as the app user, with the app's data folder):
+
+```bash
+NODE=$(grep -oP '^ExecStart=\K\S+' /etc/systemd/system/miteinander.service)
+cd "$(sudo yunohost app setting miteinander install_dir)"
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/metrics-cli.js"
+```
+
+`.env` sets `DATA_DIR`; the node binary is the one the service uses.
+
+Untested on YunoHost. The output lists activation, habit and paying for the last 30 days (no value below ten couples) and the reports per question and reason.
+
