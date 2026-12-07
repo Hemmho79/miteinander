@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { daysBetween, localDate, partnerAnswer, selectQuestion, type AskedEntry } from "./logic";
-import { QUESTIONS, type Question } from "./questions";
+import { QUESTIONS, soloPool, type Question } from "./questions";
 
 const q = (id: string): Question => ({
   id,
@@ -39,14 +39,20 @@ describe("selectQuestion", () => {
     }
   });
 
-  it("uses every question of the real pool before repeating", () => {
+  it("never repeats a question of the real pool within a year (F-13)", () => {
+    const pool = soloPool("all");
+    expect(pool.length).toBeGreaterThan(365);
     const history: AskedEntry[] = [];
+    const last = new Map<string, number>();
     let date = "2026-01-01";
-    for (let i = 0; i < QUESTIONS.length; i++) {
-      history.push({ date, questionId: selectQuestion(QUESTIONS, history, date, "seed").id });
+    for (let day = 0; day < 2 * 365; day++) {
+      const id = selectQuestion(pool, history, date, "seed").id;
+      const before = last.get(id);
+      if (before !== undefined) expect(day - before).toBeGreaterThanOrEqual(365);
+      last.set(id, day);
+      history.push({ date, questionId: id });
       date = addDays(date, 1);
     }
-    expect(new Set(history.map((h) => h.questionId)).size).toBe(QUESTIONS.length);
   });
 
   it("falls back to the oldest question when the pool is exhausted", () => {
