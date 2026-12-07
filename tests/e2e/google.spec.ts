@@ -8,6 +8,8 @@ test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
 
 const axe = async (page: Page) => {
+  // The fixed tab bar may cover a button at the current scroll position; check from the top.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 };
