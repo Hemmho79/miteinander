@@ -9,6 +9,8 @@ import type { DB } from "./db.js";
 import { EventHub } from "./events.js";
 import { FailureLimiter } from "./ratelimit.js";
 import type { Question } from "./shared/logic.js";
+import { FakePayments, type Payments } from "./payments.js";
+import { PlusService } from "./plus.js";
 
 export interface AppOptions {
   cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
@@ -18,21 +20,27 @@ export interface AppOptions {
   webRoot?: string;
   now?: () => number;
   logger?: boolean;
+  /** M6: payment provider; null means "off" (nothing can be bought yet). */
+  payments?: Payments | null;
+  /** F-55: trial days after pairing. */
+  trialDays?: number;
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
 
-// Content-Security-Policy: everything from our own origin only (N-02, A-11).
-// Extend script-src, frame-src and connect-src for Stripe when the payment element is added (M6).
-const CSP = [
+// Content-Security-Policy: everything from our own origin only (N-02, A-11). With real Stripe
+// payments (M6) exactly Stripe's hosts are added, as Stripe documents for the Payment Element.
+const STRIPE_CSP = { script: " https://js.stripe.com", frame: "https://js.stripe.com https://hooks.stripe.com", connect: " https://api.stripe.com" };
+const csp = (stripe: boolean) => [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self'${stripe ? STRIPE_CSP.script : ""}`,
   "style-src 'self'",
   "img-src 'self'",
   // Voice notes play from blob: URLs created on the device (F-11).
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self'${stripe ? STRIPE_CSP.connect : ""}`,
+  ...(stripe ? [`frame-src ${STRIPE_CSP.frame}`] : []),
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",
@@ -53,6 +61,15 @@ const STATUS: Record<Fail["error"], number> = {
   not_found: 404,
   consent_required: 409,
 };
+const PLUS_STATUS: Record<string, number> = {
+  invalid: 400,
+  not_found: 404,
+  already: 409,
+  claim_required: 409,
+  not_owner: 403,
+  unavailable: 503,
+  locked: 409,
+};
 
 function isFail(x: unknown): x is Fail {
   return typeof x === "object" && x !== null && "error" in x;
@@ -62,10 +79,13 @@ export function loadQuestions(file: string): Question[] {
   return (JSON.parse(readFileSync(file, "utf8")) as { questions: Question[] }).questions;
 }
 
-export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub }> {
+export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService }> {
   const now = opts.now ?? Date.now;
   const hub = new EventHub();
   const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now);
+  const payments = opts.payments ?? null;
+  const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now);
+  const CSP = csp(payments?.mode === "stripe");
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
   const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
   const createLimiter = new FailureLimiter({ perKey: 20, global: 1000, windowMs: 60 * 60 * 1000, now });
@@ -118,6 +138,15 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
       return handler(a, req, reply);
     };
 
+  /** Shared Plus parts after the trial (A-21): answering, reacting, voice notes. Reading stays free. */
+  const withPlus =
+    (handler: (a: Auth, req: FastifyRequest, reply: FastifyReply) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+      const a = auth(req);
+      if (!a) return reply.code(401).send({ error: "unauthorized" });
+      if (!plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+      return handler(a, req, reply);
+    };
+
   /** Passphrase attempts: counted per IP, failures limited (N-06). */
   const guarded = (fn: (body: Record<string, unknown>) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
     if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
@@ -149,13 +178,13 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   }));
 
   app.get("/api/today", withAuth((a) => couples.todayView(a)));
-  app.put("/api/today/answer", withAuth((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
-  app.put("/api/today/reaction", withAuth((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
+  app.put("/api/today/answer", withPlus((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
+  app.put("/api/today/reaction", withPlus((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
   app.get("/api/history", withAuth((a) => couples.history(a)));
 
   // Voice note (F-11): raw audio body, length in a header. Never logged.
   app.addContentTypeParser(/^audio\//, { parseAs: "buffer", bodyLimit: VOICE_MAX_BYTES }, (_req, body, done) => done(null, body));
-  app.put("/api/today/voice", withAuth((a, req, reply) =>
+  app.put("/api/today/voice", withPlus((a, req, reply) =>
     send(reply, couples.voicePut(a, { mime: req.headers["content-type"], durationMs: req.headers["x-duration-ms"], data: req.body })),
   ));
   app.delete("/api/today/voice", withAuth((a, _req, reply) => send(reply, couples.voiceDelete(a))));
@@ -182,10 +211,41 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     void reply.header("Cache-Control", "no-store");
     return couples.exportMine(a);
   }));
-  app.delete("/api/couple", withAuth((a, _req, reply) => {
+  // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
+  app.delete("/api/couple", withAuth(async (a, req, reply) => {
+    await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");
     couples.unpair(a);
     return reply.code(204).send();
   }));
+
+  // ---------- Plus (M6) ----------
+  const plusSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(PLUS_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/plus", withAuth((a) => plus.state(a)));
+  app.post("/api/plus/claim", withAuth((a, req, reply) => plusSend(reply, plus.registerClaim(a, body(req)["claim"]))));
+  app.post("/api/plus/checkout", withAuth(async (a, req, reply) => plusSend(reply, await plus.checkout(a, body(req)["plan"], body(req)["email"]))));
+  app.post("/api/plus/cancel", withAuth(async (a, req, reply) => plusSend(reply, await plus.setCancel(a, body(req)["cancel"] !== false))));
+  if (payments instanceof FakePayments) {
+    // Development and tests only: stands in for the payment form and Stripe's webhook.
+    app.post("/api/plus/fake-pay", withAuth(async (a, req, reply) => {
+      const state = await plus.state(a);
+      const ref = body(req)["ref"];
+      const own = typeof ref === "string" && (opts.db.prepare("SELECT 1 FROM license l JOIN member m ON m.claim_hash = l.owner_claim WHERE l.ref = ? AND m.id = ?").get(ref, a.memberId));
+      if (!own || !state.paired) return reply.code(404).send({ error: "not_found" });
+      const ev = payments.pay(ref);
+      plus.webhook(ev.body, ev.signature);
+      return plus.state(a);
+    }));
+  }
+  // Provider webhook: raw body, signature checked before anything is read.
+  await app.register(async (inst) => {
+    inst.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, raw, done) => done(null, raw));
+    inst.post("/api/payments/webhook", async (req, reply) => {
+      const sig = (req.headers["stripe-signature"] ?? req.headers["x-fake-signature"]) as string | undefined;
+      const r = plus.webhook(req.body as Buffer, sig);
+      return r === "ok" ? reply.send({ received: true }) : reply.code(400).send({ error: "invalid" });
+    });
+  });
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
@@ -223,7 +283,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     return reply.sendFile("index.html");
   });
 
-  return { app, couples, hub };
+  return { app, couples, hub, plus };
 }
 
 export function webRootFrom(dir: string): string {

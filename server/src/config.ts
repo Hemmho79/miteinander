@@ -4,6 +4,7 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import type { PaymentsConfig } from "./payments.js";
 
 export interface Config {
   host: string;
@@ -14,6 +15,10 @@ export interface Config {
   hashKey: Buffer;
   /** AES-256-GCM key for answers and names at rest (N-04, 32 bytes). */
   dataKey: Buffer;
+  /** F-55: days of shared use after pairing, free and without payment data. */
+  trialDays: number;
+  /** M6: "off" until Stripe keys exist, "fake" for development and tests. */
+  payments: PaymentsConfig;
 }
 
 const SECRET_NAMES = ["MT_HASH_KEY", "MT_DATA_KEY"] as const;
@@ -58,5 +63,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logLevel: env["LOG_LEVEL"] ?? "info",
     hashKey: decodeKey("MT_HASH_KEY", secrets["MT_HASH_KEY"]!),
     dataKey: decodeKey("MT_DATA_KEY", secrets["MT_DATA_KEY"]!),
+    trialDays: Number(env["MT_TRIAL_DAYS"] ?? fromFile["MT_TRIAL_DAYS"] ?? 14),
+    payments: paymentsConfig({ ...fromFile, ...env }),
+  };
+}
+
+/** Stripe keys come from secrets.env like the other secrets (never from the repo). */
+function paymentsConfig(v: Record<string, string | undefined>): PaymentsConfig {
+  const mode = v["MT_PAYMENTS"] === "stripe" || v["MT_PAYMENTS"] === "fake" ? v["MT_PAYMENTS"] : "off";
+  return {
+    mode,
+    secretKey: v["MT_STRIPE_SECRET_KEY"],
+    publishableKey: v["MT_STRIPE_PUBLISHABLE_KEY"],
+    webhookSecret: v["MT_STRIPE_WEBHOOK_SECRET"],
+    priceIds: { month: v["MT_STRIPE_PRICE_MONTH"], year: v["MT_STRIPE_PRICE_YEAR"], lifetime: v["MT_STRIPE_PRICE_LIFETIME"] },
   };
 }

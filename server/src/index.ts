@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { buildApp, loadQuestions } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDb } from "./db.js";
+import { createPayments } from "./payments.js";
 
 // Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
 // content/ (question catalogue) and package.json two levels up. Same with tsx in development.
@@ -19,6 +20,8 @@ const { app } = await buildApp({
   questions: loadQuestions(path.join(root, "content/questions.json")),
   version: pkg.version,
   webRoot: path.join(root, "dist/web"),
+  payments: createPayments(cfg.payments),
+  trialDays: cfg.trialDays,
 });
 
 const shutdown = async () => {

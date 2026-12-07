@@ -22,8 +22,15 @@ ensure_secrets_file() {
     if [ ! -f "$data_dir/secrets.env" ]; then
         cat > "$data_dir/secrets.env" <<'EOF'
 # Optional secrets, read by the service (EnvironmentFile). One KEY=value per line.
-# STRIPE_SECRET_KEY=
-# STRIPE_WEBHOOK_SECRET=
+# Payments (M6). Leave MT_PAYMENTS unset ("off") until the Stripe keys exist.
+# MT_PAYMENTS=stripe
+# MT_STRIPE_SECRET_KEY=
+# MT_STRIPE_PUBLISHABLE_KEY=
+# MT_STRIPE_WEBHOOK_SECRET=
+# MT_STRIPE_PRICE_MONTH=
+# MT_STRIPE_PRICE_YEAR=
+# MT_STRIPE_PRICE_LIFETIME=
+# MT_TRIAL_DAYS=14
 # GOOGLE_CLIENT_ID=
 # GOOGLE_CLIENT_SECRET=
 EOF

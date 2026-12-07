@@ -116,6 +116,30 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (grp_id, version)
   );
   `,
+  // M6: licenses live outside the couple, so unpairing does not delete a paid period (F-53).
+  // claim_hash: keyed hash of a random id that only the person's device knows; it recognises
+  // the payer (and, for a while, the other person) in a later couple. No names, no content.
+  `
+  ALTER TABLE member ADD COLUMN claim_hash TEXT;
+  CREATE TABLE license (
+    id TEXT PRIMARY KEY,
+    owner_claim TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('stripe', 'fake', 'play')),
+    plan TEXT NOT NULL CHECK (plan IN ('month', 'year', 'lifetime')),
+    status TEXT NOT NULL CHECK (status IN ('incomplete', 'active', 'ended')),
+    customer TEXT,
+    ref TEXT UNIQUE,
+    period_end INTEGER,
+    cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX license_owner ON license(owner_claim);
+  CREATE TABLE grace (
+    claim TEXT PRIMARY KEY,
+    until INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

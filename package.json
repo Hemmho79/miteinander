@@ -22,12 +22,14 @@
   "dependencies": {
     "@fastify/static": "^8.0.0",
     "better-sqlite3": "^13.2.0",
-    "fastify": "^5.0.0"
+    "fastify": "^5.0.0",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/inter": "^5.3.1",
     "@playwright/test": "^1.65.2",
+    "@stripe/stripe-js": "^10.5.0",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.0.0",
     "@types/qrcode": "^1.5.6",
