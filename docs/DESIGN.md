@@ -88,3 +88,9 @@ Plus-Seite aus zwei Karten: „Euer Plus“ mit Status-Chip (Testzeit, Aktiv, L�
 
 ### M6, Iteration 2 (7. Dezember 2026)
 Befund aus den Screenshots: Im Zahlschritt waren Preis und Laufzeit nicht mehr zu sehen, und es gab keinen Rückweg. Neu steht der Satz „Du zahlst … für euch beide“ auch direkt über dem Zahlungsfeld (F-51), darunter „Andere Laufzeit wählen“. Offen: das echte Stripe-Zahlungsfeld ist noch nicht gestaltet geprüft (Schlüssel fehlen); es folgt hell und dunkel nur den Stripe-Vorlagen „stripe“ und „night“; die Anpassung an die eigene Farbwelt folgt, sobald es läuft.
+
+### M7, Iteration 1 (7. Dezember 2026)
+„Plan“ zeigt die Pläne als Karten mit Status-Chip (Privat markieren, Aufgedeckt, Gemeinsamer Plan) und darunter „Neue Planung“. Im Plan: Status, eigene Angaben, privates Kontingent als vier Kacheln, dann der Kalender. Monate als 7-Spalten-Raster, so viele nebeneinander, wie Platz ist. Kennzeichnung nie nur über Farbe: Feiertag gestrichelter Ring, Schulferien Balken unten, eigener Wunsch gefüllt mit Punkt, Wunsch der anderen Person Raute, Vorschlag innerer Rahmen; alles auch im zugänglichen Namen jedes Tages und in einer Legende. Tastatur: ein Tab-Stopp, Pfeile, Pos1/Ende, Bild auf/ab. Brückentage als Liste mit „Vormerken“.
+
+### M7, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Auf dem Desktop standen Rückweg, Titel und Hinweistext in Rasterzellen, der Kalender war auf eine halbe Spalte gedrückt. Neu: Kopfzeile mit „Alle Pläne“ und Titel, kleine Karten im Raster, Kalender über die volle Breite (auf dem Desktop drei Monate nebeneinander), Brückentage und Export darunter. „Vorschlag ändern“ steht nach der Bestätigung in der Karte des gemeinsamen Plans statt allein im Raster. Das Legendenfeld „Arbeitsfrei“ war unsichtbar und hat jetzt einen Rahmen. Offen: Bei vielen Monaten auf dem Telefon wird die Seite lang; ein Sprung zum Monat fehlt noch.

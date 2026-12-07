@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answerToday, confirmAge, createCouple, joinCouple, newDevice, skipDialog } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
 
 // Screenshots for the design review (A-24), saved under test-results/screens/<project>/.
 test.use({ locale: "de-DE" });
@@ -243,5 +243,74 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "partner");
     await b.goto("/more");
     await shot(b, "more-card");
+  });
+}
+
+// M7: vacation planning, solo with the test partner and a couple after the reveal.
+for (const scheme of ["light", "dark"] as const) {
+  test(`vacation screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(180_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const shot = async (page: Page, name: string, fullPage = true) => {
+      await page.evaluate(() => document.fonts.ready);
+      if (fullPage) await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${dir}/vacation-${name}-${scheme}.png`, fullPage });
+    };
+    const device = async () => {
+      const ctx = await newDevice(browser, viewport);
+      const page = await ctx.newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const start = async (p: Page, from: string, to: string) => {
+      await p.goto("/plan");
+      await p.getByLabel("Von (Monat)").fill(from);
+      await p.getByLabel("Bis (Monat)").fill(to);
+      await p.getByRole("button", { name: "Planung starten" }).click();
+      await p.getByRole("heading", { name: "Deine Wunschtage" }).waitFor();
+    };
+    const settings = async (p: Page, region: string, total: string) => {
+      await p.getByLabel("Region").selectOption(region);
+      await p.getByLabel("Urlaubstage gesamt").fill(total);
+      await p.getByRole("button", { name: "Speichern" }).click();
+      await p.getByRole("button", { name: "Ändern" }).waitFor();
+    };
+
+    const s = await device();
+    await onboard(s, "/plan");
+    await s.getByRole("heading", { name: "Neue Planung" }).waitFor();
+    await shot(s, "start");
+    await start(s, "2027-05", "2027-08");
+    await shot(s, "settings");
+    await settings(s, "DE-BY", "30");
+    for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await s.locator(`[data-day="${d}"]`).click();
+    await shot(s, "marking");
+    await s.getByRole("button", { name: "Fertig markiert" }).click();
+    await s.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
+    await shot(s, "revealed");
+    await s.getByRole("button", { name: "Bestätigen" }).click();
+    await s.getByRole("heading", { name: "Euer gemeinsamer Plan" }).waitFor();
+    await shot(s, "confirmed");
+
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+    await start(a, "2027-08", "2027-08");
+    await settings(a, "DE-BY", "30");
+    for (const d of ["2027-08-02", "2027-08-03", "2027-08-04"]) await a.locator(`[data-day="${d}"]`).click();
+    await a.getByRole("button", { name: "Fertig markiert" }).click();
+    await b.goto("/plan");
+    await b.getByRole("button", { name: "Öffnen", exact: true }).click();
+    await b.getByText("Alex ist fertig").waitFor();
+    await shot(b, "couple-waiting");
+    await settings(b, "DE-BE", "28");
+    for (const d of ["2027-08-03", "2027-08-04", "2027-08-05"]) await b.locator(`[data-day="${d}"]`).click();
+    await b.getByRole("button", { name: "Fertig markiert" }).click();
+    await a.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
+    await shot(a, "couple-revealed");
   });
 }

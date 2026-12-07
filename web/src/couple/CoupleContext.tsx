@@ -35,6 +35,8 @@ export interface CoupleState {
   setPlus: (p: PlusState) => void;
   /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
   unpair: () => Promise<void>;
+  /** Counts content-free "vacation" signals, so the plan page fetches again (M7). */
+  vacationTick: number;
 }
 
 export interface Invite {
@@ -52,6 +54,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [config, setConfig] = useState<ConfigView | null>(null);
   const [plus, setPlus] = useState<PlusState | null>(null);
+  const [vacationTick, setVacationTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -117,7 +120,8 @@ export function CoupleProvider(props: { children: ReactNode }) {
     const stop = listen((event) => {
       if (event === "unpaired") {
         if (!leaving.current) end("ended");
-      } else if (event !== "ping") void refresh();
+      } else if (event === "vacation") setVacationTick((n) => n + 1);
+      else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
     document.addEventListener("visibilitychange", onVisible);
@@ -212,10 +216,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setVoice,
       renew,
       unpair,
+      vacationTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus, vacationTick],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

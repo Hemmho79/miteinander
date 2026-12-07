@@ -17,6 +17,8 @@ import { quickExit } from "./quickExit";
 import { checkPin, hasLock, LOCK_AFTER_MS, PIN_PATTERN, removeLock, setPin } from "./lock";
 import { setNotice, useNotice } from "./notice";
 import { wipeDevice } from "./wipe";
+import { getRecord } from "../solo/db";
+import type { SoloVacation } from "../vacation/solo";
 
 // ---------- Mehr: entry cards ----------
 
@@ -311,6 +313,7 @@ export function SharedPage() {
             <li>{t("safety.shared.reactions")}</li>
             <li>{sharedLines.length ? t("safety.shared.sharedValues", { list: sharedLines.join(" · ") }) : t("safety.shared.sharedNone")}</li>
             <li>{t("safety.shared.done")}</li>
+            <li>{t("safety.shared.vacation")}</li>
           </ul>
         </Card>
       )}
@@ -319,6 +322,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.topics")}</li>}
           {couple.active && <li>{t("safety.shared.hidePetName")}</li>}
           {couple.active && <li>{t("safety.shared.personal")}</li>}
+          {couple.active && <li>{t("safety.shared.vacationQuota")}</li>}
           <li>{t("safety.shared.solo")}</li>
           <li>{t("safety.shared.lock")}</li>
           <li>{t("safety.shared.settings")}</li>
@@ -370,6 +374,8 @@ interface ExportData {
   exportedAt: string;
   couple: ServerExport | null;
   solo: { date: string; questionId: string; question: string; answer: AnswerValue; voice?: { mime: string; durationMs: number; base64: string } }[];
+  /** Solo vacation plans: own settings, quota, wishes and the plan (not the test partner's wishes). */
+  soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null }[];
 }
 
 const blobToBase64 = (b: Blob) =>
@@ -388,7 +394,9 @@ function useCollect() {
     const server = couple.active ? await api.exportMine() : null;
     if (server && !withVoice) server.voiceNotes = [];
     const own = solo.days.filter((d) => d.mine);
+    const vacation = couple.active ? null : await getRecord<SoloVacation>("vacation").catch(() => undefined);
     return {
+      soloVacation: (vacation?.plans ?? []).map((p) => ({ from: p.from, to: p.to, settings: p.settings, quota: p.quota, wishes: p.wishes, confirmed: p.confirmed })),
       app: "miteinander",
       exportedAt: new Date().toISOString(),
       couple: server,

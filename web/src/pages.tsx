@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
@@ -132,14 +132,15 @@ function Question() {
   return useCouple().active ? <CoupleRitual /> : <DailyRitual />;
 }
 
+// The planning code and its data load only when "Plan" is opened.
+const VacationPage = lazy(() => import("./vacation/Vacation").then((m) => ({ default: m.VacationPage })));
+
 function Plan() {
   const { t } = useTranslation();
   return (
-    <div className="grid">
-      <Card title={t("plan.vacationTitle")} icon="🏖️" chip={t("common.plus")}>
-        <p>{t("plan.vacationBody")}</p>
-      </Card>
-    </div>
+    <Suspense fallback={<Skeleton lines={4} label={t("common.loading")} />}>
+      <VacationPage />
+    </Suspense>
   );
 }
 

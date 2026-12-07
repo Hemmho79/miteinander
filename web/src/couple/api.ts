@@ -1,6 +1,9 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
 import type { AnswerValue } from "../solo/logic";
+import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
+
+export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] };
 
 const SESSION_KEY = "mt.session";
 
@@ -82,6 +85,7 @@ export interface ServerExport {
   sharedAgreed: Partial<SharedValues>;
   answers: { date: string; questionId: string; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
+  vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null }[];
 }
 
 export interface DayView {
@@ -151,6 +155,13 @@ export const api = {
   cancelPlus: (cancel: boolean) => call<PlusState>("POST", "/api/plus/cancel", { cancel }),
   fakePay: (ref: string) => call<PlusState>("POST", "/api/plus/fake-pay", { ref }),
   exportMine: () => call<ServerExport>("GET", "/api/export"),
+  vacation: () => call<{ plans: VacationPlanView[] }>("GET", "/api/vacation"),
+  vacationCreate: (from: string, to: string) => call<VacationPlanView>("POST", "/api/vacation", { from, to }),
+  vacationMine: (id: string, patch: VacationPatch) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/mine`, patch),
+  vacationDone: (id: string, done: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/done`, { done }),
+  vacationPropose: (id: string, days: string[]) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/proposal`, { days }),
+  vacationAccept: (id: string, version: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/accept`, { version }),
+  vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };

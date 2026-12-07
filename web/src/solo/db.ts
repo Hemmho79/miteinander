@@ -89,6 +89,20 @@ export async function saveDays(entries: DayEntry[]): Promise<void> {
   db.close();
 }
 
+/** Other device-only records in the settings store, e.g. the solo vacation plans (M7). */
+export async function getRecord<T>(key: string): Promise<T | undefined> {
+  const db = await open();
+  const v = (await done(db.transaction("settings", "readonly").objectStore("settings").get(key))) as T | undefined;
+  db.close();
+  return v;
+}
+
+export async function putRecord(key: string, value: unknown): Promise<void> {
+  const db = await open();
+  await done(db.transaction("settings", "readwrite").objectStore("settings").put(value, key));
+  db.close();
+}
+
 /** Deletes every solo record on this device. */
 export function deleteAll(): Promise<void> {
   return new Promise((resolve, reject) => {
