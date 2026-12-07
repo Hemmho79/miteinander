@@ -6,7 +6,7 @@ Sprachen: Zusammenarbeit auf Deutsch. Code, Bezeichner und Commit-Nachrichten au
 
 ## Quellen der Wahrheit
 
-- `docs/LASTENHEFT.md` (liegt nur lokal, steht in `.gitignore` und kommt nie ins Git-Repo; auf einem neuen Rechner aus dem Startpaket nach `docs/` kopieren): alle Anforderungen (F-xx funktional, N-xx nichtfunktional, E-xx Sonderfälle, A-xx Abnahme). Bei Widerspruch gilt das Lastenheft. Bei Lücken fragen, nicht raten. Lade beim Arbeiten nur den Abschnitt, den du brauchst.
+- `docs/LASTENHEFT.md` (steht in `.gitignore` und kommt nie in dieses öffentliche Repo; die Quelle ist das private Repo `Hemmho79/miteinander-lastenheft`. Fehlt die Datei, dieses Repo per `add_repo` anhängen, klonen und `LASTENHEFT.md` nach `docs/` kopieren. Änderungen am Lastenheft dort committen, nicht hier): alle Anforderungen (F-xx funktional, N-xx nichtfunktional, E-xx Sonderfälle, A-xx Abnahme). Bei Widerspruch gilt das Lastenheft. Bei Lücken fragen, nicht raten. Lade beim Arbeiten nur den Abschnitt, den du brauchst.
 - `docs/ARCHITEKTUR.md`: technische Entscheidungen. Sie sind ein Vorschlag. Bestätige oder ändere sie in Meilenstein M0 und halte jede Änderung dort fest.
 - `docs/MEILENSTEINE.md`: Reihenfolge der Arbeit mit „Fertig, wenn“-Kriterien.
 - `docs/ANLEITUNG_CLAUDE_CODE.md`: Arbeitsweise, Befehle, Veröffentlichung.
