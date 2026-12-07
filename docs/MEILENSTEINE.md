@@ -17,7 +17,12 @@ Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Prioritä
 | M8 | Google-Anmeldung | F-08, Prüfpunkt 11 | Anmeldung per Google hinter einem Schalter, Verknüpfung mit Passphrase-Zugang, Wiederherstellung persönlicher Daten. Entscheidung nach Datenschutzprüfung, ob der Weg bleibt. |
 | M9 | Android, Erinnerungen, Härtung und Abnahme | F-12, A-06 bis A-11 | Android-Hülle, Play Billing, Web Push mit Ausweichweg, Lighthouse-PWA-Test, Netzwerkmitschnitt ohne Tracking, Penetrationstest, Datenschutz-Folgenabschätzung liegt vor, Wiederherstellung aus der YunoHost-Sicherung getestet. |
 
-Danach: Tor 2 der Roadmap (Lastenheft Abschnitt 10), erst dann iOS und die Funktionen für Phase 2.
+| M10 | Messbarkeit und Meldeweg | F-64, F-62, A-11 | Datensparsame Auswertung nur mit Zustimmung (aggregiert, ohne Inhalte, Namen oder Kennungen) liefert die Kennzahlen für Tor 2b; Melde- und Supportweg; Datenschutzerklärung in der App verlinkt (Inhalt bleibt „zu prüfen“). |
+| M11 | Teilen-Karte | F-30, F-31 | Karte aus einem aufgedeckten Moment, nur mit Zustimmung beider, ohne Antworttext der anderen Person vor deren Zustimmung, Teilen über das System-Teilen-Menü ohne Dritt-SDK. |
+| M12 | Inhalte | F-13, F-20, F-60, F-61 | Redaktionsablauf mit Freigabestatus, Themenpakete, Fragen für mindestens 90 Tage; fachliche Prüfung beim Auftraggeber. |
+| M13 | Restliche Muss-Anforderungen | F-01, F-21, F-41, F-44 | Passkey, Distanz-Modus, Biometrie-Sperre, PDF-Export. |
+
+Danach: Tor 2a (Beta-bereit), Beta, Tor 2b (Markt-Entscheidung), siehe Lastenheft Abschnitt 10. Erst dann iOS und die Funktionen für Phase 2.
 
 ## Regeln für jeden Meilenstein
 
