@@ -33,6 +33,8 @@ export interface AppOptions {
   publicUrl?: string;
   /** M9: Web Push for reminders; missing means "off". */
   push?: { mode: PushMode; vapidPrivateKey: string; sender?: PushSender; intervalMs?: number };
+  /** M9: Android app for the Digital Asset Links file; null means no Android app yet. */
+  android?: { packageName: string; fingerprints: string[] } | null;
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -188,6 +190,17 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   };
 
   const body = (req: FastifyRequest) => (req.body ?? {}) as Record<string, unknown>;
+
+  // Digital Asset Links: proves to Android that the app and this site belong together (TWA, M9).
+  app.get("/.well-known/assetlinks.json", async (_req, reply) => {
+    if (!opts.android) return reply.code(404).send({ error: "not_found" });
+    return [
+      {
+        relation: ["delegate_permission/common.handle_all_urls"],
+        target: { namespace: "android_app", package_name: opts.android.packageName, sha256_cert_fingerprints: opts.android.fingerprints },
+      },
+    ];
+  });
 
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version }));
 

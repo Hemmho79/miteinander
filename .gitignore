@@ -18,3 +18,9 @@ playwright-report/
 CLAUDE.local.md
 # Lastenheft bleibt lokal, nicht im Git-Repo (Entscheidung vom 6. Dezember 2026)
 docs/LASTENHEFT.md
+
+# Android build (M9): keystore and generated project stay local, never in the repo
+*.keystore
+*.jks
+android/*
+!android/twa-manifest.json

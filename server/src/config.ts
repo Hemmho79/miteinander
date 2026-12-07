@@ -27,6 +27,8 @@ export interface Config {
   push: PushMode;
   /** VAPID private key, PKCS#8 DER base64; generated once. */
   vapidPrivateKey: string;
+  /** M9: Android app (Trusted Web Activity), for /.well-known/assetlinks.json. */
+  android: { packageName: string; fingerprints: string[] } | null;
   /** Public address without a trailing slash, for the Google redirect URI. */
   publicUrl: string;
 }
@@ -78,6 +80,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     google: googleConfig({ ...fromFile, ...env }),
     push: ((m) => (m === "off" || m === "fake" ? m : "on"))(env["MT_PUSH"] ?? fromFile["MT_PUSH"]),
     vapidPrivateKey: vapidKey(env, fromFile, secretsFile),
+    android: androidConfig({ ...fromFile, ...env }),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
 }
@@ -108,4 +111,12 @@ function vapidKey(env: NodeJS.ProcessEnv, fromFile: Record<string, string>, secr
   appendFileSync(secretsFile, `MT_VAPID_PRIVATE_KEY=${key}\n`, { mode: 0o600 });
   chmodSync(secretsFile, 0o600);
   return key;
+}
+
+/** Package name and signing certificate fingerprints (SHA-256, from Play App Signing). */
+function androidConfig(v: Record<string, string | undefined>): Config["android"] {
+  const packageName = v["MT_ANDROID_PACKAGE"];
+  const fingerprints = (v["MT_ANDROID_CERT_SHA256"] ?? "").split(",").map((f) => f.trim().toUpperCase()).filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f));
+  if (!packageName || !/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(packageName) || fingerprints.length === 0) return null;
+  return { packageName, fingerprints };
 }

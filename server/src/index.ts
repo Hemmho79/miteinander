@@ -25,6 +25,7 @@ const { app } = await buildApp({
   trialDays: cfg.trialDays,
   google: createOidc(cfg.google, Date.now),
   publicUrl: cfg.publicUrl,
+  android: cfg.android,
   push: { mode: cfg.push, vapidPrivateKey: cfg.vapidPrivateKey, intervalMs: 60_000 },
 });
 
