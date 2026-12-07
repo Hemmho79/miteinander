@@ -1,6 +1,7 @@
 // Pairing without an account (F-02, F-07): create, accept an invitation, or sign in on a new device (E-10).
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { GoogleSignInCard } from "./Google";
 import { Card } from "../components/ui";
 import { ApiFailure, api, type ApiError } from "./api";
 import { useCouple } from "./CoupleContext";
@@ -8,7 +9,7 @@ import { newPersonalPassphrase, normalize, personalAuth, wordCount } from "./per
 
 export type PairStep = "choose" | "create" | "join" | "recover";
 
-function useErrorText() {
+export function useErrorText() {
   const { t } = useTranslation();
   return (e: unknown) => t(`couple.error.${e instanceof ApiFailure ? e.code : ("network" satisfies ApiError)}`);
 }
@@ -36,7 +37,7 @@ export function takeInviteFromUrl(): string {
   return takenFromUrl;
 }
 
-function Field(props: {
+export function Field(props: {
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -407,6 +408,7 @@ function RecoverFlow(props: { onBack: () => void }) {
           <SubmitRow busy={busy} label={t("couple.recoverSubmit")} onBack={props.onBack} />
         </form>
       </Card>
+      <GoogleSignInCard />
     </Frame>
   );
 }

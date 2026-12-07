@@ -94,3 +94,7 @@ Befund aus den Screenshots: Im Zahlschritt waren Preis und Laufzeit nicht mehr z
 
 ### M7, Iteration 2 (7. Dezember 2026)
 Befunde aus den Screenshots: Auf dem Desktop standen Rückweg, Titel und Hinweistext in Rasterzellen, der Kalender war auf eine halbe Spalte gedrückt. Neu: Kopfzeile mit „Alle Pläne“ und Titel, kleine Karten im Raster, Kalender über die volle Breite (auf dem Desktop drei Monate nebeneinander), Brückentage und Export darunter. „Vorschlag ändern“ steht nach der Bestätigung in der Karte des gemeinsamen Plans statt allein im Raster. Das Legendenfeld „Arbeitsfrei“ war unsichtbar und hat jetzt einen Rahmen. Offen: Bei vielen Monaten auf dem Telefon wird die Seite lang; ein Sprung zum Monat fehlt noch.
+
+### M8, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat für gekoppelte Personen die Karte „Google-Anmeldung“: vor dem Verknüpfen ein Hinweis in Klartext, was Google erfährt; danach Chip „Verknüpft“, das Häkchen für den Schlüssel (Standard aus, mit Erklärung, dass der Schutz schwächer ist) und „Verknüpfung lösen“. Das Häkchen öffnet ein Feld für die persönliche Passphrase. „Auf neuem Gerät anmelden“ zeigt unter den Passphrasen eine zweite Karte „Mit Google anmelden“ mit demselben Hinweis. Die Rückkehrseite `/google` zeigt Ergebnis oder Fehler in einer Karte, ohne Tab-Leiste. Befund aus den Screenshots: Das offene Schloss als Symbol las sich wie „unsicher“; jetzt 🔗.
+

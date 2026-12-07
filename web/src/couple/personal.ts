@@ -61,6 +61,22 @@ async function dataKey(passphrase: string): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", await derive(passphrase, "data"), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
+/** The vault key as text (base64url, 43 chars). Leaves the device only with the person's
+ *  consent, for the server-side key with Google sign-in (M8, F-08). */
+export async function dataKeyRaw(passphrase: string): Promise<string> {
+  return base64url(await derive(passphrase, "data"));
+}
+
+function keyFromRaw(raw: string): Promise<CryptoKey> {
+  const bytes = Uint8Array.from(atob(raw.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+/** Opens the vault with the key from the server instead of the personal passphrase. */
+export async function openVaultWithKey<T>(raw: string, sealed: string): Promise<T> {
+  return openWith<T>(await keyFromRaw(raw), sealed);
+}
+
 /** Encrypts personal data for the vault: base64(iv | ciphertext). */
 export async function sealVault(passphrase: string, data: unknown): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -74,7 +90,11 @@ export async function sealVault(passphrase: string, data: unknown): Promise<stri
 }
 
 export async function openVault<T>(passphrase: string, sealed: string): Promise<T> {
+  return openWith<T>(await dataKey(passphrase), sealed);
+}
+
+async function openWith<T>(key: CryptoKey, sealed: string): Promise<T> {
   const bytes = Uint8Array.from(atob(sealed), (c) => c.charCodeAt(0));
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, await dataKey(passphrase), bytes.slice(12));
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12));
   return JSON.parse(new TextDecoder().decode(plain)) as T;
 }

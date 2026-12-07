@@ -12,6 +12,7 @@ import { useSolo } from "./solo/SoloContext";
 import { useCouple } from "./couple/CoupleContext";
 import { navigate } from "./router";
 import { PlusPage } from "./plus/Plus";
+import { GoogleReturnPage } from "./couple/Google";
 import { DeletePage, ExportPage, HelpPage, SeparationNotice, SharedPage, UnpairPage } from "./safety/Pages";
 
 export function App() {
@@ -19,7 +20,8 @@ export function App() {
   const path = usePath();
   const tab = tabForPath(path);
   const extra = extraForPath(path);
-  const title = tab ? t(`${tab}.title`) : extra ? t(`pages.${extra}`) : t("notFound.title");
+  const googleReturn = path.replace(/\/+$/, "") === "/google";
+  const title = tab ? t(`${tab}.title`) : extra ? t(`pages.${extra}`) : googleReturn ? t("google.returnTitle") : t("notFound.title");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const solo = useSolo();
@@ -85,6 +87,9 @@ export function App() {
               <p>{t("solo.loadError")}</p>
             </Card>
           </div>
+        ) : googleReturn ? (
+          // Back from Google's page (M8): also before onboarding, for a new device.
+          <GoogleReturnPage />
         ) : !onboarded ? (
           <Onboarding />
         ) : needsDialog || extra === "setup" ? (
@@ -100,7 +105,7 @@ export function App() {
           </div>
         )}
       </main>
-      {onboarded && !needsDialog && extra !== "setup" && <TabBar active={tab ?? (extra ? "more" : null)} />}
+      {onboarded && !needsDialog && extra !== "setup" && !googleReturn && <TabBar active={tab ?? (extra ? "more" : null)} />}
     </>
   );
 }

@@ -496,6 +496,7 @@
       "hidePetName": "Whether you hid a pet name",
       "personal": "Your personal passphrase and your personal vault",
       "vacationQuota": "Your leave quota",
+      "google": "Whether you linked a Google account and stored a key",
       "solo": "Your solo journal on this device",
       "lock": "Your app lock",
       "settings": "Language, theme and other settings",
@@ -870,6 +871,37 @@
       "christmas": "Christmas Day",
       "stStephen": "St. Stephen's Day",
       "restorationGE": "Restoration of the Republic (Geneva)"
+    }
+  },
+  "google": {
+    "title": "Google sign-in",
+    "body": "Optional: link your Google account to also sign in with Google on a new device. Your passphrases stay valid.",
+    "notice": "Google then learns your IP address, the time and that you use this app. We only ask for an identifier of your Google account, no email address, no name and no picture. Of that, only a check value is stored.",
+    "link": "Link with Google",
+    "linkedChip": "Linked",
+    "linkedBody": "Your Google account is linked. You can use it to sign in on a new device. The other person sees nothing of this.",
+    "unlink": "Unlink",
+    "escrowLabel": "Store the key for personal data on the server",
+    "escrowHint": "Then Google also gets you to your personal data without your personal passphrase. The protection is weaker: whoever runs the server could read it. You can take this back at any time, and the key is deleted. Unlinking deletes it too.",
+    "escrowSave": "Store key",
+    "escrowOn": "The key is stored.",
+    "wrongPersonal": "This personal passphrase does not match.",
+    "signInTitle": "Sign in with Google",
+    "signInBody": "Already linked your Google account? Then you can do without passphrases.",
+    "signIn": "Sign in with Google",
+    "returnTitle": "Google sign-in",
+    "signingIn": "Signing in",
+    "linkedTitle": "Linked",
+    "linkedDone": "Your Google account is now linked.",
+    "errorTitle": "That did not work",
+    "backToMore": "Back to More",
+    "backToStart": "To the start",
+    "error": {
+      "taken": "This Google account is already linked to another person.",
+      "unknown": "Nobody is linked to this Google account. Sign in with your passphrases and link Google under “More” afterwards.",
+      "failed": "The Google sign-in was cancelled or has expired. Please try again.",
+      "rate_limited": "Too many attempts. Wait a while and try again.",
+      "invalid": "The sign-in code has expired. Please try again."
     }
   }
 }

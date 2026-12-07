@@ -323,6 +323,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.hidePetName")}</li>}
           {couple.active && <li>{t("safety.shared.personal")}</li>}
           {couple.active && <li>{t("safety.shared.vacationQuota")}</li>}
+          {couple.active && <li>{t("safety.shared.google")}</li>}
           <li>{t("safety.shared.solo")}</li>
           <li>{t("safety.shared.lock")}</li>
           <li>{t("safety.shared.settings")}</li>

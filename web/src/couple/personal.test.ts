@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newPersonalPassphrase, normalize, openVault, personalAuth, sealVault } from "./personal";
+import { dataKeyRaw, newPersonalPassphrase, normalize, openVault, openVaultWithKey, personalAuth, sealVault } from "./personal";
 
 describe("personal passphrase (F-07)", () => {
   it("has six words from the list", async () => {
@@ -26,5 +26,15 @@ describe("personal passphrase (F-07)", () => {
     const sealed = await sealVault("one two three four five six", { sentence: "Ich bleibe" });
     expect(await openVault("one two three four five six", sealed)).toEqual({ sentence: "Ich bleibe" });
     await expect(openVault("six five four three two one", sealed)).rejects.toThrow();
+  });
+
+  it("the raw vault key opens the vault and differs from the auth value (M8 key escrow)", async () => {
+    const p = "one two three four five six";
+    const sealed = await sealVault(p, { sentence: "Ich bleibe" });
+    const raw = await dataKeyRaw(p);
+    expect(raw).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(raw).not.toBe(await personalAuth(p));
+    expect(await openVaultWithKey(raw, sealed)).toEqual({ sentence: "Ich bleibe" });
+    await expect(openVaultWithKey(await dataKeyRaw("six five four three two one"), sealed)).rejects.toThrow();
   });
 });

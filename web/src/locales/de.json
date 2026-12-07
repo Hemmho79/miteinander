@@ -496,6 +496,7 @@
       "hidePetName": "Ob du einen Kosenamen ausgeblendet hast",
       "personal": "Deine persönliche Passphrase und dein persönlicher Tresor",
       "vacationQuota": "Dein Urlaubskontingent",
+      "google": "Ob du ein Google-Konto verknüpft und einen Schlüssel hinterlegt hast",
       "solo": "Dein Solo-Tagebuch auf diesem Gerät",
       "lock": "Deine App-Sperre",
       "settings": "Sprache, Design und andere Einstellungen",
@@ -870,6 +871,37 @@
       "christmas": "1. Weihnachtstag",
       "stStephen": "2. Weihnachtstag, Stephanstag",
       "restorationGE": "Wiederherstellung der Republik"
+    }
+  },
+  "google": {
+    "title": "Google-Anmeldung",
+    "body": "Optional: Verknüpfe dein Google-Konto, dann kannst du dich auf einem neuen Gerät auch mit Google anmelden. Deine Passphrasen bleiben gültig.",
+    "notice": "Dabei erfährt Google deine IP-Adresse, den Zeitpunkt und dass du diese App nutzt. Wir fragen nur eine Kennung deines Google-Kontos ab, keine E-Mail-Adresse, keinen Namen und kein Bild. Gespeichert wird davon nur ein Prüfwert.",
+    "link": "Mit Google verknüpfen",
+    "linkedChip": "Verknüpft",
+    "linkedBody": "Dein Google-Konto ist verknüpft. Du kannst dich damit auf einem neuen Gerät anmelden. Die andere Person sieht davon nichts.",
+    "unlink": "Verknüpfung lösen",
+    "escrowLabel": "Schlüssel für persönliche Daten auf dem Server hinterlegen",
+    "escrowHint": "Dann kommst du mit Google auch ohne deine persönliche Passphrase an deine persönlichen Daten. Der Schutz ist schwächer: Wer den Server betreibt, könnte sie dann lesen. Du kannst das jederzeit zurücknehmen, dann wird der Schlüssel gelöscht. Beim Lösen der Verknüpfung wird er ebenfalls gelöscht.",
+    "escrowSave": "Schlüssel hinterlegen",
+    "escrowOn": "Der Schlüssel ist hinterlegt.",
+    "wrongPersonal": "Diese persönliche Passphrase passt nicht.",
+    "signInTitle": "Mit Google anmelden",
+    "signInBody": "Hast du dein Google-Konto schon verknüpft? Dann geht es auch ohne Passphrasen.",
+    "signIn": "Mit Google anmelden",
+    "returnTitle": "Google-Anmeldung",
+    "signingIn": "Anmeldung läuft",
+    "linkedTitle": "Verknüpft",
+    "linkedDone": "Dein Google-Konto ist jetzt verknüpft.",
+    "errorTitle": "Das hat nicht geklappt",
+    "backToMore": "Zurück zu Mehr",
+    "backToStart": "Zum Start",
+    "error": {
+      "taken": "Dieses Google-Konto ist schon mit einer anderen Person verknüpft.",
+      "unknown": "Mit diesem Google-Konto ist niemand verknüpft. Melde dich mit euren Passphrasen an und verknüpfe Google danach unter „Mehr“.",
+      "failed": "Die Anmeldung bei Google wurde abgebrochen oder ist abgelaufen. Versuch es noch einmal.",
+      "rate_limited": "Zu viele Versuche. Warte eine Weile und versuch es dann noch einmal.",
+      "invalid": "Der Anmeldecode ist abgelaufen. Versuch es noch einmal."
     }
   }
 }

@@ -27,7 +27,7 @@ export default defineConfig({
     trace: "off",
   },
   projects: Object.entries(sizes).map(([name, viewport]) => ({ name, use: { viewport } })),
-  // Three servers with the payment stand-in (M6), differing only in the trial length:
+  // Three servers with the payment and Google stand-ins (M6, M8), differing only in the trial length:
   // 14 days (normal), 0 days (trial over at once) and 1 day (end reminder shows at once).
   webServer: [
     { port, trial: 14, dir: ".e2e-data" },
@@ -38,6 +38,6 @@ export default defineConfig({
     command: `rm -rf ${s.dir} && node dist/server/index.js`,
     url: `http://127.0.0.1:${s.port}/api/health`,
     reuseExistingServer: false,
-    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial) },
+    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial), MT_GOOGLE: "fake", PUBLIC_URL: `http://127.0.0.1:${s.port}` },
   })),
 });

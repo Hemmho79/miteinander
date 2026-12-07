@@ -52,6 +52,12 @@ async function call<T>(method: string, url: string, body?: unknown, auth = true)
   return data as T;
 }
 
+export interface GoogleStatus {
+  available: boolean;
+  linked: boolean;
+  escrow: boolean;
+}
+
 export interface Me {
   name: string;
   slot: number;
@@ -85,6 +91,7 @@ export interface ServerExport {
   sharedAgreed: Partial<SharedValues>;
   answers: { date: string; questionId: string; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
+  google?: { linked: boolean; keyStored: boolean };
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null }[];
 }
 
@@ -148,6 +155,15 @@ export const api = {
   reject: (field: SharedField) => call<ConfigView>("POST", "/api/config/reject", { field }),
   removeShared: (field: SharedField) => call<ConfigView>("POST", "/api/config/remove", { field }),
   finish: () => call<ConfigView>("POST", "/api/config/finish", {}),
+  // ---------- Google sign-in (M8, F-08) ----------
+  googleConfig: () => call<{ available: boolean }>("GET", "/api/google/config", undefined, false),
+  googleStart: (intent: "link" | "signin") => call<{ url: string }>("POST", "/api/google/start", { intent }, intent === "link"),
+  googleRedeem: (code: string) => call<{ token: string; escrow: boolean }>("POST", "/api/google/redeem", { code }, false),
+  googleStatus: () => call<GoogleStatus>("GET", "/api/google/status"),
+  googleUnlink: () => call<GoogleStatus>("DELETE", "/api/google"),
+  googleEscrowSet: (personalAuth: string, key: string) => call<GoogleStatus>("PUT", "/api/google/escrow", { personalAuth, key }),
+  googleEscrowRemove: () => call<GoogleStatus>("DELETE", "/api/google/escrow"),
+  googleEscrowGet: () => call<{ key: string }>("GET", "/api/google/escrow"),
   unpair: (account = false) => call<void>("DELETE", account ? "/api/couple?account=1" : "/api/couple"),
   plus: () => call<PlusState>("GET", "/api/plus"),
   plusClaim: (claim: string) => call<{ ok: true }>("POST", "/api/plus/claim", { claim }),

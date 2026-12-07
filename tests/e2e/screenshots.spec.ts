@@ -314,3 +314,52 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(a, "couple-revealed");
   });
 }
+
+// M8: Google sign-in with the stand-in provider: card before and after linking, the key
+// consent, the recovery screen with Google, and an error on the return page.
+for (const scheme of ["light", "dark"] as const) {
+  test(`google screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const shot = async (page: Page, name: string, fullPage = false) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/google-${name}-${scheme}.png`, fullPage });
+    };
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+    const card = a.locator(".card", { has: a.getByRole("heading", { name: "Google-Anmeldung" }) });
+    await a.goto("/more");
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "card");
+    await card.getByRole("button", { name: "Mit Google verknüpfen" }).click();
+    await a.getByLabel("Test account").fill(`shot${scheme}${info.project.name.replace(/[^a-z]/g, "")}`);
+    await a.getByRole("button", { name: "Continue" }).click();
+    await a.getByText("Dein Google-Konto ist jetzt verknüpft.").waitFor();
+    await shot(a, "linked");
+    await a.getByRole("button", { name: "Zurück zu Mehr" }).click();
+    await card.getByLabel("Schlüssel für persönliche Daten auf dem Server hinterlegen").check();
+    await card.getByRole("button", { name: "Schlüssel hinterlegen" }).scrollIntoViewIfNeeded();
+    await shot(a, "escrow-form");
+
+    const c = await device();
+    await c.goto("/");
+    await confirmAge(c);
+    await c.getByRole("button", { name: /Zu zweit beginnen/ }).click();
+    await c.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
+    await c.getByRole("heading", { name: "Mit Google anmelden" }).waitFor();
+    await shot(c, "recover", true);
+    await c.goto("/google#error=unknown");
+    await c.getByText(/Mit diesem Google-Konto ist niemand verknüpft/).waitFor();
+    await shot(c, "error");
+  });
+}

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { GoogleCard } from "./couple/Google";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { PlusCard, PlusReminder } from "./plus/Plus";
@@ -215,6 +216,7 @@ function More() {
       {couple ? <CoupleSettings /> : <PartnerSettings />}
       {couple && <SoloJournal />}
       {couple && <PlusCard />}
+      {couple && <GoogleCard />}
       <SafetyCard />
       <AppLockCard />
       <About />

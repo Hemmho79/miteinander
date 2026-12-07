@@ -27,7 +27,14 @@ sudo systemctl restart miteinander
 
 Payment variables (M6): `MT_PAYMENTS=stripe` turns payments on; without it nothing can be bought and the shared trial still ends after `MT_TRIAL_DAYS` (default 14). Then `MT_STRIPE_SECRET_KEY`, `MT_STRIPE_PUBLISHABLE_KEY`, `MT_STRIPE_WEBHOOK_SECRET` and the three price ids `MT_STRIPE_PRICE_MONTH`, `MT_STRIPE_PRICE_YEAR`, `MT_STRIPE_PRICE_LIFETIME` (create them in the Stripe dashboard; the app shows the amounts Stripe returns). Webhook URL: `https://<domain>/api/payments/webhook` with the events `payment_intent.succeeded`, `payment_intent.payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Turn on Stripe's renewal reminder emails in the dashboard (F-51). Untested against Stripe so far.
 
-Google (M8): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+Google sign-in (M8, optional, F-08): off unless `MT_GOOGLE=google` is set. Setup:
+
+1. In the Google Cloud console create a project and an OAuth consent screen (type "external"). Scopes: only `openid`. No email, profile or other scopes.
+2. Create an OAuth client of type "Web application". Authorized redirect URI: `https://<domain>/api/google/callback` (the app is installed at the domain root). No JavaScript origins are needed: the app loads no Google script.
+3. Put the values into `secrets.env`: `MT_GOOGLE=google`, `MT_GOOGLE_CLIENT_ID=…`, `MT_GOOGLE_CLIENT_SECRET=…`, then restart the service. Without both keys the service refuses to start with `MT_GOOGLE=google`.
+4. The server calls `https://oauth2.googleapis.com/token` (outbound HTTPS must be allowed); the browser visits `accounts.google.com`.
+
+`MT_GOOGLE=fake` is a stand-in for development and tests and must never be used on a public server: anyone could sign in as any linked test account. Untested against real Google so far. Open legal points (to check): transfer to Google, consent text, Google's app verification, impact assessment for the server-side key.
 
 ## Data and backup
 
