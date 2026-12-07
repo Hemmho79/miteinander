@@ -11,6 +11,7 @@ import { FailureLimiter } from "./ratelimit.js";
 import type { Question } from "./shared/logic.js";
 import { FakePayments, type Payments } from "./payments.js";
 import { PlusService } from "./plus.js";
+import { VacationService } from "./vacation.js";
 
 export interface AppOptions {
   cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
@@ -85,6 +86,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now);
   const payments = opts.payments ?? null;
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now);
+  const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const CSP = csp(payments?.mode === "stripe");
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
   const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
@@ -209,8 +211,24 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
 
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
-    return couples.exportMine(a);
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a) };
   }));
+
+  // ---------- vacation planning (M7, F-88.8) ----------
+  // Changing a plan is Plus after the trial (like answering); reading and deleting stay free.
+  const vSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(PLUS_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const planId = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/vacation", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return vacation.list(a);
+  }));
+  app.post("/api/vacation", withPlus((a, req, reply) => vSend(reply, vacation.create(a, body(req)["from"], body(req)["to"]))));
+  app.put("/api/vacation/:id/mine", withPlus((a, req, reply) => vSend(reply, vacation.setMine(a, planId(req), body(req)))));
+  app.put("/api/vacation/:id/done", withPlus((a, req, reply) => vSend(reply, vacation.setDone(a, planId(req), body(req)["done"]))));
+  app.put("/api/vacation/:id/proposal", withPlus((a, req, reply) => vSend(reply, vacation.propose(a, planId(req), body(req)["days"]))));
+  app.post("/api/vacation/:id/accept", withPlus((a, req, reply) => vSend(reply, vacation.accept(a, planId(req), body(req)["version"]))));
+  app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {
     await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");

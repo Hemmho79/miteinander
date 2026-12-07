@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./data/public-holidays.fixture.json";
-import { COUNTRIES, SUBDIVISIONS, easter, holidays, holidaysBetween, isRegion } from "./holidays";
+import { COUNTRIES, SUBDIVISIONS, easter, holidays, holidaysBetween, isRegion } from "../../../server/src/shared/holidays";
 
 // Known gaps in the open data (the rules follow the other years of the same data):
 // - Bettagsmontag (VD) is the Monday after the third Sunday in September: 21 September 2026.

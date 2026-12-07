@@ -1,7 +1,7 @@
 // Live signals per couple (server-sent events). Events carry no content, only
 // what happened, so the client re-fetches through the normal, checked routes (A-02).
 
-export type CoupleEvent = "paired" | "answered" | "revealed" | "reaction" | "config" | "unpaired" | "plus";
+export type CoupleEvent = "paired" | "answered" | "revealed" | "reaction" | "config" | "unpaired" | "plus" | "vacation";
 
 type Listener = (event: CoupleEvent) => void;
 

@@ -140,6 +140,36 @@ const MIGRATIONS: string[] = [
     until INTEGER NOT NULL
   );
   `,
+  // M7: vacation planning (F-88.8). Belongs to the couple: unpairing deletes it (F-42).
+  // Per person: settings (shared after the reveal), quota (never shared), wishes (hidden until
+  // both are done). Per plan: the proposal and what both confirmed. All encrypted.
+  `
+  CREATE TABLE vacation_plan (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    from_month TEXT NOT NULL,
+    to_month TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    revealed_at INTEGER,
+    proposal_enc BLOB,
+    proposal_version INTEGER NOT NULL DEFAULT 0,
+    confirmed_enc BLOB,
+    confirmed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX vacation_plan_grp ON vacation_plan(grp_id);
+  CREATE TABLE vacation_member (
+    plan_id TEXT NOT NULL REFERENCES vacation_plan(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    settings_enc BLOB,
+    quota_enc BLOB,
+    wishes_enc BLOB,
+    done_at INTEGER,
+    ack_version INTEGER,
+    PRIMARY KEY (plan_id, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -1,7 +1,7 @@
 // School holidays from bundled open data (OpenHolidays API, ODbL), updated per release with
 // tools/update_holidays.py. Loaded on demand; nothing is requested from third parties.
 import { days } from "./calc";
-import type { Region } from "./holidays";
+import type { Region } from "../../../server/src/shared/holidays";
 
 interface SchoolData {
   source: string;

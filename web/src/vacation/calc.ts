@@ -1,5 +1,5 @@
 // Counting vacation days and finding bridge days (F-88.8). Pure functions, no I/O.
-import { addDays, holidaysBetween, parse, weekday, type Region } from "./holidays";
+import { addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
 
 export interface WorkSettings {
   region: Region;
