@@ -10,7 +10,7 @@ import { api, type DayView, type ShareView } from "../couple/api";
 import { useCouple } from "../couple/CoupleContext";
 import { useErrorText } from "../couple/Pairing";
 import { usePaid } from "../plus/paid";
-import type { AnswerValue, Question } from "../solo/logic";
+import { questionText, type AnswerValue, type Question } from "../solo/logic";
 import { useLang } from "../solo/ui";
 import { answerText, drawCard } from "./card";
 
@@ -85,7 +85,7 @@ export function ShareBox(props: {
       const [y, m, d] = day.date.split("-").map(Number);
       const date = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric" }).format(new Date(y!, m! - 1, d!));
       const blob = await drawCard({
-        question: q[lang].text,
+        question: questionText(q, lang, day.variant),
         answers: [answerText(q, day.mine as AnswerValue, lang, t), answerText(q, day.partner as AnswerValue, lang, t)],
         byline: t("share.byline", { date }),
         appName: t("app.name"),
@@ -191,7 +191,7 @@ export function ShareBox(props: {
         )}
         {paid && preview && (
           <>
-            <img className="share-preview" src={preview.url} alt={t("share.previewAlt", { question: q[lang].text })} width={1080} height={1350} />
+            <img className="share-preview" src={preview.url} alt={t("share.previewAlt", { question: questionText(q, lang, day.variant) })} width={1080} height={1350} />
             <div className="actions">
               <button type="button" className="button-primary" disabled={busy} onClick={() => void exportCard("share")}>
                 {t("share.share")}

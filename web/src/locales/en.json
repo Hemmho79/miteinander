@@ -1000,5 +1000,28 @@
     "revoke": "Revoke consent",
     "declined": "This moment will not be shared.",
     "revoked": "Consent is revoked. This moment can no longer be shared."
+  },
+  "packs": {
+    "title": "Topic packs",
+    "chip": "Plus",
+    "intro": "Extra questions for your situation. They join the daily questions once you have both agreed.",
+    "purpose": "The choice can say something about your relationship form. It is only used to choose your questions and is deleted when you unpair.",
+    "legend": "Which packs would you like?",
+    "suggested": "Fits what you entered",
+    "topicsNote": "Excluded topics apply in the packs as well.",
+    "plusOnly": "Topic packs are part of Plus. You can try them during the trial.",
+    "propose": "Propose",
+    "name": {
+      "distance": "Long distance",
+      "queer": "Queer",
+      "patchwork": "Blended family",
+      "longterm": "Together for years"
+    },
+    "desc": {
+      "distance": "For couples who often or always live apart.",
+      "queer": "Questions on identity, coming out and the people around you.",
+      "patchwork": "For families with children from earlier relationships. Questions for the two of you only, never about the children in detail.",
+      "longterm": "For couples who have been together for many years."
+    }
   }
 }

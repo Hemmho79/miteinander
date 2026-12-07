@@ -1000,5 +1000,28 @@
     "revoke": "Freigabe widerrufen",
     "declined": "Dieser Moment wird nicht geteilt.",
     "revoked": "Die Freigabe ist widerrufen. Dieser Moment lässt sich nicht mehr teilen."
+  },
+  "packs": {
+    "title": "Themenpakete",
+    "chip": "Plus",
+    "intro": "Zusätzliche Fragen für eure Lebenslage. Sie kommen zu den täglichen Fragen dazu, sobald ihr beide zugestimmt habt.",
+    "purpose": "Die Wahl kann etwas über eure Beziehungsform verraten. Sie wird nur für die Auswahl eurer Fragen verwendet und mit dem Entkoppeln gelöscht.",
+    "legend": "Welche Pakete wollt ihr?",
+    "suggested": "Passt zu euren Angaben",
+    "topicsNote": "Ausgeschlossene Themen gelten auch in den Paketen.",
+    "plusOnly": "Themenpakete gehören zu Plus. In der Testzeit könnt ihr sie ausprobieren.",
+    "propose": "Vorschlagen",
+    "name": {
+      "distance": "Auf Distanz",
+      "queer": "Queer",
+      "patchwork": "Patchwork",
+      "longterm": "Lange zusammen"
+    },
+    "desc": {
+      "distance": "Für Paare, die oft oder dauerhaft getrennt wohnen.",
+      "queer": "Fragen zu Identität, Coming-out und eurem Umfeld.",
+      "patchwork": "Für Familien mit Kindern aus früheren Beziehungen. Fragen nur an euch, nie über die Kinder im Einzelnen.",
+      "longterm": "Für Paare, die schon viele Jahre zusammen sind."
+    }
   }
 }

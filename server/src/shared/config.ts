@@ -258,3 +258,17 @@ export function withoutTopics<Q extends { tags: string[] }>(pool: Q[], excluded:
   const left = pool.filter((q) => !q.tags.some((t) => excluded.includes(t)));
   return left.length ? left : pool;
 }
+
+/**
+ * Topic packs the app suggests from what both already agreed (F-20): queer questions for a
+ * same-sex or queer couple, long-term questions from ten years together. Only a suggestion: both
+ * still choose. Distance and patchwork cannot be read from the profile and are never suggested.
+ */
+export function suggestPacks(shared: Partial<SharedValues>, today: string): Pack[] {
+  const out: Pack[] = [];
+  const form = shared.relationship?.form;
+  if (form === "samesexCouple" || form === "queerCouple") out.push("queer");
+  const since = shared.rituals?.since;
+  if (since && Number(today.slice(0, 4)) - Number(since.slice(0, 4)) - (today.slice(5) < since.slice(5) ? 1 : 0) >= 10) out.push("longterm");
+  return out;
+}

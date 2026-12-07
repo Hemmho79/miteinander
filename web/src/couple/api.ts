@@ -1,5 +1,5 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
-import type { AnswerValue } from "../solo/logic";
+import type { AnswerValue, Variant } from "../solo/logic";
 import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
@@ -105,7 +105,7 @@ export interface ServerExport {
   exportedAt: string;
   me: { name: string; profile: OwnProfile; consents: Record<ConsentStep, boolean> };
   sharedAgreed: Partial<SharedValues>;
-  answers: { date: string; questionId: string; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
+  answers: { date: string; questionId: string; variant?: Variant; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
   google?: { linked: boolean; keyStored: boolean };
   reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
@@ -115,6 +115,8 @@ export interface ServerExport {
 export interface DayView {
   date: string;
   questionId: string;
+  /** Wording variant fixed for this couple (F-60). */
+  variant: Variant;
   mine: AnswerValue | null;
   myReaction: string | null;
   partnerAnswered: boolean;

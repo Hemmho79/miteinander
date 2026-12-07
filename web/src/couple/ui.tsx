@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "../components/ui";
 import type { DayEntry } from "../solo/db";
 import { questionById } from "../solo/questions";
+import { questionText } from "../solo/logic";
 import { AnswerForm, AnswerText, RevealedAnswers, useLang, VoiceCard } from "../solo/ui";
 import type { VoiceSource } from "../voice/VoiceNote";
 import { partnerLabel } from "../../../server/src/shared/config";
@@ -79,8 +80,8 @@ export function CoupleRitual() {
   return (
     <div className="grid grid-single">
       <Card title={t("today.dailyTitle")} icon="💭" chip={t(`solo.${dayStatus(today)}`)}>
-        <p className="question-hero">{q[lang].text}</p>
-        {q.status === "draft" && <p className="draft-note">{t("solo.draftNote")}</p>}
+        <p className="question-hero">{questionText(q, lang, today.variant)}</p>
+        {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
         {today.revealed ? (
           <RevealedAnswers
             day={day}
@@ -186,7 +187,7 @@ export function CoupleReview() {
         if (!q) return null;
         const [y, m, day] = d.date.split("-").map(Number);
         return (
-          <Card key={d.date} title={q[lang].text} icon="📖">
+          <Card key={d.date} title={questionText(q, lang, d.variant)} icon="📖">
             <p className="date-line">{fmt.format(new Date(y!, m! - 1, day!))}</p>
             <RevealedAnswers day={toEntry(d)} q={q} partnerName={partner} voices={voices(d)} />
             <ShareBox day={d} q={q} partner={partner} share={shares.find((x) => x.date === d.date)} onChange={putShare} quiet />

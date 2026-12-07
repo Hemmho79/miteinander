@@ -9,7 +9,7 @@ import { api, ApiFailure, type ServerExport } from "../couple/api";
 import { useSolo } from "../solo/SoloContext";
 import { questionById } from "../solo/questions";
 import { AnswerText, useLang } from "../solo/ui";
-import type { AnswerValue } from "../solo/logic";
+import { questionText, type AnswerValue } from "../solo/logic";
 import { useConfig, useNames } from "../config/useConfig";
 import { useDescribeShared } from "../config/fields";
 import { SHARED_FIELDS } from "../../../server/src/shared/config";
@@ -466,7 +466,10 @@ export function ExportPage() {
       if (kind === "pdf") setPrint(data);
       else {
         // Question texts make the file readable without the app.
-        if (data.couple) for (const a of data.couple.answers) (a as typeof a & { question?: string }).question = questionById(a.questionId)?.[lang].text ?? "";
+        if (data.couple) for (const a of data.couple.answers) {
+          const q = questionById(a.questionId);
+          (a as typeof a & { question?: string }).question = q ? questionText(q, lang, a.variant) : "";
+        }
         const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
         const a = document.createElement("a");
         a.href = url;
@@ -519,7 +522,7 @@ export function ExportPage() {
             return (
               <article key={`${a.date}-${i}`}>
                 <h3>
-                  {day(a.date)} · {q?.[lang].text ?? a.questionId}
+                  {day(a.date)} · {q ? questionText(q, lang, "variant" in a ? a.variant : "a") : a.questionId}
                 </h3>
                 <p>{q ? <AnswerText q={q} value={a.answer} /> : ""}</p>
               </article>

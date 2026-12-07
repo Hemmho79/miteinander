@@ -43,6 +43,10 @@ export function useDescribeShared() {
           .filter(Boolean)
           .join(" · ");
       }
+      case "packs": {
+        const v = value as SharedValues["packs"];
+        return v.list.map((p) => t(`packs.name.${p}`)).join(", ");
+      }
       case "lock": {
         const v = value as SharedValues["lock"];
         return `${t(`config.place.${v.place}`)} · ${t(`config.hands.${v.hands}`)}`;

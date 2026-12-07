@@ -19,7 +19,7 @@ import { Choice, ConsentBox, SharedStatus, TextField, useBusy } from "./fields";
 import { useConfig, type ConfigBackend } from "./useConfig";
 
 /** Lets actions inside a step (agree, decline) first store the consent just ticked (N-01). */
-const ConsentCtx = createContext<() => Promise<void>>(async () => undefined);
+export const ConsentCtx = createContext<() => Promise<void>>(async () => undefined);
 
 export type StepMode =
   | {
@@ -223,7 +223,7 @@ function StepCard(props: {
 }
 
 /** The partner as the app calls them (pet name, nickname, name); `real` for the name itself, e.g. next to their nickname. */
-function usePartnerName(view: ConfigView, real = false): string {
+export function usePartnerName(view: ConfigView, real = false): string {
   const { t } = useTranslation();
   if (!view.partner) return t("couple.partnerFallback");
   return real
@@ -232,7 +232,7 @@ function usePartnerName(view: ConfigView, real = false): string {
 }
 
 /** Proposes a shared value when it differs from the agreed one and the open proposal. */
-async function proposeIfChanged<F extends SharedField>(
+export async function proposeIfChanged<F extends SharedField>(
   cfg: ConfigBackend,
   field: F,
   value: Parameters<ConfigBackend["propose"]>[1] | null,
@@ -248,7 +248,7 @@ async function proposeIfChanged<F extends SharedField>(
   await cfg.propose(field, value as never);
 }
 
-function Shared(props: { field: SharedField }) {
+export function Shared(props: { field: SharedField }) {
   const cfg = useConfig();
   const view = cfg.view!;
   const ensureConsent = useContext(ConsentCtx);

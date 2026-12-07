@@ -270,7 +270,7 @@ export function DailyRitual() {
     <div className="grid grid-single">
       <Card title={t("today.dailyTitle")} icon="💭" chip={t(`solo.${status}`)}>
         <p className="question-hero">{q[lang].text}</p>
-        {q.status === "draft" && <p className="draft-note">{t("solo.draftNote")}</p>}
+        {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
         {today.revealedAt ? (
           <RevealedAnswers day={today} q={q} interactive />
         ) : !today.mine || editing ? (

@@ -6,6 +6,7 @@ import { Card } from "../components/ui";
 import { navigate } from "../router";
 import { useBusy } from "./fields";
 import { LockHistory } from "./Ritual";
+import { PacksCard } from "./Packs";
 import { STEP_COMPONENTS, STEP_KEYS, type StepMode } from "./Steps";
 import { useConfig, useNames } from "./useConfig";
 
@@ -151,6 +152,7 @@ export function ProfilePage() {
         const Step = STEP_COMPONENTS[k];
         return <Step key={k} mode={{ kind: "settings" }} />;
       })}
+      <PacksCard />
       <LockHistory />
     </div>
   );

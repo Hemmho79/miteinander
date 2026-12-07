@@ -11,6 +11,7 @@ import { useSolo } from "./solo/SoloContext";
 import { DailyRitual, RevealedAnswers, useLang, usePartnerName } from "./solo/ui";
 import { PartnerSettings, ResetSolo } from "./solo/SoloSettingsCards";
 import { questionById } from "./solo/questions";
+import { questionText } from "./solo/logic";
 import { useCouple } from "./couple/CoupleContext";
 import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
 import { CoupleSettings } from "./couple/CoupleSettings";
@@ -44,7 +45,7 @@ function CoupleToday() {
         <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
           {today && q ? (
             <>
-              <p className="question-preview">{q[lang].text}</p>
+              <p className="question-preview">{questionText(q, lang, today.variant)}</p>
               <div className="actions">
                 <LinkButton href="/question" label={today.mine ? t("solo.view") : t("solo.answerNow")} />
               </div>

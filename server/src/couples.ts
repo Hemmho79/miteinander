@@ -491,6 +491,11 @@ export class Couples {
   /** Own content only (F-44): never the other person's answers, voice notes or excluded topics. */
   exportMine(auth: Auth) {
     const config = this.config.view(auth);
+    const g = this.group(auth.groupId);
+    const variantOf = (id: string) => {
+      const q = this.questions.find((x) => x.id === id);
+      return q ? variantFor(q, g.seed) : "a";
+    };
     const rows = this.db
       .prepare(
         `SELECT a.date, d.question_id, a.member_id, a.value_enc, a.reaction, a.answered_at FROM answer a
@@ -513,6 +518,7 @@ export class Couples {
       answers: rows.map((r) => ({
         date: r.date,
         questionId: r.question_id,
+        variant: variantOf(r.question_id),
         answer: this.readAnswer(r, auth.groupId, r.date),
         myReaction: r.reaction,
         answeredAt: new Date(r.answered_at).toISOString(),

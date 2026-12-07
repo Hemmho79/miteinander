@@ -1,7 +1,7 @@
 // State transitions of the solo ritual, free of storage and timers so they can be unit-tested.
 import type { DayEntry, SoloSettings } from "./db";
 import { partnerAnswer, partnerReaction, selectQuestion, type AnswerValue } from "./logic";
-import { questionById, QUESTIONS } from "./questions";
+import { questionById, soloPool } from "./questions";
 import { withoutTopics } from "../../../server/src/shared/config";
 
 export function defaultSettings(seed: string): SoloSettings {
@@ -34,11 +34,14 @@ export function settle(
     return d;
   });
   // A topic excluded after today's question was chosen: choose again while untouched (F-81).
+  // The same when the question is no longer served (retired, or not approved in production).
+  const pool = soloPool();
   const current = mapped.find((d) => d.date === today);
-  const hit = current && !current.mine && !current.myVoice && questionById(current.questionId)?.tags.some((t) => excluded.includes(t));
+  const currentQ = current && questionById(current.questionId);
+  const hit = current && !current.mine && !current.myVoice && (!currentQ || currentQ.tags.some((t) => excluded.includes(t)) || !pool.includes(currentQ));
   const out = hit ? mapped.filter((d) => d !== current) : mapped;
   if (!out.some((d) => d.date === today)) {
-    const q = selectQuestion(withoutTopics(QUESTIONS, excluded), out, today, seed);
+    const q = selectQuestion(withoutTopics(pool, excluded), out, today, seed);
     const entry: DayEntry = { date: today, questionId: q.id };
     out.push(entry);
     changed.push(entry);

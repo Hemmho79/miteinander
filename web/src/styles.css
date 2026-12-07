@@ -1777,3 +1777,34 @@ button.cal-day {
 .share-box:first-child {
   margin-top: 0;
 }
+
+/* M12: topic packs, a choice with a name and a short description */
+.option-detail {
+  text-align: left;
+}
+.option-detail > span {
+  display: grid;
+  gap: 2px;
+}
+.option-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.option-name .shared-badge {
+  margin-right: 0;
+}
+.option-detail .option-desc {
+  color: inherit;
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+.plus-hint {
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface-2);
+}
+.plus-hint p {
+  margin: 0;
+}
