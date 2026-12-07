@@ -89,6 +89,9 @@ export interface PlusState {
   license: { plan: Plan; mine: boolean; cancelAtPeriodEnd: boolean; periodEnd: number | null; ref: string | null } | null;
   claimRegistered: boolean;
   offer: { mode: "stripe" | "fake"; publishableKey: string | null; prices: { plan: Plan; amount: number; currency: string }[] } | null;
+  /** M9: Google Play Billing is set up on the server (used only inside the Android app). */
+  play: boolean;
+  source: "stripe" | "fake" | "play" | null;
 }
 
 /** Own content from the server (F-44); never the other person's. */
@@ -184,6 +187,7 @@ export const api = {
   plusClaim: (claim: string) => call<{ ok: true }>("POST", "/api/plus/claim", { claim }),
   checkout: (plan: Plan, email: string) => call<{ licenseId: string; clientSecret: string; ref: string }>("POST", "/api/plus/checkout", { plan, email }),
   cancelPlus: (cancel: boolean) => call<PlusState>("POST", "/api/plus/cancel", { cancel }),
+  playPurchase: (productId: string, purchaseToken: string) => call<PlusState>("POST", "/api/plus/play", { productId, purchaseToken }),
   fakePay: (ref: string) => call<PlusState>("POST", "/api/plus/fake-pay", { ref }),
   exportMine: () => call<ServerExport>("GET", "/api/export"),
   vacation: () => call<{ plans: VacationPlanView[] }>("GET", "/api/vacation"),

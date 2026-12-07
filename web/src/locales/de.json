@@ -654,7 +654,11 @@
       "chip": "Testmodus",
       "body": "Hier steht später das Zahlungsfeld von Stripe. Im Testmodus wird nichts abgebucht.",
       "pay": "Testzahlung ausführen"
-    }
+    },
+    "playContinue": "Weiter zu Google Play",
+    "playNote": "Bezahlt wird in der Android-App über Google Play. Plus gilt danach für euch beide, auch im Browser. Verwalten kannst du das Abo auch im Play Store.",
+    "playResume": "Das Abo endet zum genannten Datum. Fortsetzen kannst du es im Play Store.",
+    "playManage": "Im Play Store verwalten"
   },
   "vacation": {
     "lockedTitle": "Urlaubsplanung mit Plus",

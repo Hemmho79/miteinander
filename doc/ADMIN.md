@@ -38,6 +38,8 @@ Google sign-in (M8, optional, F-08): off unless `MT_GOOGLE=google` is set. Setup
 
 Daily reminder (M9, F-12): Web Push is on by default (`MT_PUSH=off` turns it off for everyone); each person turns their reminder on in the app. The service generates `MT_VAPID_PRIVATE_KEY` in `secrets.env` on first start. Keep it in the backup: a new key invalidates all existing subscriptions (people then have to allow notifications again). The server needs outbound HTTPS to the browsers' push services (`fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`); it refuses any other address. Pushes carry no content. `MT_PUSH=fake` is for development and tests only.
 
+Google Play Billing (M9, F-52, Android app only): off unless `MT_PLAY=google`. Needs `MT_ANDROID_PACKAGE` (see `doc/ANDROID.md`) and `MT_PLAY_SERVICE_ACCOUNT`: in Google Cloud create a service account, give it access to the app in the Play Console (Users and permissions: view financial data, manage orders and subscriptions), create a JSON key and store it base64 encoded (`base64 -w0 key.json`). Products in the Play Console: subscriptions `plus_month`, `plus_year`, one-time product `plus_lifetime`. The server calls `androidpublisher.googleapis.com` and `oauth2.googleapis.com`. It checks Play licenses hourly for renewals and cancellations. Untested against Google Play so far. `MT_PLAY=fake` is for development and tests only.
+
 ## Data and backup
 
 All persistent data lives in `/home/yunohost.app/miteinander/`: the SQLite database `miteinander.db`, `secrets.env` and a consistent snapshot written by the backup script. YunoHost backups (`yunohost backup create --apps miteinander`) include it. Test a restore before the first real user.

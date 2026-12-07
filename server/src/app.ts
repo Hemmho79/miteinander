@@ -11,6 +11,7 @@ import { FailureLimiter } from "./ratelimit.js";
 import type { Question } from "./shared/logic.js";
 import { GoogleService, type OidcProvider } from "./google.js";
 import { FakePayments, type Payments } from "./payments.js";
+import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
@@ -33,6 +34,8 @@ export interface AppOptions {
   publicUrl?: string;
   /** M9: Web Push for reminders; missing means "off". */
   push?: { mode: PushMode; vapidPrivateKey: string; sender?: PushSender; intervalMs?: number };
+  /** M9: Google Play Billing in the Android app (F-52); missing means "off". */
+  play?: PlayConfig;
   /** M9: Android app for the Digital Asset Links file; null means no Android app yet. */
   android?: { packageName: string; fingerprints: string[] } | null;
   /** Tests capture the log here to prove it holds no personal data. */
@@ -95,12 +98,13 @@ export function loadQuestions(file: string): Question[] {
   return (JSON.parse(readFileSync(file, "utf8")) as { questions: Question[] }).questions;
 }
 
-export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService }> {
+export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService; play: ReturnType<typeof createPlay> }> {
   const now = opts.now ?? Date.now;
   const hub = new EventHub();
   const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now);
   const payments = opts.payments ?? null;
-  const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now);
+  const play = createPlay(opts.play ?? { mode: "off" }, now);
+  const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const google = new GoogleService(
     opts.db,
@@ -287,6 +291,19 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   app.post("/api/plus/claim", withAuth((a, req, reply) => plusSend(reply, plus.registerClaim(a, body(req)["claim"]))));
   app.post("/api/plus/checkout", withAuth(async (a, req, reply) => plusSend(reply, await plus.checkout(a, body(req)["plan"], body(req)["email"]))));
   app.post("/api/plus/cancel", withAuth(async (a, req, reply) => plusSend(reply, await plus.setCancel(a, body(req)["cancel"] !== false))));
+  app.post("/api/plus/play", withAuth(async (a, req, reply) => plusSend(reply, await plus.playPurchase(a, body(req)["productId"], body(req)["purchaseToken"]))));
+  if (play instanceof FakePlay) {
+    // Development and tests only: the token the Play billing sheet would hand the app.
+    app.post("/api/plus/fake-play-token", withAuth((_a, req, reply) => {
+      const id = body(req)["productId"];
+      return typeof id === "string" && /^plus_(month|year|lifetime)$/.test(id) ? { purchaseToken: FakePlay.token(id) } : reply.code(400).send({ error: "invalid" });
+    }));
+  }
+  // Background jobs run only in the real server (index.ts sets the interval), not in tests.
+  if (play && opts.push?.intervalMs) {
+    const timer = setInterval(() => void plus.refreshPlay().catch(() => undefined), 60 * 60_000);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
   if (payments instanceof FakePayments) {
     // Development and tests only: stands in for the payment form and Stripe's webhook.
     app.post("/api/plus/fake-pay", withAuth(async (a, req, reply) => {
@@ -413,7 +430,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     return reply.sendFile("index.html");
   });
 
-  return { app, couples, hub, plus };
+  return { app, couples, hub, plus, play };
 }
 
 const reminderExport = (v: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => ({ enabled: v.enabled, time: v.time, timeZone: v.timeZone, quiet: v.quiet });

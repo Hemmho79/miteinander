@@ -6,6 +6,7 @@ import { Card, LinkButton } from "../components/ui";
 import { useCouple } from "../couple/CoupleContext";
 import { api, ApiFailure, type Plan, type PlusState } from "../couple/api";
 import { useCouplePartnerName } from "../couple/ui";
+import { PRODUCT as PRODUCT_IDS, playBuy, playPrices, playService } from "./play";
 
 function useFormat() {
   const { i18n } = useTranslation();
@@ -86,10 +87,25 @@ function StatusLine(props: { state: PlusState }) {
   return <p>{t("plus.status.none")}</p>;
 }
 
+/** Inside the Android app with Play Billing set up: the Play service; elsewhere null (Stripe). */
+function usePlay(enabled: boolean) {
+  const [service, setService] = useState<Awaited<ReturnType<typeof playService>> | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    if (!enabled) setService(null);
+    else void playService().then((x) => alive && setService(x));
+    return () => {
+      alive = false;
+    };
+  }, [enabled]);
+  return service;
+}
+
 export function PlusPage() {
   const { t } = useTranslation();
   const couple = useCouple();
   const s = couple.plus;
+  const play = usePlay(Boolean(s?.play));
   if (!couple.active || !s?.paired) {
     return (
       <div className="grid grid-single">
@@ -107,7 +123,7 @@ export function PlusPage() {
         {s.license?.mine && s.license.plan !== "lifetime" && <CancelBox state={s} />}
         <p className="muted">{t("plus.free")}</p>
       </Card>
-      {s.via !== "license" && <Offer state={s} />}
+      {s.via !== "license" && (play === undefined ? null : play ? <PlayOffer service={play} /> : <Offer state={s} />)}
     </div>
   );
 }
@@ -147,7 +163,17 @@ function CancelBox(props: { state: PlusState }) {
           {error}
         </p>
       )}
-      {props.state.license?.cancelAtPeriodEnd ? (
+      {props.state.license?.cancelAtPeriodEnd && props.state.source === "play" ? (
+        // Google's API cannot restart a cancelled Play subscription; the Play Store can.
+        <>
+          <p>{t("plus.playResume")}</p>
+          <div className="actions">
+            <a className="button-secondary" href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">
+              {t("plus.playManage")}
+            </a>
+          </div>
+        </>
+      ) : props.state.license?.cancelAtPeriodEnd ? (
         <div className="actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => run(false)}>
             {t("plus.resume")}
@@ -289,6 +315,103 @@ function Offer(props: { state: PlusState }) {
     </Card>
   );
 }
+
+/** Inside the Android app: Google Play's own payment sheet (F-52). No email needed here. */
+function PlayOffer(props: { service: NonNullable<Awaited<ReturnType<typeof playService>>> }) {
+  const { t } = useTranslation();
+  const { setPlus } = useCouple();
+  const f = useFormat();
+  const [prices, setPrices] = useState<Awaited<ReturnType<typeof playPrices>> | null>(null);
+  const [plan, setPlan] = useState<Plan>("year");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    playPrices(props.service).then(
+      (p) => alive && setPrices(p),
+      () => alive && setPrices({}),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [props.service]);
+
+  if (!prices) return null;
+  const plans = (["month", "year", "lifetime"] as const).filter((p) => prices[p]);
+  if (plans.length === 0) {
+    return (
+      <Card title={t("plus.offerTitle")} icon="🛒">
+        <p>{t("plus.unavailable")}</p>
+      </Card>
+    );
+  }
+  const chosen = prices[plan] ?? prices[plans[0]!]!;
+  const current = prices[plan] ? plan : plans[0]!;
+
+  const buy = async () => {
+    setBusy(true);
+    setError(null);
+    let sheet;
+    try {
+      sheet = await playBuy(current, t("plus.title"));
+    } catch {
+      setBusy(false);
+      return; // closed by the person, or Play refused: nothing was bought
+    }
+    try {
+      const p = await api.playPurchase(PRODUCT_IDS[current], sheet.token);
+      await sheet.done(true);
+      setPlus(p);
+    } catch (e) {
+      await sheet.done(false);
+      setBusy(false);
+      setError(e instanceof ApiFailure && e.code === "network" ? t("plus.network") : t("plus.error"));
+    }
+  };
+
+  return (
+    <Card title={t("plus.offerTitle")} icon="🛒">
+      <p>{t("plus.offerBody")}</p>
+      <form
+        className="answer-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void buy();
+        }}
+      >
+        <fieldset className="plan-list">
+          <legend className="field-label">{t("plus.planLegend")}</legend>
+          {plans.map((p) => {
+            const pr = prices[p]!;
+            return (
+              <label key={p} className={`plan${current === p ? " plan-selected" : ""}`}>
+                <input type="radio" name="plan" value={p} checked={current === p} onChange={() => setPlan(p)} />
+                <span className="plan-name">{t(`plus.plan.${p}`)}</span>
+                <span className="plan-price">{t(`plus.per.${p}`, { price: f.money(pr.amount, pr.currency) })}</span>
+                {p === "year" && <span className="plan-note">{t("plus.yearNote", { price: f.money(Math.round(pr.amount / 12), pr.currency) })}</span>}
+              </label>
+            );
+          })}
+        </fieldset>
+        <p className="plan-summary">{t(`plus.summary.${current}`, { price: f.money(chosen.amount, chosen.currency) })}</p>
+        <p className="muted">{t("plus.playNote")}</p>
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="actions">
+          <button type="submit" className="button-primary" disabled={busy} aria-busy={busy || undefined}>
+            {t("plus.playContinue")}
+          </button>
+        </div>
+        <p className="muted">{t("plus.legalNote")}</p>
+      </form>
+    </Card>
+  );
+}
+
 
 /** Development and tests: stands in for the payment form. Nothing is charged. */
 function FakePayment(props: { refId: string; onPaid: (p: PlusState) => void }) {

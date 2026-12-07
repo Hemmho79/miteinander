@@ -654,7 +654,11 @@
       "chip": "Test mode",
       "body": "Stripe's payment field will appear here. In test mode nothing is charged.",
       "pay": "Run test payment"
-    }
+    },
+    "playContinue": "Continue to Google Play",
+    "playNote": "In the Android app you pay through Google Play. Plus then holds for both of you, in the browser too. You can also manage the subscription in the Play Store.",
+    "playResume": "The subscription ends on the date shown. You can resume it in the Play Store.",
+    "playManage": "Manage in the Play Store"
   },
   "vacation": {
     "lockedTitle": "Vacation planning with Plus",

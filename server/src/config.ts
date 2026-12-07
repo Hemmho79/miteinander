@@ -6,6 +6,7 @@ import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from "
 import path from "node:path";
 import type { GoogleConfig } from "./google.js";
 import { newVapidPrivateKey, type PushMode } from "./push.js";
+import type { PlayConfig } from "./play.js";
 import type { PaymentsConfig } from "./payments.js";
 
 export interface Config {
@@ -27,6 +28,8 @@ export interface Config {
   push: PushMode;
   /** VAPID private key, PKCS#8 DER base64; generated once. */
   vapidPrivateKey: string;
+  /** M9: Google Play Billing (F-52). "off" by default; "fake" for development and tests. */
+  play: PlayConfig;
   /** M9: Android app (Trusted Web Activity), for /.well-known/assetlinks.json. */
   android: { packageName: string; fingerprints: string[] } | null;
   /** Public address without a trailing slash, for the Google redirect URI. */
@@ -81,6 +84,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     push: ((m) => (m === "off" || m === "fake" ? m : "on"))(env["MT_PUSH"] ?? fromFile["MT_PUSH"]),
     vapidPrivateKey: vapidKey(env, fromFile, secretsFile),
     android: androidConfig({ ...fromFile, ...env }),
+    play: playConfig({ ...fromFile, ...env }),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
 }
@@ -119,4 +123,15 @@ function androidConfig(v: Record<string, string | undefined>): Config["android"]
   const fingerprints = (v["MT_ANDROID_CERT_SHA256"] ?? "").split(",").map((f) => f.trim().toUpperCase()).filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f));
   if (!packageName || !/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(packageName) || fingerprints.length === 0) return null;
   return { packageName, fingerprints };
+}
+
+/** MT_PLAY_SERVICE_ACCOUNT: the service account key file (JSON), base64 encoded, from secrets.env. */
+function playConfig(v: Record<string, string | undefined>): PlayConfig {
+  const mode = v["MT_PLAY"] === "google" || v["MT_PLAY"] === "fake" ? v["MT_PLAY"] : "off";
+  let serviceAccount: PlayConfig["serviceAccount"];
+  if (v["MT_PLAY_SERVICE_ACCOUNT"]) {
+    const j = JSON.parse(Buffer.from(v["MT_PLAY_SERVICE_ACCOUNT"], "base64").toString("utf8")) as { client_email?: string; private_key?: string };
+    if (j.client_email && j.private_key) serviceAccount = { client_email: j.client_email, private_key: j.private_key };
+  }
+  return { mode, packageName: v["MT_ANDROID_PACKAGE"], serviceAccount };
 }

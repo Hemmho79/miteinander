@@ -41,6 +41,9 @@ ensure_secrets_file() {
 # Android app (M9): package name and SHA-256 fingerprints of the signing certificate (comma separated).
 # MT_ANDROID_PACKAGE=app.miteinander.twa
 # MT_ANDROID_CERT_SHA256=
+# Google Play Billing (M9): service account key (JSON), base64 encoded. See doc/ADMIN.md.
+# MT_PLAY=google
+# MT_PLAY_SERVICE_ACCOUNT=
 EOF
     fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.

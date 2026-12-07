@@ -7,6 +7,9 @@ import { keyedHash, newId } from "./crypto.js";
 import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
 import { PLANS, type Payments, type Plan, type Price } from "./payments.js";
+import { PLAY_PRODUCTS, type PlayVerifier } from "./play.js";
+
+const PRODUCT_OF: Record<Plan, string> = { month: "plus_month", year: "plus_year", lifetime: "plus_lifetime" };
 
 const DAY = 86_400_000;
 export const REMINDER_MS = 2 * DAY; // F-51: reminder 2 days before the end
@@ -30,6 +33,10 @@ export interface PlusState {
   license: { plan: Plan; mine: boolean; cancelAtPeriodEnd: boolean; periodEnd: number | null; ref: string | null } | null;
   claimRegistered: boolean;
   offer: { mode: "stripe" | "fake"; publishableKey: string | null; prices: Price[] } | null;
+  /** M9: purchases through Google Play are possible (inside the Android app only). */
+  play: boolean;
+  /** Where the license was bought; a Play subscription is resumed in the Play Store. */
+  source: "stripe" | "fake" | "play" | null;
 }
 
 interface LicenseRow {
@@ -52,6 +59,7 @@ export class PlusService {
     private payments: Payments | null,
     private hub: EventHub,
     private now: () => number,
+    private play: PlayVerifier | null = null,
   ) {}
 
   private claimHash(claim: string): string {
@@ -149,6 +157,8 @@ export class PlusService {
         : null,
       claimRegistered: Boolean(s.me.claim_hash),
       offer: this.payments && prices.length ? { mode: this.payments.mode, publishableKey: this.payments.publishableKey, prices } : null,
+      play: this.play !== null,
+      source: s.license ? (s.license.source as PlusState["source"]) : null,
     };
   }
 
@@ -182,11 +192,12 @@ export class PlusService {
 
   /** Cancel (or resume) at the end of the period; only the payer (A-05: two clicks in the app). */
   async setCancel(auth: Auth, cancel: boolean): Promise<PlusFail | PlusState> {
-    if (!this.payments) return { error: "unavailable" };
     const s = this.status(auth.groupId, auth.memberId);
     if (!s.license) return { error: "not_found" };
     if (s.license.owner_claim !== s.me.claim_hash) return { error: "not_owner" };
     if (s.license.period_end === null || !s.license.ref) return { error: "invalid" };
+    if (s.license.source === "play") return this.cancelPlay(auth, s.license, cancel);
+    if (!this.payments) return { error: "unavailable" };
     let r;
     try {
       r = await this.payments.setCancelAtPeriodEnd(s.license.ref, cancel);
@@ -198,6 +209,77 @@ export class PlusService {
       .run(r.cancelAtPeriodEnd ? 1 : 0, r.periodEnd || s.license.period_end, this.now(), s.license.id);
     this.hub.publish(auth.groupId, "plus");
     return this.state(auth);
+  }
+
+  // ---------- Google Play (M9, F-52) ----------
+
+  /** The app reports a Play purchase; it counts only after Google confirms it. */
+  async playPurchase(auth: Auth, productId: unknown, token: unknown): Promise<PlusFail | PlusState> {
+    if (!this.play) return { error: "unavailable" };
+    if (typeof productId !== "string" || !PLAY_PRODUCTS[productId] || typeof token !== "string" || token.length < 10 || token.length > 512) return { error: "invalid" };
+    const s = this.status(auth.groupId, auth.memberId);
+    if (!s.paired) return { error: "locked" };
+    if (!s.me.claim_hash) return { error: "claim_required" };
+    const known = this.db.prepare("SELECT owner_claim FROM license WHERE ref = ?").get(token) as { owner_claim: string } | undefined;
+    if (known) return known.owner_claim === s.me.claim_hash ? this.state(auth) : { error: "already" };
+    if (s.license) return { error: "already" };
+    let p;
+    try {
+      p = await this.play.verify(productId, token);
+    } catch {
+      return { error: "unavailable" };
+    }
+    if (!p) return { error: "invalid" };
+    // Play refunds purchases that are not acknowledged within three days; a failure is retried later.
+    if (!p.acknowledged) await this.play.acknowledge(productId, token).catch(() => undefined);
+    const t = this.now();
+    this.db
+      .prepare(
+        `INSERT INTO license (id, owner_claim, source, plan, status, ref, period_end, cancel_at_period_end, created_at, updated_at)
+         VALUES (?, ?, 'play', ?, 'active', ?, ?, ?, ?, ?)`,
+      )
+      .run(newId(), s.me.claim_hash, PLAY_PRODUCTS[productId], token, p.periodEnd, p.periodEnd !== null && !p.autoRenewing ? 1 : 0, t, t);
+    this.hub.publish(auth.groupId, "plus");
+    return this.state(auth);
+  }
+
+  private async cancelPlay(auth: Auth, l: LicenseRow, cancel: boolean): Promise<PlusFail | PlusState> {
+    // Google's API can end the renewal, not restart it: that happens in the Play Store.
+    if (!this.play || !cancel) return { error: "invalid" };
+    try {
+      await this.play.cancel(PRODUCT_OF[l.plan], l.ref!);
+    } catch {
+      return { error: "unavailable" };
+    }
+    this.db.prepare("UPDATE license SET cancel_at_period_end = 1, updated_at = ? WHERE id = ?").run(this.now(), l.id);
+    this.hub.publish(auth.groupId, "plus");
+    return this.state(auth);
+  }
+
+  /** Runs regularly: renewals, cancellations and refunds at Play, and late acknowledgements. */
+  async refreshPlay(): Promise<void> {
+    if (!this.play) return;
+    const t = this.now();
+    const rows = this.db
+      .prepare("SELECT * FROM license WHERE source = 'play' AND status = 'active' AND period_end IS NOT NULL AND period_end < ? AND period_end > ?")
+      .all(t + DAY, t - 30 * DAY) as LicenseRow[];
+    for (const l of rows) {
+      let p;
+      try {
+        p = await this.play.verify(PRODUCT_OF[l.plan], l.ref!);
+      } catch {
+        continue;
+      }
+      if (p) {
+        if (!p.acknowledged) await this.play.acknowledge(PRODUCT_OF[l.plan], l.ref!).catch(() => undefined);
+        this.db
+          .prepare("UPDATE license SET period_end = ?, cancel_at_period_end = ?, updated_at = ? WHERE id = ?")
+          .run(p.periodEnd, p.autoRenewing ? 0 : 1, t, l.id);
+      } else if ((l.period_end ?? 0) <= t) {
+        this.db.prepare("UPDATE license SET status = 'ended', updated_at = ? WHERE id = ?").run(t, l.id);
+      } else continue;
+      this.notifyOwner(l.owner_claim);
+    }
   }
 
   /** Verified provider events change the license; the couple gets a signal without content. */
@@ -248,7 +330,12 @@ export class PlusService {
     }
     if (deleteAccount && s.me.claim_hash) {
       const own = this.db.prepare("SELECT * FROM license WHERE owner_claim = ? AND status != 'ended'").all(s.me.claim_hash) as LicenseRow[];
-      for (const l of own) if (l.ref && this.payments) await this.payments.cancelNow(l.ref).catch(() => undefined);
+      for (const l of own) {
+        if (!l.ref) continue;
+        // Play: renewal ends; a refund for the running period is up to Google's rules.
+        if (l.source === "play") await this.play?.cancel(PRODUCT_OF[l.plan], l.ref).catch(() => undefined);
+        else if (this.payments) await this.payments.cancelNow(l.ref).catch(() => undefined);
+      }
       this.db.prepare("DELETE FROM license WHERE owner_claim = ?").run(s.me.claim_hash);
       this.db.prepare("DELETE FROM grace WHERE claim = ?").run(s.me.claim_hash);
     }
