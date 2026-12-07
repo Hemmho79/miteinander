@@ -122,6 +122,8 @@ export function openDb(dataDir: string | ":memory:"): DB {
   const db = new Database(dataDir === ":memory:" ? ":memory:" : path.join(dataDir, "miteinander.db"));
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
+  // Deleted content is overwritten in the file, not just unlinked (F-42, A-03, A-04).
+  db.pragma("secure_delete = ON");
   db.pragma("busy_timeout = 5000");
   migrate(db);
   return db;

@@ -445,6 +445,60 @@ export class Couples {
     return `voice:${groupId}:${date}:${memberId}`;
   }
 
+  // ---------- separation and export (F-42, F-43, F-44, F-90) ----------
+
+  /**
+   * Unpairing: one person, at once, no consent, no reason (F-42, E-03). Deletes the whole couple
+   * space for both: members, devices, answers, voice notes, profiles, shared values, proposals,
+   * logs and versions (ON DELETE CASCADE). Nothing is archived. The other person gets a signal
+   * without content; their devices are signed out because their tokens no longer exist.
+   * Deleting the account is the same on the server: a member exists only inside a couple.
+   */
+  unpair(auth: Auth): void {
+    this.db.prepare("DELETE FROM grp WHERE id = ?").run(auth.groupId);
+    // Move the deleted pages out of the write-ahead log, so no copy stays in a side file.
+    this.db.pragma("wal_checkpoint(TRUNCATE)");
+    this.hub.publish(auth.groupId, "unpaired");
+  }
+
+  /** Own content only (F-44): never the other person's answers, voice notes or excluded topics. */
+  exportMine(auth: Auth) {
+    const config = this.config.view(auth);
+    const rows = this.db
+      .prepare(
+        `SELECT a.date, d.question_id, a.member_id, a.value_enc, a.reaction, a.answered_at FROM answer a
+         JOIN daily d ON d.grp_id = a.grp_id AND d.date = a.date
+         WHERE a.grp_id = ? AND a.member_id = ? ORDER BY a.date`,
+      )
+      .all(auth.groupId, auth.memberId) as { date: string; question_id: string; member_id: string; value_enc: Buffer; reaction: string | null; answered_at: number }[];
+    const voices = this.db.prepare("SELECT date, mime, duration_ms, data_enc FROM voice WHERE grp_id = ? AND member_id = ? ORDER BY date").all(auth.groupId, auth.memberId) as {
+      date: string;
+      mime: string;
+      duration_ms: number;
+      data_enc: Buffer;
+    }[];
+    return {
+      format: "miteinander-export",
+      version: 1,
+      exportedAt: new Date(this.now()).toISOString(),
+      me: { name: config.me.name, profile: config.me.profile, consents: config.me.consents },
+      sharedAgreed: config.shared,
+      answers: rows.map((r) => ({
+        date: r.date,
+        questionId: r.question_id,
+        answer: this.readAnswer(r, auth.groupId, r.date),
+        myReaction: r.reaction,
+        answeredAt: new Date(r.answered_at).toISOString(),
+      })),
+      voiceNotes: voices.map((v) => ({
+        date: v.date,
+        mime: v.mime,
+        durationMs: v.duration_ms,
+        base64: decryptBytes(this.cfg.dataKey, v.data_enc, this.voiceAad(auth.groupId, v.date, auth.memberId)).toString("base64"),
+      })),
+    };
+  }
+
   // ---------- personal vault (client-side encrypted, F-07) ----------
 
   vaultGet(auth: Auth): { data: string | null; updatedAt: number | null } {

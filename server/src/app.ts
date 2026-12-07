@@ -178,6 +178,15 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   app.post("/api/config/remove", withAuth((a, req, reply) => send(reply, config.removeShared(a, body(req)["field"]))));
   app.post("/api/config/finish", withAuth((a) => config.finish(a)));
 
+  app.get("/api/export", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return couples.exportMine(a);
+  }));
+  app.delete("/api/couple", withAuth((a, _req, reply) => {
+    couples.unpair(a);
+    return reply.code(204).send();
+  }));
+
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
 
@@ -192,7 +201,11 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
       "X-Accel-Buffering": "no",
     });
     res.write("retry: 5000\n\n");
-    const unsubscribe = hub.subscribe(a.groupId, (event) => res.write(`event: ${event}\ndata: {}\n\n`));
+    const unsubscribe = hub.subscribe(a.groupId, (event) => {
+      res.write(`event: ${event}\ndata: {}\n\n`);
+      // After unpairing the device has no access any more: close the stream.
+      if (event === "unpaired") res.end();
+    });
     const ping = setInterval(() => res.write(": ping\n\n"), 25_000);
     req.raw.on("close", () => {
       clearInterval(ping);
