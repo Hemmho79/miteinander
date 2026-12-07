@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "miteinander",
+    "tagline": "One question a day. Answer separately, reveal together.",
+    "skipToContent": "Skip to content",
+    "mainNav": "Main navigation"
+  },
+  "header": {
+    "home": "miteinander, go to start page",
+    "openMenu": "Open menu",
+    "settings": "Settings"
+  },
+  "menu": {
+    "title": "Menu",
+    "close": "Close menu"
+  },
+  "tabs": {
+    "today": "Today",
+    "review": "Look back",
+    "question": "Question",
+    "plan": "Plan",
+    "more": "More"
+  },
+  "common": {
+    "soon": "Soon",
+    "plus": "Plus",
+    "loading": "Loading"
+  },
+  "strip": {
+    "one": "One question a day",
+    "two": "Answer separately",
+    "three": "Reveal together",
+    "four": "For every couple"
+  },
+  "today": {
+    "title": "Today",
+    "dailyTitle": "Question of the day",
+    "dailyBody": "Soon a new question will appear here every day. You both answer separately and only see the answers once both of you have answered.",
+    "startTitle": "Solo or together",
+    "startBody": "You can try the app on your own or start together with the person you want to use it with."
+  },
+  "review": {
+    "title": "Look back",
+    "emptyTitle": "Nothing revealed yet",
+    "emptyBody": "Once you have revealed questions together, you will find them here."
+  },
+  "question": {
+    "title": "Question",
+    "cardTitle": "Your answer",
+    "cardBody": "Soon you will answer the question of the day here. Your answer stays hidden until both of you have answered."
+  },
+  "plan": {
+    "title": "Plan",
+    "vacationTitle": "Plan time off together",
+    "vacationBody": "Days off, public holidays and bridge days at a glance. Each person marks their wishes privately first, then you reveal them together."
+  },
+  "more": {
+    "title": "More",
+    "languageTitle": "Language",
+    "languageDe": "Deutsch",
+    "languageEn": "English",
+    "themeTitle": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "aboutTitle": "About the app",
+    "version": "Version {{version}}",
+    "versionUnavailable": "Version currently unavailable"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist.",
+    "back": "Go to Today"
+  }
+}

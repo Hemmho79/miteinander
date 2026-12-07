@@ -34,7 +34,7 @@ Browser / Android-Hülle  --HTTPS-->  nginx (YunoHost)  -->  Node-Prozess (Fasti
 | Zahlung Web | Stripe Payment Element (eingebettet) plus Webhook | Eingebettet ohne Weiterleitung, viele Zahlarten. Gebühren, Auftragsverarbeitung und Datenschutzerklärung sind noch zu prüfen. |
 | Zahlung Android | Google Play Billing über die Hülle, serverseitige Prüfung | Pflicht im Play Store für digitale Käufe. Das Recht (Plus) hängt am Paar, nicht am Gerät (F-50). |
 | Android | Trusted Web Activity (zum Beispiel mit Bubblewrap) | Die PWA wird zur App. iOS später mit Capacitor (Phase 2). |
-| Erinnerungen | Web Push (VAPID), Ausweichweg In-App-Hinweis und E-Mail | Risiko „Push unzuverlässig“ aus dem Lastenheft. Test auf echten Geräten (A-10). |
+| Erinnerungen | Web Push (VAPID), Ausweichweg In-App-Hinweis (E-Mail erst nach Phase 1) | Risiko „Push unzuverlässig“ aus dem Lastenheft. Test auf echten Geräten (A-10). |
 | Feiertage und Ferien | `date-holidays` auf dem Gerät für Feiertage, Schulferien als zwischengespeicherte Dateien auf dem eigenen Server (Quelle zum Beispiel OpenHolidays, Lizenz ODbL, zu prüfen) | Der Browser spricht nur mit dem eigenen Server (A-25). Schulferien-Quelle und Lizenz sind in M7 zu klären. |
 | Tests | Vitest für Logik, Playwright für Oberfläche in den Prüfgrößen | Siehe A-24. |
 
@@ -83,7 +83,7 @@ Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (
 3. **Schulferien-Quelle und Lizenz:** verschoben auf M7, wo sie gebraucht wird. Kandidat bleibt OpenHolidays (ODbL, zu prüfen).
 4. **Quellcode:** öffentlich auf GitHub, das Lastenheft bleibt lokal. Offen: Lizenz (`manifest.toml` steht auf `Proprietary`, TODO). Ohne Lizenz ist der Code einsehbar, aber nicht frei nutzbar.
 5. **Name:** Arbeitstitel „miteinander“ vorläufig gesetzt. Endgültiger Name, Domain und Markenrecherche bleiben beim Auftraggeber (Lastenheft 11, Punkt 1).
-6. **Farbwelt (vorläufig):** warmes Koralle als Akzent, tiefes Pflaume für Überschriften und Flächen im Dark Mode. Tokens in `web/public/theme.css`, hell und dunkel gleichwertig. Alle Text-Hintergrund-Paare erfüllen WCAG 2.2 AA (mindestens 4,5:1), geprüft mit `npm run check:contrast` (auch in CI).
+6. **Farbwelt (vorläufig):** warmes Koralle als Akzent, tiefes Pflaume für Überschriften und Flächen im Dark Mode. Tokens in `web/src/theme.css`, hell und dunkel gleichwertig. Alle Text-Hintergrund-Paare erfüllen WCAG 2.2 AA (mindestens 4,5:1), geprüft mit `npm run check:contrast` (auch in CI).
 
 | Token | Hell | Dunkel |
 | --- | --- | --- |
@@ -97,3 +97,14 @@ Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (
 | `danger` | #B3261E | #FFB4AB |
 
 Hinweis für M3: Das Fastify-Anfragelog schreibt die URL jeder Anfrage. Routen dürfen daher keine Antworten, Namen oder Passphrasen im Pfad oder in Query-Parametern tragen, oder das Log muss die URL kürzen.
+
+## Änderungen in M1 (7. Dezember 2026)
+
+- Oberfläche in `web/` (Vite-Wurzel), Ausgabe nach `dist/web`. `tools/build-web.mjs` entfällt.
+- React, i18next und die Schrift sind reine Build-Abhängigkeiten (`devDependencies`), der Server installiert sie nicht.
+- Content-Security-Policy im Server: alles nur vom eigenen Ursprung, keine Inline-Skripte. Das Theme wird vor dem ersten Zeichnen per `web/public/theme-init.js` gesetzt.
+- Caching: `/assets/*` unveränderlich (Hash im Namen), alles andere `no-cache`, `/api/*` `no-store`. Der Service Worker speichert keine API-Antworten (A-02).
+- Navigation ohne Router-Bibliothek (`web/src/router.ts`). Geräteeinstellungen für Sprache und Theme in `localStorage` (`mt.lang`, `mt.theme`).
+- Prüfungen: `npm run check:i18n` (A-07, auch gegen fest eingetragene Texte) und `npm run test:e2e` (Playwright in fünf Größen, axe nach WCAG 2.2 AA, keine Anfragen an Dritte). Beide laufen in der CI.
+- Lokal ohne passenden Playwright-Browser: `CHROMIUM_PATH=/pfad/zu/chromium npm run test:e2e`.
+- Offen: Das Web-App-Manifest hat nur einen deutschen Namen und eine deutsche Beschreibung. Ein Manifest je Sprache ist möglich, aber erst nötig, wenn die englische Version beworben wird.

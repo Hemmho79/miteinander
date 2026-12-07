@@ -1,0 +1,36 @@
+# Design (F-86, F-87)
+
+Lebendes Protokoll der Designentscheidungen und Iterationen. Jede Iteration mit Begründung (F-86).
+
+## Vorlage
+
+bahn.bet, nur das Design. Aufgenommen am 7. Dezember 2026 mit Playwright (1280 × 800, 412 × 915, hell und dunkel). Übernommen werden nur Muster, keine Marke, Figuren, Grafiken oder Texte:
+
+- Kopfzeile mit Schriftzug links und rechts einem Knopf in eigener Fläche.
+- Ein dunkler Streifen mit Kurzinfos über dem Inhalt.
+- Große Karten: Rundung 16 px, feiner Rand, weicher Schatten, Symbol-Kachel links, Überschrift sehr fett.
+- Kleine Etiketten in Großbuchstaben, Hauptknopf mit Farbverlauf und farbigem Schatten.
+- Untere Leiste mit fünf Reitern, Beschriftung klein in Großbuchstaben, mittlerer Reiter als erhöhter runder Knopf.
+
+## Grundlagen
+
+- Farben: `web/src/theme.css`, Prüfung `npm run check:contrast` (WCAG AA, 4,5:1 für Text).
+- Schrift: Inter Variable (SIL OFL 1.1), vom eigenen Server, nur lateinische Teilmengen.
+- Bewegung: `cubic-bezier(0.2, 0, 0, 1)` für Übergänge, 160 bis 280 ms. Bei `prefers-reduced-motion` aus.
+- Ladezustände: Skeleton (`Skeleton` in `web/src/components/ui.tsx`), keine Spinner.
+- Reiter: Heute ☀️ · Rückblick 📖 · Frage 💬 (Mitte) · Plan 🗓️ · Mehr ✨ (bestätigt am 7. Dezember 2026).
+- Symbol der App: zwei Sprechblasen auf Koralle-Pflaume-Verlauf (`web/public/icons/icon.svg`, PNGs mit `node tools/render-icons.mjs`).
+
+## Iterationen
+
+### M1, Iteration 1 (7. Dezember 2026)
+Erster App-Rahmen nach den Mustern oben.
+
+### M1, Iteration 2 (7. Dezember 2026)
+Befunde aus Screenshots und axe:
+- Logo-Link: Der sichtbare Text „mit·einander“ passte nicht zum zugänglichen Namen (WCAG 2.5.3). Neu: „mit“ in Koralle, ohne Punkt.
+- Ein umbrochener Streifen begann eine Zeile mit einem Trennpunkt. Neu: jeder Eintrag hat seinen eigenen Punkt davor.
+- Dunkelmodus: Der helle Streifen war zu grell. Neu: Pflaume `#3A2340` mit hellem Text.
+- Dunkelmodus: Die gewählte Option im Umschalter war kaum zu erkennen. Neu: Die gewählte Option ist in beiden Modi in Koralle gefüllt.
+- Menü auf 375 px: Die Breitenbegrenzung des Browsers verschob das Blatt. Neu: volle Breite, scrollbar. Hintergrund `surface-2`, damit sich das Blatt im Dunkelmodus abhebt.
+- Desktop: Schriftzug und Inhalt standen nicht bündig. Neu: Kopfzeile mit gleichem Innenabstand wie die Seite.

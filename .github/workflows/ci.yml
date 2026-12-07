@@ -18,6 +18,15 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run check:contrast
+      - run: npm run check:i18n
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: test-results/screens
+          retention-days: 14
       - name: Syntax-check shell scripts
         run: |
           for f in scripts/* tools/release.sh; do bash -n "$f"; done

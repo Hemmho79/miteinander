@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "miteinander",
+    "tagline": "Eine Frage am Tag. Getrennt antworten, gemeinsam aufdecken.",
+    "skipToContent": "Zum Inhalt springen",
+    "mainNav": "Hauptnavigation"
+  },
+  "header": {
+    "home": "miteinander, zur Startseite",
+    "openMenu": "Menü öffnen",
+    "settings": "Einstellungen"
+  },
+  "menu": {
+    "title": "Menü",
+    "close": "Menü schließen"
+  },
+  "tabs": {
+    "today": "Heute",
+    "review": "Rückblick",
+    "question": "Frage",
+    "plan": "Plan",
+    "more": "Mehr"
+  },
+  "common": {
+    "soon": "Bald",
+    "plus": "Plus",
+    "loading": "Wird geladen"
+  },
+  "strip": {
+    "one": "Eine Frage am Tag",
+    "two": "Getrennt antworten",
+    "three": "Gemeinsam aufdecken",
+    "four": "Für alle Paare"
+  },
+  "today": {
+    "title": "Heute",
+    "dailyTitle": "Die Frage des Tages",
+    "dailyBody": "Hier erscheint bald jeden Tag eine neue Frage. Ihr antwortet getrennt und seht die Antworten erst, wenn beide geantwortet haben.",
+    "startTitle": "Allein oder zu zweit",
+    "startBody": "Du kannst die App allein ausprobieren oder zusammen mit der Person beginnen, mit der du sie nutzen möchtest."
+  },
+  "review": {
+    "title": "Rückblick",
+    "emptyTitle": "Noch nichts aufgedeckt",
+    "emptyBody": "Sobald ihr Fragen gemeinsam aufgedeckt habt, findet ihr sie hier wieder."
+  },
+  "question": {
+    "title": "Frage",
+    "cardTitle": "Deine Antwort",
+    "cardBody": "Hier beantwortest du bald die Frage des Tages. Deine Antwort bleibt verborgen, bis beide geantwortet haben."
+  },
+  "plan": {
+    "title": "Plan",
+    "vacationTitle": "Urlaub gemeinsam planen",
+    "vacationBody": "Urlaubstage, Feiertage und Brückentage auf einen Blick. Jede Person markiert zuerst für sich, dann deckt ihr gemeinsam auf."
+  },
+  "more": {
+    "title": "Mehr",
+    "languageTitle": "Sprache",
+    "languageDe": "Deutsch",
+    "languageEn": "English",
+    "themeTitle": "Darstellung",
+    "themeSystem": "System",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "aboutTitle": "Über die App",
+    "version": "Version {{version}}",
+    "versionUnavailable": "Version gerade nicht abrufbar"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Seite gibt es nicht.",
+    "back": "Zu Heute"
+  }
+}
