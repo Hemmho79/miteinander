@@ -36,6 +36,8 @@ Google sign-in (M8, optional, F-08): off unless `MT_GOOGLE=google` is set. Setup
 
 `MT_GOOGLE=fake` is a stand-in for development and tests and must never be used on a public server: anyone could sign in as any linked test account. Untested against real Google so far. Open legal points (to check): transfer to Google, consent text, Google's app verification, impact assessment for the server-side key.
 
+Daily reminder (M9, F-12): Web Push is on by default (`MT_PUSH=off` turns it off for everyone); each person turns their reminder on in the app. The service generates `MT_VAPID_PRIVATE_KEY` in `secrets.env` on first start. Keep it in the backup: a new key invalidates all existing subscriptions (people then have to allow notifications again). The server needs outbound HTTPS to the browsers' push services (`fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`); it refuses any other address. Pushes carry no content. `MT_PUSH=fake` is for development and tests only.
+
 ## Data and backup
 
 All persistent data lives in `/home/yunohost.app/miteinander/`: the SQLite database `miteinander.db`, `secrets.env` and a consistent snapshot written by the backup script. YunoHost backups (`yunohost backup create --apps miteinander`) include it. Test a restore before the first real user.

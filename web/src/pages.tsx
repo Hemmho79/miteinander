@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
+import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { PlusCard, PlusReminder } from "./plus/Plus";
@@ -37,6 +38,7 @@ function CoupleToday() {
     <>
       <Strip />
       <PlusReminder />
+      <ReminderHint />
       <div className="grid">
         <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
           {today && q ? (
@@ -215,6 +217,7 @@ function More() {
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
       {couple && <SoloJournal />}
+      {couple && <ReminderCard />}
       {couple && <PlusCard />}
       {couple && <GoogleCard />}
       <SafetyCard />

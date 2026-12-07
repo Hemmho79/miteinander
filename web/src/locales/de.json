@@ -497,6 +497,7 @@
       "personal": "Deine persönliche Passphrase und dein persönlicher Tresor",
       "vacationQuota": "Dein Urlaubskontingent",
       "google": "Ob du ein Google-Konto verknüpft und einen Schlüssel hinterlegt hast",
+      "reminder": "Deine Erinnerung: Uhrzeit, stiller Modus und welche Geräte Benachrichtigungen bekommen",
       "solo": "Dein Solo-Tagebuch auf diesem Gerät",
       "lock": "Deine App-Sperre",
       "settings": "Sprache, Design und andere Einstellungen",
@@ -903,5 +904,29 @@
       "rate_limited": "Zu viele Versuche. Warte eine Weile und versuch es dann noch einmal.",
       "invalid": "Der Anmeldecode ist abgelaufen. Versuch es noch einmal."
     }
+  },
+  "reminder": {
+    "title": "Tägliche Erinnerung",
+    "body": "Auf Wunsch erinnert dich die App einmal am Tag an eure Frage, zu deiner Uhrzeit. Hast du schon geantwortet, kommt keine Erinnerung.",
+    "enabled": "Erinnerung einschalten",
+    "time": "Uhrzeit",
+    "timeHint": "In deiner Zeitzone ({{zone}}). Die andere Person wählt ihre eigene Uhrzeit.",
+    "quiet": "Stiller Modus: ohne Ton und Vibration",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "deviceTitle": "Dieses Gerät",
+    "device": {
+      "unsupported": "Dieses Gerät oder dieser Browser kann keine Benachrichtigungen empfangen. Die Erinnerung erscheint dann unter „Heute“, wenn du die App öffnest.",
+      "denied": "Benachrichtigungen sind für diese App abgelehnt. Du kannst sie in den Einstellungen deines Browsers oder Geräts erlauben. Bis dahin erscheint die Erinnerung unter „Heute“.",
+      "off": "Dieses Gerät bekommt keine Benachrichtigungen. Die Erinnerung erscheint dann unter „Heute“.",
+      "on": "Dieses Gerät bekommt die Erinnerung als Benachrichtigung."
+    },
+    "pushNotice": "Benachrichtigungen laufen über den Push-Dienst deines Browsers (bei Chrome und Android: Google, bei Safari: Apple, bei Firefox: Mozilla). Er erfährt, dass eine Nachricht kommt und wann, aber keinen Inhalt und keinen Namen.",
+    "deviceOn": "Benachrichtigungen auf diesem Gerät erlauben",
+    "deviceOff": "Auf diesem Gerät ausschalten",
+    "pushTitle": "Eure Frage wartet",
+    "pushBody": "Nimm dir einen Moment für die Frage von heute.",
+    "hintTitle": "Eure Frage wartet",
+    "hintBody": "Deine Erinnerungszeit ist da und deine Antwort für heute fehlt noch."
   }
 }

@@ -16,7 +16,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "script", // external registerSW.js, no inline script (CSP)
-      includeAssets: ["icons/*.png", "icons/*.svg", "theme-init.js"],
+      includeAssets: ["icons/*.png", "icons/*.svg", "theme-init.js", "push-sw.js"],
       manifest: {
         id: "/",
         name: "miteinander",
@@ -40,6 +40,7 @@ export default defineConfig({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [], // never cache API responses (A-02)
+        importScripts: ["/push-sw.js"], // daily reminder (M9, F-12)
       },
     }),
   ],

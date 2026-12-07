@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { GoogleConfig } from "./google.js";
+import { newVapidPrivateKey, type PushMode } from "./push.js";
 import type { PaymentsConfig } from "./payments.js";
 
 export interface Config {
@@ -22,6 +23,10 @@ export interface Config {
   payments: PaymentsConfig;
   /** M8: Google sign-in (F-08). "off" by default; "fake" for development and tests. */
   google: GoogleConfig;
+  /** M9: Web Push for the daily reminder (F-12). "on" by default; each person opts in. */
+  push: PushMode;
+  /** VAPID private key, PKCS#8 DER base64; generated once. */
+  vapidPrivateKey: string;
   /** Public address without a trailing slash, for the Google redirect URI. */
   publicUrl: string;
 }
@@ -71,6 +76,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     trialDays: Number(env["MT_TRIAL_DAYS"] ?? fromFile["MT_TRIAL_DAYS"] ?? 14),
     payments: paymentsConfig({ ...fromFile, ...env }),
     google: googleConfig({ ...fromFile, ...env }),
+    push: ((m) => (m === "off" || m === "fake" ? m : "on"))(env["MT_PUSH"] ?? fromFile["MT_PUSH"]),
+    vapidPrivateKey: vapidKey(env, fromFile, secretsFile),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
 }
@@ -91,4 +98,14 @@ function paymentsConfig(v: Record<string, string | undefined>): PaymentsConfig {
 function googleConfig(v: Record<string, string | undefined>): GoogleConfig {
   const mode = v["MT_GOOGLE"] === "google" || v["MT_GOOGLE"] === "fake" ? v["MT_GOOGLE"] : "off";
   return { mode, clientId: v["MT_GOOGLE_CLIENT_ID"], clientSecret: v["MT_GOOGLE_CLIENT_SECRET"] };
+}
+
+/** The VAPID key identifies this server to the push services; generated once, kept in secrets.env. */
+function vapidKey(env: NodeJS.ProcessEnv, fromFile: Record<string, string>, secretsFile: string): string {
+  const v = env["MT_VAPID_PRIVATE_KEY"] ?? fromFile["MT_VAPID_PRIVATE_KEY"];
+  if (v) return v;
+  const key = newVapidPrivateKey();
+  appendFileSync(secretsFile, `MT_VAPID_PRIVATE_KEY=${key}\n`, { mode: 0o600 });
+  chmodSync(secretsFile, 0o600);
+  return key;
 }

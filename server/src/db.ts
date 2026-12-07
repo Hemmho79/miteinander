@@ -178,6 +178,23 @@ const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX member_google ON member(google_hash) WHERE google_hash IS NOT NULL;
   ALTER TABLE member ADD COLUMN key_escrow BLOB;
   `,
+  // M9: daily reminder (F-12). Time and zone per person (E-07), "once a day" by reminder_last.
+  // push_sub: one Web Push subscription per device, endpoint encrypted; no keys are stored,
+  // because pushes carry no payload. Removed with the device, the person and the couple.
+  `
+  ALTER TABLE member ADD COLUMN reminder_time TEXT;
+  ALTER TABLE member ADD COLUMN reminder_tz TEXT;
+  ALTER TABLE member ADD COLUMN reminder_quiet INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE member ADD COLUMN reminder_last TEXT;
+  CREATE TABLE push_sub (
+    device_id TEXT PRIMARY KEY REFERENCES device(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    endpoint_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    failures INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX push_sub_member ON push_sub(member_id);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

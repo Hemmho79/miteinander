@@ -52,6 +52,15 @@ async function call<T>(method: string, url: string, body?: unknown, auth = true)
   return data as T;
 }
 
+export interface ReminderView {
+  enabled: boolean;
+  time: string;
+  timeZone: string;
+  quiet: boolean;
+  thisDevice: boolean;
+  push: { available: boolean; publicKey: string | null };
+}
+
 export interface GoogleStatus {
   available: boolean;
   linked: boolean;
@@ -92,6 +101,7 @@ export interface ServerExport {
   answers: { date: string; questionId: string; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
   google?: { linked: boolean; keyStored: boolean };
+  reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null }[];
 }
 
@@ -164,6 +174,11 @@ export const api = {
   googleEscrowSet: (personalAuth: string, key: string) => call<GoogleStatus>("PUT", "/api/google/escrow", { personalAuth, key }),
   googleEscrowRemove: () => call<GoogleStatus>("DELETE", "/api/google/escrow"),
   googleEscrowGet: () => call<{ key: string }>("GET", "/api/google/escrow"),
+  // ---------- reminder (M9, F-12) ----------
+  reminder: () => call<ReminderView>("GET", "/api/reminder"),
+  setReminder: (r: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => call<ReminderView>("PUT", "/api/reminder", r),
+  pushSubscribe: (endpoint: string) => call<ReminderView>("PUT", "/api/push/subscription", { endpoint }),
+  pushUnsubscribe: () => call<ReminderView>("DELETE", "/api/push/subscription"),
   unpair: (account = false) => call<void>("DELETE", account ? "/api/couple?account=1" : "/api/couple"),
   plus: () => call<PlusState>("GET", "/api/plus"),
   plusClaim: (claim: string) => call<{ ok: true }>("POST", "/api/plus/claim", { claim }),

@@ -497,6 +497,7 @@
       "personal": "Your personal passphrase and your personal vault",
       "vacationQuota": "Your leave quota",
       "google": "Whether you linked a Google account and stored a key",
+      "reminder": "Your reminder: time, quiet mode and which devices get notifications",
       "solo": "Your solo journal on this device",
       "lock": "Your app lock",
       "settings": "Language, theme and other settings",
@@ -903,5 +904,29 @@
       "rate_limited": "Too many attempts. Wait a while and try again.",
       "invalid": "The sign-in code has expired. Please try again."
     }
+  },
+  "reminder": {
+    "title": "Daily reminder",
+    "body": "If you like, the app reminds you of your question once a day, at your time. If you have already answered, no reminder comes.",
+    "enabled": "Turn on reminder",
+    "time": "Time",
+    "timeHint": "In your time zone ({{zone}}). The other person chooses their own time.",
+    "quiet": "Quiet mode: no sound or vibration",
+    "save": "Save",
+    "saved": "Saved.",
+    "deviceTitle": "This device",
+    "device": {
+      "unsupported": "This device or browser cannot receive notifications. The reminder then shows under “Today” when you open the app.",
+      "denied": "Notifications are blocked for this app. You can allow them in your browser or device settings. Until then the reminder shows under “Today”.",
+      "off": "This device gets no notifications. The reminder then shows under “Today”.",
+      "on": "This device gets the reminder as a notification."
+    },
+    "pushNotice": "Notifications go through your browser's push service (Chrome and Android: Google, Safari: Apple, Firefox: Mozilla). It learns that a message comes and when, but no content and no name.",
+    "deviceOn": "Allow notifications on this device",
+    "deviceOff": "Turn off on this device",
+    "pushTitle": "Your question is waiting",
+    "pushBody": "Take a moment for today's question.",
+    "hintTitle": "Your question is waiting",
+    "hintBody": "Your reminder time has come and your answer for today is still missing."
   }
 }

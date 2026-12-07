@@ -11,6 +11,7 @@ import { FailureLimiter } from "./ratelimit.js";
 import type { Question } from "./shared/logic.js";
 import { GoogleService, type OidcProvider } from "./google.js";
 import { FakePayments, type Payments } from "./payments.js";
+import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
 
@@ -30,6 +31,8 @@ export interface AppOptions {
   google?: { provider: OidcProvider; clientId: string } | null;
   /** Public address without trailing slash (Google redirect URI). */
   publicUrl?: string;
+  /** M9: Web Push for reminders; missing means "off". */
+  push?: { mode: PushMode; vapidPrivateKey: string; sender?: PushSender; intervalMs?: number };
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -105,6 +108,15 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     now,
     (memberId) => couples.addDevice(memberId),
     (memberId, personalAuth) => couples.checkPersonal(memberId, personalAuth),
+  );
+  const reminders = new ReminderService(
+    opts.db,
+    opts.cfg.dataKey,
+    opts.push?.mode ?? "off",
+    opts.push && opts.push.mode !== "off" ? loadVapid(opts.push.vapidPrivateKey) : null,
+    opts.publicUrl?.startsWith("https://") ? opts.publicUrl : "https://miteinander.invalid",
+    now,
+    opts.push?.sender,
   );
   const CSP = csp(payments?.mode === "stripe");
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
@@ -230,7 +242,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow } };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)) };
   }));
 
   // ---------- vacation planning (M7, F-88.8) ----------
@@ -335,6 +347,23 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     });
   }
 
+  // ---------- reminder (M9, F-12) ----------
+  app.get("/api/reminder", withAuth((a) => reminders.view(a)));
+  app.put("/api/reminder", withAuth((a, req, reply) => {
+    const b = body(req);
+    return gSend(reply, reminders.set(a, { enabled: b["enabled"], time: b["time"], timeZone: b["timeZone"], quiet: b["quiet"] }));
+  }));
+  app.put("/api/push/subscription", withAuth((a, req, reply) => gSend(reply, reminders.subscribe(a, body(req)["endpoint"]))));
+  app.delete("/api/push/subscription", withAuth((a) => reminders.unsubscribe(a)));
+  if (opts.push?.mode === "fake") {
+    // Development and tests only: run the scheduler now and see which endpoints it would push to.
+    app.post("/api/push/fake-tick", async () => ({ sent: await reminders.tick(), endpoints: reminders.sent.splice(0) }));
+  }
+  if (opts.push?.intervalMs) {
+    const timer = setInterval(() => void reminders.tick().catch(() => undefined), opts.push.intervalMs);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
+
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
 
@@ -373,6 +402,8 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
 
   return { app, couples, hub, plus };
 }
+
+const reminderExport = (v: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => ({ enabled: v.enabled, time: v.time, timeZone: v.timeZone, quiet: v.quiet });
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
