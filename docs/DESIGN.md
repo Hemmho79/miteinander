@@ -98,3 +98,9 @@ Befunde aus den Screenshots: Auf dem Desktop standen Rückweg, Titel und Hinweis
 ### M8, Iteration 1 (7. Dezember 2026)
 „Mehr“ hat für gekoppelte Personen die Karte „Google-Anmeldung“: vor dem Verknüpfen ein Hinweis in Klartext, was Google erfährt; danach Chip „Verknüpft“, das Häkchen für den Schlüssel (Standard aus, mit Erklärung, dass der Schutz schwächer ist) und „Verknüpfung lösen“. Das Häkchen öffnet ein Feld für die persönliche Passphrase. „Auf neuem Gerät anmelden“ zeigt unter den Passphrasen eine zweite Karte „Mit Google anmelden“ mit demselben Hinweis. Die Rückkehrseite `/google` zeigt Ergebnis oder Fehler in einer Karte, ohne Tab-Leiste. Befund aus den Screenshots: Das offene Schloss als Symbol las sich wie „unsicher“; jetzt 🔗.
 
+### M9, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat die Karte „Tägliche Erinnerung“: Schalter, Uhrzeit mit Hinweis auf die eigene Zeitzone, stiller Modus, „Speichern“; darunter „Dieses Gerät“ mit Zustand (nicht möglich, abgelehnt, aus, an), Hinweis auf den Push-Dienst und dem passenden Knopf. „Heute“ zeigt nach der Erinnerungszeit ohne Antwort die Karte „Eure Frage wartet“ (Ausweichweg ohne Push). „Plus“ zeigt in der Android-App die Preise aus Google Play, kein E-Mail-Feld, „Weiter zu Google Play“; nach dem Kündigen „Im Play Store verwalten“.
+
+### M9, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Die Erinnerungs-Karte war auch ausgeschaltet lang, weil Gerätezustand und Push-Hinweis immer sichtbar waren. Jetzt erscheint „Dieses Gerät“ erst, wenn die Erinnerung gespeichert und eingeschaltet ist. Das Uhrzeitfeld ist das des Browsers; im Testsystem zeigt es „12:00 AM“, auf Geräten folgt es der Gerätesprache (auf den Prüfgeräten ansehen).
+

@@ -35,13 +35,15 @@ test("turn on, allow this device, get one push at the time, quiet mode, turn off
   await fakePush(a, id);
   await a.goto("/more");
   const card = a.locator(".card", { has: a.getByRole("heading", { name: "Tägliche Erinnerung" }) });
-  await expect(card.getByText("Dieses Gerät bekommt keine Benachrichtigungen.", { exact: false })).toBeVisible();
+  // While the reminder is off, the device part stays hidden.
+  await expect(card.getByText("Dieses Gerät", { exact: true })).toHaveCount(0);
   await card.getByLabel("Erinnerung einschalten").check();
   // Now, in the device's zone: the reminder is due at once.
   await card.getByLabel("Uhrzeit").fill(hhmm(new Date()));
   await card.getByLabel(/Stiller Modus/).check();
   await card.getByRole("button", { name: "Speichern" }).click();
   await expect(card.getByText("Gespeichert.")).toBeVisible();
+  await expect(card.getByText("Dieses Gerät bekommt keine Benachrichtigungen.", { exact: false })).toBeVisible();
   await expect(card.getByText(/über den Push-Dienst deines Browsers/)).toBeVisible();
   await card.getByRole("button", { name: "Benachrichtigungen auf diesem Gerät erlauben" }).click();
   await expect(card.getByText("Dieses Gerät bekommt die Erinnerung als Benachrichtigung.")).toBeVisible();

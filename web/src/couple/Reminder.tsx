@@ -154,22 +154,27 @@ export function ReminderCard() {
       </div>
       {saved && <p role="status">{t("reminder.saved")}</p>}
 
-      <h3 className="sub-title">{t("reminder.deviceTitle")}</h3>
-      <p>{t(`reminder.device.${device}`)}</p>
-      {(device === "off" || device === "on") && <p className="muted">{t("reminder.pushNotice")}</p>}
       {error && (
         <p className="field-error" role="alert">
           {error}
         </p>
       )}
-      {device === "off" && (
+      {/* Which devices notify matters only once the reminder is on (design review M9). */}
+      {view.enabled && (
+        <>
+          <h3 className="sub-title">{t("reminder.deviceTitle")}</h3>
+          <p>{t(`reminder.device.${device}`)}</p>
+          {(device === "off" || device === "on") && <p className="muted">{t("reminder.pushNotice")}</p>}
+        </>
+      )}
+      {view.enabled && device === "off" && (
         <div className="actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => void deviceOn()}>
             {t("reminder.deviceOn")}
           </button>
         </div>
       )}
-      {device === "on" && (
+      {view.enabled && device === "on" && (
         <div className="actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => void deviceOff()}>
             {t("reminder.deviceOff")}

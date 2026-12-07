@@ -363,3 +363,65 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(c, "error");
   });
 }
+
+// M9: reminder card and the in-app hint; the Play offer as inside the Android app.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m9 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const shot = async (page: Page, name: string, fullPage = false) => {
+      await page.evaluate(() => document.fonts.ready);
+      if (fullPage) await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${dir}/m9-${name}-${scheme}.png`, fullPage });
+    };
+    const couple = async (port: number) => {
+      const device = async () => {
+        const ctx = await newDevice(browser, viewport, { baseURL: `http://127.0.0.1:${port}` });
+        await ctx.addInitScript(() => {
+          Object.defineProperty(Notification, "permission", { get: () => "granted" });
+          Notification.requestPermission = async () => "granted";
+          PushManager.prototype.subscribe = async () => ({ endpoint: `https://push.invalid/shot/${Math.random()}`, unsubscribe: async () => true }) as unknown as PushSubscription;
+          const prices: Record<string, string> = { plus_month: "3.99", plus_year: "29.99", plus_lifetime: "49.99" };
+          (window as unknown as Record<string, unknown>)["getDigitalGoodsService"] = async () => ({
+            getDetails: async (ids: string[]) => ids.map((itemId) => ({ itemId, price: { currency: "EUR", value: prices[itemId] } })),
+          });
+        });
+        const page = await ctx.newPage();
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        return page;
+      };
+      const a = await device();
+      const b = await device();
+      const { shared } = await createCouple(a, "Alex");
+      await joinCouple(b, shared, "Sam", "Alex");
+      await skipDialog(a);
+      await skipDialog(b);
+      return a;
+    };
+
+    const a = await couple(3198);
+    await a.goto("/more");
+    const card = a.locator(".card", { has: a.getByRole("heading", { name: "Tägliche Erinnerung" }) });
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "reminder-off");
+    await card.getByLabel("Erinnerung einschalten").check();
+    await card.getByLabel("Uhrzeit").fill("00:00");
+    await card.getByRole("button", { name: "Speichern" }).click();
+    await card.getByText("Gespeichert.").waitFor();
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "reminder-saved");
+    await card.getByRole("button", { name: "Benachrichtigungen auf diesem Gerät erlauben" }).click();
+    await card.getByText("Dieses Gerät bekommt die Erinnerung als Benachrichtigung.").waitFor();
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "reminder-on");
+    await a.goto("/");
+    await a.getByRole("heading", { name: "Eure Frage wartet" }).waitFor();
+    await shot(a, "reminder-hint");
+
+    const p = await couple(3199);
+    await p.goto("/plus");
+    await p.getByRole("button", { name: "Weiter zu Google Play" }).waitFor();
+    await shot(p, "play-offer", true);
+  });
+}
