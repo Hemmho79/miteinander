@@ -64,3 +64,9 @@ Paarprofil als Folge einzelner Karten mit Schrittpunkten oben, je Schritt „Nur
 
 ### M4, Iteration 2 (7. Dezember 2026)
 Befunde aus den Screenshots: Vorschläge und Ritualtexte nannten die andere Person beim Namen, obwohl sie einen Spitznamen gewählt hatte; neu überall der Anzeigename, nur in Schritt 1 neben dem Spitznamen der echte Name. Offen: Die Platzhalter-Szene ist schlicht, die Schrift auf dem Schloss auf dem Telefon klein; das echte Video ersetzt sie.
+
+### M4, Design-Review (7. Dezember 2026)
+Geprüft: Screenshots der Ansichten Dialog (Name, Pronomen, Vorschlag, Rituale), Ritual und Paarprofil in allen fünf Prüfgrößen, hell und dunkel (`test-results/screens/<größe>/couple-setup-*`, `couple-ritual-*`, `couple-profile-*`), Vergleich mit bahn.bet (Startseite, Desktop und Telefon).
+- Gut: Kartenaufbau mit Symbolkachel, Titel und Chip, Kleinbuchstaben-Überschriften („Nur über dich“, „Gemeinsam“), mittiger Frage-Knopf in der Reiterleiste wie in der Vorlage. axe WCAG 2.2 AA ohne Befund, Tastatur: Fokus springt nach jedem Schritt auf die Überschrift, gesperrte Felder werden übersprungen, Pfeiltasten wählen in den Auswahlgruppen, Fokusrahmen 3 px sichtbar. Kein Bedienelement unter 24 × 24 px. `lang="de"`, alle Texte de/en vorhanden, genderneutral.
+- Offen (Geschmack, Rückfrage): Auf dem Desktop steht die Dialogkarte links mit freier Fläche rechts; die Vorlage zentriert Dialoge. Hauptknöpfe in Dialogen sind in der Vorlage auf dem Telefon volle Breite, bei uns nicht. Die Vorlage nutzt für Begrüßungen einen farbigen Kopfbereich; das würde zum Ritual passen.
+- Bekannt: Datums- und Zeitfelder zeigen im Test-Chromium US-Format („mm/dd/yyyy“), weil das Feld dem Betriebssystem folgt, nicht der Seitensprache; auf echten Geräten zu prüfen. Ganzseiten-Screenshots zeigen die feste Reiterleiste mitten in der Seite (Aufnahme-Artefakt).
