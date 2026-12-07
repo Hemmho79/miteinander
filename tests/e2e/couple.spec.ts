@@ -123,6 +123,7 @@ test("open invitation: words shown once, renewable; wrong words count towards th
   await a.reload();
   await expect(a.getByText("Die Wörter werden nur einmal angezeigt.")).toBeVisible();
   await a.getByRole("button", { name: "Neue Einladung erstellen" }).click();
+  await expect(a.locator(".word-list li")).toHaveCount(6);
   const fresh = await a.locator(".word-list li").evaluateAll((els) => els.map((el) => el.lastChild?.textContent?.trim() ?? ""));
   expect(fresh).toHaveLength(6);
   expect(fresh).not.toEqual(shared);

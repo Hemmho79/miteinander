@@ -55,3 +55,6 @@ Befunde aus Screenshots und axe:
 - Nach „Zurück“ von einem abgelaufenen Link prüfte die App die alten Wörter erneut. Neu: Der Link wird nur einmal genutzt.
 - Unter laufender Einblend-Animation meldete axe zu wenig Kontrast beim Chip. Ursache ist der Zwischenzustand der Animation, die Farben selbst bestehen `check:contrast`. Tests laufen deshalb mit reduzierter Bewegung, wie in M2.
 - Offen: Ganzseiten-Screenshots zeigen die feste Reiterleiste in der Seitenmitte (Artefakt der Aufnahme, nicht der App).
+
+### F-11 Sprachnotiz (7. Dezember 2026)
+Eigene Karte „Sprachnotiz · Optional“ unter der Frage, damit sie die Antwort nicht verdrängt. Während der Aufnahme ein pulsierender roter Punkt mit Zeit „0:12 von 1:00“ (bei reduzierter Bewegung ohne Pulsieren) und ein großer Knopf „Aufnahme beenden“. Nach dem Aufdecken erscheint die Notiz als Knopf „Abspielen: Sprachnotiz von Alex (0:12)“ in der Antwortkachel der Person. Befund: Nach dem ▶ fehlte der Abstand, behoben.

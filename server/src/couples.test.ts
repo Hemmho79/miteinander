@@ -255,3 +255,73 @@ describe("personal vault (F-07)", () => {
     expect(((await get("/api/vault", b)).json() as { data: string | null }).data).toBeNull();
   });
 });
+
+describe("voice note (F-11)", () => {
+  // Minimal WebM header plus a marker that must never leak before the reveal.
+  const webm = (marker: string) => Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(32, 1), Buffer.from(marker)]);
+  const putVoice = (token: string, data: Buffer, type = "audio/webm;codecs=opus", ms = "4200") =>
+    app.inject({
+      method: "PUT",
+      url: "/api/today/voice",
+      payload: data,
+      headers: { authorization: `Bearer ${token}`, "content-type": type, "x-duration-ms": ms },
+    });
+
+  it("is stored encrypted and reaches the partner only after the reveal (A-02)", async () => {
+    const { a, b } = await pair();
+    const marker = "VOICE-SECRET-91c2";
+    const res = await putVoice(a, webm(marker));
+    expect(res.statusCode).toBe(200);
+    expect((res.json() as { myVoiceMs: number }).myVoiceMs).toBe(4200);
+
+    const raw = db.prepare("SELECT data_enc FROM voice").all() as { data_enc: Buffer }[];
+    expect(raw[0]!.data_enc.toString("latin1")).not.toContain(marker);
+
+    const today = (await get("/api/today", b)).json() as { date: string; partnerVoiceMs: unknown };
+    expect(today.partnerVoiceMs).toBeNull();
+    const early = await get(`/api/voice/${today.date}/partner`, b);
+    expect(early.statusCode).toBe(404);
+    expect(early.body).not.toContain(marker);
+    // The own note is always available to its author.
+    expect((await get(`/api/voice/${today.date}/mine`, a)).rawPayload.toString("latin1")).toContain(marker);
+
+    await put("/api/today/answer", { value: await answerFor(a, "x") }, a);
+    await put("/api/today/answer", { value: await answerFor(b, "y") }, b);
+    const after = (await get("/api/today", b)).json() as { partnerVoiceMs: number };
+    expect(after.partnerVoiceMs).toBe(4200);
+    const late = await get(`/api/voice/${today.date}/partner`, b);
+    expect(late.statusCode).toBe(200);
+    expect(late.headers["content-type"]).toBe("audio/webm;codecs=opus");
+    expect(late.rawPayload.toString("latin1")).toContain(marker);
+    expect(log.join("\n")).not.toContain(marker);
+
+    // Locked after the reveal.
+    expect((await putVoice(a, webm("later"))).statusCode).toBe(409);
+    expect((await app.inject({ method: "DELETE", url: "/api/today/voice", headers: { authorization: `Bearer ${a}` } })).statusCode).toBe(409);
+  });
+
+  it("can be replaced and deleted before the reveal", async () => {
+    const { a } = await pair();
+    await putVoice(a, webm("one"));
+    expect(((await putVoice(a, webm("two"), "audio/webm", "9000")).json() as { myVoiceMs: number }).myVoiceMs).toBe(9000);
+    const del = await app.inject({ method: "DELETE", url: "/api/today/voice", headers: { authorization: `Bearer ${a}` } });
+    expect((del.json() as { myVoiceMs: unknown }).myVoiceMs).toBeNull();
+    expect(db.prepare("SELECT COUNT(*) AS n FROM voice").get()).toEqual({ n: 0 });
+  });
+
+  it("rejects other files, wrong types, too long notes and too large uploads", async () => {
+    const { a } = await pair();
+    expect((await putVoice(a, Buffer.alloc(64, 7))).statusCode).toBe(400); // not WebM
+    expect((await putVoice(a, webm("x"), "audio/wav")).statusCode).toBe(400);
+    expect((await putVoice(a, webm("x"), "audio/webm", "90000")).statusCode).toBe(400);
+    expect((await putVoice(a, webm("x"), "audio/webm", "abc")).statusCode).toBe(400);
+    const ogg = Buffer.concat([Buffer.from("OggS"), Buffer.alloc(40)]);
+    expect((await putVoice(a, ogg, "audio/ogg;codecs=opus")).statusCode).toBe(200);
+    const mp4 = Buffer.concat([Buffer.alloc(4), Buffer.from("ftypM4A "), Buffer.alloc(40)]);
+    expect((await putVoice(a, mp4, "audio/mp4")).statusCode).toBe(200);
+    const big = Buffer.concat([webm("x"), Buffer.alloc(2 * 1024 * 1024)]);
+    expect((await putVoice(a, big)).statusCode).toBe(413);
+    expect((await get("/api/voice/2026-12-07/partner", "nope")).statusCode).toBe(401);
+    expect((await get("/api/voice/../mine", a)).statusCode).toBe(404);
+  });
+});

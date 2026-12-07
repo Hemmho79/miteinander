@@ -73,7 +73,7 @@
     "resetConfirmBody": "Alle Solo-Daten auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "resetConfirm": "Endgültig löschen",
     "save": "Speichern",
-    "wordlistCredit": "Wortliste für Passphrasen: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation."
+    "wordlistCredit": "Wortliste für Passphrasen: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; vier Wörter ohne Bindestrich angepasst."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -213,7 +213,27 @@
       "rate_limited": "Zu viele Versuche. Warte eine Weile und versuch es dann noch einmal.",
       "unauthorized": "Du bist auf diesem Gerät nicht mehr angemeldet.",
       "network": "Keine Verbindung zum Server. Prüfe deine Verbindung.",
-      "server": "Auf dem Server ist etwas schiefgegangen. Versuch es später noch einmal."
+      "server": "Auf dem Server ist etwas schiefgegangen. Versuch es später noch einmal.",
+      "too_large": "Die Datei ist zu groß."
     }
+  },
+  "voice": {
+    "title": "Sprachnotiz",
+    "optional": "Optional",
+    "body": "Zusätzlich zu deiner Antwort, bis zu einer Minute. {{name}} hört sie erst nach dem Aufdecken.",
+    "record": "Aufnahme starten",
+    "recordAgain": "Neu aufnehmen",
+    "stop": "Aufnahme beenden",
+    "delete": "Sprachnotiz löschen",
+    "recording": "Aufnahme läuft: {{time}} von {{max}}",
+    "yours": "deine Sprachnotiz",
+    "of": "Sprachnotiz von {{name}}",
+    "play": "Abspielen: {{who}} ({{duration}})",
+    "playerLabel": "{{who}}, {{duration}}",
+    "loadError": "Die Sprachnotiz konnte nicht geladen werden.",
+    "saveError": "Die Sprachnotiz konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "denied": "Kein Zugriff auf das Mikrofon. Du kannst ihn in den Einstellungen deines Browsers erlauben.",
+    "unsupported": "Dieser Browser kann keine Sprachnotizen aufnehmen.",
+    "tooShort": "Die Aufnahme war zu kurz."
   }
 }

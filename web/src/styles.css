@@ -916,3 +916,43 @@ button[disabled] {
   cursor: progress;
   opacity: 0.7;
 }
+
+/* ---------- Voice note (F-11) ---------- */
+.voice-recorder,
+.voice-player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.voice-player {
+  margin-top: 8px;
+}
+.voice-player audio {
+  width: 100%;
+  max-width: 360px;
+  height: 40px;
+}
+.voice-play {
+  align-self: flex-start;
+  gap: 8px;
+}
+.voice-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.voice-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-danger);
+  animation: voice-pulse 1.2s ease-in-out infinite;
+}
+@keyframes voice-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

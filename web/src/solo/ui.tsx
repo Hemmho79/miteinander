@@ -5,6 +5,7 @@ import type { DayEntry } from "./db";
 import { REACTIONS, type AnswerValue } from "./logic";
 import { questionById, type Lang, type Question } from "./questions";
 import { useSolo } from "./SoloContext";
+import { VoicePlayer, VoiceRecorder, type VoiceSource } from "../voice/VoiceNote";
 
 const REACTION_KEYS = ["heart", "laugh", "wow", "think", "thanks"] as const;
 
@@ -175,11 +176,14 @@ export function RevealedAnswers(props: {
   /** Couple mode passes the real partner name and its own reaction handler. */
   partnerName?: string;
   onReact?: (emoji: string | undefined) => void;
+  /** Couple mode passes server-backed sources; solo uses the note stored on the device. */
+  voices?: { mine: VoiceSource | null; partner: VoiceSource | null };
 }) {
   const { t } = useTranslation();
   const soloPartner = usePartnerName();
   const { reactToday } = useSolo();
   const partner = props.partnerName ?? soloPartner;
+  const voices = props.voices ?? { mine: localVoice(props.day), partner: null };
   const lang = useLang();
   if (!props.day.mine || !props.day.partner) return null;
   return (
@@ -190,6 +194,7 @@ export function RevealedAnswers(props: {
           <p className="answer-text">
             <AnswerText q={props.q} value={props.day.mine} />
           </p>
+          {voices.mine && <VoicePlayer label={t("voice.yours")} source={voices.mine} />}
           {!props.interactive && props.day.myReaction && <p className="answer-reaction">{props.day.myReaction}</p>}
         </div>
         <div className="answer-tile answer-tile-partner reveal-in">
@@ -197,6 +202,7 @@ export function RevealedAnswers(props: {
           <p className="answer-text">
             <AnswerText q={props.q} value={props.day.partner} />
           </p>
+          {voices.partner && <VoicePlayer label={t("voice.of", { name: partner })} source={voices.partner} />}
           {!props.interactive && props.day.partnerReaction && <p className="answer-reaction">{props.day.partnerReaction}</p>}
         </div>
       </div>
@@ -217,11 +223,32 @@ export function RevealedAnswers(props: {
   );
 }
 
+function localVoice(day: DayEntry): VoiceSource | null {
+  const v = day.myVoice;
+  return v ? { durationMs: v.durationMs, load: async () => v.blob } : null;
+}
+
+/** Optional voice note before the reveal (F-11), in addition to the answer. */
+export function VoiceCard(props: {
+  partner: string;
+  current: VoiceSource | null;
+  onSave: (blob: Blob, mime: string, durationMs: number) => Promise<void>;
+  onDelete: () => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card title={t("voice.title")} icon="🎙️" chip={t("voice.optional")}>
+      <p>{t("voice.body", { name: props.partner })}</p>
+      <VoiceRecorder current={props.current} onSave={props.onSave} onDelete={props.onDelete} />
+    </Card>
+  );
+}
+
 /** The whole daily ritual for today: answer, wait, reveal, react. */
 export function DailyRitual() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { today, submitAnswer, revealToday } = useSolo();
+  const { today, submitAnswer, revealToday, setVoiceToday } = useSolo();
   const partner = usePartnerName();
   const [editing, setEditing] = useState(false);
   const q = today ? questionById(today.questionId) : undefined;
@@ -273,6 +300,14 @@ export function DailyRitual() {
           </>
         )}
       </Card>
+      {!today.revealedAt && (
+        <VoiceCard
+          partner={partner}
+          current={localVoice(today)}
+          onSave={(blob, mime, durationMs) => setVoiceToday({ blob, mime, durationMs })}
+          onDelete={() => setVoiceToday(undefined)}
+        />
+      )}
       {today.mine && !today.revealedAt && !editing && (
         <Card title={today.partner ? t("solo.bothAnswered") : t("solo.partnerThinking", { name: partner })} icon={today.partner ? "🎉" : "⏳"}>
           {today.partner ? (

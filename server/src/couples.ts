@@ -1,7 +1,7 @@
 // Couple pairing (F-02, F-07), devices, the shared daily question and the reveal rule (A-02).
 // Privacy: no method logs. Names and answers are stored encrypted (N-04).
 import type { Config } from "./config.js";
-import { decrypt, encrypt, keyedHash, newId, newPassphrase, newToken, normalizePassphrase, sameHash } from "./crypto.js";
+import { decrypt, decryptBytes, encrypt, keyedHash, newId, newPassphrase, newToken, normalizePassphrase, sameHash } from "./crypto.js";
 import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
 import { dateInZone, REACTIONS, selectQuestion, validateAnswer, type AnswerValue, type Question } from "./shared/logic.js";
@@ -28,6 +28,21 @@ export interface DayView {
   /** Only present when revealed (A-02). */
   partner: AnswerValue | null;
   partnerReaction: string | null;
+  /** Length of the own voice note in ms, if any (F-11). */
+  myVoiceMs: number | null;
+  /** Only present when revealed (A-02). */
+  partnerVoiceMs: number | null;
+}
+
+export const VOICE_MAX_BYTES = 2 * 1024 * 1024;
+export const VOICE_MAX_MS = 60_000;
+const VOICE_MIME = /^audio\/(webm|ogg|mp4)(;\s*codecs="?[\w.,\s-]+"?)?$/;
+
+/** Checks that the bytes really are the container the type claims (no arbitrary uploads). */
+function looksLikeAudio(mime: string, data: Buffer): boolean {
+  if (mime.startsWith("audio/webm")) return data.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+  if (mime.startsWith("audio/ogg")) return data.subarray(0, 4).toString("latin1") === "OggS";
+  return data.subarray(4, 8).toString("latin1") === "ftyp";
 }
 
 export type Fail = { error: "invalid_name" | "invalid_key" | "invalid" | "expired" | "full" | "locked" | "invalid_answer" | "not_found" | "too_large" };
@@ -279,6 +294,10 @@ export class Couples {
     const rows = this.db
       .prepare("SELECT member_id, value_enc, reaction FROM answer WHERE grp_id = ? AND date = ?")
       .all(g.id, date) as { member_id: string; value_enc: Buffer; reaction: string | null }[];
+    const voices = this.db.prepare("SELECT member_id, duration_ms FROM voice WHERE grp_id = ? AND date = ?").all(g.id, date) as {
+      member_id: string;
+      duration_ms: number;
+    }[];
     const mineRow = rows.find((r) => r.member_id === auth.memberId);
     const otherRow = rows.find((r) => r.member_id !== auth.memberId);
     const over = date < this.today(g);
@@ -293,6 +312,8 @@ export class Couples {
       revealedBy: revealedAt !== null ? "both" : revealed ? "timeout" : null,
       partner: revealed && otherRow ? this.readAnswer(otherRow, g.id, date) : null,
       partnerReaction: revealed ? (otherRow?.reaction ?? null) : null,
+      myVoiceMs: voices.find((v) => v.member_id === auth.memberId)?.duration_ms ?? null,
+      partnerVoiceMs: revealed ? (voices.find((v) => v.member_id !== auth.memberId)?.duration_ms ?? null) : null,
     };
   }
 
@@ -357,6 +378,55 @@ export class Couples {
       )
       .all(g.id, today) as { date: string; question_id: string; revealed_at: number | null }[];
     return days.map((d) => this.view(auth, g, d.date, d.question_id, d.revealed_at));
+  }
+
+  // ---------- voice note (F-11) ----------
+
+  /** Adds or replaces today's own voice note. Locked once the day is revealed. */
+  voicePut(auth: Auth, input: { mime: unknown; durationMs: unknown; data: unknown }): Fail | DayView {
+    const { mime, durationMs, data } = input;
+    if (typeof mime !== "string" || !VOICE_MIME.test(mime)) return { error: "invalid" };
+    if (!Buffer.isBuffer(data) || data.length < 16 || !looksLikeAudio(mime, data)) return { error: "invalid" };
+    if (data.length > VOICE_MAX_BYTES) return { error: "too_large" };
+    const ms = Number(durationMs);
+    if (!Number.isInteger(ms) || ms < 1 || ms > VOICE_MAX_MS + 1500) return { error: "invalid" };
+    const view = this.todayView(auth);
+    if (view.revealed) return { error: "locked" };
+    this.db
+      .prepare(
+        `INSERT INTO voice (grp_id, date, member_id, mime, duration_ms, data_enc, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (grp_id, date, member_id) DO UPDATE SET mime = excluded.mime, duration_ms = excluded.duration_ms,
+           data_enc = excluded.data_enc, created_at = excluded.created_at`,
+      )
+      .run(auth.groupId, view.date, auth.memberId, mime, Math.min(ms, VOICE_MAX_MS), encrypt(this.cfg.dataKey, data, this.voiceAad(auth.groupId, view.date, auth.memberId)), this.now());
+    return this.todayView(auth);
+  }
+
+  voiceDelete(auth: Auth): Fail | DayView {
+    const view = this.todayView(auth);
+    if (view.revealed) return { error: "locked" };
+    this.db.prepare("DELETE FROM voice WHERE grp_id = ? AND date = ? AND member_id = ?").run(auth.groupId, view.date, auth.memberId);
+    return this.todayView(auth);
+  }
+
+  /** The own note any time; the partner's only after the reveal (A-02). */
+  voiceGet(auth: Auth, date: unknown, who: unknown): Fail | { mime: string; data: Buffer } {
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || (who !== "mine" && who !== "partner")) return { error: "invalid" };
+    const g = this.group(auth.groupId);
+    const d = this.db.prepare("SELECT question_id, revealed_at FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as
+      | { question_id: string; revealed_at: number | null }
+      | undefined;
+    if (!d) return { error: "not_found" };
+    if (who === "partner" && !this.view(auth, g, date, d.question_id, d.revealed_at).revealed) return { error: "not_found" };
+    const row = this.db
+      .prepare(`SELECT member_id, mime, data_enc FROM voice WHERE grp_id = ? AND date = ? AND member_id ${who === "mine" ? "=" : "!="} ?`)
+      .get(g.id, date, auth.memberId) as { member_id: string; mime: string; data_enc: Buffer } | undefined;
+    if (!row) return { error: "not_found" };
+    return { mime: row.mime, data: decryptBytes(this.cfg.dataKey, row.data_enc, this.voiceAad(g.id, date, row.member_id)) };
+  }
+
+  private voiceAad(groupId: string, date: string, memberId: string): string {
+    return `voice:${groupId}:${date}:${memberId}`;
   }
 
   // ---------- personal vault (client-side encrypted, F-07) ----------

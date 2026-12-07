@@ -86,6 +86,15 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "today");
 
     await a.goto("/question");
+    await a.getByRole("button", { name: "Aufnahme starten" }).click();
+    await a.getByText("Aufnahme läuft").waitFor();
+    await a.locator(".voice-recorder").scrollIntoViewIfNeeded();
+    await shot(a, "voice-recording");
+    await a.waitForTimeout(1200);
+    await a.getByRole("button", { name: "Aufnahme beenden" }).click();
+    await a.getByRole("button", { name: /Abspielen: deine Sprachnotiz/ }).waitFor();
+    await a.locator(".voice-recorder").scrollIntoViewIfNeeded();
+    await shot(a, "voice-saved");
     await answerToday(a, "Mehr Zeit am Wochenende, ohne Pläne.");
     await b.goto("/question");
     await b.getByText("Alex hat schon geantwortet.").waitFor();

@@ -52,6 +52,20 @@ const MIGRATIONS: string[] = [
     FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
   );
   `,
+  // M3b: voice note per person and day (F-11), encrypted with MT_DATA_KEY like answers.
+  `
+  CREATE TABLE voice (
+    grp_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    mime TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    data_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, date, member_id),
+    FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

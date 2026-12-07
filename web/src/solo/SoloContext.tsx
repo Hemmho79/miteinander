@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { deleteAll, loadAll, saveDays, saveSettings, type DayEntry, type SoloSettings } from "./db";
+import { deleteAll, loadAll, saveDays, saveSettings, type DayEntry, type LocalVoice, type SoloSettings } from "./db";
 import { localDate, type AnswerValue } from "./logic";
 import * as R from "./reducer";
 
@@ -15,6 +15,7 @@ interface SoloState {
   submitAnswer: (value: AnswerValue) => Promise<void>;
   revealToday: () => Promise<void>;
   reactToday: (emoji: string | undefined) => Promise<void>;
+  setVoiceToday: (voice: LocalVoice | undefined) => Promise<void>;
   resetAll: () => Promise<void>;
 }
 
@@ -128,6 +129,18 @@ export function SoloProvider(props: { children: ReactNode }) {
     [todayDate, putDay],
   );
 
+  const setVoiceToday = useCallback(
+    async (voice: LocalVoice | undefined) => {
+      const day = daysRef.current.find((d) => d.date === todayDate);
+      if (!day || day.revealedAt) return; // locked after the reveal, as in couple mode
+      const next: DayEntry = { ...day };
+      if (voice) next.myVoice = voice;
+      else delete next.myVoice;
+      await putDay(next);
+    },
+    [todayDate, putDay],
+  );
+
   const resetAll = useCallback(async () => {
     await deleteAll();
     const fresh = R.defaultSettings(newSeed());
@@ -138,8 +151,8 @@ export function SoloProvider(props: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SoloState>(
-    () => ({ loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, resetAll }),
-    [loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, resetAll],
+    () => ({ loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll }),
+    [loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

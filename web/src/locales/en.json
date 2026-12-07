@@ -73,7 +73,7 @@
     "resetConfirmBody": "All solo data on this device will be deleted. This cannot be undone.",
     "resetConfirm": "Delete for good",
     "save": "Save",
-    "wordlistCredit": "Passphrase word list: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation."
+    "wordlistCredit": "Passphrase word list: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; four words adapted to remove hyphens."
   },
   "notFound": {
     "title": "Page not found",
@@ -213,7 +213,27 @@
       "rate_limited": "Too many attempts. Wait a while, then try again.",
       "unauthorized": "You are no longer signed in on this device.",
       "network": "No connection to the server. Check your connection.",
-      "server": "Something went wrong on the server. Please try again later."
+      "server": "Something went wrong on the server. Please try again later.",
+      "too_large": "The file is too large."
     }
+  },
+  "voice": {
+    "title": "Voice note",
+    "optional": "Optional",
+    "body": "In addition to your answer, up to one minute. {{name}} hears it only after the reveal.",
+    "record": "Start recording",
+    "recordAgain": "Record again",
+    "stop": "Stop recording",
+    "delete": "Delete voice note",
+    "recording": "Recording: {{time}} of {{max}}",
+    "yours": "your voice note",
+    "of": "Voice note from {{name}}",
+    "play": "Play: {{who}} ({{duration}})",
+    "playerLabel": "{{who}}, {{duration}}",
+    "loadError": "The voice note could not be loaded.",
+    "saveError": "The voice note could not be saved. Please try again.",
+    "denied": "No access to the microphone. You can allow it in your browser settings.",
+    "unsupported": "This browser can't record voice notes.",
+    "tooShort": "The recording was too short."
   }
 }

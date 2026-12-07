@@ -19,7 +19,7 @@ export function setToken(token: string | null): void {
   }
 }
 
-export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "unauthorized" | "network" | "server";
+export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "unauthorized" | "network" | "server";
 
 export class ApiFailure extends Error {
   constructor(public code: ApiError) {
@@ -66,6 +66,8 @@ export interface DayView {
   revealedBy: "both" | "timeout" | null;
   partner: AnswerValue | null;
   partnerReaction: string | null;
+  myVoiceMs: number | null;
+  partnerVoiceMs: number | null;
 }
 
 export const api = {
@@ -82,6 +84,29 @@ export const api = {
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   react: (emoji: string | null) => call<DayView>("PUT", "/api/today/reaction", { emoji }),
   history: () => call<DayView[]>("GET", "/api/history"),
+  voicePut: async (blob: Blob, mime: string, durationMs: number): Promise<DayView> => {
+    let res: Response;
+    try {
+      res = await fetch("/api/today/voice", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${getToken() ?? ""}`, "Content-Type": mime, "X-Duration-Ms": String(Math.round(durationMs)) },
+        body: blob,
+      });
+    } catch {
+      throw new ApiFailure("network");
+    }
+    const data = (await res.json().catch(() => ({}))) as DayView & { error?: ApiError };
+    if (!res.ok) throw new ApiFailure(res.status === 401 ? "unauthorized" : res.status === 413 ? "too_large" : (data.error ?? "server"));
+    return data;
+  },
+  voiceDelete: () => call<DayView>("DELETE", "/api/today/voice"),
+  voiceGet: async (date: string, who: "mine" | "partner"): Promise<Blob> => {
+    const res = await fetch(`/api/voice/${date}/${who}`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } }).catch(() => {
+      throw new ApiFailure("network");
+    });
+    if (!res.ok) throw new ApiFailure(res.status === 401 ? "unauthorized" : "server");
+    return res.blob();
+  },
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };

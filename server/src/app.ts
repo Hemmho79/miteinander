@@ -4,7 +4,7 @@ import path from "node:path";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import fastifyStatic from "@fastify/static";
 import type { Config } from "./config.js";
-import { Couples, type Auth, type Fail } from "./couples.js";
+import { Couples, VOICE_MAX_BYTES, type Auth, type Fail } from "./couples.js";
 import type { DB } from "./db.js";
 import { EventHub } from "./events.js";
 import { FailureLimiter } from "./ratelimit.js";
@@ -29,6 +29,8 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self'",
+  // Voice notes play from blob: URLs created on the device (F-11).
+  "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self'",
   "manifest-src 'self'",
@@ -86,7 +88,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     reply.header("X-Content-Type-Options", "nosniff");
     reply.header("Referrer-Policy", "no-referrer");
     reply.header("X-Frame-Options", "DENY");
-    reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    reply.header("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
     reply.header("Content-Security-Policy", CSP);
     const url = req.url.split("?")[0] ?? "";
     if (url.startsWith("/api/")) {
@@ -149,6 +151,19 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   app.put("/api/today/answer", withAuth((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
   app.put("/api/today/reaction", withAuth((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
   app.get("/api/history", withAuth((a) => couples.history(a)));
+
+  // Voice note (F-11): raw audio body, length in a header. Never logged.
+  app.addContentTypeParser(/^audio\//, { parseAs: "buffer", bodyLimit: VOICE_MAX_BYTES }, (_req, body, done) => done(null, body));
+  app.put("/api/today/voice", withAuth((a, req, reply) =>
+    send(reply, couples.voicePut(a, { mime: req.headers["content-type"], durationMs: req.headers["x-duration-ms"], data: req.body })),
+  ));
+  app.delete("/api/today/voice", withAuth((a, _req, reply) => send(reply, couples.voiceDelete(a))));
+  app.get("/api/voice/:date/:who", withAuth((a, req, reply) => {
+    const p = req.params as { date?: string; who?: string };
+    const r = couples.voiceGet(a, p.date, p.who);
+    if (isFail(r)) return send(reply, r);
+    return reply.header("Content-Type", r.mime).send(r.data);
+  }));
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));

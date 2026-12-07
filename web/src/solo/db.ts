@@ -20,6 +20,14 @@ export interface DayEntry {
   revealedBy?: "both" | "timeout"; // F-10: also revealed when the day is over
   myReaction?: string;
   partnerReaction?: string;
+  /** Optional voice note (F-11). Stays in IndexedDB on this device. */
+  myVoice?: LocalVoice;
+}
+
+export interface LocalVoice {
+  blob: Blob;
+  mime: string;
+  durationMs: number;
 }
 
 const DB_NAME = "miteinander-solo";

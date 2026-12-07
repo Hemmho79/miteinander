@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "../components/ui";
 import type { DayEntry } from "../solo/db";
 import { questionById } from "../solo/questions";
-import { AnswerForm, AnswerText, RevealedAnswers, useLang } from "../solo/ui";
+import { AnswerForm, AnswerText, RevealedAnswers, useLang, VoiceCard } from "../solo/ui";
+import type { VoiceSource } from "../voice/VoiceNote";
+import { api } from "./api";
 import type { DayView } from "./api";
 import { useCouple } from "./CoupleContext";
 import { InviteCard } from "./Pairing";
@@ -22,6 +24,13 @@ export function toEntry(d: DayView): DayEntry {
   };
 }
 
+function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | null } {
+  return {
+    mine: d.myVoiceMs ? { durationMs: d.myVoiceMs, load: () => api.voiceGet(d.date, "mine") } : null,
+    partner: d.partnerVoiceMs ? { durationMs: d.partnerVoiceMs, load: () => api.voiceGet(d.date, "partner") } : null,
+  };
+}
+
 export function useCouplePartnerName(): string {
   const { t } = useTranslation();
   const { me } = useCouple();
@@ -36,7 +45,7 @@ export function dayStatus(d: DayView): "statusRevealed" | "statusAnswered" | "st
 export function CoupleRitual() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { me, today, answer, react } = useCouple();
+  const { me, today, answer, react, setVoice } = useCouple();
   const partner = useCouplePartnerName();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +77,7 @@ export function CoupleRitual() {
             q={q}
             interactive
             partnerName={partner}
+            voices={voices(today)}
             onReact={(e) => {
               setError(null);
               react(e ?? null).catch(fail);
@@ -108,6 +118,14 @@ export function CoupleRitual() {
           </p>
         )}
       </Card>
+      {!today.revealed && (
+        <VoiceCard
+          partner={partner}
+          current={voices(today).mine}
+          onSave={(blob, mime, ms) => setVoice({ blob, mime, durationMs: ms })}
+          onDelete={() => setVoice(null)}
+        />
+      )}
       {!today.revealed && !editing && (
         <Card title={t("couple.partnerStatusTitle", { name: partner })} icon={today.partnerAnswered ? "✅" : "⏳"}>
           <p role="status">
@@ -152,7 +170,7 @@ export function CoupleReview() {
         return (
           <Card key={d.date} title={q[lang].text} icon="📖">
             <p className="date-line">{fmt.format(new Date(y!, m! - 1, day!))}</p>
-            <RevealedAnswers day={toEntry(d)} q={q} partnerName={partner} />
+            <RevealedAnswers day={toEntry(d)} q={q} partnerName={partner} voices={voices(d)} />
           </Card>
         );
       })}

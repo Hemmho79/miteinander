@@ -20,6 +20,7 @@ export interface CoupleState {
   loadHistory: () => Promise<void>;
   answer: (value: AnswerValue) => Promise<void>;
   react: (emoji: string | null) => Promise<void>;
+  setVoice: (voice: { blob: Blob; mime: string; durationMs: number } | null) => Promise<void>;
   renew: () => Promise<void>;
 }
 
@@ -111,6 +112,10 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setToday(await api.react(emoji));
   }, []);
 
+  const setVoice = useCallback(async (voice: { blob: Blob; mime: string; durationMs: number } | null) => {
+    setToday(voice ? await api.voicePut(voice.blob, voice.mime, voice.durationMs) : await api.voiceDelete());
+  }, []);
+
   const renew = useCallback(async () => {
     const r = await api.renew();
     setInvite(r);
@@ -131,9 +136,10 @@ export function CoupleProvider(props: { children: ReactNode }) {
       loadHistory,
       answer,
       react,
+      setVoice,
       renew,
     }),
-    [token, me, today, history, invite, signIn, signOut, refresh, loadHistory, answer, react, renew],
+    [token, me, today, history, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }
