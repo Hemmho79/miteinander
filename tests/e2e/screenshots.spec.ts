@@ -480,3 +480,66 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(fresh, "privacy");
   });
 }
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`m11 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const shot = async (page: Page, name: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m11-${name}-${scheme}.png` });
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+    await a.goto("/question");
+    await answerToday(a, "Ein ruhiger Abend zu zweit, ohne Handy, mit Tee und einem Spiel, das wir lange nicht mehr gespielt haben");
+    await b.goto("/question");
+    await answerToday(b, "Zusammen kochen");
+    const box = b.getByRole("heading", { name: "Als Karte teilen" });
+    await box.scrollIntoViewIfNeeded();
+    await shot(b, "share-trial");
+
+    await a.goto("/plus");
+    await a.getByRole("radio", { name: /Jährlich/ }).check();
+    await a.getByLabel("E-Mail-Adresse für Belege").fill("test@example.org");
+    await a.getByRole("button", { name: "Weiter zur Zahlung" }).click();
+    await a.getByRole("button", { name: "Testzahlung ausführen" }).click();
+    await a.getByText("Du zahlst Plus für euch beide.").waitFor();
+    await a.goto("/question");
+    await a.getByRole("button", { name: "Teilen anfragen" }).scrollIntoViewIfNeeded();
+    await shot(a, "share-intro");
+    await a.getByRole("button", { name: "Teilen anfragen" }).click();
+    await a.getByText("Wartet auf die Zustimmung von Sam.").scrollIntoViewIfNeeded();
+    await shot(a, "share-waiting");
+    await b.goto("/question");
+    await b.getByRole("button", { name: "Zustimmen" }).scrollIntoViewIfNeeded();
+    await shot(b, "share-asked");
+    await b.getByRole("button", { name: "Zustimmen" }).click();
+    await a.getByRole("button", { name: "Vorschau ansehen" }).click();
+    const img = a.getByRole("img", { name: /Vorschau der Karte/ });
+    await img.scrollIntoViewIfNeeded();
+    await shot(a, "share-preview");
+    // The card itself, as it would be shared.
+    const png = await img.evaluate((i: HTMLImageElement) => {
+      const c = document.createElement("canvas");
+      c.width = i.naturalWidth;
+      c.height = i.naturalHeight;
+      c.getContext("2d")!.drawImage(i, 0, 0);
+      return c.toDataURL("image/png").split(",")[1]!;
+    });
+    if (scheme === "light") (await import("node:fs")).writeFileSync(`${dir}/m11-card.png`, Buffer.from(png, "base64"));
+    await a.goto("/review");
+    await a.getByText("Ihr habt beide zugestimmt.").waitFor();
+    await shot(a, "share-review");
+  });
+}

@@ -28,7 +28,7 @@ async function saveSettings(p: Page, region: string, total: string) {
   await expect(p.getByRole("button", { name: "Ändern" })).toBeVisible();
 }
 
-test("solo: plan with holidays, bridge days and quota, reveal with the test partner, confirm, export (F-03, F-88.8)", async ({ page }) => {
+test("solo: plan with holidays, bridge days and quota, reveal with the test partner, confirm; no export without Plus (F-03, F-88.8, M11)", async ({ page }) => {
   await onboard(page, "/plan");
   await expect(page.getByText(/14 Tage lang testen/)).toBeVisible();
   await axe(page);
@@ -69,14 +69,9 @@ test("solo: plan with holidays, bridge days and quota, reveal with the test part
   await expect(page.getByRole("heading", { name: "Euer gemeinsamer Plan" })).toBeVisible();
   await expect(page.getByText(/Du brauchst dafür \d+ Urlaubstage/)).toBeVisible();
 
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Kalenderdatei (ICS)" }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe("urlaub-2027-01-2027-12.ics");
-  const ics = await (await file.createReadStream()).toArray();
-  const text = Buffer.concat(ics).toString("utf8");
-  expect(text).toContain("SUMMARY:Gemeinsamer Urlaub");
-  expect(text).toContain("DTSTART;VALUE=DATE:20270809");
+  // Export, printing and sharing need paid Plus as a couple (M11); the solo mode has none.
+  await expect(page.getByText(/Im Solo-Modus planst du ohne Export/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kalenderdatei (ICS)" })).toHaveCount(0);
 
   // Back to the list: the plan is there with its state.
   await page.getByRole("button", { name: "Alle Pläne" }).click();
