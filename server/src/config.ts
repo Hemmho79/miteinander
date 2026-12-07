@@ -4,6 +4,7 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import type { GoogleConfig } from "./google.js";
 import type { PaymentsConfig } from "./payments.js";
 
 export interface Config {
@@ -19,6 +20,10 @@ export interface Config {
   trialDays: number;
   /** M6: "off" until Stripe keys exist, "fake" for development and tests. */
   payments: PaymentsConfig;
+  /** M8: Google sign-in (F-08). "off" by default; "fake" for development and tests. */
+  google: GoogleConfig;
+  /** Public address without a trailing slash, for the Google redirect URI. */
+  publicUrl: string;
 }
 
 const SECRET_NAMES = ["MT_HASH_KEY", "MT_DATA_KEY"] as const;
@@ -65,6 +70,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataKey: decodeKey("MT_DATA_KEY", secrets["MT_DATA_KEY"]!),
     trialDays: Number(env["MT_TRIAL_DAYS"] ?? fromFile["MT_TRIAL_DAYS"] ?? 14),
     payments: paymentsConfig({ ...fromFile, ...env }),
+    google: googleConfig({ ...fromFile, ...env }),
+    publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
 }
 
@@ -78,4 +85,10 @@ function paymentsConfig(v: Record<string, string | undefined>): PaymentsConfig {
     webhookSecret: v["MT_STRIPE_WEBHOOK_SECRET"],
     priceIds: { month: v["MT_STRIPE_PRICE_MONTH"], year: v["MT_STRIPE_PRICE_YEAR"], lifetime: v["MT_STRIPE_PRICE_LIFETIME"] },
   };
+}
+
+/** Google client id and secret come from secrets.env (never from the repo). */
+function googleConfig(v: Record<string, string | undefined>): GoogleConfig {
+  const mode = v["MT_GOOGLE"] === "google" || v["MT_GOOGLE"] === "fake" ? v["MT_GOOGLE"] : "off";
+  return { mode, clientId: v["MT_GOOGLE_CLIENT_ID"], clientSecret: v["MT_GOOGLE_CLIENT_SECRET"] };
 }

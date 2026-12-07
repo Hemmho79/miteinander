@@ -170,6 +170,14 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (plan_id, member_id)
   );
   `,
+  // M8: Google sign-in (F-08). google_hash: keyed hash of Google's account id, nothing else from
+  // Google. key_escrow: the person's vault key, encrypted, only with the person's consent.
+  // Both live on the member row, so unpairing and deleting the account remove them (F-42).
+  `
+  ALTER TABLE member ADD COLUMN google_hash TEXT;
+  CREATE UNIQUE INDEX member_google ON member(google_hash) WHERE google_hash IS NOT NULL;
+  ALTER TABLE member ADD COLUMN key_escrow BLOB;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

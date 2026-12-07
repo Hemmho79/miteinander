@@ -123,7 +123,8 @@ export class Couples {
     return decrypt(this.cfg.dataKey, m.name_enc, `name:${m.id}`);
   }
 
-  private addDevice(memberId: string): string {
+  /** New device token for a person (also used by the Google sign-in, M8). */
+  addDevice(memberId: string): string {
     const token = newToken();
     const t = this.now();
     this.db
@@ -212,6 +213,13 @@ export class Couples {
     if (!ok) return { error: "full" };
     this.hub.publish(g.id, "paired");
     return { token };
+  }
+
+  /** Proves the personal passphrase of a person (M8: consent to the key escrow). */
+  checkPersonal(memberId: string, personalAuth: unknown): boolean {
+    if (!validPersonalAuth(personalAuth)) return false;
+    const m = this.db.prepare("SELECT personal_hash FROM member WHERE id = ?").get(memberId) as { personal_hash: string } | undefined;
+    return Boolean(m && sameHash(m.personal_hash, this.personalHash(personalAuth)));
   }
 
   /** New device: shared passphrase plus own personal passphrase (F-07, Prüfpunkt 11). */

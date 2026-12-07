@@ -9,6 +9,7 @@ import type { DB } from "./db.js";
 import { EventHub } from "./events.js";
 import { FailureLimiter } from "./ratelimit.js";
 import type { Question } from "./shared/logic.js";
+import { GoogleService, type OidcProvider } from "./google.js";
 import { FakePayments, type Payments } from "./payments.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
@@ -25,6 +26,10 @@ export interface AppOptions {
   payments?: Payments | null;
   /** F-55: trial days after pairing. */
   trialDays?: number;
+  /** M8: Google sign-in provider (F-08); null or missing means "off". */
+  google?: { provider: OidcProvider; clientId: string } | null;
+  /** Public address without trailing slash (Google redirect URI). */
+  publicUrl?: string;
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -72,6 +77,11 @@ const PLUS_STATUS: Record<string, number> = {
   locked: 409,
 };
 
+/** Request line for the log: no query string, no headers. */
+function logReq(req: { method: string; url: string; ip?: string }) {
+  return { method: req.method, url: req.url.split("?")[0], remoteAddress: req.ip };
+}
+
 function isFail(x: unknown): x is Fail {
   return typeof x === "object" && x !== null && "error" in x;
 }
@@ -87,20 +97,28 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   const payments = opts.payments ?? null;
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
+  const google = new GoogleService(
+    opts.db,
+    opts.cfg,
+    opts.google ?? null,
+    `${opts.publicUrl ?? ""}/api/google/callback`,
+    now,
+    (memberId) => couples.addDevice(memberId),
+    (memberId, personalAuth) => couples.checkPersonal(memberId, personalAuth),
+  );
   const CSP = csp(payments?.mode === "stripe");
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
   const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
   const createLimiter = new FailureLimiter({ perKey: 20, global: 1000, windowMs: 60 * 60 * 1000, now });
 
   const app = Fastify({
-    // Privacy: the default request log has method, URL and status only. No route carries
-    // secrets or personal data in its URL; bodies are never logged (CLAUDE.md rule 3).
+    // Privacy: the request log has method, path and status only. The query string is cut off,
+    // because Google's callback carries a code and a state there (M8); bodies are never logged
+    // (CLAUDE.md rule 3).
     logger:
       opts.logger === false
         ? false
-        : opts.logStream
-          ? { level: opts.cfg.logLevel, stream: opts.logStream }
-          : { level: opts.cfg.logLevel },
+        : { level: opts.cfg.logLevel, ...(opts.logStream ? { stream: opts.logStream } : {}), serializers: { req: logReq } },
     // Only the local YunoHost nginx is trusted; req.ip is then the address nginx appended,
     // never one a client wrote into X-Forwarded-For itself (N-06 rate limit).
     trustProxy: ["127.0.0.1", "::1"],
@@ -211,7 +229,8 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
 
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a) };
+    const g = google.status(a);
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow } };
   }));
 
   // ---------- vacation planning (M7, F-88.8) ----------
@@ -265,6 +284,57 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     });
   });
 
+  // ---------- Google sign-in (M8, F-08) ----------
+  const G_STATUS: Record<string, number> = { invalid: 400, not_found: 404, locked: 409, unavailable: 503 };
+  const gSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(G_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/google/config", async () => ({ available: google.available }));
+  app.post("/api/google/start", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    return gSend(reply, google.start(body(req)["intent"], auth(req)));
+  });
+  // Google sends the browser here. The result goes to the app in the URL fragment, which the
+  // browser keeps to itself; a sign-in hands over a short one-time code, never a token.
+  app.get("/api/google/callback", async (req, reply) => {
+    const q = req.query as Record<string, unknown>;
+    if (limiter.blocked(req.ip)) return reply.redirect("/google#error=rate_limited", 303);
+    const r = await google.callback(q["code"], q["state"]);
+    if (r === "failed") limiter.fail(req.ip);
+    return reply.redirect(typeof r === "object" ? `/google#code=${r.code}` : r === "linked" ? "/google#result=linked" : `/google#error=${r}`, 303);
+  });
+  app.post("/api/google/redeem", guarded((b) => google.redeem(b["code"])));
+  app.get("/api/google/status", withAuth((a) => google.status(a)));
+  app.delete("/api/google", withAuth((a) => google.unlink(a)));
+  app.get("/api/google/escrow", withAuth((a, _req, reply) => gSend(reply, google.getEscrow(a))));
+  app.put("/api/google/escrow", withAuth((a, req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = google.setEscrow(a, body(req)["personalAuth"], body(req)["key"]);
+    if (isFail(r) && r.error === "invalid") limiter.fail(req.ip);
+    return gSend(reply, r);
+  }));
+  app.delete("/api/google/escrow", withAuth((a) => google.removeEscrow(a)));
+  const fake = google.fake;
+  if (fake) {
+    // Development and tests only: a stand-in for Google's sign-in page. Plain English, no
+    // translations, never reachable with MT_GOOGLE=google.
+    app.get("/api/google/fake-authorize", async (req, reply) => {
+      const q = req.query as Record<string, string>;
+      const hidden = ["state", "nonce", "challenge"].map((k) => `<input type="hidden" name="${k}" value="${esc(q[k] ?? "")}">`).join("");
+      return reply
+        .type("text/html; charset=utf-8")
+        .send(
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fake Google sign-in</title></head><body><main><h1>Fake Google sign-in (development)</h1><form method="get" action="/api/google/fake-approve">${hidden}<label for="account">Test account</label> <input id="account" name="account" required pattern="[a-z0-9]{1,32}"> <button type="submit">Continue</button></form></main></body></html>`,
+        );
+    });
+    app.get("/api/google/fake-approve", async (req, reply) => {
+      const q = req.query as Record<string, string>;
+      if (!/^[a-z0-9]{1,32}$/.test(q["account"] ?? "")) return reply.code(400).send({ error: "invalid" });
+      const code = fake.issueCode(q["account"]!, q["nonce"] ?? "", q["challenge"] ?? "");
+      // Always back to our own callback, never to an address from the query.
+      return reply.redirect(`/api/google/callback?${new URLSearchParams({ code, state: q["state"] ?? "" }).toString()}`, 303);
+    });
+  }
+
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
 
@@ -303,6 +373,8 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
 
   return { app, couples, hub, plus };
 }
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function webRootFrom(dir: string): string {
   return path.resolve(dir, "../web");

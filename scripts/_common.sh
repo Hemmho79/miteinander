@@ -31,8 +31,10 @@ ensure_secrets_file() {
 # MT_STRIPE_PRICE_YEAR=
 # MT_STRIPE_PRICE_LIFETIME=
 # MT_TRIAL_DAYS=14
-# GOOGLE_CLIENT_ID=
-# GOOGLE_CLIENT_SECRET=
+# Google sign-in (M8, optional, F-08). Redirect URI in Google Cloud: https://<domain>/api/google/callback
+# MT_GOOGLE=google
+# MT_GOOGLE_CLIENT_ID=
+# MT_GOOGLE_CLIENT_SECRET=
 EOF
     fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { buildApp, loadQuestions } from "./app.js";
 import { loadConfig } from "./config.js";
 import { openDb } from "./db.js";
+import { createOidc } from "./google.js";
 import { createPayments } from "./payments.js";
 
 // Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
@@ -22,6 +23,8 @@ const { app } = await buildApp({
   webRoot: path.join(root, "dist/web"),
   payments: createPayments(cfg.payments),
   trialDays: cfg.trialDays,
+  google: createOidc(cfg.google, Date.now),
+  publicUrl: cfg.publicUrl,
 });
 
 const shutdown = async () => {
