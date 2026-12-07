@@ -14,7 +14,7 @@ import { useConfig, useNames } from "../config/useConfig";
 import { useDescribeShared } from "../config/fields";
 import { SHARED_FIELDS } from "../../../server/src/shared/config";
 import { quickExit } from "./quickExit";
-import { checkPin, hasLock, LOCK_AFTER_MS, PIN_PATTERN, removeLock, setPin } from "./lock";
+import { bioSupported, checkPin, disableBio, enableBio, hasBio, hasLock, LOCK_AFTER_MS, PIN_PATTERN, removeLock, setPin, unlockBio } from "./lock";
 import { setNotice, useNotice } from "./notice";
 import { wipeDevice } from "./wipe";
 import { useSupportEmail } from "../support/support";
@@ -138,8 +138,72 @@ export function AppLockCard() {
           </button>
         </div>
       </form>
-      <p className="muted">{t("safety.lock.note")}</p>
+      {on && <BioToggle />}
     </Card>
+  );
+}
+
+/** Whether this device offers fingerprint or face; asked once. */
+function useBioSupported(): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void bioSupported().then((v) => alive && setOk(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return ok;
+}
+
+/** M13: fingerprint or face as a second way to unlock; the PIN stays (F-41). */
+function BioToggle() {
+  const { t } = useTranslation();
+  const supported = useBioSupported();
+  const [on, setOn] = useState(hasBio);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
+  if (!supported) return <p className="muted">{t("safety.lock.bioUnavailable")}</p>;
+  return (
+    <div className="answer-form">
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={on}
+          disabled={busy}
+          aria-describedby="lock-bio-hint"
+          onChange={(e) => {
+            setMsg(null);
+            if (!e.target.checked) {
+              disableBio();
+              setOn(false);
+              return setMsg({ text: t("safety.lock.bioOff"), error: false });
+            }
+            setBusy(true);
+            enableBio().then(
+              () => {
+                setOn(true);
+                setMsg({ text: t("safety.lock.bioOn"), error: false });
+                setBusy(false);
+              },
+              () => {
+                setMsg({ text: t("safety.lock.bioFailed"), error: true });
+                setBusy(false);
+              },
+            );
+          }}
+        />
+        <span>{t("safety.lock.bioLabel")}</span>
+      </label>
+      <p id="lock-bio-hint" className="muted">
+        {t("safety.lock.bioHint")}
+      </p>
+      {msg && (
+        <p className={msg.error ? "field-error" : "muted"} role={msg.error ? "alert" : "status"}>
+          {msg.text}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -192,9 +256,25 @@ function LockScreen(props: { onUnlock: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
   const [busy, setBusy] = useState(false);
+  const bio = hasBio();
   useEffect(() => {
     document.title = t("safety.lock.screenTitle");
   }, [t]);
+  const tryBio = () => {
+    setError(null);
+    setBusy(true);
+    unlockBio().then(
+      (ok) => {
+        setBusy(false);
+        if (ok) props.onUnlock();
+        else setError(t("safety.lock.bioWrong"));
+      },
+      () => {
+        setBusy(false);
+        setError(t("safety.lock.bioWrong"));
+      },
+    );
+  };
   return (
     <>
       <header className="topbar">
@@ -210,6 +290,13 @@ function LockScreen(props: { onUnlock: () => void }) {
           <h1 className="page-title">{t("safety.lock.screenTitle")}</h1>
           <div className="grid grid-single">
             <Card title={t("safety.lock.enterTitle")} icon="🔒">
+              {bio && (
+                <div className="actions">
+                  <button type="button" className="button-primary" disabled={busy} aria-busy={busy || undefined} onClick={tryBio}>
+                    {t("safety.lock.bioUnlock")}
+                  </button>
+                </div>
+              )}
               <form
                 className="answer-form"
                 onSubmit={(e) => {
@@ -230,7 +317,7 @@ function LockScreen(props: { onUnlock: () => void }) {
                   </p>
                 )}
                 <div className="actions">
-                  <button type="submit" className="button-primary" disabled={busy || pin.length < 4} aria-busy={busy || undefined}>
+                  <button type="submit" className={bio ? "button-secondary" : "button-primary"} disabled={busy || pin.length < 4} aria-busy={busy || undefined}>
                     {t("safety.lock.unlock")}
                   </button>
                   <button type="button" className="button-text" aria-expanded={forgot} onClick={() => setForgot((f) => !f)}>

@@ -468,13 +468,20 @@
       "disabled": "Die App-Sperre ist ausgeschaltet.",
       "wrong": "Diese PIN stimmt nicht.",
       "blocked": "Zu viele Versuche. Warte eine Weile und versuch es dann noch einmal.",
-      "note": "Entsperren per Fingerabdruck oder Gesicht folgt mit der Android-App.",
       "screenTitle": "Gesperrt",
       "enterTitle": "Gib deine PIN ein",
       "unlock": "Entsperren",
       "forgot": "PIN vergessen?",
       "forgotBody": "Ohne PIN geht es nur weiter, wenn du alle Daten dieser App auf diesem Gerät löschst. Ein gekoppeltes Paar meldest du danach mit beiden Passphrasen wieder an.",
-      "forgotWipe": "Daten auf diesem Gerät löschen"
+      "forgotWipe": "Daten auf diesem Gerät löschen",
+      "bioLabel": "Mit Fingerabdruck oder Gesicht entsperren",
+      "bioHint": "Dein Gerät prüft Fingerabdruck oder Gesicht selbst. Die App bekommt davon nur ein Ja oder Nein, nichts geht an unseren Server. Die PIN bleibt als zweiter Weg.",
+      "bioOn": "Entsperren mit Fingerabdruck oder Gesicht ist an.",
+      "bioOff": "Entsperren mit Fingerabdruck oder Gesicht ist aus. Die PIN gilt weiter.",
+      "bioFailed": "Das hat nicht geklappt. Die PIN gilt weiter.",
+      "bioUnavailable": "Entsperren mit Fingerabdruck oder Gesicht bietet dieses Gerät oder dieser Browser nicht an.",
+      "bioUnlock": "Mit Fingerabdruck oder Gesicht entsperren",
+      "bioWrong": "Das hat nicht geklappt. Versuch es noch einmal oder gib deine PIN ein."
     },
     "shared": {
       "soloTitle": "Im Solo-Modus wird nichts geteilt",

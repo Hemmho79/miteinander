@@ -1,7 +1,8 @@
-// M13: passkey sign-in on a new device (F-01), with Chromium's virtual authenticator.
+// M13: passkey sign-in on a new device (F-01) and unlocking the app lock with fingerprint or face
+// (F-41), with Chromium's virtual authenticator.
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { confirmAge, createCouple, joinCouple, newDevice, skipDialog } from "./helpers";
+import { confirmAge, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -90,4 +91,39 @@ test("without a domain the passkey parts stay hidden", async ({ browser }) => {
   await p.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
   await expect(p.getByRole("heading", { name: "Gemeinsame Passphrase" }).or(p.getByRole("heading", { name: "Beide Passphrasen" }))).toBeVisible();
   await expect(p.getByRole("button", { name: "Mit Passkey anmelden" })).toHaveCount(0);
+});
+
+test("the app lock opens with fingerprint or face; the PIN stays (F-41)", async ({ browser }, info) => {
+  const page = await (await newDevice(browser, info.project.use.viewport ?? undefined, { baseURL: PASSKEY_URL })).newPage();
+  const dev = await authenticator(page);
+  await onboard(page, "/more");
+  const card = page.locator(".card", { has: page.getByRole("heading", { name: "App-Sperre" }) });
+  // Offered only once the PIN lock is on.
+  await expect(card.getByLabel("Mit Fingerabdruck oder Gesicht entsperren")).toHaveCount(0);
+  await card.getByLabel("Neue PIN").fill("2468");
+  await card.getByLabel("PIN wiederholen").fill("2468");
+  await card.getByRole("button", { name: "Sperre einschalten" }).click();
+  // The box is ticked once the device has answered.
+  await card.getByLabel("Mit Fingerabdruck oder Gesicht entsperren").click();
+  await expect(card.getByText("Entsperren mit Fingerabdruck oder Gesicht ist an.")).toBeVisible();
+  await expect(card.getByLabel("Mit Fingerabdruck oder Gesicht entsperren")).toBeChecked();
+  await axe(page);
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gesperrt");
+  await axe(page);
+  // A failed check keeps the lock; the PIN field is still there.
+  await dev.cdp.send("WebAuthn.setUserVerified", { authenticatorId: dev.id, isUserVerified: false });
+  await page.getByRole("button", { name: "Mit Fingerabdruck oder Gesicht entsperren" }).click();
+  await expect(page.getByRole("alert")).toHaveText(/Das hat nicht geklappt/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gesperrt");
+  await dev.cdp.send("WebAuthn.setUserVerified", { authenticatorId: dev.id, isUserVerified: true });
+  await page.getByRole("button", { name: "Mit Fingerabdruck oder Gesicht entsperren" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mehr");
+
+  // The PIN still works.
+  await page.reload();
+  await page.getByLabel("PIN", { exact: true }).fill("2468");
+  await page.getByRole("button", { name: "Entsperren", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mehr");
 });
