@@ -1,0 +1,1267 @@
+{
+ "_comment": "Draft questions written in M2 (2026-12-07). Status 'draft' until reviewed by a professional (Lastenheft 11, item 6).",
+ "questions": [
+  {
+   "id": "q0001",
+   "type": "text",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was war heute ein kleiner schöner Moment für dich?",
+    "impulse": "Erzählt euch, warum gerade dieser Moment hängen geblieben ist."
+   },
+   "en": {
+    "text": "What was a small good moment for you today?",
+    "impulse": "Tell each other why this moment stuck with you."
+   }
+  },
+  {
+   "id": "q0002",
+   "type": "text",
+   "tags": [
+    "memories"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "An welchen gemeinsamen Moment denkst du besonders gern zurück?",
+    "impulse": "Was würdet ihr an diesem Tag heute genauso machen?"
+   },
+   "en": {
+    "text": "Which shared moment do you like to think back on?",
+    "impulse": "What would you do exactly the same way today?"
+   }
+  },
+  {
+   "id": "q0003",
+   "type": "text",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wofür bist du der anderen Person diese Woche dankbar?",
+    "impulse": "Sagt euch, wie sich das für euch angefühlt hat."
+   },
+   "en": {
+    "text": "What are you grateful to the other person for this week?",
+    "impulse": "Tell each other how that felt."
+   }
+  },
+  {
+   "id": "q0004",
+   "type": "text",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welchen Ort möchtest du einmal gemeinsam besuchen?",
+    "impulse": "Was müsste passieren, damit das in den nächsten zwei Jahren klappt?"
+   },
+   "en": {
+    "text": "Which place would you like to visit together one day?",
+    "impulse": "What would need to happen to make it work within two years?"
+   }
+  },
+  {
+   "id": "q0005",
+   "type": "text",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches Lied passt gerade am besten zu euch beiden?",
+    "impulse": "Hört das Lied heute Abend zusammen."
+   },
+   "en": {
+    "text": "Which song fits the two of you best right now?",
+    "impulse": "Listen to the song together tonight."
+   }
+  },
+  {
+   "id": "q0006",
+   "type": "text",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was hat dir heute Energie gegeben, was hat dir Energie genommen?",
+    "impulse": "Gibt es etwas, das ihr morgen anders machen könnt?"
+   },
+   "en": {
+    "text": "What gave you energy today, and what drained it?",
+    "impulse": "Is there something you could do differently tomorrow?"
+   }
+  },
+  {
+   "id": "q0007",
+   "type": "text",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was bedeutet Zuhause für dich?",
+    "impulse": "Wo fühlt ihr euch beide am meisten zu Hause?"
+   },
+   "en": {
+    "text": "What does home mean to you?",
+    "impulse": "Where do you both feel most at home?"
+   }
+  },
+  {
+   "id": "q0008",
+   "type": "text",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Woran merkst du, dass die andere Person dir gerade zuhört?",
+    "impulse": "Was hilft euch, einander besser zuzuhören?"
+   },
+   "en": {
+    "text": "How do you notice that the other person is really listening to you?",
+    "impulse": "What helps you listen to each other better?"
+   }
+  },
+  {
+   "id": "q0009",
+   "type": "text",
+   "tags": [
+    "memories"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was war dein erster Eindruck von der anderen Person?",
+    "impulse": "Was davon stimmt heute noch, was überhaupt nicht?"
+   },
+   "en": {
+    "text": "What was your first impression of the other person?",
+    "impulse": "What of it is still true today, and what is not at all?"
+   }
+  },
+  {
+   "id": "q0010",
+   "type": "text",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wenn ihr einen freien Tag ohne Pflichten hättet: Wie sähe er aus?",
+    "impulse": "Plant einen kleinen Teil davon für das nächste Wochenende."
+   },
+   "en": {
+    "text": "If you had a free day with no obligations, what would it look like?",
+    "impulse": "Plan a small part of it for next weekend."
+   }
+  },
+  {
+   "id": "q0011",
+   "type": "text",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Eigenschaft der anderen Person bewunderst du still?",
+    "impulse": "Erzählt euch eine Situation, in der das sichtbar wurde."
+   },
+   "en": {
+    "text": "Which quality of the other person do you quietly admire?",
+    "impulse": "Share a situation where it showed."
+   }
+  },
+  {
+   "id": "q0012",
+   "type": "text",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was möchtest du in diesem Jahr noch gemeinsam lernen?",
+    "impulse": "Was wäre ein erster kleiner Schritt?"
+   },
+   "en": {
+    "text": "What would you like to learn together this year?",
+    "impulse": "What would be a first small step?"
+   }
+  },
+  {
+   "id": "q0013",
+   "type": "text",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was ist gerade deine liebste Alltagsroutine mit der anderen Person?",
+    "impulse": "Gibt es eine Routine, die ihr neu einführen möchtet?"
+   },
+   "en": {
+    "text": "What is your favourite everyday routine with the other person right now?",
+    "impulse": "Is there a routine you would like to start?"
+   }
+  },
+  {
+   "id": "q0014",
+   "type": "text",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was ist dir in einer Beziehung wichtiger als früher?",
+    "impulse": "Was hat diese Veränderung ausgelöst?"
+   },
+   "en": {
+    "text": "What matters more to you in a relationship than it used to?",
+    "impulse": "What caused this change?"
+   }
+  },
+  {
+   "id": "q0015",
+   "type": "text",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie zeigst du Zuneigung, wenn Worte schwerfallen?",
+    "impulse": "Woran erkennt ihr das beieinander?"
+   },
+   "en": {
+    "text": "How do you show affection when words are hard?",
+    "impulse": "How do you recognise it in each other?"
+   }
+  },
+  {
+   "id": "q0016",
+   "type": "text",
+   "tags": [
+    "memories"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches gemeinsame Essen ist dir besonders in Erinnerung?",
+    "impulse": "Kocht oder besorgt es bald noch einmal."
+   },
+   "en": {
+    "text": "Which meal together do you remember especially well?",
+    "impulse": "Cook or get it again soon."
+   }
+  },
+  {
+   "id": "q0017",
+   "type": "text",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Superkraft würdest du der anderen Person geben?",
+    "impulse": "Wofür würde die Person sie zuerst einsetzen?"
+   },
+   "en": {
+    "text": "Which superpower would you give the other person?",
+    "impulse": "What would they use it for first?"
+   }
+  },
+  {
+   "id": "q0018",
+   "type": "text",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie stellst du dir einen ganz normalen Sonntag in fünf Jahren vor?",
+    "impulse": "Was davon könnt ihr heute schon haben?"
+   },
+   "en": {
+    "text": "What does an ordinary Sunday five years from now look like to you?",
+    "impulse": "Which part of it can you already have today?"
+   }
+  },
+  {
+   "id": "q0019",
+   "type": "text",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was hat dich heute zum Lachen gebracht?",
+    "impulse": "Erzählt euch die Geschichte noch einmal ausführlich."
+   },
+   "en": {
+    "text": "What made you laugh today?",
+    "impulse": "Tell each other the full story."
+   }
+  },
+  {
+   "id": "q0020",
+   "type": "text",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was hat die andere Person kürzlich getan, das du nicht vergessen willst?",
+    "impulse": "Sagt es euch heute laut."
+   },
+   "en": {
+    "text": "What did the other person do recently that you don't want to forget?",
+    "impulse": "Say it out loud today."
+   }
+  },
+  {
+   "id": "q0021",
+   "type": "text",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Tradition aus deiner Kindheit möchtest du behalten oder ablegen?",
+    "impulse": "Welche eigene Tradition könntet ihr beginnen?"
+   },
+   "en": {
+    "text": "Which tradition from your childhood would you like to keep or drop?",
+    "impulse": "Which tradition of your own could you start?"
+   }
+  },
+  {
+   "id": "q0022",
+   "type": "text",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was brauchst du nach einem anstrengenden Tag am meisten?",
+    "impulse": "Vereinbart ein kleines Zeichen dafür."
+   },
+   "en": {
+    "text": "What do you need most after a hard day?",
+    "impulse": "Agree on a small signal for it."
+   }
+  },
+  {
+   "id": "q0023",
+   "type": "text",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welcher Film beschreibt eure Beziehung am besten?",
+    "impulse": "Schaut ihn bald zusammen, auch wenn ihr ihn kennt."
+   },
+   "en": {
+    "text": "Which film best describes your relationship?",
+    "impulse": "Watch it together soon, even if you know it."
+   }
+  },
+  {
+   "id": "q0024",
+   "type": "text",
+   "tags": [
+    "memories"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Reise oder welcher Ausflug hat euch am meisten verbunden?",
+    "impulse": "Was genau hat diesen Moment ausgemacht?"
+   },
+   "en": {
+    "text": "Which trip or outing brought you closest?",
+    "impulse": "What exactly made that moment?"
+   }
+  },
+  {
+   "id": "q0025",
+   "type": "text",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches kleine Abenteuer möchtest du in diesem Monat erleben?",
+    "impulse": "Sucht euch einen Termin dafür aus."
+   },
+   "en": {
+    "text": "Which small adventure would you like to have this month?",
+    "impulse": "Pick a date for it."
+   }
+  },
+  {
+   "id": "q0026",
+   "type": "text",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wobei könnte dich die andere Person diese Woche unterstützen?",
+    "impulse": "Was davon ist einfach umzusetzen?"
+   },
+   "en": {
+    "text": "How could the other person support you this week?",
+    "impulse": "Which part is easy to do?"
+   }
+  },
+  {
+   "id": "q0027",
+   "type": "text",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was bedeutet Vertrauen für dich ganz konkret?",
+    "impulse": "Woran merkt ihr im Alltag, dass es da ist?"
+   },
+   "en": {
+    "text": "What does trust mean to you in concrete terms?",
+    "impulse": "How do you notice it in everyday life?"
+   }
+  },
+  {
+   "id": "q0028",
+   "type": "text",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wann hast du dich zuletzt von der anderen Person richtig gesehen gefühlt?",
+    "impulse": "Was hat die Person in diesem Moment getan?"
+   },
+   "en": {
+    "text": "When did you last feel truly seen by the other person?",
+    "impulse": "What did they do in that moment?"
+   }
+  },
+  {
+   "id": "q0029",
+   "type": "text",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was würdest du gern einmal zusammen ausprobieren, das ganz untypisch für euch ist?",
+    "impulse": "Wie verrückt darf es sein?"
+   },
+   "en": {
+    "text": "What would you like to try together that is completely unlike you?",
+    "impulse": "How wild may it be?"
+   }
+  },
+  {
+   "id": "q0030",
+   "type": "text",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie kündigst du an, dass du gerade Zeit für dich brauchst?",
+    "impulse": "Klappt das gut, oder wollt ihr etwas ändern?"
+   },
+   "en": {
+    "text": "How do you let the other person know you need time for yourself?",
+    "impulse": "Does it work well, or would you like to change something?"
+   }
+  },
+  {
+   "id": "q0031",
+   "type": "choice",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was wäre heute Abend die beste Wahl?",
+    "impulse": "Macht genau das, wenn ihr euch einig seid.",
+    "options": [
+     "Gemeinsam kochen",
+     "Spaziergang",
+     "Film oder Serie",
+     "Früh schlafen"
+    ]
+   },
+   "en": {
+    "text": "What would be the best choice for tonight?",
+    "impulse": "Do exactly that if you agree.",
+    "options": [
+     "Cook together",
+     "Go for a walk",
+     "Film or series",
+     "Early night"
+    ]
+   }
+  },
+  {
+   "id": "q0032",
+   "type": "choice",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie startest du am liebsten in den Tag?",
+    "impulse": "Was könnte euren gemeinsamen Morgen schöner machen?",
+    "options": [
+     "Ganz in Ruhe",
+     "Mit Musik",
+     "Mit Bewegung",
+     "Mit Gespräch"
+    ]
+   },
+   "en": {
+    "text": "How do you prefer to start the day?",
+    "impulse": "What could make your mornings together nicer?",
+    "options": [
+     "Slowly and quietly",
+     "With music",
+     "With some exercise",
+     "With a chat"
+    ]
+   }
+  },
+  {
+   "id": "q0033",
+   "type": "choice",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welcher Urlaub reizt dich gerade am meisten?",
+    "impulse": "Was spricht für die Wahl der anderen Person?",
+    "options": [
+     "Meer",
+     "Berge",
+     "Stadt",
+     "Zu Hause bleiben"
+    ]
+   },
+   "en": {
+    "text": "Which kind of holiday appeals to you most right now?",
+    "impulse": "What speaks for the other person's choice?",
+    "options": [
+     "Seaside",
+     "Mountains",
+     "City",
+     "Stay at home"
+    ]
+   }
+  },
+  {
+   "id": "q0034",
+   "type": "choice",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie klärt ihr Meinungsverschiedenheiten am liebsten?",
+    "impulse": "Was hat beim letzten Mal gut funktioniert?",
+    "options": [
+     "Sofort darüber reden",
+     "Erst eine Pause",
+     "Schriftlich",
+     "Beim Spaziergang"
+    ]
+   },
+   "en": {
+    "text": "How do you prefer to settle disagreements?",
+    "impulse": "What worked well last time?",
+    "options": [
+     "Talk right away",
+     "Take a break first",
+     "In writing",
+     "On a walk"
+    ]
+   }
+  },
+  {
+   "id": "q0035",
+   "type": "choice",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Womit kann man dir am meisten Freude machen?",
+    "impulse": "Probiert es diese Woche einmal bewusst aus.",
+    "options": [
+     "Lieben Worten",
+     "Gemeinsamer Zeit",
+     "Kleinen Geschenken",
+     "Hilfe im Alltag",
+     "Nähe"
+    ]
+   },
+   "en": {
+    "text": "What brings you the most joy?",
+    "impulse": "Try it deliberately this week.",
+    "options": [
+     "Kind words",
+     "Time together",
+     "Small gifts",
+     "Help with everyday things",
+     "Closeness"
+    ]
+   }
+  },
+  {
+   "id": "q0036",
+   "type": "choice",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches Spiel würdest du heute am liebsten spielen?",
+    "impulse": "Wer gewinnt beim nächsten Mal?",
+    "options": [
+     "Kartenspiel",
+     "Brettspiel",
+     "Videospiel",
+     "Quiz"
+    ]
+   },
+   "en": {
+    "text": "Which game would you most like to play today?",
+    "impulse": "Who wins next time?",
+    "options": [
+     "Card game",
+     "Board game",
+     "Video game",
+     "Quiz"
+    ]
+   }
+  },
+  {
+   "id": "q0037",
+   "type": "choice",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was ist dir am Wochenende am wichtigsten?",
+    "impulse": "Wie bekommt ihr beides unter einen Hut?",
+    "options": [
+     "Ausschlafen",
+     "Etwas unternehmen",
+     "Freunde treffen",
+     "Ordnung schaffen"
+    ]
+   },
+   "en": {
+    "text": "What matters most to you at the weekend?",
+    "impulse": "How can you fit both in?",
+    "options": [
+     "Sleeping in",
+     "Doing something",
+     "Seeing friends",
+     "Getting things sorted"
+    ]
+   }
+  },
+  {
+   "id": "q0038",
+   "type": "choice",
+   "tags": [
+    "memories"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Jahreszeit verbindest du am meisten mit euch?",
+    "impulse": "Was macht diese Jahreszeit für euch besonders?",
+    "options": [
+     "Frühling",
+     "Sommer",
+     "Herbst",
+     "Winter"
+    ]
+   },
+   "en": {
+    "text": "Which season do you associate most with the two of you?",
+    "impulse": "What makes this season special for you?",
+    "options": [
+     "Spring",
+     "Summer",
+     "Autumn",
+     "Winter"
+    ]
+   }
+  },
+  {
+   "id": "q0039",
+   "type": "choice",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wo würdest du am liebsten in zehn Jahren leben?",
+    "impulse": "Was zieht euch jeweils dorthin?",
+    "options": [
+     "In der Stadt",
+     "Am Stadtrand",
+     "Auf dem Land",
+     "Im Ausland"
+    ]
+   },
+   "en": {
+    "text": "Where would you most like to live in ten years?",
+    "impulse": "What draws each of you there?",
+    "options": [
+     "In the city",
+     "In the suburbs",
+     "In the countryside",
+     "Abroad"
+    ]
+   }
+  },
+  {
+   "id": "q0040",
+   "type": "choice",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Was hilft dir am meisten, wenn es dir schlecht geht?",
+    "impulse": "Schreibt euch auf, was ihr in so einem Moment braucht.",
+    "options": [
+     "Zuhören",
+     "Ablenkung",
+     "Ein Plan",
+     "Einfach da sein"
+    ]
+   },
+   "en": {
+    "text": "What helps you most when you are feeling low?",
+    "impulse": "Write down what you need in such a moment.",
+    "options": [
+     "Listening",
+     "Distraction",
+     "A plan",
+     "Just being there"
+    ]
+   }
+  },
+  {
+   "id": "q0041",
+   "type": "choice",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches Frühstück wäre perfekt?",
+    "impulse": "Wer bereitet es diesen Monat zu?",
+    "options": [
+     "Süß",
+     "Herzhaft",
+     "Nur Kaffee oder Tee",
+     "Brunch mit allem"
+    ]
+   },
+   "en": {
+    "text": "What would be the perfect breakfast?",
+    "impulse": "Who makes it this month?",
+    "options": [
+     "Sweet",
+     "Savoury",
+     "Just coffee or tea",
+     "Brunch with everything"
+    ]
+   }
+  },
+  {
+   "id": "q0042",
+   "type": "choice",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie meldest du dich am liebsten zwischendurch?",
+    "impulse": "Passt euer Rhythmus gerade für beide?",
+    "options": [
+     "Kurze Nachricht",
+     "Sprachnachricht",
+     "Anruf",
+     "Gar nicht, wir sehen uns abends"
+    ]
+   },
+   "en": {
+    "text": "How do you prefer to check in during the day?",
+    "impulse": "Does your rhythm suit you both right now?",
+    "options": [
+     "Short text",
+     "Voice message",
+     "Call",
+     "Not at all, we see each other later"
+    ]
+   }
+  },
+  {
+   "id": "q0043",
+   "type": "choice",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welche Aufgabe im Haushalt übernimmst du am liebsten?",
+    "impulse": "Gibt es eine Aufgabe, die ihr tauschen wollt?",
+    "options": [
+     "Kochen",
+     "Aufräumen",
+     "Einkaufen",
+     "Wäsche"
+    ]
+   },
+   "en": {
+    "text": "Which household task do you like doing most?",
+    "impulse": "Is there a task you would like to swap?",
+    "options": [
+     "Cooking",
+     "Tidying up",
+     "Shopping",
+     "Laundry"
+    ]
+   }
+  },
+  {
+   "id": "q0044",
+   "type": "choice",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches gemeinsame Ziel ist dir für das nächste Jahr am wichtigsten?",
+    "impulse": "Was wäre der erste Schritt dorthin?",
+    "options": [
+     "Mehr Zeit zu zweit",
+     "Eine Reise",
+     "Gemeinsames Projekt",
+     "Mehr Ruhe"
+    ]
+   },
+   "en": {
+    "text": "Which shared goal matters most to you for next year?",
+    "impulse": "What would be the first step?",
+    "options": [
+     "More time together",
+     "A trip",
+     "A shared project",
+     "More calm"
+    ]
+   }
+  },
+  {
+   "id": "q0045",
+   "type": "choice",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Welches Tier passt am besten zu der anderen Person?",
+    "impulse": "Erklärt euch eure Wahl.",
+    "options": [
+     "Katze",
+     "Hund",
+     "Eule",
+     "Otter"
+    ]
+   },
+   "en": {
+    "text": "Which animal suits the other person best?",
+    "impulse": "Explain your choice.",
+    "options": [
+     "Cat",
+     "Dog",
+     "Owl",
+     "Otter"
+    ]
+   }
+  },
+  {
+   "id": "q0046",
+   "type": "scale",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie viel Energie hast du heute?",
+    "impulse": "Was würde euch heute guttun?",
+    "minLabel": "Kaum",
+    "maxLabel": "Sehr viel"
+   },
+   "en": {
+    "text": "How much energy do you have today?",
+    "impulse": "What would do you good today?",
+    "minLabel": "Hardly any",
+    "maxLabel": "Lots"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0047",
+   "type": "scale",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie gut fühlst du dich gerade verstanden?",
+    "impulse": "Was würde helfen, damit es noch besser wird?",
+    "minLabel": "Gar nicht",
+    "maxLabel": "Völlig"
+   },
+   "en": {
+    "text": "How understood do you feel right now?",
+    "impulse": "What would help make it even better?",
+    "minLabel": "Not at all",
+    "maxLabel": "Completely"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0048",
+   "type": "scale",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie stressig war deine Woche?",
+    "impulse": "Was könnt ihr euch gegenseitig abnehmen?",
+    "minLabel": "Entspannt",
+    "maxLabel": "Sehr stressig"
+   },
+   "en": {
+    "text": "How stressful was your week?",
+    "impulse": "What can you take off each other's plate?",
+    "minLabel": "Relaxed",
+    "maxLabel": "Very stressful"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0049",
+   "type": "scale",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie abenteuerlustig bist du heute?",
+    "impulse": "Findet etwas, das zu euren beiden Antworten passt.",
+    "minLabel": "Sofa bitte",
+    "maxLabel": "Alles ist möglich"
+   },
+   "en": {
+    "text": "How adventurous do you feel today?",
+    "impulse": "Find something that fits both your answers.",
+    "minLabel": "Sofa, please",
+    "maxLabel": "Anything goes"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0050",
+   "type": "scale",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie sehr hast du diese Woche gemeinsame Zeit genossen?",
+    "impulse": "Was war der schönste Teil davon?",
+    "minLabel": "Kaum",
+    "maxLabel": "Sehr"
+   },
+   "en": {
+    "text": "How much did you enjoy your time together this week?",
+    "impulse": "What was the best part of it?",
+    "minLabel": "Hardly",
+    "maxLabel": "Very much"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0051",
+   "type": "scale",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie wichtig ist dir Zeit nur für dich?",
+    "impulse": "Wie viel davon passt in eure Woche?",
+    "minLabel": "Unwichtig",
+    "maxLabel": "Sehr wichtig"
+   },
+   "en": {
+    "text": "How important is time just for yourself?",
+    "impulse": "How much of it fits into your week?",
+    "minLabel": "Not important",
+    "maxLabel": "Very important"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0052",
+   "type": "scale",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie zuversichtlich blickst du auf die nächsten Monate?",
+    "impulse": "Was gibt euch beiden Zuversicht?",
+    "minLabel": "Unsicher",
+    "maxLabel": "Sehr zuversichtlich"
+   },
+   "en": {
+    "text": "How hopeful do you feel about the coming months?",
+    "impulse": "What gives you both hope?",
+    "minLabel": "Uncertain",
+    "maxLabel": "Very hopeful"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0053",
+   "type": "scale",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie leicht fällt es dir, Wünsche auszusprechen?",
+    "impulse": "Was würde es leichter machen?",
+    "minLabel": "Sehr schwer",
+    "maxLabel": "Ganz leicht"
+   },
+   "en": {
+    "text": "How easy is it for you to say what you want?",
+    "impulse": "What would make it easier?",
+    "minLabel": "Very hard",
+    "maxLabel": "Very easy"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0054",
+   "type": "scale",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie ausgeschlafen bist du heute?",
+    "impulse": "Braucht heute jemand von euch einen ruhigen Abend?",
+    "minLabel": "Total müde",
+    "maxLabel": "Hellwach"
+   },
+   "en": {
+    "text": "How well rested are you today?",
+    "impulse": "Does one of you need a quiet evening today?",
+    "minLabel": "Exhausted",
+    "maxLabel": "Wide awake"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0055",
+   "type": "scale",
+   "tags": [
+    "fun"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie sehr freust du dich auf das Wochenende?",
+    "impulse": "Was ist das Highlight, auf das ihr euch freut?",
+    "minLabel": "Wenig",
+    "maxLabel": "Riesig"
+   },
+   "en": {
+    "text": "How much are you looking forward to the weekend?",
+    "impulse": "What highlight are you looking forward to?",
+    "minLabel": "A little",
+    "maxLabel": "Hugely"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0056",
+   "type": "scale",
+   "tags": [
+    "values"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie wichtig sind dir gemeinsame Rituale?",
+    "impulse": "Welches Ritual mögt ihr beide?",
+    "minLabel": "Unwichtig",
+    "maxLabel": "Sehr wichtig"
+   },
+   "en": {
+    "text": "How important are shared rituals to you?",
+    "impulse": "Which ritual do you both like?",
+    "minLabel": "Not important",
+    "maxLabel": "Very important"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0057",
+   "type": "scale",
+   "tags": [
+    "appreciation"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie sehr fühlst du dich gerade wertgeschätzt?",
+    "impulse": "Was gibt euch das Gefühl, wertgeschätzt zu sein?",
+    "minLabel": "Kaum",
+    "maxLabel": "Sehr"
+   },
+   "en": {
+    "text": "How appreciated do you feel right now?",
+    "impulse": "What makes you feel appreciated?",
+    "minLabel": "Hardly",
+    "maxLabel": "Very"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0058",
+   "type": "scale",
+   "tags": [
+    "everyday"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie viel Nähe brauchst du heute?",
+    "impulse": "Wie bekommt ihr beide, was ihr braucht?",
+    "minLabel": "Eher Abstand",
+    "maxLabel": "Ganz viel"
+   },
+   "en": {
+    "text": "How much closeness do you need today?",
+    "impulse": "How do you both get what you need?",
+    "minLabel": "Some space",
+    "maxLabel": "Lots"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0059",
+   "type": "scale",
+   "tags": [
+    "future"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie gern planst du weit im Voraus?",
+    "impulse": "Wie findet ihr einen Mittelweg?",
+    "minLabel": "Lieber spontan",
+    "maxLabel": "Am liebsten alles geplant"
+   },
+   "en": {
+    "text": "How much do you like planning far ahead?",
+    "impulse": "How do you find a middle ground?",
+    "minLabel": "Rather spontaneous",
+    "maxLabel": "Plan everything"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  },
+  {
+   "id": "q0060",
+   "type": "scale",
+   "tags": [
+    "communication"
+   ],
+   "status": "draft",
+   "de": {
+    "text": "Wie zufrieden bist du damit, wie ihr Streit löst?",
+    "impulse": "Was wollt ihr beim nächsten Mal beibehalten?",
+    "minLabel": "Gar nicht",
+    "maxLabel": "Sehr zufrieden"
+   },
+   "en": {
+    "text": "How satisfied are you with how you resolve arguments?",
+    "impulse": "What do you want to keep doing next time?",
+    "minLabel": "Not at all",
+    "maxLabel": "Very satisfied"
+   },
+   "scale": {
+    "min": 1,
+    "max": 5
+   }
+  }
+ ]
+}
