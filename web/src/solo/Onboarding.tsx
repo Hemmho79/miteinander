@@ -2,12 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "../components/ui";
 import { useSolo } from "./SoloContext";
+import { Pairing, takeInviteFromUrl } from "../couple/Pairing";
+import { navigate } from "../router";
 
 /** First start: age self-confirmation (N-07), then solo or couple (F-03). */
 export function Onboarding() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useSolo();
-  const [step, setStep] = useState<"age" | "mode" | "pairSoon">(settings.ageConfirmed ? "mode" : "age");
+  const [invitePhrase] = useState(() => takeInviteFromUrl());
+  const fromLink = invitePhrase !== "" || location.pathname.replace(/\/+$/, "") === "/join";
+  const afterAge = fromLink ? "pair" : "mode";
+  const [step, setStep] = useState<"age" | "mode" | "pair">(settings.ageConfirmed ? afterAge : "age");
+  const startSolo = () => {
+    void updateSettings({ mode: "solo" });
+    navigate("/");
+  };
   const [checked, setChecked] = useState(false);
   const [error, setError] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -31,7 +40,7 @@ export function Onboarding() {
                   e.preventDefault();
                   if (!checked) return setError(true);
                   void updateSettings({ ageConfirmed: true });
-                  setStep("mode");
+                  setStep(afterAge);
                 }}
               >
                 <label className="check">
@@ -69,14 +78,14 @@ export function Onboarding() {
             {t("onboarding.modeTitle")}
           </h1>
           <div className="grid">
-            <button type="button" className="choice-card" onClick={() => void updateSettings({ mode: "solo" })}>
+            <button type="button" className="choice-card" onClick={startSolo}>
               <span className="card-icon" aria-hidden="true">
                 🧘
               </span>
               <span className="choice-card-title">{t("onboarding.soloTitle")}</span>
               <span className="choice-card-body">{t("onboarding.soloBody")}</span>
             </button>
-            <button type="button" className="choice-card" onClick={() => setStep("pairSoon")}>
+            <button type="button" className="choice-card" onClick={() => setStep("pair")}>
               <span className="card-icon" aria-hidden="true">
                 💞
               </span>
@@ -87,25 +96,14 @@ export function Onboarding() {
         </>
       )}
 
-      {step === "pairSoon" && (
-        <>
-          <h1 className="page-title" ref={heading} tabIndex={-1}>
-            {t("onboarding.pairSoonTitle")}
-          </h1>
-          <div className="grid grid-single">
-            <Card title={t("onboarding.pairTitle")} icon="💞" chip={t("common.soon")}>
-              <p>{t("onboarding.pairSoonBody")}</p>
-              <div className="actions">
-                <button type="button" className="button-primary" onClick={() => void updateSettings({ mode: "solo" })}>
-                  {t("onboarding.startSolo")}
-                </button>
-                <button type="button" className="button-secondary" onClick={() => setStep("mode")}>
-                  {t("onboarding.back")}
-                </button>
-              </div>
-            </Card>
-          </div>
-        </>
+      {step === "pair" && (
+        <Pairing
+          initialPhrase={invitePhrase}
+          onBack={() => {
+            if (settings.mode === "solo") navigate("/");
+            else setStep("mode");
+          }}
+        />
       )}
     </div>
   );

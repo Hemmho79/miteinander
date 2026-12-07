@@ -1,0 +1,135 @@
+// Client for the couple API. The device token lives in localStorage on this device only.
+import type { AnswerValue } from "../solo/logic";
+
+const SESSION_KEY = "mt.session";
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+export function setToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(SESSION_KEY, token);
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "unauthorized" | "network" | "server";
+
+export class ApiFailure extends Error {
+  constructor(public code: ApiError) {
+    super(code);
+  }
+}
+
+async function call<T>(method: string, url: string, body?: unknown, auth = true): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (auth && token) headers["Authorization"] = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiFailure("network");
+  }
+  if (res.status === 204) return undefined as T;
+  const data = (await res.json().catch(() => ({}))) as { error?: ApiError };
+  if (!res.ok) {
+    if (res.status === 401) throw new ApiFailure("unauthorized");
+    throw new ApiFailure(data.error ?? (res.status >= 500 ? "server" : "invalid"));
+  }
+  return data as T;
+}
+
+export interface Me {
+  name: string;
+  slot: number;
+  partnerName: string | null;
+  status: "open" | "paired";
+  inviteExpiresAt: number | null;
+  timeZone: string;
+}
+
+export interface DayView {
+  date: string;
+  questionId: string;
+  mine: AnswerValue | null;
+  myReaction: string | null;
+  partnerAnswered: boolean;
+  revealed: boolean;
+  revealedBy: "both" | "timeout" | null;
+  partner: AnswerValue | null;
+  partnerReaction: string | null;
+}
+
+export const api = {
+  create: (name: string, tz: string, personalAuth: string) =>
+    call<{ token: string; passphrase: string[]; expiresAt: number }>("POST", "/api/pair/create", { name, tz, personalAuth }, false),
+  preview: (passphrase: string) => call<{ creatorName: string; expiresAt: number }>("POST", "/api/pair/preview", { passphrase }, false),
+  join: (passphrase: string, name: string, personalAuth: string) =>
+    call<{ token: string }>("POST", "/api/pair/join", { passphrase, name, personalAuth }, false),
+  recover: (passphrase: string, personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { passphrase, personalAuth }, false),
+  renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
+  me: () => call<Me>("GET", "/api/me"),
+  logout: () => call<void>("DELETE", "/api/device"),
+  today: () => call<DayView>("GET", "/api/today"),
+  answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
+  react: (emoji: string | null) => call<DayView>("PUT", "/api/today/reaction", { emoji }),
+  history: () => call<DayView[]>("GET", "/api/history"),
+  vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
+  vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
+};
+
+/**
+ * Live signals over server-sent events, read with fetch so the token goes in a header,
+ * never in the URL. Reconnects with backoff. Returns a function that stops listening.
+ */
+export function listen(onEvent: (event: string) => void): () => void {
+  let stopped = false;
+  let controller: AbortController | null = null;
+  let delay = 1000;
+
+  const run = async () => {
+    while (!stopped) {
+      const token = getToken();
+      if (!token) return;
+      controller = new AbortController();
+      try {
+        const res = await fetch("/api/events", { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+        if (res.status === 401) return;
+        if (!res.ok || !res.body) throw new Error("events");
+        delay = 1000;
+        onEvent("connected");
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          let idx;
+          while ((idx = buffer.indexOf("\n\n")) >= 0) {
+            const block = buffer.slice(0, idx);
+            buffer = buffer.slice(idx + 2);
+            const m = /^event: (\w+)$/m.exec(block);
+            if (m?.[1]) onEvent(m[1]);
+          }
+        }
+      } catch {
+        if (stopped) return;
+      }
+      await new Promise((r) => setTimeout(r, delay));
+      delay = Math.min(delay * 2, 30_000);
+    }
+  };
+  void run();
+  return () => {
+    stopped = true;
+    controller?.abort();
+  };
+}

@@ -76,7 +76,9 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
         : opts.logStream
           ? { level: opts.cfg.logLevel, stream: opts.logStream }
           : { level: opts.cfg.logLevel },
-    trustProxy: true, // behind the YunoHost nginx
+    // Only the local YunoHost nginx is trusted; req.ip is then the address nginx appended,
+    // never one a client wrote into X-Forwarded-For itself (N-06 rate limit).
+    trustProxy: ["127.0.0.1", "::1"],
     bodyLimit: 128 * 1024,
   });
 

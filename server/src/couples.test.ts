@@ -150,6 +150,19 @@ describe("rate limiting (N-06)", () => {
     clock += 15 * 60 * 1000 + 1;
     expect((await post("/api/pair/preview", { passphrase: "anything" })).statusCode).toBe(400);
   });
+
+  it("cannot be bypassed with a forged X-Forwarded-For entry", async () => {
+    // nginx appends the real address; the client controls only the entries before it.
+    const attempt = (i: number) =>
+      app.inject({
+        method: "POST",
+        url: "/api/pair/preview",
+        payload: { passphrase: `wrong words ${i} a b c` },
+        headers: { "x-forwarded-for": `10.0.0.${i}, 203.0.113.7` },
+      });
+    for (let i = 0; i < 10; i++) expect((await attempt(i)).statusCode).toBe(400);
+    expect((await attempt(99)).statusCode).toBe(429);
+  });
 });
 
 describe("daily question (F-10, F-13)", () => {

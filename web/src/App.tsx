@@ -7,6 +7,8 @@ import { tabForPath, usePath } from "./router";
 import { Card, Skeleton } from "./components/ui";
 import { Onboarding } from "./solo/Onboarding";
 import { useSolo } from "./solo/SoloContext";
+import { useCouple } from "./couple/CoupleContext";
+import { navigate } from "./router";
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -16,7 +18,15 @@ export function App() {
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const solo = useSolo();
-  const onboarded = solo.settings.ageConfirmed && solo.settings.mode === "solo";
+  const couple = useCouple();
+  // An invitation link opens pairing even if this device already runs the solo mode.
+  const joinLink = path.replace(/\/+$/, "") === "/join";
+  const onboarded = couple.active || (solo.settings.ageConfirmed && solo.settings.mode === "solo" && !joinLink);
+  const loading = solo.loading || couple.loading;
+
+  useEffect(() => {
+    if (couple.active && joinLink) navigate("/");
+  }, [couple.active, joinLink]);
 
   useEffect(() => {
     document.title = `${title} · ${t("app.name")}`;
@@ -39,7 +49,7 @@ export function App() {
       </a>
       <Header />
       <main id="main" className="main" tabIndex={-1}>
-        {solo.loading ? (
+        {loading ? (
           <div className="page">
             <Skeleton lines={4} label={t("common.loading")} />
           </div>

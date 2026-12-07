@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { answerToday } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { answerToday, confirmAge, createCouple, newDevice } from "./helpers";
 
 // Screenshots for the design review (A-24), saved under test-results/screens/<project>/.
 test.use({ locale: "de-DE" });
@@ -44,5 +44,57 @@ for (const scheme of ["light", "dark"] as const) {
     await page.screenshot({ path: `${dir}/more-full-${scheme}.png`, fullPage: true });
     await page.getByRole("button", { name: "Menü öffnen" }).click();
     await shot("menu");
+  });
+}
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`couple screens ${scheme}`, async ({ browser }, info) => {
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const ctx = await newDevice(browser, viewport);
+      const page = await ctx.newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const shot = async (page: Page, name: string, fullPage = false) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/couple-${name}-${scheme}.png`, fullPage });
+    };
+    const a = await device();
+    const b = await device();
+
+    const { shared } = await createCouple(a, "Alex");
+    await a.locator(".qr path").waitFor();
+    await shot(a, "invite", true);
+
+    await b.goto("/");
+    await confirmAge(b);
+    await b.getByRole("button", { name: /Zu zweit beginnen/ }).click();
+    await b.getByRole("button", { name: /Paar anlegen/ }).waitFor();
+    await shot(b, "choose");
+    await b.goto(`/join#${shared.join("-")}`);
+    await b.getByLabel("Dein Name").waitFor();
+    await shot(b, "confirm");
+    await b.getByLabel("Dein Name").fill("Sam");
+    await b.getByRole("button", { name: "Koppeln" }).click();
+    await b.locator(".word-list").waitFor();
+    await shot(b, "personal", true);
+    await b.getByLabel("Ich habe meine persönliche Passphrase notiert.").check();
+    await b.getByRole("button", { name: "Weiter" }).click();
+    await b.getByRole("heading", { name: "Ihr seid gekoppelt" }).waitFor();
+    await shot(b, "today");
+
+    await a.goto("/question");
+    await answerToday(a, "Mehr Zeit am Wochenende, ohne Pläne.");
+    await b.goto("/question");
+    await b.getByText("Alex hat schon geantwortet.").waitFor();
+    await shot(b, "partner-answered");
+    await answerToday(b, "Zusammen kochen und dabei Musik hören.");
+    await b.locator(".reveal-grid").waitFor();
+    await shot(b, "revealed", true);
+    await b.goto("/more");
+    await b.getByRole("heading", { name: "Euer Paar" }).waitFor();
+    await shot(b, "more", true);
   });
 }

@@ -140,10 +140,9 @@ export function AnswerForm(props: { q: Question; initial?: AnswerValue; onSubmit
   );
 }
 
-function Reactions(props: { day: DayEntry }) {
+function Reactions(props: { day: DayEntry; partner: string; onReact: (emoji: string | undefined) => void }) {
   const { t } = useTranslation();
-  const { reactToday } = useSolo();
-  const partner = usePartnerName();
+  const partner = props.partner;
   return (
     <div className="reactions">
       <div className="reaction-row" role="group" aria-label={t("solo.reactionTitle")}>
@@ -156,7 +155,7 @@ function Reactions(props: { day: DayEntry }) {
               className="reaction"
               aria-pressed={pressed}
               aria-label={t(`solo.reaction.${REACTION_KEYS[i]}`)}
-              onClick={() => void reactToday(pressed ? undefined : emoji)}
+              onClick={() => props.onReact(pressed ? undefined : emoji)}
             >
               <span aria-hidden="true">{emoji}</span>
             </button>
@@ -169,9 +168,18 @@ function Reactions(props: { day: DayEntry }) {
 }
 
 /** Both answers side by side, shown at the same moment (F-11). */
-export function RevealedAnswers(props: { day: DayEntry; q: Question; interactive?: boolean }) {
+export function RevealedAnswers(props: {
+  day: DayEntry;
+  q: Question;
+  interactive?: boolean;
+  /** Couple mode passes the real partner name and its own reaction handler. */
+  partnerName?: string;
+  onReact?: (emoji: string | undefined) => void;
+}) {
   const { t } = useTranslation();
-  const partner = usePartnerName();
+  const soloPartner = usePartnerName();
+  const { reactToday } = useSolo();
+  const partner = props.partnerName ?? soloPartner;
   const lang = useLang();
   if (!props.day.mine || !props.day.partner) return null;
   return (
@@ -195,7 +203,7 @@ export function RevealedAnswers(props: { day: DayEntry; q: Question; interactive
       {props.day.revealedBy === "timeout" && <p className="muted">{t("solo.revealedTimeout")}</p>}
       {props.interactive && (
         <>
-          <Reactions day={props.day} />
+          <Reactions day={props.day} partner={partner} onReact={props.onReact ?? ((e) => void reactToday(e))} />
           <div className="impulse">
             <p className="impulse-title">
               <span aria-hidden="true">💡 </span>

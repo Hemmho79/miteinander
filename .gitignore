@@ -13,6 +13,7 @@ secrets.env
 .idea/
 .claude/settings.local.json
 test-results/
+.e2e-data/
 playwright-report/
 CLAUDE.local.md
 # Lastenheft bleibt lokal, nicht im Git-Repo (Entscheidung vom 6. Dezember 2026)

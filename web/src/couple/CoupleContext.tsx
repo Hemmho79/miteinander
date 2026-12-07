@@ -1,0 +1,145 @@
+// Couple state (M3): session on this device, today's shared question and the look back.
+// Everything comes from the server; the partner's answer only arrives after the reveal (A-02).
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { AnswerValue } from "../solo/logic";
+import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me } from "./api";
+
+export interface CoupleState {
+  /** True while a token exists on this device but /api/me has not answered yet. */
+  loading: boolean;
+  active: boolean;
+  me: Me | null;
+  today: DayView | null;
+  history: DayView[] | null;
+  /** The open invitation, kept in memory only: the server stores just its hash. */
+  invite: Invite | null;
+  /** Set after create/join/recover. */
+  signIn: (token: string, invite?: Invite) => Promise<void>;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+  loadHistory: () => Promise<void>;
+  answer: (value: AnswerValue) => Promise<void>;
+  react: (emoji: string | null) => Promise<void>;
+  renew: () => Promise<void>;
+}
+
+export interface Invite {
+  passphrase: string[];
+  expiresAt: number;
+}
+
+const Ctx = createContext<CoupleState | null>(null);
+
+export function CoupleProvider(props: { children: ReactNode }) {
+  const [token, setTok] = useState<string | null>(() => getToken());
+  const [me, setMe] = useState<Me | null>(null);
+  const [today, setToday] = useState<DayView | null>(null);
+  const [history, setHistory] = useState<DayView[] | null>(null);
+  const [invite, setInvite] = useState<Invite | null>(null);
+  const historyWanted = useRef(false);
+
+  const drop = useCallback(() => {
+    setToken(null);
+    setTok(null);
+    setMe(null);
+    setToday(null);
+    setHistory(null);
+    setInvite(null);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    if (!getToken()) return;
+    try {
+      const [m, d] = await Promise.all([api.me(), api.today()]);
+      setMe(m);
+      setToday(d);
+      if (m.status === "paired") setInvite(null);
+      if (historyWanted.current) setHistory(await api.history());
+    } catch (e) {
+      // A revoked or unknown token ends the session on this device; network errors keep it.
+      if (e instanceof ApiFailure && e.code === "unauthorized") drop();
+    }
+  }, [drop]);
+
+  useEffect(() => {
+    if (!token) return;
+    void refresh();
+    // Content-free live signals: any of them means "fetch again".
+    const stop = listen((event) => {
+      if (event !== "ping") void refresh();
+    });
+    const onVisible = () => document.visibilityState === "visible" && void refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    // The day can change while the app stays open.
+    const timer = window.setInterval(() => void refresh(), 5 * 60_000);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(timer);
+    };
+  }, [token, refresh]);
+
+  const signIn = useCallback(async (t: string, inv?: Invite) => {
+    setInvite(inv ?? null);
+    setToken(t);
+    setTok(t);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await api.logout();
+    } catch {
+      /* the device forgets the token either way */
+    }
+    drop();
+  }, [drop]);
+
+  const loadHistory = useCallback(async () => {
+    historyWanted.current = true;
+    try {
+      setHistory(await api.history());
+    } catch {
+      setHistory((h) => h ?? []);
+    }
+  }, []);
+
+  const answer = useCallback(async (value: AnswerValue) => {
+    setToday(await api.answer(value));
+  }, []);
+
+  const react = useCallback(async (emoji: string | null) => {
+    setToday(await api.react(emoji));
+  }, []);
+
+  const renew = useCallback(async () => {
+    const r = await api.renew();
+    setInvite(r);
+    setMe((m) => (m ? { ...m, inviteExpiresAt: r.expiresAt } : m));
+  }, []);
+
+  const value = useMemo<CoupleState>(
+    () => ({
+      loading: Boolean(token) && !me,
+      active: Boolean(token),
+      me,
+      today,
+      history,
+      invite,
+      signIn,
+      signOut,
+      refresh,
+      loadHistory,
+      answer,
+      react,
+      renew,
+    }),
+    [token, me, today, history, invite, signIn, signOut, refresh, loadHistory, answer, react, renew],
+  );
+  return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
+}
+
+export function useCouple(): CoupleState {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useCouple outside CoupleProvider");
+  return v;
+}

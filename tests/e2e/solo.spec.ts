@@ -17,13 +17,17 @@ test("age confirmation is required (N-07)", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wie möchtest du beginnen?");
 });
 
-test("couple start says 'coming soon' and offers solo (F-03)", async ({ page }) => {
+test("couple start offers create, join and new device (F-02)", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Ich bestätige, dass ich 18 Jahre oder älter bin.").check();
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: /Zu zweit beginnen/ }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zu zweit kommt bald");
-  await page.getByRole("button", { name: "Allein starten" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zu zweit beginnen");
+  for (const name of [/Paar anlegen/, /Einladung annehmen/, /Auf neuem Gerät anmelden/]) {
+    await expect(page.getByRole("button", { name })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Zurück" }).click();
+  await page.getByRole("button", { name: /Allein ausprobieren/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute");
 });
 

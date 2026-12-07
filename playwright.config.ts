@@ -23,9 +23,10 @@ export default defineConfig({
   },
   projects: Object.entries(sizes).map(([name, viewport]) => ({ name, use: { viewport } })),
   webServer: {
-    command: "node dist/server/index.js",
+    // Fresh data dir per run, so pairing tests never see old couples.
+    command: "rm -rf .e2e-data && node dist/server/index.js",
     url: `http://127.0.0.1:${port}/api/health`,
     reuseExistingServer: false,
-    env: { HOST: "127.0.0.1", PORT: String(port), DATA_DIR: "test-results/data", LOG_LEVEL: "warn" },
+    env: { HOST: "127.0.0.1", PORT: String(port), DATA_DIR: ".e2e-data", LOG_LEVEL: "warn" },
   },
 });

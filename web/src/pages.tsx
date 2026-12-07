@@ -7,6 +7,9 @@ import { useSolo } from "./solo/SoloContext";
 import { DailyRitual, RevealedAnswers, useLang, usePartnerName } from "./solo/ui";
 import { PartnerSettings, ResetSolo } from "./solo/SoloSettingsCards";
 import { questionById } from "./solo/questions";
+import { useCouple } from "./couple/CoupleContext";
+import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
+import { CoupleSettings } from "./couple/CoupleSettings";
 
 function LinkButton(props: { href: string; label: string; secondary?: boolean }) {
   return (
@@ -34,7 +37,42 @@ function Strip() {
   );
 }
 
+function CoupleToday() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const { me, today } = useCouple();
+  const partner = useCouplePartnerName();
+  const q = today ? questionById(today.questionId) : undefined;
+  if (me?.status === "open") return <CoupleRitual />;
+  return (
+    <>
+      <Strip />
+      <div className="grid">
+        <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
+          {today && q ? (
+            <>
+              <p className="question-preview">{q[lang].text}</p>
+              <div className="actions">
+                <LinkButton href="/question" label={today.mine ? t("solo.view") : t("solo.answerNow")} />
+              </div>
+            </>
+          ) : (
+            <Skeleton lines={2} label={t("common.loading")} />
+          )}
+        </Card>
+        <Card title={t("couple.pairedTitle")} icon="💞">
+          <p>{t("couple.pairedBody", { name: partner })}</p>
+        </Card>
+      </div>
+    </>
+  );
+}
+
 function Today() {
+  return useCouple().active ? <CoupleToday /> : <SoloToday />;
+}
+
+function SoloToday() {
   const { t } = useTranslation();
   const lang = useLang();
   const { today } = useSolo();
@@ -66,6 +104,10 @@ function Today() {
 }
 
 function Review() {
+  return useCouple().active ? <CoupleReview /> : <SoloReview />;
+}
+
+export function SoloReview() {
   const { t, i18n } = useTranslation();
   const lang = useLang();
   const { days } = useSolo();
@@ -98,7 +140,7 @@ function Review() {
 }
 
 function Question() {
-  return <DailyRitual />;
+  return useCouple().active ? <CoupleRitual /> : <DailyRitual />;
 }
 
 function Plan() {
@@ -133,15 +175,38 @@ function About() {
       ) : (
         <p className="muted">{version ? t("more.version", { version }) : t("more.versionUnavailable")}</p>
       )}
+      <p className="muted">{t("more.wordlistCredit")}</p>
+    </Card>
+  );
+}
+
+/** Solo days stay on this device after pairing; they can still be read here. */
+function SoloJournal() {
+  const { t } = useTranslation();
+  const { days } = useSolo();
+  const [open, setOpen] = useState(false);
+  const count = days.filter((d) => d.revealedAt).length;
+  if (count === 0) return null;
+  return (
+    <Card title={t("couple.soloJournalTitle")} icon="🧘">
+      <p>{t("couple.soloJournalBody", { count })}</p>
+      <div className="actions">
+        <button type="button" className="button-secondary" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? t("couple.soloJournalHide") : t("couple.soloJournalShow")}
+        </button>
+      </div>
+      {open && <SoloReview />}
     </Card>
   );
 }
 
 function More() {
+  const couple = useCouple().active;
   return (
     <div className="grid">
       <Settings />
-      <PartnerSettings />
+      {couple ? <CoupleSettings /> : <PartnerSettings />}
+      {couple && <SoloJournal />}
       <About />
       <ResetSolo />
     </div>

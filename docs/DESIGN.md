@@ -45,3 +45,13 @@ Befunde aus den Screenshots:
 - „ENTWURF“ allein war für Nutzende unklar. Neu: „Entwurf · fachlich noch nicht geprüft“, bis die Fragen geprüft sind.
 - Die feste Reiterleiste konnte fokussierte Knöpfe verdecken (WCAG 2.4.11). Neu: `scroll-padding` oben und unten.
 - Ausgewählte Optionen und Reaktionen sind in Koralle gefüllt bzw. umrandet, gleiche Sprache wie der Umschalter aus M1.
+
+### M3, Iteration 1 (7. Dezember 2026)
+Kopplung und Paar-Ritual: Wahl „Paar anlegen / Einladung annehmen / Auf neuem Gerät anmelden“ als Auswahlkarten wie in M2, Passphrasen als nummerierte Wortkacheln (gut abzuschreiben und vorzulesen), QR-Code und Link nebeneinander, die auf schmalen Geräten untereinander rutschen. Bestätigungsseite mit dem Namen der anderen Person als Seitentitel (E-10). Statuskarte „Alex hat schon geantwortet“ statt Skeleton, weil das Warten jetzt echt ist.
+
+### M3, Iteration 2 (7. Dezember 2026)
+Befunde aus Screenshots und axe:
+- Eine Serverfehlermeldung blieb stehen, wenn danach ein Eingabefehler kam; zwei Meldungen gleichzeitig. Neu: Jede neue Prüfung löscht die alte Meldung.
+- Nach „Zurück“ von einem abgelaufenen Link prüfte die App die alten Wörter erneut. Neu: Der Link wird nur einmal genutzt.
+- Unter laufender Einblend-Animation meldete axe zu wenig Kontrast beim Chip. Ursache ist der Zwischenzustand der Animation, die Farben selbst bestehen `check:contrast`. Tests laufen deshalb mit reduzierter Bewegung, wie in M2.
+- Offen: Ganzseiten-Screenshots zeigen die feste Reiterleiste in der Seitenmitte (Artefakt der Aufnahme, nicht der App).
