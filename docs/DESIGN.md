@@ -34,3 +34,14 @@ Befunde aus Screenshots und axe:
 - Dunkelmodus: Die gewählte Option im Umschalter war kaum zu erkennen. Neu: Die gewählte Option ist in beiden Modi in Koralle gefüllt.
 - Menü auf 375 px: Die Breitenbegrenzung des Browsers verschob das Blatt. Neu: volle Breite, scrollbar. Hintergrund `surface-2`, damit sich das Blatt im Dunkelmodus abhebt.
 - Desktop: Schriftzug und Inhalt standen nicht bündig. Neu: Kopfzeile mit gleichem Innenabstand wie die Seite.
+
+### M2, Iteration 1 (7. Dezember 2026)
+Solo-Ritual: Start mit Altersbestätigung, Wahl allein oder zu zweit, Antworten (Text, Auswahl, Skala), Warten auf die Testperson mit Skeleton, Aufdecken mit gleichzeitiger Einblend-Animation, Emoji-Reaktionen, Gesprächsimpuls, Rückblick.
+
+### M2, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots:
+- Die Tagesfrage stand als kleine Kartenüberschrift da und ging unter. Neu: Die Karte heißt „Die Frage des Tages“, die Frage selbst steht groß darunter (`.question-hero`), weil die Frage das Zentrum des Rituals ist.
+- Die Startkarte wiederholte im Titel fast wörtlich den Text darunter. Neu: Titel „Bevor es losgeht“.
+- „ENTWURF“ allein war für Nutzende unklar. Neu: „Entwurf · fachlich noch nicht geprüft“, bis die Fragen geprüft sind.
+- Die feste Reiterleiste konnte fokussierte Knöpfe verdecken (WCAG 2.4.11). Neu: `scroll-padding` oben und unten.
+- Ausgewählte Optionen und Reaktionen sind in Koralle gefüllt bzw. umrandet, gleiche Sprache wie der Umschalter aus M1.

@@ -5,12 +5,15 @@ import "./theme.css";
 import "./styles.css";
 import "./i18n";
 import { App } from "./App";
+import { SoloProvider } from "./solo/SoloContext";
 
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(
     <StrictMode>
-      <App />
+      <SoloProvider>
+        <App />
+      </SoloProvider>
     </StrictMode>,
   );
 }

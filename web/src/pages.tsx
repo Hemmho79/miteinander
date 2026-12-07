@@ -3,6 +3,25 @@ import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "./components/ui";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
+import { useSolo } from "./solo/SoloContext";
+import { DailyRitual, RevealedAnswers, useLang, usePartnerName } from "./solo/ui";
+import { PartnerSettings, ResetSolo } from "./solo/SoloSettingsCards";
+import { questionById } from "./solo/questions";
+
+function LinkButton(props: { href: string; label: string; secondary?: boolean }) {
+  return (
+    <a
+      className={props.secondary ? "button-secondary" : "button-primary"}
+      href={props.href}
+      onClick={(e) => {
+        e.preventDefault();
+        navigate(props.href);
+      }}
+    >
+      {props.label}
+    </a>
+  );
+}
 
 function Strip() {
   const { t } = useTranslation();
@@ -17,15 +36,29 @@ function Strip() {
 
 function Today() {
   const { t } = useTranslation();
+  const lang = useLang();
+  const { today } = useSolo();
+  const partner = usePartnerName();
+  const q = today ? questionById(today.questionId) : undefined;
+  const status = today?.revealedAt ? "statusRevealed" : today?.mine ? "statusAnswered" : "statusOpen";
   return (
     <>
       <Strip />
       <div className="grid">
-        <Card title={t("today.dailyTitle")} icon="💭" chip={t("common.soon")}>
-          <p>{t("today.dailyBody")}</p>
+        <Card title={t("today.dailyTitle")} icon="💭" chip={q ? t(`solo.${status}`) : undefined}>
+          {q ? (
+            <>
+              <p className="question-preview">{q[lang].text}</p>
+              <div className="actions">
+                <LinkButton href="/question" label={today?.mine ? t("solo.view") : t("solo.answerNow")} />
+              </div>
+            </>
+          ) : (
+            <Skeleton lines={2} label={t("common.loading")} />
+          )}
         </Card>
-        <Card title={t("today.startTitle")} icon="🤝">
-          <p>{t("today.startBody")}</p>
+        <Card title={t("solo.soloModeTitle")} icon="🧘">
+          <p>{t("solo.soloModeBody", { name: partner })}</p>
         </Card>
       </div>
     </>
@@ -33,25 +66,39 @@ function Today() {
 }
 
 function Review() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = useLang();
+  const { days } = useSolo();
+  const revealed = days.filter((d) => d.revealedAt).sort((a, b) => b.date.localeCompare(a.date));
+  if (revealed.length === 0) {
+    return (
+      <div className="grid">
+        <Card title={t("review.emptyTitle")} icon="📖">
+          <p>{t("review.emptyBody")}</p>
+        </Card>
+      </div>
+    );
+  }
+  const fmt = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return (
-    <div className="grid">
-      <Card title={t("review.emptyTitle")} icon="📖">
-        <p>{t("review.emptyBody")}</p>
-      </Card>
+    <div className="grid grid-single">
+      {revealed.map((d) => {
+        const q = questionById(d.questionId);
+        if (!q) return null;
+        const [y, m, day] = d.date.split("-").map(Number);
+        return (
+          <Card key={d.date} title={q[lang].text} icon="📖">
+            <p className="date-line">{fmt.format(new Date(y!, m! - 1, day!))}</p>
+            <RevealedAnswers day={d} q={q} />
+          </Card>
+        );
+      })}
     </div>
   );
 }
 
 function Question() {
-  const { t } = useTranslation();
-  return (
-    <div className="grid">
-      <Card title={t("question.cardTitle")} icon="✍️" chip={t("common.soon")}>
-        <p>{t("question.cardBody")}</p>
-      </Card>
-    </div>
-  );
+  return <DailyRitual />;
 }
 
 function Plan() {
@@ -94,7 +141,9 @@ function More() {
   return (
     <div className="grid">
       <Settings />
+      <PartnerSettings />
       <About />
+      <ResetSolo />
     </div>
   );
 }

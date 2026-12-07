@@ -4,6 +4,9 @@ import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
 import { Page } from "./pages";
 import { tabForPath, usePath } from "./router";
+import { Card, Skeleton } from "./components/ui";
+import { Onboarding } from "./solo/Onboarding";
+import { useSolo } from "./solo/SoloContext";
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -12,6 +15,8 @@ export function App() {
   const title = tab ? t(`${tab}.title`) : t("notFound.title");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const solo = useSolo();
+  const onboarded = solo.settings.ageConfirmed && solo.settings.mode === "solo";
 
   useEffect(() => {
     document.title = `${title} · ${t("app.name")}`;
@@ -34,14 +39,29 @@ export function App() {
       </a>
       <Header />
       <main id="main" className="main" tabIndex={-1}>
-        <div className="page" key={path}>
-          <h1 className="page-title" ref={heading} tabIndex={-1}>
-            {title}
-          </h1>
-          <Page tab={tab} />
-        </div>
+        {solo.loading ? (
+          <div className="page">
+            <Skeleton lines={4} label={t("common.loading")} />
+          </div>
+        ) : solo.error ? (
+          <div className="page">
+            <h1 className="page-title">{t("app.name")}</h1>
+            <Card title={t("app.name")} icon="⚠️">
+              <p>{t("solo.loadError")}</p>
+            </Card>
+          </div>
+        ) : !onboarded ? (
+          <Onboarding />
+        ) : (
+          <div className="page" key={path}>
+            <h1 className="page-title" ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+            <Page tab={tab} />
+          </div>
+        )}
       </main>
-      <TabBar active={tab} />
+      {onboarded && <TabBar active={tab} />}
     </>
   );
 }

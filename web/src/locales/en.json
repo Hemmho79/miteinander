@@ -34,20 +34,15 @@
   },
   "today": {
     "title": "Today",
-    "dailyTitle": "Question of the day",
-    "dailyBody": "Soon a new question will appear here every day. You both answer separately and only see the answers once both of you have answered.",
-    "startTitle": "Solo or together",
-    "startBody": "You can try the app on your own or start together with the person you want to use it with."
+    "dailyTitle": "Question of the day"
   },
   "review": {
     "title": "Look back",
     "emptyTitle": "Nothing revealed yet",
-    "emptyBody": "Once you have revealed questions together, you will find them here."
+    "emptyBody": "Once you have revealed questions together, you will find them here. In solo mode too."
   },
   "question": {
-    "title": "Question",
-    "cardTitle": "Your answer",
-    "cardBody": "Soon you will answer the question of the day here. Your answer stays hidden until both of you have answered."
+    "title": "Question"
   },
   "plan": {
     "title": "Plan",
@@ -65,11 +60,84 @@
     "themeDark": "Dark",
     "aboutTitle": "About the app",
     "version": "Version {{version}}",
-    "versionUnavailable": "Version currently unavailable"
+    "versionUnavailable": "Version currently unavailable",
+    "partnerTitle": "Test partner",
+    "partnerName": "Name of the test partner",
+    "partnerPronouns": "Pronouns (optional)",
+    "partnerHint": "The test partner only exists in solo mode. You set it up yourself.",
+    "partnerSaved": "Saved",
+    "resetTitle": "Delete solo data",
+    "resetBody": "Deletes all answers, the look-back and the test partner settings on this device.",
+    "resetButton": "Delete solo data",
+    "resetConfirmTitle": "Really delete?",
+    "resetConfirmBody": "All solo data on this device will be deleted. This cannot be undone.",
+    "resetConfirm": "Delete for good",
+    "save": "Save"
   },
   "notFound": {
     "title": "Page not found",
     "body": "This page does not exist.",
     "back": "Go to Today"
+  },
+  "onboarding": {
+    "welcomeTitle": "Welcome to miteinander",
+    "welcomeBody": "One question every day. You answer separately and reveal together.",
+    "ageLabel": "I confirm that I am 18 years or older.",
+    "ageError": "Please confirm your age. The app is for people aged 18 and over.",
+    "continue": "Continue",
+    "modeTitle": "How would you like to start?",
+    "soloTitle": "Try it on your own",
+    "soloBody": "With a simulated test partner. Free and without an account, everything stays on this device.",
+    "pairTitle": "Start as a couple",
+    "pairBody": "With the person you want to use the app with.",
+    "pairSoonTitle": "Couples mode is coming soon",
+    "pairSoonBody": "Pairing with a real person is still in the works. Until then you can try the ritual on your own.",
+    "startSolo": "Start on my own",
+    "back": "Back",
+    "ageTitle": "Before you start"
+  },
+  "solo": {
+    "partnerDefault": "Test partner",
+    "statusOpen": "Open",
+    "statusAnswered": "Answered",
+    "statusRevealed": "Revealed",
+    "answerNow": "Answer now",
+    "view": "View",
+    "soloModeTitle": "Solo mode",
+    "soloModeBody": "You are practising with {{name}}. The test partner answers automatically. Everything stays on this device.",
+    "yourAnswer": "Your answer",
+    "textLabel": "Your answer",
+    "textError": "Please write an answer.",
+    "choiceError": "Please choose an answer.",
+    "save": "Save answer",
+    "change": "Change answer",
+    "cancel": "Cancel",
+    "hiddenUntilReveal": "Your answer stays hidden until you reveal together.",
+    "partnerThinking": "{{name}} is answering …",
+    "bothAnswered": "You have both answered",
+    "bothAnsweredBody": "Now you can reveal together.",
+    "reveal": "Reveal together",
+    "answerOf": "Answer from {{name}}",
+    "revealedTimeout": "The day is over, so the answers were revealed automatically.",
+    "reactionTitle": "Your reaction",
+    "partnerReaction": "Reaction from {{name}}: {{emoji}}",
+    "impulseTitle": "Keep talking",
+    "scaleValue": "{{value}} of {{max}}",
+    "loadError": "Device storage is not available. In the private mode of some browsers, solo mode cannot be used.",
+    "reaction": {
+      "heart": "Heart",
+      "laugh": "Laugh",
+      "wow": "Wow",
+      "think": "Thoughtful",
+      "thanks": "Thank you"
+    },
+    "sample": {
+      "0": "Good question. I need to think about it more, but my first thought is: time together.",
+      "1": "I think the answer has a lot to do with calm and trust.",
+      "2": "What comes to mind is an evening together when we laughed a lot.",
+      "3": "That's not easy. I'd say: small gestures in everyday life.",
+      "4": "To be honest, I'm curious what you wrote."
+    },
+    "draftNote": "Draft · not yet professionally reviewed"
   }
 }

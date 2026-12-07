@@ -34,20 +34,15 @@
   },
   "today": {
     "title": "Heute",
-    "dailyTitle": "Die Frage des Tages",
-    "dailyBody": "Hier erscheint bald jeden Tag eine neue Frage. Ihr antwortet getrennt und seht die Antworten erst, wenn beide geantwortet haben.",
-    "startTitle": "Allein oder zu zweit",
-    "startBody": "Du kannst die App allein ausprobieren oder zusammen mit der Person beginnen, mit der du sie nutzen möchtest."
+    "dailyTitle": "Die Frage des Tages"
   },
   "review": {
     "title": "Rückblick",
     "emptyTitle": "Noch nichts aufgedeckt",
-    "emptyBody": "Sobald ihr Fragen gemeinsam aufgedeckt habt, findet ihr sie hier wieder."
+    "emptyBody": "Sobald ihr Fragen gemeinsam aufgedeckt habt, findet ihr sie hier wieder. Auch im Solo-Modus."
   },
   "question": {
-    "title": "Frage",
-    "cardTitle": "Deine Antwort",
-    "cardBody": "Hier beantwortest du bald die Frage des Tages. Deine Antwort bleibt verborgen, bis beide geantwortet haben."
+    "title": "Frage"
   },
   "plan": {
     "title": "Plan",
@@ -65,11 +60,84 @@
     "themeDark": "Dunkel",
     "aboutTitle": "Über die App",
     "version": "Version {{version}}",
-    "versionUnavailable": "Version gerade nicht abrufbar"
+    "versionUnavailable": "Version gerade nicht abrufbar",
+    "partnerTitle": "Testperson",
+    "partnerName": "Name der Testperson",
+    "partnerPronouns": "Pronomen (optional)",
+    "partnerHint": "Die Testperson gibt es nur im Solo-Modus. Du stellst sie selbst ein.",
+    "partnerSaved": "Gespeichert",
+    "resetTitle": "Solo-Daten löschen",
+    "resetBody": "Löscht alle Antworten, den Rückblick und die Einstellungen der Testperson auf diesem Gerät.",
+    "resetButton": "Solo-Daten löschen",
+    "resetConfirmTitle": "Wirklich löschen?",
+    "resetConfirmBody": "Alle Solo-Daten auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "resetConfirm": "Endgültig löschen",
+    "save": "Speichern"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
     "body": "Diese Seite gibt es nicht.",
     "back": "Zu Heute"
+  },
+  "onboarding": {
+    "welcomeTitle": "Willkommen bei miteinander",
+    "welcomeBody": "Jeden Tag eine Frage. Ihr antwortet getrennt und deckt gemeinsam auf.",
+    "ageLabel": "Ich bestätige, dass ich 18 Jahre oder älter bin.",
+    "ageError": "Bitte bestätige dein Alter. Die App ist ab 18 Jahren.",
+    "continue": "Weiter",
+    "modeTitle": "Wie möchtest du beginnen?",
+    "soloTitle": "Allein ausprobieren",
+    "soloBody": "Mit einer simulierten Testperson. Kostenlos und ohne Konto, alles bleibt auf diesem Gerät.",
+    "pairTitle": "Zu zweit beginnen",
+    "pairBody": "Mit der Person, mit der du die App nutzen möchtest.",
+    "pairSoonTitle": "Zu zweit kommt bald",
+    "pairSoonBody": "Die Kopplung mit einer echten Person ist noch in Arbeit. Bis dahin kannst du den Ablauf allein ausprobieren.",
+    "startSolo": "Allein starten",
+    "back": "Zurück",
+    "ageTitle": "Bevor es losgeht"
+  },
+  "solo": {
+    "partnerDefault": "Testperson",
+    "statusOpen": "Offen",
+    "statusAnswered": "Beantwortet",
+    "statusRevealed": "Aufgedeckt",
+    "answerNow": "Jetzt antworten",
+    "view": "Ansehen",
+    "soloModeTitle": "Solo-Modus",
+    "soloModeBody": "Du übst gerade mit {{name}}. Die Testperson antwortet automatisch. Alles bleibt auf diesem Gerät.",
+    "yourAnswer": "Deine Antwort",
+    "textLabel": "Deine Antwort",
+    "textError": "Bitte schreib eine Antwort.",
+    "choiceError": "Bitte wähle eine Antwort.",
+    "save": "Antwort speichern",
+    "change": "Antwort ändern",
+    "cancel": "Abbrechen",
+    "hiddenUntilReveal": "Deine Antwort bleibt verborgen, bis ihr gemeinsam aufdeckt.",
+    "partnerThinking": "{{name}} antwortet …",
+    "bothAnswered": "Beide haben geantwortet",
+    "bothAnsweredBody": "Jetzt könnt ihr gemeinsam aufdecken.",
+    "reveal": "Gemeinsam aufdecken",
+    "answerOf": "Antwort von {{name}}",
+    "revealedTimeout": "Der Tag ist vorbei, deshalb wurde automatisch aufgedeckt.",
+    "reactionTitle": "Deine Reaktion",
+    "partnerReaction": "Reaktion von {{name}}: {{emoji}}",
+    "impulseTitle": "Zum Weiterreden",
+    "scaleValue": "{{value}} von {{max}}",
+    "loadError": "Der Gerätespeicher ist nicht verfügbar. Im privaten Modus mancher Browser lässt sich der Solo-Modus nicht nutzen.",
+    "reaction": {
+      "heart": "Herz",
+      "laugh": "Lachen",
+      "wow": "Staunen",
+      "think": "Nachdenklich",
+      "thanks": "Danke"
+    },
+    "sample": {
+      "0": "Gute Frage. Darüber muss ich noch länger nachdenken, aber mein erster Gedanke ist: Zeit zusammen.",
+      "1": "Ich glaube, die Antwort hat viel mit Ruhe und Vertrauen zu tun.",
+      "2": "Spontan fällt mir ein gemeinsamer Abend ein, an dem wir viel gelacht haben.",
+      "3": "Das ist gar nicht so leicht. Ich würde sagen: kleine Gesten im Alltag.",
+      "4": "Ehrlich gesagt bin ich gespannt, was du dazu geschrieben hast."
+    },
+    "draftNote": "Entwurf · fachlich noch nicht geprüft"
   }
 }

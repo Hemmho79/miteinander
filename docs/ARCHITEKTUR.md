@@ -108,3 +108,14 @@ Hinweis für M3: Das Fastify-Anfragelog schreibt die URL jeder Anfrage. Routen d
 - Prüfungen: `npm run check:i18n` (A-07, auch gegen fest eingetragene Texte) und `npm run test:e2e` (Playwright in fünf Größen, axe nach WCAG 2.2 AA, keine Anfragen an Dritte). Beide laufen in der CI.
 - Lokal ohne passenden Playwright-Browser: `CHROMIUM_PATH=/pfad/zu/chromium npm run test:e2e`.
 - Offen: Das Web-App-Manifest hat nur einen deutschen Namen und eine deutsche Beschreibung. Ein Manifest je Sprache ist möglich, aber erst nötig, wenn die englische Version beworben wird.
+
+## Änderungen in M2 (7. Dezember 2026)
+
+- **Solo-Modus nur auf dem Gerät (Entscheidung M2):** IndexedDB `miteinander-solo` mit den Speichern `settings` und `days`. Nichts geht an den Server, ein Playwright-Test prüft das. Folge: Browserdaten löschen oder Gerät wechseln entfernt das Solo-Journal. „Solo-Daten löschen“ unter „Mehr“ löscht die Datenbank.
+- Die Anzeige wechselt erst, wenn der Speicher geschrieben hat. So zeigt die Oberfläche nie etwas, das ein Neuladen verlieren würde.
+- **Fragenpool (F-13):** `web/src/content/questions.json`, gebündelt in die App. 60 Entwürfe in Deutsch und Englisch, Status `draft` bis zur Fachprüfung (Lastenheft 11, Punkt 6). F-13 verlangt mindestens 1.000 Fragen zum Start, F-20 Themenpakete: offen. Strukturprüfung in `web/src/content/questions.test.ts`.
+- **Tagesfrage:** fest berechnet aus einer zufälligen Gerätekennung (`seed`) und dem lokalen Datum, ohne Wiederholung innerhalb von 365 Tagen (`web/src/solo/logic.ts`). Für M3 muss die Auswahl auf den Server, damit beide Personen dieselbe Frage bekommen.
+- **Zeitfenster (F-10):** Der Tag endet um Mitternacht in der Ortszeit des Geräts. Eine beantwortete, nicht aufgedeckte Frage wird am Folgetag automatisch aufgedeckt. Zeitzonen beider Personen (F-06, Phase 2) sind noch nicht berücksichtigt.
+- **Testperson (F-03):** antwortet nach 1,5 Sekunden, fest berechnet. Name und Pronomen legt die Person selbst fest, die Testperson ist kein echter Mensch.
+- **Sprachnotiz (F-11):** auf M3 verschoben (Entscheidung M2). `Permissions-Policy` sperrt das Mikrofon bis dahin.
+- Unit-Tests mit Vitest (`npm test`), auch in der CI.

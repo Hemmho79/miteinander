@@ -57,7 +57,7 @@ for (const file of files) {
   }
   if (file.endsWith(".tsx")) {
     // Text directly between JSX tags, e.g. <p>Hello</p>
-    for (const m of code.matchAll(/>\s*([^<>{}\n]*[A-Za-zÄÖÜäöüß][^<>{}\n]*?)\s*</g)) {
+    for (const m of code.matchAll(/(?<![=-])>\s*([^<>{}\n]*[A-Za-zÄÖÜäöüß][^<>{}\n]*?)\s*</g)) {
       const text = m[1].trim();
       if (!text || ALLOWED_JSX_TEXT.has(text) || /^[\w$.?]+$/.test(text) && /[.?]/.test(text) || /[=;()]/.test(text)) continue;
       problems.push(`${file}: hard-coded text "${text}"`);
