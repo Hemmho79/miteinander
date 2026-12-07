@@ -12,6 +12,7 @@
     "build": "tsc -p server/tsconfig.json && node tools/build-web.mjs",
     "start": "node dist/server/index.js",
     "typecheck": "tsc -p server/tsconfig.json --noEmit",
+    "check:contrast": "node tools/check-contrast.mjs",
     "release": "bash tools/release.sh"
   },
   "dependencies": {

@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run check:contrast
       - name: Syntax-check shell scripts
         run: |
           for f in scripts/* tools/release.sh; do bash -n "$f"; done

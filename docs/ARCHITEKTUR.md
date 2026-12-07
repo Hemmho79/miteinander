@@ -1,6 +1,6 @@
-# Architektur (Vorschlag, Stand 6. Dezember 2026)
+# Architektur (in M0 bestätigt am 7. Dezember 2026)
 
-Alles hier ist ein **Vorschlag**. In Meilenstein M0 wird er bestätigt oder geändert, jede Änderung wird hier festgehalten. Das Lastenheft (`LASTENHEFT.md`) hat Vorrang.
+Der Vorschlag vom 6. Dezember 2026 wurde in Meilenstein M0 bestätigt. Entscheidungen und Änderungen stehen im Abschnitt „Entscheidungen M0“ am Ende; spätere Änderungen werden ebenfalls hier festgehalten. Das Lastenheft (`LASTENHEFT.md`) hat Vorrang.
 
 ## Leitplanken aus dem Lastenheft
 
@@ -26,7 +26,7 @@ Browser / Android-Hülle  --HTTPS-->  nginx (YunoHost)  -->  Node-Prozess (Fasti
 | --- | --- | --- |
 | Sprache | TypeScript (strict), Node 22 | Eine Sprache für Server und Oberfläche. Läuft als YunoHost-Ressource `nodejs`. |
 | Server | Fastify 5 | Bereits im Gerüst. Schnell, kleine Abhängigkeitsmenge. |
-| Oberfläche | React mit Vite und `vite-plugin-pwa` | Große Auswahl an Hilfen für Claude Code. Alternative: Preact oder Svelte, wenn das Paket kleiner sein soll. |
+| Oberfläche | React mit Vite und `vite-plugin-pwa` (bestätigt in M0) | Große Auswahl an Hilfen für Claude Code. |
 | Datenbank | SQLite mit `better-sqlite3`, einfache SQL-Migrationen, Zugriff nur über eine Repository-Schicht | Kein eigener Datenbankserver, Sicherung als Datei. Die Schicht erlaubt später den Wechsel auf PostgreSQL (YunoHost kennt nur MySQL und PostgreSQL als Datenbank-Ressource). `node:sqlite` wäre eine Alternative ohne Build-Schritt, ist in Node 22 aber noch experimentell. |
 | Aufdecken in Echtzeit | Server-Sent Events | Einfacher als WebSocket, reicht für „beide haben geantwortet“. Der nginx ist dafür vorbereitet (`conf/nginx.conf`). |
 | Texte | i18next, Dateien `de` und `en`, Prüfskript gegen Lücken (A-07) | Muss für F-63 und A-07. |
@@ -60,7 +60,8 @@ Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (
 - **Gerät:** Beim Beitritt bekommt jedes Gerät ein eigenes Token. Das Token liegt im Browser, serverseitig nur der Hash.
 - **Persönliche Passphrase:** Jede Person hat eine zweite Passphrase für persönliche Daten. Der Schlüssel entsteht im Browser (Schlüsselableitung, Verschlüsselung mit AES-GCM über WebCrypto). Der Server speichert nur Chiffretext.
 - **Google (F-08, Soll):** Anmeldekennung per OpenID Connect, hinter einem Schalter in der Konfiguration. Über Google lassen sich persönliche Daten ohne persönliche Passphrase wiederherstellen, der Schlüssel liegt dann serverseitig. Das ist schwächer und gehört in die Datenschutz-Folgenabschätzung. Der Weg ist entfernbar, wenn die Prüfung eine Hürde zeigt.
-- **E-Mail oder Passkey (F-01):** Das Lastenheft nennt sie neben Passphrase. Vor dem Bau klären, ob Phase 1 sie braucht (offen für M0).
+- **Passkey (F-01):** in Phase 1, als WebAuthn-Anmeldung je Gerät neben der Passphrase. Gespeichert wird nur der öffentliche Schlüssel.
+- **E-Mail (F-01):** nach Phase 1 verschoben (Entscheidung M0). Kein Mailversand und keine Adresse in Phase 1.
 
 ## Sicherheit und Datenschutz im Code
 
@@ -75,10 +76,24 @@ Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (
 - Datenbankmigrationen laufen beim Start. Vor jedem Update sichert YunoHost die App (Backup-Skript legt einen konsistenten SQLite-Schnappschuss ab).
 - Der Dienst läuft als eigener Systembenutzer mit gehärteter systemd-Einheit (`conf/systemd.service`).
 
-## Offen für M0
+## Entscheidungen M0 (7. Dezember 2026)
 
-1. Oberflächen-Bibliothek bestätigen (React, Preact oder Svelte).
-2. E-Mail und Passkey in Phase 1 oder später.
-3. Schulferien-Quelle und Lizenz.
-4. Quellcode öffentlich auf GitHub (Stand jetzt vorgesehen, das Lastenheft bleibt lokal) oder nur das Paket öffentlich (siehe `ANLEITUNG_CLAUDE_CODE.md`, Schritt 7).
-5. Farbwelt und Name (Lastenheft Abschnitt 11).
+1. **Oberfläche:** React mit Vite und `vite-plugin-pwa`.
+2. **E-Mail und Passkey:** Passkey in Phase 1, E-Mail später. Abweichung von F-01 (Muss, Phase 1): Das Lastenheft ist vom Auftraggeber anzupassen.
+3. **Schulferien-Quelle und Lizenz:** verschoben auf M7, wo sie gebraucht wird. Kandidat bleibt OpenHolidays (ODbL, zu prüfen).
+4. **Quellcode:** öffentlich auf GitHub, das Lastenheft bleibt lokal. Offen: Lizenz (`manifest.toml` steht auf `Proprietary`, TODO). Ohne Lizenz ist der Code einsehbar, aber nicht frei nutzbar.
+5. **Name:** Arbeitstitel „miteinander“ vorläufig gesetzt. Endgültiger Name, Domain und Markenrecherche bleiben beim Auftraggeber (Lastenheft 11, Punkt 1).
+6. **Farbwelt (vorläufig):** warmes Koralle als Akzent, tiefes Pflaume für Überschriften und Flächen im Dark Mode. Tokens in `web/public/theme.css`, hell und dunkel gleichwertig. Alle Text-Hintergrund-Paare erfüllen WCAG 2.2 AA (mindestens 4,5:1), geprüft mit `npm run check:contrast` (auch in CI).
+
+| Token | Hell | Dunkel |
+| --- | --- | --- |
+| `bg` | #FFF8F5 | #1E1220 |
+| `surface` | #FFFFFF | #2B1B2E |
+| `text` | #2B1B2E | #F7ECEF |
+| `text-muted` | #6B5A6E | #C9B6C8 |
+| `primary` (Koralle) | #C4432F | #FF8A7A |
+| `on-primary` | #FFFFFF | #1E1220 |
+| `plum` | #5B2A5E | #E8A0D8 |
+| `danger` | #B3261E | #FFB4AB |
+
+Hinweis für M3: Das Fastify-Anfragelog schreibt die URL jeder Anfrage. Routen dürfen daher keine Antworten, Namen oder Passphrasen im Pfad oder in Query-Parametern tragen, oder das Log muss die URL kürzen.

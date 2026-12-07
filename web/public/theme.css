@@ -1,0 +1,42 @@
+/*
+ * miteinander colour world (provisional, decided in M0 on 2026-12-07).
+ * Direction: warm coral accent + deep plum. Own palette, not taken from the design template.
+ * Every text/background pair used here is checked against WCAG 2.2 AA by tools/check-contrast.mjs.
+ */
+:root {
+  color-scheme: light;
+  --color-bg: #fff8f5;
+  --color-surface: #ffffff;
+  --color-text: #2b1b2e;
+  --color-text-muted: #6b5a6e;
+  --color-primary: #c4432f;      /* coral, buttons and links on light */
+  --color-on-primary: #ffffff;
+  --color-plum: #5b2a5e;         /* headings, emphasis */
+  --color-danger: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #1e1220;
+    --color-surface: #2b1b2e;
+    --color-text: #f7ecef;
+    --color-text-muted: #c9b6c8;
+    --color-primary: #ff8a7a;
+    --color-on-primary: #1e1220;
+    --color-plum: #e8a0d8;
+    --color-danger: #ffb4ab;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #1e1220;
+  --color-surface: #2b1b2e;
+  --color-text: #f7ecef;
+  --color-text-muted: #c9b6c8;
+  --color-primary: #ff8a7a;
+  --color-on-primary: #1e1220;
+  --color-plum: #e8a0d8;
+  --color-danger: #ffb4ab;
+}
