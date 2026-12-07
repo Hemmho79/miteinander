@@ -20,7 +20,7 @@ export function setToken(token: string | null): void {
   }
 }
 
-export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
+export type ApiError = "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
 
 export class ApiFailure extends Error {
   constructor(public code: ApiError) {
@@ -43,6 +43,7 @@ async function call<T>(method: string, url: string, body?: unknown, auth = true)
   const data = (await res.json().catch(() => ({}))) as { error?: ApiError };
   if (!res.ok) {
     if (res.status === 401) throw new ApiFailure("unauthorized");
+    if (res.status === 402) throw new ApiFailure("plus_required");
     throw new ApiFailure(data.error ?? (res.status >= 500 ? "server" : "invalid"));
   }
   return data as T;
@@ -55,6 +56,21 @@ export interface Me {
   status: "open" | "paired";
   inviteExpiresAt: number | null;
   timeZone: string;
+}
+
+export type Plan = "month" | "year" | "lifetime";
+
+/** Plus per couple (M6), as the server computes it. */
+export interface PlusState {
+  paired: boolean;
+  plus: boolean;
+  via: "trial" | "license" | "grace" | null;
+  endsAt: number | null;
+  renews: boolean;
+  reminder: "ending" | "renewing" | null;
+  license: { plan: Plan; mine: boolean; cancelAtPeriodEnd: boolean; periodEnd: number | null; ref: string | null } | null;
+  claimRegistered: boolean;
+  offer: { mode: "stripe" | "fake"; publishableKey: string | null; prices: { plan: Plan; amount: number; currency: string }[] } | null;
 }
 
 /** Own content from the server (F-44); never the other person's. */
@@ -128,7 +144,12 @@ export const api = {
   reject: (field: SharedField) => call<ConfigView>("POST", "/api/config/reject", { field }),
   removeShared: (field: SharedField) => call<ConfigView>("POST", "/api/config/remove", { field }),
   finish: () => call<ConfigView>("POST", "/api/config/finish", {}),
-  unpair: () => call<void>("DELETE", "/api/couple"),
+  unpair: (account = false) => call<void>("DELETE", account ? "/api/couple?account=1" : "/api/couple"),
+  plus: () => call<PlusState>("GET", "/api/plus"),
+  plusClaim: (claim: string) => call<{ ok: true }>("POST", "/api/plus/claim", { claim }),
+  checkout: (plan: Plan, email: string) => call<{ licenseId: string; clientSecret: string; ref: string }>("POST", "/api/plus/checkout", { plan, email }),
+  cancelPlus: (cancel: boolean) => call<PlusState>("POST", "/api/plus/cancel", { cancel }),
+  fakePay: (ref: string) => call<PlusState>("POST", "/api/plus/fake-pay", { ref }),
   exportMine: () => call<ServerExport>("GET", "/api/export"),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

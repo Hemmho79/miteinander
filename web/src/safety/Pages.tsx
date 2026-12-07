@@ -598,7 +598,8 @@ export function DeletePage() {
     try {
       if (couple.active) {
         try {
-          await api.unpair();
+          // account=1: the server also ends a subscription this person pays (F-43).
+          await api.unpair(true);
         } catch (e) {
           if (!(e instanceof ApiFailure && e.code === "unauthorized")) throw e;
         }

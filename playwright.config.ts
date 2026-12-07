@@ -27,11 +27,17 @@ export default defineConfig({
     trace: "off",
   },
   projects: Object.entries(sizes).map(([name, viewport]) => ({ name, use: { viewport } })),
-  webServer: {
+  // Three servers with the payment stand-in (M6), differing only in the trial length:
+  // 14 days (normal), 0 days (trial over at once) and 1 day (end reminder shows at once).
+  webServer: [
+    { port, trial: 14, dir: ".e2e-data" },
+    { port: port + 1, trial: 0, dir: ".e2e-data-paid" },
+    { port: port + 2, trial: 1, dir: ".e2e-data-reminder" },
+  ].map((s) => ({
     // Fresh data dir per run, so pairing tests never see old couples.
-    command: "rm -rf .e2e-data && node dist/server/index.js",
-    url: `http://127.0.0.1:${port}/api/health`,
+    command: `rm -rf ${s.dir} && node dist/server/index.js`,
+    url: `http://127.0.0.1:${s.port}/api/health`,
     reuseExistingServer: false,
-    env: { HOST: "127.0.0.1", PORT: String(port), DATA_DIR: ".e2e-data", LOG_LEVEL: "warn" },
-  },
+    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial) },
+  })),
 });

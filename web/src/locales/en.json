@@ -244,7 +244,8 @@
     "export": "Export data",
     "help": "Help",
     "unpair": "Unpair",
-    "delete": "Delete account"
+    "delete": "Delete account",
+    "plus": "Plus"
   },
   "config": {
     "youFallback": "You",
@@ -573,6 +574,82 @@
       "dataTitle": "Your data",
       "supportTitle": "Contact",
       "supportBody": "A contact for questions about the app will follow."
+    }
+  },
+  "plus": {
+    "title": "Plus for both of you",
+    "statusTitle": "Your Plus",
+    "open": "See Plus",
+    "chip": {
+      "trial": "Trial",
+      "license": "Active",
+      "grace": "Still running"
+    },
+    "free": "Solo mode and all privacy and safety functions stay free.",
+    "notPaired": "Plus is for a paired couple. On your own, the app is free.",
+    "status": {
+      "trial": "You are using the app together in the trial, free until {{date}}. Then it ends by itself, without a subscription.",
+      "grace": "Plus is still running until {{date}}. Then it ends by itself.",
+      "youPay": "You pay Plus for both of you.",
+      "partnerPays": "{{name}} pays Plus for both of you.",
+      "lifetime": "Bought once, no end.",
+      "renews": "It renews on {{date}}.",
+      "endsOn": "It is cancelled and ends on {{date}}.",
+      "none": "The trial together is over. Reading, look back and export continue; answering together needs Plus."
+    },
+    "reminder": {
+      "ending_trial": "The trial together ends soon",
+      "ending_license": "Your Plus ends soon",
+      "ending_grace": "Plus ends soon",
+      "endingBody": "On {{date}} the shared use ends. Nothing is booked automatically.",
+      "renewingTitle": "Plus renews soon",
+      "renewingBody": "On {{date}} the subscription renews. Until then you can cancel in two clicks.",
+      "open": "Go to Plus"
+    },
+    "required": {
+      "title": "Keep going together with Plus",
+      "body": "The trial together is over. With Plus you answer the daily question again; you or {{name}} pays for both of you.",
+      "open": "See Plus"
+    },
+    "offerTitle": "Choose Plus",
+    "offerBody": "One person pays for both of you. The price is fixed before you buy.",
+    "planLegend": "Term",
+    "plan": {
+      "month": "Monthly",
+      "year": "Yearly",
+      "lifetime": "One-time"
+    },
+    "per": {
+      "month": "{{price}} per month",
+      "year": "{{price}} per year",
+      "lifetime": "{{price}} once"
+    },
+    "yearNote": "equals {{price}} per month",
+    "summary": {
+      "month": "You pay {{price}} every month for both of you until you cancel.",
+      "year": "You pay {{price}} every year for both of you until you cancel.",
+      "lifetime": "You pay {{price}} once for both of you. There is no subscription."
+    },
+    "emailLabel": "Email address for receipts",
+    "emailHint": "Goes only to the payment service Stripe, for receipts and the reminder before a renewal. This app does not store it.",
+    "emailInvalid": "Please enter a valid email address.",
+    "continue": "Continue to payment",
+    "pay": "Pay now",
+    "back": "Choose another plan",
+    "legalNote": "Withdrawal, terms and invoice: added before launch.",
+    "unavailable": "Buying is not possible here yet.",
+    "error": "That did not work. Try again.",
+    "network": "No connection. Try again in a moment.",
+    "pending": "The payment is still being confirmed. Check again in a few minutes.",
+    "cancel": "Cancel subscription",
+    "cancelConfirmBody": "Plus continues until {{date}} and then does not renew.",
+    "cancelConfirm": "Yes, cancel",
+    "keep": "Keep",
+    "resume": "Undo cancellation",
+    "fake": {
+      "chip": "Test mode",
+      "body": "Stripe's payment field will appear here. In test mode nothing is charged.",
+      "pay": "Run test payment"
     }
   }
 }

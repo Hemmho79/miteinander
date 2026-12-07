@@ -35,10 +35,10 @@ export async function confirmAge(page: Page): Promise<void> {
 export async function newDevice(
   browser: Browser,
   viewport?: { width: number; height: number },
-  opts: { ritualSeen?: boolean } = {},
+  opts: { ritualSeen?: boolean; baseURL?: string } = {},
 ): Promise<BrowserContext> {
   const ip = `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
-  const ctx = await browser.newContext({ locale: "de-DE", reducedMotion: "reduce", ...(viewport ? { viewport } : {}), extraHTTPHeaders: { "X-Forwarded-For": `${ip}, 10.${rnd()}.${rnd()}.${rnd()}` } });
+  const ctx = await browser.newContext({ locale: "de-DE", reducedMotion: "reduce", ...(viewport ? { viewport } : {}), ...(opts.baseURL ? { baseURL: opts.baseURL } : {}), extraHTTPHeaders: { "X-Forwarded-For": `${ip}, 10.${rnd()}.${rnd()}.${rnd()}` } });
   // The closing ritual opens on its own once; most tests are about other things.
   if (opts.ritualSeen !== false) await ctx.addInitScript(() => localStorage.setItem("mt.ritualSeen", "1"));
   return ctx;

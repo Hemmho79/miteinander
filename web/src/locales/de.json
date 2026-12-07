@@ -244,7 +244,8 @@
     "export": "Daten exportieren",
     "help": "Hilfe",
     "unpair": "Entkoppeln",
-    "delete": "Konto löschen"
+    "delete": "Konto löschen",
+    "plus": "Plus"
   },
   "config": {
     "youFallback": "Du",
@@ -573,6 +574,82 @@
       "dataTitle": "Deine Daten",
       "supportTitle": "Kontakt",
       "supportBody": "Ein Kontakt für Fragen zur App folgt."
+    }
+  },
+  "plus": {
+    "title": "Plus für euch beide",
+    "statusTitle": "Euer Plus",
+    "open": "Plus ansehen",
+    "chip": {
+      "trial": "Testzeit",
+      "license": "Aktiv",
+      "grace": "Läuft noch"
+    },
+    "free": "Der Solo-Modus und alle Funktionen für Datenschutz und Sicherheit bleiben kostenlos.",
+    "notPaired": "Plus gilt für ein gekoppeltes Paar. Allein nutzt du die App kostenlos.",
+    "status": {
+      "trial": "Ihr nutzt die App gerade gemeinsam in der Testzeit, kostenlos bis {{date}}. Danach endet sie von selbst, ohne Abo.",
+      "grace": "Plus läuft noch bis {{date}}. Danach endet es von selbst.",
+      "youPay": "Du zahlst Plus für euch beide.",
+      "partnerPays": "{{name}} zahlt Plus für euch beide.",
+      "lifetime": "Einmal gekauft, ohne Ablauf.",
+      "renews": "Es verlängert sich am {{date}}.",
+      "endsOn": "Es ist gekündigt und endet am {{date}}.",
+      "none": "Die Testzeit zu zweit ist vorbei. Lesen, Rückblick und Export gehen weiter, gemeinsam antworten braucht Plus."
+    },
+    "reminder": {
+      "ending_trial": "Die Testzeit zu zweit endet bald",
+      "ending_license": "Euer Plus endet bald",
+      "ending_grace": "Plus endet bald",
+      "endingBody": "Am {{date}} endet die gemeinsame Nutzung. Es wird nichts automatisch gebucht.",
+      "renewingTitle": "Plus verlängert sich bald",
+      "renewingBody": "Am {{date}} verlängert sich das Abo. Kündigen geht bis dahin mit zwei Klicks.",
+      "open": "Zu Plus"
+    },
+    "required": {
+      "title": "Gemeinsam weitermachen mit Plus",
+      "body": "Die Testzeit zu zweit ist vorbei. Mit Plus beantwortet ihr wieder jeden Tag die Frage, du oder {{name}} zahlt für euch beide.",
+      "open": "Plus ansehen"
+    },
+    "offerTitle": "Plus wählen",
+    "offerBody": "Eine Person zahlt für euch beide. Der Preis steht vor dem Kauf fest.",
+    "planLegend": "Laufzeit",
+    "plan": {
+      "month": "Monatlich",
+      "year": "Jährlich",
+      "lifetime": "Einmalig"
+    },
+    "per": {
+      "month": "{{price}} im Monat",
+      "year": "{{price}} im Jahr",
+      "lifetime": "{{price}} einmalig"
+    },
+    "yearNote": "entspricht {{price}} im Monat",
+    "summary": {
+      "month": "Du zahlst {{price}} jeden Monat für euch beide, bis du kündigst.",
+      "year": "Du zahlst {{price}} jedes Jahr für euch beide, bis du kündigst.",
+      "lifetime": "Du zahlst einmal {{price}} für euch beide. Es gibt kein Abo."
+    },
+    "emailLabel": "E-Mail-Adresse für Belege",
+    "emailHint": "Geht nur an den Zahlungsdienst Stripe, für Belege und die Erinnerung vor einer Verlängerung. Diese App speichert sie nicht.",
+    "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "continue": "Weiter zur Zahlung",
+    "pay": "Jetzt bezahlen",
+    "back": "Andere Laufzeit wählen",
+    "legalNote": "Widerruf, AGB und Rechnung: werden vor dem Start ergänzt.",
+    "unavailable": "Kaufen ist hier noch nicht möglich.",
+    "error": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "network": "Keine Verbindung. Versuch es gleich noch einmal.",
+    "pending": "Die Zahlung wird noch bestätigt. Sieh in ein paar Minuten noch einmal nach.",
+    "cancel": "Abo kündigen",
+    "cancelConfirmBody": "Plus läuft bis {{date}} weiter und verlängert sich dann nicht mehr.",
+    "cancelConfirm": "Ja, kündigen",
+    "keep": "Behalten",
+    "resume": "Kündigung zurücknehmen",
+    "fake": {
+      "chip": "Testmodus",
+      "body": "Hier steht später das Zahlungsfeld von Stripe. Im Testmodus wird nichts abgebucht.",
+      "pay": "Testzahlung ausführen"
     }
   }
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answerToday, confirmAge, createCouple, newDevice } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, skipDialog } from "./helpers";
 
 // Screenshots for the design review (A-24), saved under test-results/screens/<project>/.
 test.use({ locale: "de-DE" });
@@ -187,5 +187,61 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "unpaired");
     await a.getByRole("heading", { name: "Die Kopplung besteht nicht mehr" }).waitFor();
     await shot(a, "ended");
+  });
+}
+
+// M6: Plus pages on the server whose trial is over at once (playwright.config.ts) and the reminder server.
+for (const scheme of ["light", "dark"] as const) {
+  test(`plus screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(90_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const shot = async (page: Page, name: string, fullPage = true) => {
+      await page.evaluate(() => document.fonts.ready);
+      // Full-page shots of a scrolled page show the sticky header in the middle.
+      if (fullPage) await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: `${dir}/plus-${name}-${scheme}.png`, fullPage });
+    };
+    const couple = async (port: number) => {
+      const device = async () => {
+        const ctx = await newDevice(browser, viewport, { baseURL: `http://127.0.0.1:${port}` });
+        const page = await ctx.newPage();
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        return page;
+      };
+      const a = await device();
+      const b = await device();
+      const { shared } = await createCouple(a, "Alex");
+      await joinCouple(b, shared, "Sam", "Alex");
+      await skipDialog(a);
+      await skipDialog(b);
+      return { a, b };
+    };
+
+    const r = await couple(3200);
+    await r.a.getByRole("heading", { name: "Die Testzeit zu zweit endet bald" }).waitFor();
+    await shot(r.a, "reminder");
+
+    const { a, b } = await couple(3199);
+    await a.goto("/question");
+    await a.getByRole("heading", { name: "Gemeinsam weitermachen mit Plus" }).waitFor();
+    await shot(a, "required");
+    await a.getByRole("link", { name: "Plus ansehen" }).click();
+    await a.getByRole("radio", { name: /Jährlich/ }).check();
+    await shot(a, "offer");
+    await a.getByLabel("E-Mail-Adresse für Belege").fill("test@example.org");
+    await a.getByRole("button", { name: "Weiter zur Zahlung" }).click();
+    await a.getByRole("button", { name: "Testzahlung ausführen" }).waitFor();
+    await shot(a, "fake-payment");
+    await a.getByRole("button", { name: "Testzahlung ausführen" }).click();
+    await a.getByRole("button", { name: "Abo kündigen" }).waitFor();
+    await shot(a, "active");
+    await a.getByRole("button", { name: "Abo kündigen" }).click();
+    await shot(a, "cancel-confirm");
+    await b.goto("/plus");
+    await b.getByText("Alex zahlt Plus für euch beide.").waitFor();
+    await shot(b, "partner");
+    await b.goto("/more");
+    await shot(b, "more-card");
   });
 }

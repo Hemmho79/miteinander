@@ -11,6 +11,7 @@ import { Onboarding } from "./solo/Onboarding";
 import { useSolo } from "./solo/SoloContext";
 import { useCouple } from "./couple/CoupleContext";
 import { navigate } from "./router";
+import { PlusPage } from "./plus/Plus";
 import { DeletePage, ExportPage, HelpPage, SeparationNotice, SharedPage, UnpairPage } from "./safety/Pages";
 
 export function App() {
@@ -120,5 +121,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
       return <UnpairPage />;
     case "delete":
       return <DeletePage />;
+    case "plus":
+      return <PlusPage />;
   }
 }

@@ -6,7 +6,8 @@ import { questionById } from "../solo/questions";
 import { AnswerForm, AnswerText, RevealedAnswers, useLang, VoiceCard } from "../solo/ui";
 import type { VoiceSource } from "../voice/VoiceNote";
 import { partnerLabel } from "../../../server/src/shared/config";
-import { api } from "./api";
+import { api, ApiFailure } from "./api";
+import { PlusRequired } from "../plus/Plus";
 import type { DayView } from "./api";
 import { useCouple } from "./CoupleContext";
 import { InviteCard } from "./Pairing";
@@ -48,7 +49,7 @@ export function dayStatus(d: DayView): "statusRevealed" | "statusAnswered" | "st
 export function CoupleRitual() {
   const { t } = useTranslation();
   const lang = useLang();
-  const { me, today, answer, react, setVoice } = useCouple();
+  const { me, today, answer, react, setVoice, plus, refresh } = useCouple();
   const partner = useCouplePartnerName();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,10 @@ export function CoupleRitual() {
   }
 
   const day = toEntry(today);
-  const fail = () => setError(t("couple.saveError"));
+  // The trial can end while the page is open: the server answers 402, the page shows the offer.
+  const fail = (e?: unknown) => (e instanceof ApiFailure && e.code === "plus_required" ? void refresh() : setError(t("couple.saveError")));
+  // A-21: after the trial only reading stays; answering, reacting and voice notes need Plus.
+  const locked = plus !== null && !plus.plus;
 
   return (
     <div className="grid grid-single">
@@ -86,7 +90,7 @@ export function CoupleRitual() {
               react(e ?? null).catch(fail);
             }}
           />
-        ) : !today.mine || editing ? (
+        ) : locked && (!today.mine || editing) ? null : !today.mine || editing ? (
           <AnswerForm
             key={today.date + String(editing)}
             q={q}
@@ -121,7 +125,8 @@ export function CoupleRitual() {
           </p>
         )}
       </Card>
-      {!today.revealed && (
+      {locked && !today.revealed && <PlusRequired />}
+      {!today.revealed && !locked && (
         <VoiceCard
           partner={partner}
           current={voices(today).mine}

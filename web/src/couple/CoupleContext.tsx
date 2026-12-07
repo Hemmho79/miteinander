@@ -2,7 +2,8 @@
 // Everything comes from the server; the partner's answer only arrives after the reveal (A-02).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
-import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me } from "./api";
+import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState } from "./api";
+import { deviceClaim } from "./claim";
 import type { ConfigView } from "../../../server/src/shared/config";
 import { setNotice } from "../safety/notice";
 import { useSolo } from "../solo/SoloContext";
@@ -29,6 +30,9 @@ export interface CoupleState {
   react: (emoji: string | null) => Promise<void>;
   setVoice: (voice: { blob: Blob; mime: string; durationMs: number } | null) => Promise<void>;
   renew: () => Promise<void>;
+  /** Plus per couple (M6); null until loaded. */
+  plus: PlusState | null;
+  setPlus: (p: PlusState) => void;
   /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
   unpair: () => Promise<void>;
 }
@@ -47,6 +51,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [history, setHistory] = useState<DayView[] | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [config, setConfig] = useState<ConfigView | null>(null);
+  const [plus, setPlus] = useState<PlusState | null>(null);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -61,6 +66,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setHistory(null);
     setInvite(null);
     setConfig(null);
+    setPlus(null);
     try {
       localStorage.removeItem("mt.ritualSeen");
     } catch {
@@ -82,6 +88,14 @@ export function CoupleProvider(props: { children: ReactNode }) {
     if (!getToken()) return;
     try {
       const [m, d, c] = await Promise.all([api.me(), api.today(), api.config()]);
+      let p = await api.plus();
+      // Register this device's random id once, so a paid period can follow the person (F-53).
+      const claim = deviceClaim();
+      if (!p.claimRegistered && claim) {
+        await api.plusClaim(claim).catch(() => undefined);
+        p = await api.plus();
+      }
+      setPlus(p);
       setConfig(c);
       setMe(m);
       setToday(d);
@@ -198,8 +212,10 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setVoice,
       renew,
       unpair,
+      plus,
+      setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

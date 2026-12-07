@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
+import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
 import { useSolo } from "./solo/SoloContext";
@@ -34,6 +35,7 @@ function CoupleToday() {
   return (
     <>
       <Strip />
+      <PlusReminder />
       <div className="grid">
         <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
           {today && q ? (
@@ -211,6 +213,7 @@ function More() {
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
       {couple && <SoloJournal />}
+      {couple && <PlusCard />}
       <SafetyCard />
       <AppLockCard />
       <About />

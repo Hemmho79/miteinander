@@ -1403,3 +1403,58 @@ button[disabled] {
   max-width: 14ch;
   letter-spacing: 0.3em;
 }
+
+/* ---------- Plus (M6) ---------- */
+
+.plan-list {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.plan {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.plan input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-primary);
+}
+.plan-selected {
+  border: 2px solid var(--color-primary);
+  padding: 11px 13px;
+  background: var(--color-surface-2);
+}
+.plan-name {
+  font-weight: 750;
+}
+.plan-price {
+  font-weight: 750;
+  text-align: right;
+}
+.plan-note {
+  grid-column: 2 / -1;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+.plan-summary {
+  font-weight: 650;
+}
+.chip-inline {
+  margin-left: 0;
+  margin-right: 6px;
+}
+.stripe-box {
+  display: grid;
+  gap: 12px;
+}
