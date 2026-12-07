@@ -82,3 +82,9 @@ Quick-Exit als Textknopf „🚪 Verlassen“ in der Kopfzeile, gut sichtbar, ab
 
 ### M5, Iteration 2 (7. Dezember 2026)
 Befunde aus den Screenshots: Das PIN-Feld hatte eine andere Beschriftung als die übrigen Felder (dünn, grau) und war so breit wie Textfelder; neu wie alle Felder beschriftet und auf PIN-Länge verkürzt. axe meldete auf dem Sperrbildschirm zu wenig Kontrast nur während der Einblend-Animation (bekanntes Muster aus M2/M3). Offen: Auf dem Desktop stehen die Datenseiten wie das Profil links in einer Spalte; Dialoge (Sperre) mittig.
+
+### M6, Iteration 1 (7. Dezember 2026)
+Plus-Seite aus zwei Karten: „Euer Plus“ mit Status-Chip (Testzeit, Aktiv, Läuft noch) und dem Satz, wer zahlt und bis wann, darunter „Plus wählen“. Laufzeiten als große Auswahlkarten mit Preis rechts, die gewählte rot umrandet; beim Jahrespreis der Monatswert als Unterzeile. Vor dem Knopf steht ein fetter Satz, was genau gezahlt wird. Kündigen wie Entkoppeln: rot umrandeter Kasten, Fokus auf „Ja, kündigen“, daneben „Behalten“. Nach der Testzeit ersetzt auf „Frage“ eine Karte „Gemeinsam weitermachen mit Plus“ das Antwortfeld; die Frage selbst bleibt lesbar. Die Erinnerung vor dem Ende steht auf „Heute“ als erste Karte, mit ⏰.
+
+### M6, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Im Zahlschritt waren Preis und Laufzeit nicht mehr zu sehen, und es gab keinen Rückweg. Neu steht der Satz „Du zahlst … für euch beide“ auch direkt über dem Zahlungsfeld (F-51), darunter „Andere Laufzeit wählen“. Offen: das echte Stripe-Zahlungsfeld ist noch nicht gestaltet geprüft (Schlüssel fehlen); es folgt hell und dunkel nur den Stripe-Vorlagen „stripe“ und „night“; die Anpassung an die eigene Farbwelt folgt, sobald es läuft.
