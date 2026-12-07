@@ -237,3 +237,42 @@ describe("dialog end and history (F-81, F-83, F-84)", () => {
     expect(log.join("\n")).not.toContain("GEHEIM-NICK");
   });
 });
+
+describe("distance mode (F-21, M13)", () => {
+  it("own time zone and hours are set alone and only shown to the other person", async () => {
+    const { a, b } = await pair();
+    // No consent step needed: a time zone is no special category (N-01).
+    expect((await call("PUT", "/api/config/profile", a, { patch: { timeZone: "America/New_York", reachableFrom: "18:00", reachableTo: "22:30" } })).statusCode).toBe(200);
+    expect((await view(b)).partner?.profile).toMatchObject({ timeZone: "America/New_York", reachableFrom: "18:00", reachableTo: "22:30" });
+    for (const bad of [{ timeZone: "Mars/Olympus" }, { reachableFrom: "25:00" }, { timeZone: 7 }, { location: "52.5,13.4" }]) {
+      expect((await call("PUT", "/api/config/profile", a, { patch: bad })).statusCode).toBe(400);
+    }
+    await call("PUT", "/api/config/profile", a, { patch: { timeZone: null, reachableFrom: null, reachableTo: null } });
+    expect((await view(b)).partner?.profile.timeZone).toBeUndefined();
+  });
+
+  it("the next meeting and the rough distance apply only after both agreed (F-82)", async () => {
+    const { a, b } = await pair();
+    expect((await call("POST", "/api/config/propose", a, { field: "meeting", value: { date: "2026-12-24", time: "18:00", tz: "Europe/Berlin" } })).statusCode).toBe(200);
+    expect((await view(a)).shared.meeting).toBeUndefined();
+    await call("POST", "/api/config/accept", b, { field: "meeting" });
+    expect((await view(a)).shared.meeting).toEqual({ date: "2026-12-24", time: "18:00", tz: "Europe/Berlin" });
+
+    await call("POST", "/api/config/propose", b, { field: "distance", value: { range: "500to2000" } });
+    expect((await view(a)).shared.distance).toBeUndefined();
+    await call("POST", "/api/config/accept", a, { field: "distance" });
+    expect((await view(b)).shared.distance).toEqual({ range: "500to2000" });
+
+    for (const [field, value] of [
+      ["meeting", { date: "2026-02-30", tz: "Europe/Berlin" }],
+      ["meeting", { date: "2026-12-24", tz: "Nowhere/City" }],
+      ["meeting", { date: "2026-12-24", tz: "Europe/Berlin", place: "Bahnhof" }],
+      ["distance", { range: "123km" }],
+      ["distance", { range: "under100", lat: 52.5 }],
+    ] as const) {
+      expect((await call("POST", "/api/config/propose", a, { field, value })).statusCode).toBe(400);
+    }
+    // No content of these values in the log.
+    expect(log.join("\n")).not.toMatch(/2026-12-24|500to2000|New_York/);
+  });
+});

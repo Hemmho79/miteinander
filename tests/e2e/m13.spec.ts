@@ -1,8 +1,8 @@
 // M13: passkey sign-in on a new device (F-01) and unlocking the app lock with fingerprint or face
-// (F-41), with Chromium's virtual authenticator.
+// (F-41), with Chromium's virtual authenticator; the distance mode (F-21).
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { confirmAge, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
+import { confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -126,4 +126,53 @@ test("the app lock opens with fingerprint or face; the PIN stays (F-41)", async 
   await page.getByLabel("PIN", { exact: true }).fill("2468");
   await page.getByRole("button", { name: "Entsperren", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mehr");
+});
+
+test("distance mode: own hours, shared meeting and range only after both agreed, no location (F-21)", async ({ browser }) => {
+  const { a, b } = await pairedCouple(browser);
+  const card = (p: Page) => p.locator(".card", { has: p.getByRole("heading", { name: "Auf Distanz", level: 2 }) });
+
+  await a.goto("/profile");
+  await expect(card(a).getByText("Die App fragt nie nach deinem Standort.", { exact: false })).toBeVisible();
+  await card(a).getByLabel("Deine Zeitzone").selectOption("Europe/Berlin");
+  await card(a).getByLabel("Erreichbar ab").fill("18:00");
+  await card(a).getByLabel("Erreichbar bis").fill("22:00");
+  await card(a).getByRole("button", { name: "Speichern" }).click();
+  await expect(card(a).getByText("Gespeichert.")).toBeVisible();
+  // The meeting in ten days, proposed by A.
+  const d = new Date(Date.now() + 10 * 86_400_000);
+  const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  await card(a).getByLabel("Datum").fill(iso);
+  await card(a).getByRole("button", { name: "Vorschlagen" }).first().click();
+  await expect(card(a).getByText(/wartet auf die Zustimmung von Sam/)).toBeVisible();
+  await card(a).getByLabel("500 bis 2.000 km").check();
+  await card(a).getByRole("button", { name: "Vorschlagen" }).last().click();
+  await expect(card(a).getByText(/„500 bis 2.000 km“ wartet auf die Zustimmung/)).toBeVisible();
+  await axe(a);
+
+  // Nothing counts before B agreed.
+  await a.goto("/");
+  await expect(a.getByRole("heading", { name: "Auf Distanz" })).toHaveCount(0);
+
+  await b.goto("/profile");
+  await card(b).getByLabel("Deine Zeitzone").selectOption("America/New_York");
+  await card(b).getByLabel("Erreichbar ab").fill("12:00");
+  await card(b).getByLabel("Erreichbar bis").fill("16:00");
+  await card(b).getByRole("button", { name: "Speichern" }).click();
+  await expect(card(b).getByText("Gespeichert.")).toBeVisible();
+  await card(b).getByRole("button", { name: "Zustimmen" }).first().click();
+  await card(b).getByRole("button", { name: "Zustimmen" }).first().click();
+  await expect(card(b).getByText("Gilt für euch beide")).toHaveCount(2);
+
+  await a.goto("/");
+  const today = a.locator(".card", { has: a.getByRole("heading", { name: "Auf Distanz" }) });
+  await expect(today.getByText(/^Noch (9|10) Tage bis zu eurem Treffen$/)).toBeVisible();
+  await expect(today.getByText("America/New York", { exact: false })).toBeVisible();
+  await expect(today.getByText(/Bei Sam ist es 6 Stunden früher\./)).toBeVisible();
+  await expect(today.getByRole("heading", { name: "Gemeinsam erreichbar" })).toBeVisible();
+  await expect(today.getByText(/–22:00 bei dir/)).toBeVisible();
+  await expect(today.getByText("Entfernung: 500 bis 2.000 km")).toBeVisible();
+  await axe(a);
+  // The browser was never asked for a location.
+  expect(await a.evaluate(() => navigator.permissions.query({ name: "geolocation" }).then((s) => s.state))).not.toBe("granted");
 });

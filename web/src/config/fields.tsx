@@ -47,6 +47,15 @@ export function useDescribeShared() {
         const v = value as SharedValues["packs"];
         return v.list.map((p) => t(`packs.name.${p}`)).join(", ");
       }
+      case "meeting": {
+        const v = value as SharedValues["meeting"];
+        const day = new Intl.DateTimeFormat(i18n.language, { weekday: "short", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${v.date}T12:00:00`));
+        return v.time ? t("distance.meetingAt", { date: day, time: v.time, zone: v.tz }) : t("distance.meetingOn", { date: day, zone: v.tz });
+      }
+      case "distance": {
+        const v = value as SharedValues["distance"];
+        return t(`distance.range.${v.range}`);
+      }
       case "lock": {
         const v = value as SharedValues["lock"];
         return `${t(`config.place.${v.place}`)} · ${t(`config.hands.${v.hands}`)}`;

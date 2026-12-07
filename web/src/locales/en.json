@@ -525,7 +525,9 @@
       "micNote": "The microphone opens only while you record a voice note. You can change this in your browser or device settings.",
       "server": "Names, profile, answers, voice notes, shared details and vacation plans are stored encrypted on this app's server.",
       "metrics": "Whether you agreed to the optional evaluation",
-      "share": "Whether you would like to share a moment as a card, and whether you agreed, declined or revoked"
+      "share": "Whether you would like to share a moment as a card, and whether you agreed, declined or revoked",
+      "timeZone": "Your time zone: {{value}}",
+      "reachable": "When you can be reached: {{from}} to {{to}}"
     },
     "export": {
       "title": "Take your content with you",
@@ -1049,5 +1051,46 @@
     "signInTitle": "Sign in with a passkey",
     "signInBody": "Already set up a passkey? Then you can sign in without passphrases.",
     "signIn": "Sign in with a passkey"
+  },
+  "distance": {
+    "title": "Long distance",
+    "chip": "Free",
+    "intro": "For couples who are not in the same place right now: a countdown to your next meeting, the time where each of you is, and times when you can both be reached.",
+    "noLocation": "The app never asks for your location. The distance is only a rough range, if you both want it.",
+    "ownTitle": "Your time",
+    "ownHint": "You set this alone. The other person sees your time zone and when you can usually be reached.",
+    "timeZone": "Your time zone",
+    "from": "Reachable from",
+    "to": "Reachable until",
+    "bothTimes": "Enter both times or leave both empty.",
+    "saveOwn": "Save",
+    "meetingTitle": "Next meeting",
+    "date": "Date",
+    "time": "Time (optional)",
+    "propose": "Propose",
+    "rangeTitle": "Distance (optional)",
+    "rangeHint": "Only a rough range, without location. It applies once you both agreed.",
+    "range": {
+      "under100": "under 100 km",
+      "100to500": "100 to 500 km",
+      "500to2000": "500 to 2,000 km",
+      "over2000": "over 2,000 km"
+    },
+    "meetingAt": "{{date}}, {{time}} ({{zone}})",
+    "meetingOn": "{{date}} ({{zone}})",
+    "todayTitle": "Long distance",
+    "countdown": "{{days}} days until you meet",
+    "countdownOne": "You meet tomorrow",
+    "meetingToday": "You meet today",
+    "meetingPast": "Your meeting is over. Propose the next one in the couple profile.",
+    "you": "You",
+    "ahead": "For {{name}} it is {{hours}} hours later.",
+    "behind": "For {{name}} it is {{hours}} hours earlier.",
+    "windowsTitle": "Both reachable",
+    "windowYou": "{{day}} {{from}}–{{to}} for you",
+    "windowThem": "{{from}}–{{to}} for {{name}}",
+    "todayShort": "Today",
+    "noWindow": "In the next 24 hours you are not reachable at the same time.",
+    "rangeShown": "Distance: {{range}}"
   }
 }

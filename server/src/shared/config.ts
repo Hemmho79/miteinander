@@ -1,6 +1,7 @@
 // Couple configuration (F-81 to F-86): shared definitions and validation for server and app.
 // Own data is set by each person alone (F-82); shared data counts only after both agreed.
 import { PACKS, type Pack } from "./logic.js";
+import { DISTANCE_RANGES, validDate, validTime, validTimeZone } from "./distance.js";
 
 export const TOPICS = ["everyday", "memories", "appreciation", "future", "fun", "values", "communication"] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -33,6 +34,11 @@ export interface OwnProfile {
   orientationText?: string;
   /** Step 5: topics I don't want to be asked. Applies to both; nobody sees who set it. */
   excludedTopics?: Topic[];
+  /** Distance mode (F-21, M13): my own time zone and when I am usually reachable. The other
+   *  person sees them, to find shared time windows. Never a location. */
+  timeZone?: string;
+  reachableFrom?: string;
+  reachableTo?: string;
 }
 
 /** What the other person sees of my profile. */
@@ -46,9 +52,13 @@ export interface SharedValues {
   /** Topic packs (F-20, M12). A pack can say something about the relationship (e.g. queer), so it
    *  needs the "relationship" consent of both, like the relationship form. Plus only. */
   packs: { list: Pack[] };
+  /** Distance mode (F-21, M13): the next meeting, in the proposer's time zone. */
+  meeting: { date: string; time?: string; tz: string };
+  /** Distance mode: only a rough range, only if both want it. No location (F-21). */
+  distance: { range: (typeof DISTANCE_RANGES)[number] };
 }
 export type SharedField = keyof SharedValues;
-export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs"];
+export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs", "meeting", "distance"];
 
 export interface Proposal {
   value: SharedValues[SharedField];
@@ -83,6 +93,9 @@ export const OWN_FIELD_STEP: Record<keyof OwnProfile, ConsentStep | null> = {
   orientation: "relationship",
   orientationText: "relationship",
   excludedTopics: "rituals",
+  timeZone: null,
+  reachableFrom: null,
+  reachableTo: null,
 };
 export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   relationship: "relationship",
@@ -90,6 +103,8 @@ export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   rituals: "rituals",
   lock: null,
   packs: "relationship",
+  meeting: null,
+  distance: null,
 };
 
 export const SHORT_MAX = 40;
@@ -143,6 +158,17 @@ export function validateProfilePatch(patch: unknown): Partial<Record<keyof OwnPr
           break;
         case "orientation":
           out.orientation = oneOf(ORIENTATIONS, v);
+          break;
+        case "timeZone":
+          if (v === null || v === "") out.timeZone = null;
+          else if (validTimeZone(v)) out.timeZone = v;
+          else return null;
+          break;
+        case "reachableFrom":
+        case "reachableTo":
+          if (v === null || v === "") out[key as "reachableFrom"] = null;
+          else if (validTime(v)) out[key as "reachableFrom"] = v;
+          else return null;
           break;
         case "excludedTopics": {
           if (v === null) {
@@ -221,6 +247,18 @@ export function validateShared(field: unknown, value: unknown): { field: SharedF
         if (list.length === 0 || list.length > PACKS.length || new Set(list).size !== list.length) return null;
         if (!list.every((x) => typeof x === "string" && (PACKS as readonly string[]).includes(x))) return null;
         return { field: "packs", value: { list: [...(list as Pack[])].sort() } };
+      }
+      case "meeting": {
+        if (keys.some((k) => k !== "date" && k !== "time" && k !== "tz")) return null;
+        const time = v["time"] === undefined || v["time"] === "" ? undefined : v["time"];
+        if (!validDate(v["date"]) || !validTimeZone(v["tz"]) || (time !== undefined && !validTime(time))) return null;
+        return { field: "meeting", value: { date: v["date"], ...(time ? { time: time as string } : {}), tz: v["tz"] } };
+      }
+      case "distance": {
+        if (keys.some((k) => k !== "range")) return null;
+        const range = oneOf(DISTANCE_RANGES, v["range"]);
+        if (!range) return null;
+        return { field: "distance", value: { range } };
       }
       case "lock": {
         if (keys.some((k) => k !== "place" && k !== "hands")) return null;

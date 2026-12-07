@@ -402,6 +402,8 @@ export function SharedPage() {
       profileLines.push(t("safety.shared.pronouns", { value: p.pronouns === "custom" ? (p.pronounsCustom ?? "") : t(`config.pronouns.${p.pronouns}`) }));
     if (p.orientation && p.orientation !== "none")
       profileLines.push(t("safety.shared.orientation", { value: [t(`config.orientation.${p.orientation}`), p.orientationText].filter(Boolean).join(" · ") }));
+    if (p.timeZone) profileLines.push(t("safety.shared.timeZone", { value: p.timeZone.replace(/_/g, " ") }));
+    if (p.reachableFrom && p.reachableTo) profileLines.push(t("safety.shared.reachable", { from: p.reachableFrom, to: p.reachableTo }));
   }
   const sharedLines = view
     ? SHARED_FIELDS.filter((f) => view.shared[f] !== undefined).map((f) => describe(f, view.shared[f] as never))

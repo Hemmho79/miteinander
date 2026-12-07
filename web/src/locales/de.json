@@ -525,7 +525,9 @@
       "micNote": "Das Mikrofon öffnet sich nur, wenn du eine Sprachnotiz aufnimmst. Ändern kannst du das in den Einstellungen deines Browsers oder Geräts.",
       "server": "Namen, Profil, Antworten, Sprachnotizen, gemeinsame Angaben und Urlaubspläne liegen verschlüsselt auf dem Server dieser App.",
       "metrics": "Ob du der freiwilligen Auswertung zugestimmt hast",
-      "share": "Ob du einen Moment als Karte teilen möchtest, und ob du zugestimmt, abgelehnt oder widerrufen hast"
+      "share": "Ob du einen Moment als Karte teilen möchtest, und ob du zugestimmt, abgelehnt oder widerrufen hast",
+      "timeZone": "Deine Zeitzone: {{value}}",
+      "reachable": "Wann du erreichbar bist: {{from}} bis {{to}} Uhr"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -1049,5 +1051,46 @@
     "signInTitle": "Mit Passkey anmelden",
     "signInBody": "Hast du schon einen Passkey eingerichtet? Dann geht es ohne Passphrasen.",
     "signIn": "Mit Passkey anmelden"
+  },
+  "distance": {
+    "title": "Auf Distanz",
+    "chip": "Kostenlos",
+    "intro": "Für Paare, die gerade nicht am selben Ort sind: Countdown bis zum nächsten Treffen, die Uhrzeit bei euch beiden und Zeitfenster, in denen ihr beide erreichbar seid.",
+    "noLocation": "Die App fragt nie nach deinem Standort. Die Entfernung ist nur eine grobe Angabe, wenn ihr beide das wollt.",
+    "ownTitle": "Deine Zeit",
+    "ownHint": "Das legst du allein fest. Die andere Person sieht deine Zeitzone und wann du meistens erreichbar bist.",
+    "timeZone": "Deine Zeitzone",
+    "from": "Erreichbar ab",
+    "to": "Erreichbar bis",
+    "bothTimes": "Gib beide Uhrzeiten an oder lass beide leer.",
+    "saveOwn": "Speichern",
+    "meetingTitle": "Nächstes Treffen",
+    "date": "Datum",
+    "time": "Uhrzeit (optional)",
+    "propose": "Vorschlagen",
+    "rangeTitle": "Entfernung (optional)",
+    "rangeHint": "Nur eine grobe Angabe, ohne Standort. Sie gilt erst, wenn ihr beide zugestimmt habt.",
+    "range": {
+      "under100": "unter 100 km",
+      "100to500": "100 bis 500 km",
+      "500to2000": "500 bis 2.000 km",
+      "over2000": "über 2.000 km"
+    },
+    "meetingAt": "{{date}}, {{time}} Uhr ({{zone}})",
+    "meetingOn": "{{date}} ({{zone}})",
+    "todayTitle": "Auf Distanz",
+    "countdown": "Noch {{days}} Tage bis zu eurem Treffen",
+    "countdownOne": "Morgen seht ihr euch",
+    "meetingToday": "Heute seht ihr euch",
+    "meetingPast": "Euer Treffen ist vorbei. Schlagt im Paarprofil das nächste vor.",
+    "you": "Du",
+    "ahead": "Bei {{name}} ist es {{hours}} Stunden später.",
+    "behind": "Bei {{name}} ist es {{hours}} Stunden früher.",
+    "windowsTitle": "Gemeinsam erreichbar",
+    "windowYou": "{{day}} {{from}}–{{to}} bei dir",
+    "windowThem": "{{from}}–{{to}} bei {{name}}",
+    "todayShort": "Heute",
+    "noWindow": "In den nächsten 24 Stunden seid ihr nicht zur selben Zeit erreichbar.",
+    "rangeShown": "Entfernung: {{range}}"
   }
 }

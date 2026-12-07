@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
 import { PasskeyCard } from "./couple/Passkey";
+import { DistanceToday } from "./config/Distance";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
@@ -58,6 +59,7 @@ function CoupleToday() {
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>
+        <DistanceToday />
       </div>
     </>
   );
