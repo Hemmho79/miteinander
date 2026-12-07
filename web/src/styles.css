@@ -1808,3 +1808,19 @@ button.cal-day {
 .plus-hint p {
   margin: 0;
 }
+/* A box with a check mark, so the choice does not rest on colour alone (WCAG 1.4.1) */
+.option-detail .option-name::before {
+  content: "";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+.option-detail:has(input:checked) .option-name::before {
+  content: "✓";
+}

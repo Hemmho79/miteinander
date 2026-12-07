@@ -542,4 +542,48 @@ for (const scheme of ["light", "dark"] as const) {
     await a.getByText("Ihr habt beide zugestimmt.").waitFor();
     await shot(a, "share-review");
   });
+
+  test(`m12 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const card = (p: Page, title: string) => p.locator(".card", { has: p.getByRole("heading", { name: title }) });
+    const shot = async (p: Page, name: string, title: string) => {
+      await card(p, title).scrollIntoViewIfNeeded();
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: `${dir}/m12-${name}-${scheme}.png` });
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+    // An agreed relationship form, so the app can suggest a pack.
+    await a.goto("/profile");
+    const rel = card(a, "Beziehungsform");
+    await rel.getByRole("checkbox", { name: /Ich willige ein/ }).check();
+    await rel.getByRole("radio", { name: "Queeres Paar" }).check();
+    await rel.getByRole("button", { name: "Speichern" }).click();
+    await b.goto("/profile");
+    const relB = card(b, "Beziehungsform");
+    await relB.getByRole("checkbox", { name: /Ich willige ein/ }).check();
+    await relB.getByRole("button", { name: "Zustimmen" }).click();
+    await card(a, "Beziehungsform").getByText("Gilt für euch beide").waitFor();
+
+    await shot(a, "packs-empty", "Themenpakete");
+    const packs = card(a, "Themenpakete");
+    await packs.getByRole("checkbox", { name: /Queer/ }).check();
+    await packs.getByRole("checkbox", { name: /Auf Distanz/ }).check();
+    await packs.getByRole("button", { name: "Vorschlagen" }).click();
+    await packs.getByText(/wartet auf die Zustimmung/).waitFor();
+    await shot(a, "packs-waiting", "Themenpakete");
+    await card(b, "Themenpakete").getByRole("button", { name: "Zustimmen" }).waitFor();
+    await shot(b, "packs-incoming", "Themenpakete");
+  });
 }
