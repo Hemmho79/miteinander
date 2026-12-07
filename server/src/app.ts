@@ -51,6 +51,7 @@ const STATUS: Record<Fail["error"], number> = {
   full: 409,
   locked: 409,
   not_found: 404,
+  consent_required: 409,
 };
 
 function isFail(x: unknown): x is Fail {
@@ -164,6 +165,18 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     if (isFail(r)) return send(reply, r);
     return reply.header("Content-Type", r.mime).send(r.data);
   }));
+
+  // Couple configuration (F-81 to F-84). Contents are never logged.
+  const config = couples.config;
+  app.get("/api/config", withAuth((a) => config.view(a)));
+  app.put("/api/config/name", withAuth((a, req, reply) => send(reply, config.setName(a, body(req)["name"]))));
+  app.put("/api/config/profile", withAuth((a, req, reply) => send(reply, config.setProfile(a, body(req)["patch"]))));
+  app.put("/api/config/consent", withAuth((a, req, reply) => send(reply, config.setConsent(a, body(req)["step"], body(req)["granted"]))));
+  app.post("/api/config/propose", withAuth((a, req, reply) => send(reply, config.propose(a, body(req)["field"], body(req)["value"]))));
+  app.post("/api/config/accept", withAuth((a, req, reply) => send(reply, config.accept(a, body(req)["field"]))));
+  app.post("/api/config/reject", withAuth((a, req, reply) => send(reply, config.reject(a, body(req)["field"]))));
+  app.post("/api/config/remove", withAuth((a, req, reply) => send(reply, config.removeShared(a, body(req)["field"]))));
+  app.post("/api/config/finish", withAuth((a) => config.finish(a)));
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));

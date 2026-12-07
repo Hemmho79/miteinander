@@ -4,6 +4,8 @@ import type { Config } from "./config.js";
 import { decrypt, decryptBytes, encrypt, keyedHash, newId, newPassphrase, newToken, normalizePassphrase, sameHash } from "./crypto.js";
 import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
+import { CoupleConfig } from "./config.service.js";
+import { withoutTopics } from "./shared/config.js";
 import { dateInZone, REACTIONS, selectQuestion, validateAnswer, type AnswerValue, type Question } from "./shared/logic.js";
 
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // F-02: invitation expires after 24 hours
@@ -45,7 +47,7 @@ function looksLikeAudio(mime: string, data: Buffer): boolean {
   return data.subarray(4, 8).toString("latin1") === "ftyp";
 }
 
-export type Fail = { error: "invalid_name" | "invalid_key" | "invalid" | "expired" | "full" | "locked" | "invalid_answer" | "not_found" | "too_large" };
+export type Fail = { error: "invalid_name" | "invalid_key" | "invalid" | "expired" | "full" | "locked" | "invalid_answer" | "not_found" | "too_large" | "consent_required" };
 
 interface GroupRow {
   id: string;
@@ -96,7 +98,11 @@ export class Couples {
     private questions: Question[],
     private hub: EventHub,
     private now: () => number = Date.now,
-  ) {}
+  ) {
+    this.config = new CoupleConfig(db, cfg, hub, now);
+  }
+
+  readonly config: CoupleConfig;
 
   // ---------- hashing helpers ----------
 
@@ -275,11 +281,21 @@ export class Couples {
     const row = this.db.prepare("SELECT question_id FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as
       | { question_id: string }
       | undefined;
-    if (row) return row.question_id;
+    const excluded = this.config.excludedTopics(g.id);
+    if (row) {
+      // A topic excluded after today's question was chosen (F-81): choose again while nobody answered.
+      const q = this.questions.find((x) => x.id === row.question_id);
+      const hit = q && q.tags.some((t) => excluded.includes(t));
+      const untouched =
+        !this.db.prepare("SELECT 1 FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) &&
+        !this.db.prepare("SELECT 1 FROM voice WHERE grp_id = ? AND date = ?").get(g.id, date);
+      if (!hit || !untouched) return row.question_id;
+      this.db.prepare("DELETE FROM daily WHERE grp_id = ? AND date = ?").run(g.id, date);
+    }
     const history = (
       this.db.prepare("SELECT date, question_id FROM daily WHERE grp_id = ?").all(g.id) as { date: string; question_id: string }[]
     ).map((h) => ({ date: h.date, questionId: h.question_id }));
-    const q = selectQuestion(this.questions, history, date, g.seed);
+    const q = selectQuestion(withoutTopics(this.questions, excluded), history, date, g.seed);
     this.db.prepare("INSERT OR IGNORE INTO daily (grp_id, date, question_id) VALUES (?, ?, ?)").run(g.id, date, q.id);
     return (this.db.prepare("SELECT question_id FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { question_id: string })
       .question_id;

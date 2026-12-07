@@ -1,0 +1,226 @@
+// Couple configuration (F-81 to F-86): shared definitions and validation for server and app.
+// Own data is set by each person alone (F-82); shared data counts only after both agreed.
+
+export const TOPICS = ["everyday", "memories", "appreciation", "future", "fun", "values", "communication"] as const;
+export type Topic = (typeof TOPICS)[number];
+
+/** Optional steps that need their own consent (N-01). Step 1 (name) needs none. */
+export const CONSENT_STEPS = ["pronouns", "relationship", "dynamic", "rituals"] as const;
+export type ConsentStep = (typeof CONSENT_STEPS)[number];
+
+export const SALUTATIONS = ["none", "neutral", "feminine", "masculine"] as const;
+export const PRONOUNS = ["none", "she", "he", "they", "nameOnly", "custom"] as const;
+export const ORIENTATIONS = ["none", "hetero", "gay", "lesbian", "bi", "pan", "ace", "queer", "other"] as const;
+export const RELATIONSHIP_FORMS = ["heteroCouple", "samesexCouple", "queerCouple", "open", "poly", "other"] as const;
+export const DYNAMICS = ["equal", "alternating", "oneLeads", "other"] as const;
+export const LOCK_PLACES = ["cologne", "riverside", "harbor", "forest", "mountain"] as const;
+export const LOCK_HANDS = ["neutral", "female", "male", "mixed"] as const;
+
+export interface OwnProfile {
+  /** Step 1: "how my partner may call me". */
+  nickname?: string;
+  /** Step 1: the pet name I give my partner; visible to both. */
+  petName?: string;
+  /** Hides the pet name my partner gave me, on my side only. */
+  hidePetName?: boolean;
+  /** Step 2 */
+  salutation?: (typeof SALUTATIONS)[number];
+  pronouns?: (typeof PRONOUNS)[number];
+  pronounsCustom?: string;
+  /** Step 3, own part (F-82: own orientation needs no agreement). */
+  orientation?: (typeof ORIENTATIONS)[number];
+  orientationText?: string;
+  /** Step 5: topics I don't want to be asked. Applies to both; nobody sees who set it. */
+  excludedTopics?: Topic[];
+}
+
+/** What the other person sees of my profile. */
+export type PublicProfile = Omit<OwnProfile, "hidePetName" | "excludedTopics">;
+
+export interface SharedValues {
+  relationship: { form?: (typeof RELATIONSHIP_FORMS)[number]; text?: string };
+  dynamic: { kind?: (typeof DYNAMICS)[number]; text?: string };
+  rituals: { time?: string; since?: string };
+  lock: { place: (typeof LOCK_PLACES)[number]; hands: (typeof LOCK_HANDS)[number] };
+}
+export type SharedField = keyof SharedValues;
+export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock"];
+
+/** Which consent a field needs; null: none. */
+export const OWN_FIELD_STEP: Record<keyof OwnProfile, ConsentStep | null> = {
+  nickname: null,
+  petName: null,
+  hidePetName: null,
+  salutation: "pronouns",
+  pronouns: "pronouns",
+  pronounsCustom: "pronouns",
+  orientation: "relationship",
+  orientationText: "relationship",
+  excludedTopics: "rituals",
+};
+export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
+  relationship: "relationship",
+  dynamic: "dynamic",
+  rituals: "rituals",
+  lock: null,
+};
+
+export const SHORT_MAX = 40;
+export const TEXT_MAX = 300;
+
+function short(v: unknown, max = SHORT_MAX): string | undefined | null {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return null;
+  if (typeof v !== "string") throw new Error("invalid");
+  const s = v.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (s.length > max) throw new Error("invalid");
+  return s || null;
+}
+function oneOf<T extends string>(list: readonly T[], v: unknown): T | undefined | null {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return null;
+  if (typeof v !== "string" || !(list as readonly string[]).includes(v)) throw new Error("invalid");
+  return v as T;
+}
+
+/**
+ * Validates a profile patch. Returned keys: value to set, or null to delete.
+ * Unknown keys or bad values make the whole patch invalid.
+ */
+export function validateProfilePatch(patch: unknown): Partial<Record<keyof OwnProfile, unknown>> | null {
+  if (typeof patch !== "object" || patch === null || Array.isArray(patch)) return null;
+  const p = patch as Record<string, unknown>;
+  const out: Partial<Record<keyof OwnProfile, unknown>> = {};
+  try {
+    for (const key of Object.keys(p)) {
+      if (!(key in OWN_FIELD_STEP)) return null;
+      const v = p[key];
+      switch (key as keyof OwnProfile) {
+        case "nickname":
+        case "petName":
+        case "pronounsCustom":
+          out[key as keyof OwnProfile] = short(v);
+          break;
+        case "orientationText":
+          out.orientationText = short(v, TEXT_MAX);
+          break;
+        case "hidePetName":
+          if (v !== true && v !== false && v !== null) return null;
+          out.hidePetName = v === true ? true : null;
+          break;
+        case "salutation":
+          out.salutation = oneOf(SALUTATIONS, v);
+          break;
+        case "pronouns":
+          out.pronouns = oneOf(PRONOUNS, v);
+          break;
+        case "orientation":
+          out.orientation = oneOf(ORIENTATIONS, v);
+          break;
+        case "excludedTopics": {
+          if (v === null) {
+            out.excludedTopics = null;
+            break;
+          }
+          if (!Array.isArray(v) || v.some((t) => !(TOPICS as readonly unknown[]).includes(t))) return null;
+          const uniq = [...new Set(v as Topic[])];
+          out.excludedTopics = uniq.length ? uniq : null;
+          break;
+        }
+      }
+    }
+  } catch {
+    return null;
+  }
+  return out;
+}
+
+export function applyProfilePatch(profile: OwnProfile, patch: Partial<Record<keyof OwnProfile, unknown>>): OwnProfile {
+  const next: Record<string, unknown> = { ...profile };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    if (v === null) delete next[k];
+    else next[k] = v;
+  }
+  return next as OwnProfile;
+}
+
+export function publicProfile(p: OwnProfile): PublicProfile {
+  const { hidePetName: _h, excludedTopics: _e, ...rest } = p;
+  return rest;
+}
+
+/** Removes everything a revoked consent covered. */
+export function stripStep(p: OwnProfile, step: ConsentStep): OwnProfile {
+  const next: Record<string, unknown> = { ...p };
+  for (const [k, s] of Object.entries(OWN_FIELD_STEP)) if (s === step) delete next[k];
+  return next as OwnProfile;
+}
+
+/** Validates a shared value; null if invalid. Empty values are invalid (removal is its own action). */
+export function validateShared(field: unknown, value: unknown): { field: SharedField; value: SharedValues[SharedField] } | null {
+  if (typeof field !== "string" || !(SHARED_FIELDS as string[]).includes(field)) return null;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const keys = Object.keys(v);
+  try {
+    switch (field as SharedField) {
+      case "relationship": {
+        if (keys.some((k) => k !== "form" && k !== "text")) return null;
+        const form = oneOf(RELATIONSHIP_FORMS, v["form"]) ?? undefined;
+        const text = short(v["text"], TEXT_MAX) ?? undefined;
+        if (!form && !text) return null;
+        return { field: "relationship", value: { ...(form ? { form } : {}), ...(text ? { text } : {}) } };
+      }
+      case "dynamic": {
+        if (keys.some((k) => k !== "kind" && k !== "text")) return null;
+        const kind = oneOf(DYNAMICS, v["kind"]) ?? undefined;
+        const text = short(v["text"], TEXT_MAX) ?? undefined;
+        if (!kind && !text) return null;
+        return { field: "dynamic", value: { ...(kind ? { kind } : {}), ...(text ? { text } : {}) } };
+      }
+      case "rituals": {
+        if (keys.some((k) => k !== "time" && k !== "since")) return null;
+        const time = v["time"] === undefined || v["time"] === "" ? undefined : v["time"];
+        const since = v["since"] === undefined || v["since"] === "" ? undefined : v["since"];
+        if (time !== undefined && (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) return null;
+        if (since !== undefined && (typeof since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(since) || Number.isNaN(Date.parse(since)))) return null;
+        if (!time && !since) return null;
+        return { field: "rituals", value: { ...(time ? { time } : {}), ...(since ? { since } : {}) } };
+      }
+      case "lock": {
+        if (keys.some((k) => k !== "place" && k !== "hands")) return null;
+        const place = oneOf(LOCK_PLACES, v["place"]);
+        const hands = oneOf(LOCK_HANDS, v["hands"]);
+        if (!place || !hands) return null;
+        return { field: "lock", value: { place, hands } };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+/** How the app names the partner on my device: my pet name for them, else their nickname, else their name. */
+export function partnerLabel(partnerName: string, partner: PublicProfile | null, mine: OwnProfile): string {
+  return mine.petName || partner?.nickname || partnerName;
+}
+
+/** How the app addresses me: the pet name my partner gave me (unless I hid it), else my nickname, else my name. */
+export function selfLabel(myName: string, mine: OwnProfile, partner: PublicProfile | null): string {
+  if (partner?.petName && !mine.hidePetName) return partner.petName;
+  return mine.nickname || myName;
+}
+
+/** Name on the lock: nickname if given, else the name (F-83). */
+export function lockName(name: string, p: PublicProfile | null): string {
+  return p?.nickname || name;
+}
+
+/** Question pool without excluded topics. If nothing is left, the full pool (documented edge case). */
+export function withoutTopics<Q extends { tags: string[] }>(pool: Q[], excluded: readonly string[]): Q[] {
+  if (excluded.length === 0) return pool;
+  const left = pool.filter((q) => !q.tags.some((t) => excluded.includes(t)));
+  return left.length ? left : pool;
+}

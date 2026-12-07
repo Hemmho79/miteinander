@@ -66,6 +66,56 @@ const MIGRATIONS: string[] = [
     FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
   );
   `,
+  // M4: couple configuration (F-81 to F-84). Contents encrypted with MT_DATA_KEY; logs hold no content.
+  `
+  ALTER TABLE member ADD COLUMN profile_enc BLOB;
+  ALTER TABLE member ADD COLUMN config_done_at INTEGER;
+  CREATE TABLE consent_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    step TEXT NOT NULL,
+    granted INTEGER NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE TABLE shared_value (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    field TEXT NOT NULL,
+    value_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field)
+  );
+  CREATE TABLE proposal (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    field TEXT NOT NULL,
+    value_enc BLOB NOT NULL,
+    proposed_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    proposed_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field)
+  );
+  CREATE TABLE proposal_ack (
+    grp_id TEXT NOT NULL,
+    field TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    acked_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field, member_id),
+    FOREIGN KEY (grp_id, field) REFERENCES proposal(grp_id, field) ON DELETE CASCADE
+  );
+  CREATE TABLE config_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    member_id TEXT,
+    field TEXT NOT NULL,
+    action TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE TABLE config_version (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    snapshot_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, version)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {
