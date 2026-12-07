@@ -110,3 +110,9 @@ Befund aus den Screenshots: Die Erinnerungs-Karte war auch ausgeschaltet lang, w
 ### M10, Iteration 2 (7. Dezember 2026)
 Befunde aus den Screenshots: Der Entwurfshinweis der Datenschutzerklärung stand in Versalien und war lang schwer lesbar, der Fließtext war zu blass. Jetzt ein normaler Hinweiskasten mit Randlinie und volle Textfarbe. „Zurück zum Start“ bekommt Abstand zur Karte.
 
+### M11, Iteration 1 (7. Dezember 2026)
+Unter der aufgedeckten Tagesfrage die Karte „Als Karte teilen“ (Chip „Plus“): ohne bezahltes Plus nur der Hinweis und „Zu Plus“; sonst „Teilen anfragen“, dann „Wartet auf die Zustimmung von …“ mit „Anfrage zurückziehen“. Die andere Person sieht die Anfrage mit dem Hinweis, dass Geteiltes nicht zurückzuholen ist, und „Zustimmen“/„Ablehnen“. Nach beiden Zustimmungen „Vorschau ansehen“, dann Bild, „Teilen“, „Bild speichern“ und „Freigabe widerrufen“. Im Rückblick dieselbe Box je Tag, ohne Plus nur bei einer offenen Anfrage. Die Karte: helles Papier, Datum und „Wir“ oben, Frage in Pflaume, zwei weiße Antwortkacheln mit Korallen-Strich, Wortmarke unten.
+
+### M11, Iteration 2 (7. Dezember 2026)
+Befunde: Kurze Antworten ließen auf der Karte große leere Kacheln, und die Wortmarke stand doppelt. Jetzt sind die Kacheln so hoch wie ihr Text, Frage und Antworten stehen als Block in der Mitte, die Wortmarke nur unten. In der Karte unter der Tagesfrage wiederholte die Unterüberschrift „Teilen-Karte“ den Titel und entfällt dort. Im Rückblick stehen „Vorschau ansehen“ und „Freigabe widerrufen“ in einer Zeile.
+
