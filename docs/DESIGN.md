@@ -116,3 +116,8 @@ Unter der aufgedeckten Tagesfrage die Karte „Als Karte teilen“ (Chip „Plus
 ### M11, Iteration 2 (7. Dezember 2026)
 Befunde: Kurze Antworten ließen auf der Karte große leere Kacheln, und die Wortmarke stand doppelt. Jetzt sind die Kacheln so hoch wie ihr Text, Frage und Antworten stehen als Block in der Mitte, die Wortmarke nur unten. In der Karte unter der Tagesfrage wiederholte die Unterüberschrift „Teilen-Karte“ den Titel und entfällt dort. Im Rückblick stehen „Vorschau ansehen“ und „Freigabe widerrufen“ in einer Zeile.
 
+### M12, Iteration 1 (7. Dezember 2026)
+Im Paarprofil die Karte „Themenpakete“ (Chip „Plus“): kurzer Satz, Einwilligungskasten wie bei den übrigen Schritten, vier Pakete als breite Auswahlfelder mit Name und Beschreibung, Vorschläge mit dem Chip „Passt zu euren Angaben“, Hinweis auf ausgeschlossene Themen, darunter der bekannte Block für Vorschlag, Warten und Zustimmen. Ohne Plus ein Hinweiskasten mit „Zu Plus“; Ablehnen und Entfernen bleiben möglich. Im Solo-Modus gibt es die Karte nicht. Die Entwurfskennzeichnung steht an jeder nicht geprüften Frage.
+
+### M12, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Ob ein Paket gewählt ist, zeigte nur die Füllfarbe. Jetzt steht vor jedem Namen ein Kästchen, gewählt mit Haken (WCAG 1.4.1). Geprüft in hell und dunkel in allen fünf Größen.
