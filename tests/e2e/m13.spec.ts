@@ -1,8 +1,8 @@
 // M13: passkey sign-in on a new device (F-01) and unlocking the app lock with fingerprint or face
-// (F-41), with Chromium's virtual authenticator; the distance mode (F-21).
+// (F-41), with Chromium's virtual authenticator; the distance mode (F-21); the PDF export (F-44).
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -175,4 +175,42 @@ test("distance mode: own hours, shared meeting and range only after both agreed,
   await axe(a);
   // The browser was never asked for a location.
   expect(await a.evaluate(() => navigator.permissions.query({ name: "geolocation" }).then((s) => s.state))).not.toBe("granted");
+});
+
+test("the PDF export is a print sheet of own content only (F-44)", async ({ browser }) => {
+  const { a, b } = await pairedCouple(browser);
+  await a.goto("/question");
+  await answerToday(a, "Geheimnis von Alex 7Q");
+  await b.goto("/question");
+  await answerToday(b, "Antwort von Sam 3K");
+  await b.goto("/profile");
+  await b.getByLabel("Spitzname (optional)").fill("Sammy");
+  await b.locator(".card", { has: b.getByRole("heading", { name: "Wie heißt du?" }) }).getByRole("button", { name: "Speichern" }).click();
+  await expect(b.getByText("Gespeichert.").first()).toBeVisible();
+
+  await b.goto("/export");
+  await b.evaluate(() => {
+    window.print = () => undefined;
+  });
+  await b.getByRole("button", { name: "Als PDF speichern" }).click();
+  const sheet = b.locator(".print-sheet");
+  await expect(sheet).toBeAttached();
+  await b.emulateMedia({ media: "print" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Deine Angaben", includeHidden: true })).toBeAttached();
+  await expect(sheet).toContainText("Dein Name: Sam");
+  await expect(sheet).toContainText("Dein Spitzname: Sammy");
+  await expect(sheet).toContainText("Deine Einwilligungen");
+  await expect(sheet).toContainText("Noch nichts gemeinsam vereinbart.");
+  await expect(sheet).toContainText("Deine Antworten (1)");
+  // Nothing of the other person, not even the name.
+  await expect(sheet).not.toContainText("Geheimnis von Alex 7Q");
+  await expect(sheet).not.toContainText("Alex");
+  // The app around it is not printed.
+  await expect(b.getByRole("navigation", { name: "Hauptnavigation" })).toBeHidden();
+  // What "Als PDF speichern" in the print dialog produces.
+  const pdf = await b.pdf({ format: "A4" });
+  expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+  expect(pdf.length).toBeGreaterThan(2000);
+  await b.emulateMedia({ media: "screen" });
 });

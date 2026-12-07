@@ -1381,19 +1381,55 @@ button[disabled] {
   .no-print {
     display: none !important;
   }
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
   .print-sheet {
     display: block;
     color: #000;
     background: #fff;
-    font-size: 11pt;
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+  .print-sheet h2 {
+    font-size: 16pt;
+    margin: 0 0 4pt;
+  }
+  .print-sheet h3 {
+    font-size: 12.5pt;
+    margin: 14pt 0 4pt;
+    padding-bottom: 2pt;
+    border-bottom: 0.75pt solid #000;
+    break-after: avoid;
+  }
+  .print-sheet h4 {
+    font-size: 10.5pt;
+    margin: 8pt 0 2pt;
+    break-after: avoid;
+  }
+  .print-sheet ul {
+    margin: 0;
+    padding-left: 14pt;
+  }
+  .print-sheet p {
+    margin: 0 0 3pt;
   }
   .print-sheet article {
     break-inside: avoid;
-    margin: 0 0 10pt;
+    margin: 0 0 8pt;
   }
-  .print-sheet h3 {
-    font-size: 11pt;
-    margin: 0 0 2pt;
+  .print-sheet .print-meta,
+  .print-sheet .print-note {
+    color: #333;
+    font-size: 9pt;
+  }
+  .print-head {
+    margin-bottom: 6pt;
   }
   .main {
     padding: 0;

@@ -17,6 +17,7 @@ import { quickExit } from "./quickExit";
 import { bioSupported, checkPin, disableBio, enableBio, hasBio, hasLock, LOCK_AFTER_MS, PIN_PATTERN, removeLock, setPin, unlockBio } from "./lock";
 import { setNotice, useNotice } from "./notice";
 import { wipeDevice } from "./wipe";
+import { PrintSheet, profileLines } from "./PrintSheet";
 import { useSupportEmail } from "../support/support";
 import { getRecord } from "../solo/db";
 import type { SoloVacation } from "../vacation/solo";
@@ -391,20 +392,7 @@ export function SharedPage() {
   const mic = useMicPermission();
   const view = couple.active ? cfg.view : null;
 
-  const profileLines: string[] = [];
-  if (view) {
-    const p = view.me.profile;
-    profileLines.push(t("safety.shared.name", { value: view.me.name }));
-    if (p.nickname) profileLines.push(t("safety.shared.nickname", { value: p.nickname }));
-    if (p.petName) profileLines.push(t("safety.shared.petName", { value: p.petName }));
-    if (p.salutation && p.salutation !== "none") profileLines.push(t("safety.shared.salutation", { value: t(`config.salutation.${p.salutation}`) }));
-    if (p.pronouns && p.pronouns !== "none")
-      profileLines.push(t("safety.shared.pronouns", { value: p.pronouns === "custom" ? (p.pronounsCustom ?? "") : t(`config.pronouns.${p.pronouns}`) }));
-    if (p.orientation && p.orientation !== "none")
-      profileLines.push(t("safety.shared.orientation", { value: [t(`config.orientation.${p.orientation}`), p.orientationText].filter(Boolean).join(" · ") }));
-    if (p.timeZone) profileLines.push(t("safety.shared.timeZone", { value: p.timeZone.replace(/_/g, " ") }));
-    if (p.reachableFrom && p.reachableTo) profileLines.push(t("safety.shared.reachable", { from: p.reachableFrom, to: p.reachableTo }));
-  }
+  const profileLinesList = view ? profileLines(t, view.me.name, view.me.profile) : [];
   const sharedLines = view
     ? SHARED_FIELDS.filter((f) => view.shared[f] !== undefined).map((f) => describe(f, view.shared[f] as never))
     : [];
@@ -418,7 +406,7 @@ export function SharedPage() {
       ) : (
         <Card title={t("safety.shared.partnerSees", { name: names.partner || t("couple.partnerFallback") })} icon="👀">
           <ul className="check-list">
-            {profileLines.map((l) => (
+            {profileLinesList.map((l) => (
               <li key={l}>{l}</li>
             ))}
             <li>{t("safety.shared.answers")}</li>
@@ -601,24 +589,7 @@ export function ExportPage() {
           <p className="muted">{t("safety.export.pdfHint")}</p>
         </Card>
       </div>
-      {print && (
-        <section className="print-sheet" aria-hidden="true">
-          <h2>{t("safety.export.printTitle")}</h2>
-          <p>{t("safety.export.printDate", { date: fmt.format(new Date(print.exportedAt)) })}</p>
-          {print.couple && <p>{t("safety.shared.name", { value: print.couple.me.name })}</p>}
-          {[...(print.couple?.answers ?? []), ...print.solo].map((a, i) => {
-            const q = questionById(a.questionId);
-            return (
-              <article key={`${a.date}-${i}`}>
-                <h3>
-                  {day(a.date)} · {q ? questionText(q, lang, "variant" in a ? a.variant : "a") : a.questionId}
-                </h3>
-                <p>{q ? <AnswerText q={q} value={a.answer} /> : ""}</p>
-              </article>
-            );
-          })}
-        </section>
-      )}
+      {print && <PrintSheet data={print} />}
     </>
   );
 }
