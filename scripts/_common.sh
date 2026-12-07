@@ -44,6 +44,8 @@ ensure_secrets_file() {
 # Google Play Billing (M9): service account key (JSON), base64 encoded. See doc/ADMIN.md.
 # MT_PLAY=google
 # MT_PLAY_SERVICE_ACCOUNT=
+# Support contact shown in the app (M10, F-62). Without it the app shows no address.
+# MT_SUPPORT_EMAIL=
 EOF
     fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.

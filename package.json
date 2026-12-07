@@ -11,6 +11,7 @@
     "dev": "tsx watch server/src/index.ts",
     "build": "tsc -p server/tsconfig.json && vite build",
     "start": "node dist/server/index.js",
+    "metrics": "node dist/server/metrics-cli.js",
     "typecheck": "tsc -p server/tsconfig.test.json && tsc -p web/tsconfig.json && tsc -p tests/tsconfig.json",
     "check:contrast": "node tools/check-contrast.mjs",
     "release": "bash tools/release.sh",

@@ -195,6 +195,27 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX push_sub_member ON push_sub(member_id);
   `,
+  // M10: data-minimal evaluation (F-64) and reports (F-62). metrics_ok: the person's opt-in; a
+  // couple counts only when both agreed. metric_day holds one aggregate row per day and metric,
+  // no couple, person, device or content. report: which question, which reason, which day; the
+  // dedupe value is a keyed hash, so a person cannot report the same question twice.
+  `
+  ALTER TABLE member ADD COLUMN metrics_ok INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE metric_day (
+    day TEXT NOT NULL,
+    name TEXT NOT NULL,
+    couples INTEGER NOT NULL,
+    hits INTEGER,
+    PRIMARY KEY (day, name)
+  );
+  CREATE TABLE report (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    day TEXT NOT NULL,
+    dedupe TEXT NOT NULL UNIQUE
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

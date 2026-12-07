@@ -34,6 +34,8 @@ export interface Config {
   android: { packageName: string; fingerprints: string[] } | null;
   /** Public address without a trailing slash, for the Google redirect URI. */
   publicUrl: string;
+  /** M10: support contact shown in the app (F-62); null hides it. */
+  supportEmail: string | null;
 }
 
 const SECRET_NAMES = ["MT_HASH_KEY", "MT_DATA_KEY"] as const;
@@ -85,8 +87,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     vapidPrivateKey: vapidKey(env, fromFile, secretsFile),
     android: androidConfig({ ...fromFile, ...env }),
     play: playConfig({ ...fromFile, ...env }),
+    supportEmail: supportEmail(env["MT_SUPPORT_EMAIL"] ?? fromFile["MT_SUPPORT_EMAIL"]),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
+}
+
+/** A plain address only; anything else is ignored rather than shown. */
+export function supportEmail(v: string | undefined): string | null {
+  const s = v?.trim() ?? "";
+  return s.length <= 254 && /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(s) ? s : null;
 }
 
 /** Stripe keys come from secrets.env like the other secrets (never from the repo). */

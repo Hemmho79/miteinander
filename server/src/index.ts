@@ -28,6 +28,8 @@ const { app } = await buildApp({
   android: cfg.android,
   play: cfg.play,
   push: { mode: cfg.push, vapidPrivateKey: cfg.vapidPrivateKey, intervalMs: 60_000 },
+  supportEmail: cfg.supportEmail,
+  metricsIntervalMs: 60 * 60_000,
 });
 
 const shutdown = async () => {

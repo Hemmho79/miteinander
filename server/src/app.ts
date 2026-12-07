@@ -13,6 +13,7 @@ import { GoogleService, type OidcProvider } from "./google.js";
 import { FakePayments, type Payments } from "./payments.js";
 import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
+import { MetricsService } from "./metrics.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
 
@@ -38,6 +39,10 @@ export interface AppOptions {
   play?: PlayConfig;
   /** M9: Android app for the Digital Asset Links file; null means no Android app yet. */
   android?: { packageName: string; fingerprints: string[] } | null;
+  /** M10: support address (F-62), from secrets.env; null hides the contact. */
+  supportEmail?: string | null;
+  /** M10: how often the daily aggregates are refreshed (F-64); missing means only on demand. */
+  metricsIntervalMs?: number;
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -99,13 +104,16 @@ export function loadQuestions(file: string): Question[] {
   return (JSON.parse(readFileSync(file, "utf8")) as { questions: Question[] }).questions;
 }
 
-export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService; play: ReturnType<typeof createPlay> }> {
+export async function buildApp(
+  opts: AppOptions,
+): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService; play: ReturnType<typeof createPlay>; metrics: MetricsService }> {
   const now = opts.now ?? Date.now;
   const hub = new EventHub();
   const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now);
   const payments = opts.payments ?? null;
   const play = createPlay(opts.play ?? { mode: "off" }, now);
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
+  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, new Set(opts.questions.map((q) => q.id)), now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const google = new GoogleService(
     opts.db,
@@ -207,7 +215,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     ];
   });
 
-  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version }));
+  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null }));
 
   app.post("/api/pair/create", async (req, reply) => {
     if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
@@ -260,7 +268,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
   }));
 
   // ---------- vacation planning (M7, F-88.8) ----------
@@ -390,6 +398,21 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     // Development and tests only: run the scheduler now and see which endpoints it would push to.
     app.post("/api/push/fake-tick", async () => ({ sent: await reminders.tick(), endpoints: reminders.sent.splice(0) }));
   }
+  // ---------- evaluation and reports (M10, F-64, F-62) ----------
+  app.get("/api/metrics", withAuth((a) => metrics.view(a)));
+  app.put("/api/metrics", withAuth((a, req, reply) => send(reply, metrics.set(a, body(req)["enabled"]))));
+  app.post("/api/report", withAuth((a, req, reply) => send(reply, metrics.report(a, body(req)["questionId"], body(req)["reason"]))));
+  if (opts.metricsIntervalMs) {
+    const timer = setInterval(() => {
+      try {
+        metrics.snapshot();
+      } catch {
+        /* next run */
+      }
+    }, opts.metricsIntervalMs);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
+
   if (opts.push?.intervalMs) {
     const timer = setInterval(() => void reminders.tick().catch(() => undefined), opts.push.intervalMs);
     app.addHook("onClose", async () => clearInterval(timer));
@@ -431,7 +454,7 @@ export async function buildApp(opts: AppOptions): Promise<{ app: FastifyInstance
     return reply.sendFile("index.html");
   });
 
-  return { app, couples, hub, plus, play };
+  return { app, couples, hub, plus, play, metrics };
 }
 
 const reminderExport = (v: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => ({ enabled: v.enabled, time: v.time, timeZone: v.timeZone, quiet: v.quiet });
