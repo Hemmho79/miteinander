@@ -5,6 +5,7 @@ import type { DayEntry } from "../solo/db";
 import { questionById } from "../solo/questions";
 import { AnswerForm, AnswerText, RevealedAnswers, useLang, VoiceCard } from "../solo/ui";
 import type { VoiceSource } from "../voice/VoiceNote";
+import { partnerLabel } from "../../../server/src/shared/config";
 import { api } from "./api";
 import type { DayView } from "./api";
 import { useCouple } from "./CoupleContext";
@@ -33,7 +34,9 @@ function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | 
 
 export function useCouplePartnerName(): string {
   const { t } = useTranslation();
-  const { me } = useCouple();
+  const { me, config } = useCouple();
+  // F-81: my pet name for the partner, else their nickname, else their name.
+  if (config?.partner) return partnerLabel(config.partner.name, config.partner.profile, config.me.profile);
   return me?.partnerName ?? t("couple.partnerFallback");
 }
 

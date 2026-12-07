@@ -2,15 +2,22 @@
 import type { DayEntry, SoloSettings } from "./db";
 import { partnerAnswer, partnerReaction, selectQuestion, type AnswerValue } from "./logic";
 import { questionById, QUESTIONS } from "./questions";
+import { withoutTopics } from "../../../server/src/shared/config";
 
 export function defaultSettings(seed: string): SoloSettings {
   return { ageConfirmed: false, mode: null, seed, partnerName: "", partnerPronouns: "" };
 }
 
 /** Ensures today has a question and reveals earlier days that were answered but not revealed (F-10). */
-export function settle(days: DayEntry[], today: string, seed: string, now: number): { days: DayEntry[]; changed: DayEntry[] } {
+export function settle(
+  days: DayEntry[],
+  today: string,
+  seed: string,
+  now: number,
+  excluded: readonly string[] = [],
+): { days: DayEntry[]; changed: DayEntry[] } {
   const changed: DayEntry[] = [];
-  const out = days.map((d) => {
+  const mapped = days.map((d) => {
     if (d.date < today && d.mine && !d.revealedAt) {
       const q = questionById(d.questionId);
       const next: DayEntry = {
@@ -26,8 +33,12 @@ export function settle(days: DayEntry[], today: string, seed: string, now: numbe
     }
     return d;
   });
+  // A topic excluded after today's question was chosen: choose again while untouched (F-81).
+  const current = mapped.find((d) => d.date === today);
+  const hit = current && !current.mine && !current.myVoice && questionById(current.questionId)?.tags.some((t) => excluded.includes(t));
+  const out = hit ? mapped.filter((d) => d !== current) : mapped;
   if (!out.some((d) => d.date === today)) {
-    const q = selectQuestion(QUESTIONS, out, today, seed);
+    const q = selectQuestion(withoutTopics(QUESTIONS, excluded), out, today, seed);
     const entry: DayEntry = { date: today, questionId: q.id };
     out.push(entry);
     changed.push(entry);

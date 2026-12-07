@@ -200,11 +200,28 @@ function SoloJournal() {
   );
 }
 
+/** Entry to the couple profile (F-81 later changes, F-84 history). Solo: try the dialog. */
+function ProfileLink() {
+  const { t } = useTranslation();
+  const couple = useCouple();
+  const { settings } = useSolo();
+  const done = couple.active ? Boolean(couple.config?.me.done) : Boolean(settings.config?.done);
+  return (
+    <Card title={t("pages.profile")} icon="🔐">
+      <p>{couple.active ? t("config.profileCardBody") : t("config.soloCardBody")}</p>
+      <div className="actions">
+        <LinkButton href={done || couple.active ? "/profile" : "/setup"} label={done || couple.active ? t("config.openProfile") : t("config.trySetup")} />
+      </div>
+    </Card>
+  );
+}
+
 function More() {
   const couple = useCouple().active;
   return (
     <div className="grid">
       <Settings />
+      <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
       {couple && <SoloJournal />}
       <About />

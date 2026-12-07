@@ -17,7 +17,7 @@ export function useLang(): Lang {
 export function usePartnerName(): string {
   const { t } = useTranslation();
   const { settings } = useSolo();
-  return settings.partnerName.trim() || t("solo.partnerDefault");
+  return settings.config?.profile.petName || settings.partnerName.trim() || t("solo.partnerDefault");
 }
 
 /** Renders an answer value as text in the current language. */

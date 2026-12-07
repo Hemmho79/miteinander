@@ -49,6 +49,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 for (const scheme of ["light", "dark"] as const) {
   test(`couple screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(90_000);
     const dir = `test-results/screens/${info.project.name}`;
     const viewport = info.project.use.viewport!;
     const device = async () => {
@@ -82,6 +83,51 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "personal", true);
     await b.getByLabel("Ich habe meine persönliche Passphrase notiert.").check();
     await b.getByRole("button", { name: "Weiter" }).click();
+    // F-81 dialog: every step with partner details visible live.
+    await a.getByRole("heading", { name: "Euer Paarprofil" }).waitFor();
+    await a.getByLabel("Spitzname (optional)").fill("Lexi");
+    await a.getByLabel("Kosename für Sam (optional)").fill("Schatz");
+    await a.getByRole("button", { name: "Weiter" }).click();
+    await b.getByText("Alex möchte so genannt werden: Lexi.").waitFor();
+    await shot(b, "setup-name", true);
+    const step = (p: Page, name: string) => p.getByRole("heading", { name, exact: true }).waitFor();
+    await b.getByRole("button", { name: "Weiter" }).click();
+    await step(b, "Anrede und Pronomen");
+    await shot(b, "setup-pronouns", true);
+    await b.getByLabel(/Ich willige ein/).check();
+    await b.getByRole("radio", { name: "they/them" }).check();
+    await b.getByRole("button", { name: "Weiter" }).click();
+    await step(a, "Anrede und Pronomen");
+    await a.getByLabel(/Ich willige ein/).check();
+    await a.getByRole("radio", { name: "they/them" }).check();
+    await a.getByRole("button", { name: "Weiter" }).click();
+    await step(a, "Beziehungsform");
+    await a.getByLabel(/Ich willige ein/).check();
+    await a.getByRole("radio", { name: "Queeres Paar" }).check();
+    await a.getByRole("button", { name: "Weiter" }).click();
+    await step(a, "Dynamik und Rollen");
+    await step(b, "Beziehungsform");
+    await b.getByLabel(/Ich willige ein/).check();
+    await b.getByText("Lexi schlägt vor").waitFor();
+    await shot(b, "setup-proposal", true);
+    await b.getByRole("button", { name: "Zustimmen" }).click();
+    await b.getByText("Gilt für euch beide").waitFor();
+    await b.getByRole("button", { name: "Weiter" }).click();
+    await step(b, "Dynamik und Rollen");
+    await b.getByRole("button", { name: "Überspringen" }).click();
+    await step(b, "Rituale und Vorlieben");
+    await shot(b, "setup-rituals", true);
+    await b.getByRole("button", { name: "Überspringen" }).click();
+    await a.getByRole("button", { name: "Dialog beenden" }).click();
+    await a.getByRole("button", { name: "Zur App" }).click();
+    await b.getByRole("heading", { name: "Ihr seid beide fertig" }).waitFor();
+    await b.getByRole("button", { name: "Zum Abschlussritual" }).click();
+    await b.locator(".lock-scene").first().waitFor();
+    await shot(b, "ritual", true);
+    await b.goto("/profile");
+    await b.getByRole("heading", { name: "Eure Schlösser" }).waitFor();
+    await shot(b, "profile", true);
+    await b.goto("/");
     await b.getByRole("heading", { name: "Ihr seid gekoppelt" }).waitFor();
     await shot(b, "today");
 
@@ -97,7 +143,7 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(a, "voice-saved");
     await answerToday(a, "Mehr Zeit am Wochenende, ohne Pläne.");
     await b.goto("/question");
-    await b.getByText("Alex hat schon geantwortet.").waitFor();
+    await b.getByText("Lexi hat schon geantwortet.").waitFor();
     await shot(b, "partner-answered");
     await answerToday(b, "Zusammen kochen und dabei Musik hören.");
     await b.locator(".reveal-grid").waitFor();

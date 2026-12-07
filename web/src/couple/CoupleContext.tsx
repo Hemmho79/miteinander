@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
 import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me } from "./api";
+import type { ConfigView } from "../../../server/src/shared/config";
 
 export interface CoupleState {
   /** True while a token exists on this device but /api/me has not answered yet. */
@@ -11,6 +12,10 @@ export interface CoupleState {
   me: Me | null;
   today: DayView | null;
   history: DayView[] | null;
+  /** Couple configuration (F-81); null until loaded. */
+  config: ConfigView | null;
+  /** Runs a configuration call and shows its result. */
+  applyConfig: (call: Promise<ConfigView>) => Promise<void>;
   /** The open invitation, kept in memory only: the server stores just its hash. */
   invite: Invite | null;
   /** Set after create/join/recover. */
@@ -37,6 +42,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [today, setToday] = useState<DayView | null>(null);
   const [history, setHistory] = useState<DayView[] | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
+  const [config, setConfig] = useState<ConfigView | null>(null);
   const historyWanted = useRef(false);
 
   const drop = useCallback(() => {
@@ -46,12 +52,19 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setToday(null);
     setHistory(null);
     setInvite(null);
+    setConfig(null);
+    try {
+      localStorage.removeItem("mt.ritualSeen");
+    } catch {
+      /* storage unavailable */
+    }
   }, []);
 
   const refresh = useCallback(async () => {
     if (!getToken()) return;
     try {
-      const [m, d] = await Promise.all([api.me(), api.today()]);
+      const [m, d, c] = await Promise.all([api.me(), api.today(), api.config()]);
+      setConfig(c);
       setMe(m);
       setToday(d);
       if (m.status === "paired") setInvite(null);
@@ -116,6 +129,12 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setToday(voice ? await api.voicePut(voice.blob, voice.mime, voice.durationMs) : await api.voiceDelete());
   }, []);
 
+  const applyConfig = useCallback(async (call: Promise<ConfigView>) => {
+    setConfig(await call);
+    // An excluded topic can change today's question.
+    setToday(await api.today());
+  }, []);
+
   const renew = useCallback(async () => {
     const r = await api.renew();
     setInvite(r);
@@ -129,6 +148,8 @@ export function CoupleProvider(props: { children: ReactNode }) {
       me,
       today,
       history,
+      config,
+      applyConfig,
       invite,
       signIn,
       signOut,
@@ -139,7 +160,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setVoice,
       renew,
     }),
-    [token, me, today, history, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

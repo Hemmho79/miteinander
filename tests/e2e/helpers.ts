@@ -32,9 +32,15 @@ export async function confirmAge(page: Page): Promise<void> {
  * A browser context that looks like its own client to the server: the rate limit counts per
  * address, and the server trusts X-Forwarded-For from loopback (in production: from nginx).
  */
-export async function newDevice(browser: Browser, viewport?: { width: number; height: number }): Promise<BrowserContext> {
+export async function newDevice(
+  browser: Browser,
+  viewport?: { width: number; height: number },
+  opts: { ritualSeen?: boolean } = {},
+): Promise<BrowserContext> {
   const ip = `198.51.100.${Math.floor(Math.random() * 250) + 1}`;
   const ctx = await browser.newContext({ locale: "de-DE", reducedMotion: "reduce", ...(viewport ? { viewport } : {}), extraHTTPHeaders: { "X-Forwarded-For": `${ip}, 10.${rnd()}.${rnd()}.${rnd()}` } });
+  // The closing ritual opens on its own once; most tests are about other things.
+  if (opts.ritualSeen !== false) await ctx.addInitScript(() => localStorage.setItem("mt.ritualSeen", "1"));
   return ctx;
 }
 const rnd = () => Math.floor(Math.random() * 250) + 1;
@@ -72,6 +78,27 @@ export async function joinCouple(page: Page, shared: string[], name: string, cre
   const personal = await readWords(page);
   await page.getByLabel("Ich habe meine persönliche Passphrase notiert.").check();
   await page.getByRole("button", { name: "Weiter" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Euer Paarprofil");
   return personal;
+}
+
+/** F-81: keep the name, end the dialog after step 1 (A-23), go to the app. */
+export async function skipDialog(page: Page): Promise<void> {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Euer Paarprofil");
+  await page.getByRole("button", { name: "Weiter" }).click();
+  await page.getByRole("button", { name: "Dialog beenden" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Geschafft");
+  await page.getByRole("button", { name: "Zur App" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heute");
+}
+
+/** Two devices, paired, both through the dialog. */
+export async function pairedCouple(browser: Browser, viewport?: { width: number; height: number }) {
+  const a = await (await newDevice(browser, viewport)).newPage();
+  const b = await (await newDevice(browser, viewport)).newPage();
+  const { shared, personal } = await createCouple(a, "Alex");
+  await joinCouple(b, shared, "Sam", "Alex");
+  await skipDialog(a);
+  await skipDialog(b);
+  return { a, b, shared, personal };
 }

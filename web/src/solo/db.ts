@@ -1,5 +1,6 @@
 // Device-only storage for the solo mode (F-03, M2 decision): IndexedDB, never sent to the server.
 import type { AnswerValue } from "./logic";
+import type { ConfigVersion, ConsentStep, OwnProfile, SharedValues } from "../../../server/src/shared/config";
 
 export interface SoloSettings {
   ageConfirmed: boolean; // N-07 self-confirmation
@@ -7,6 +8,18 @@ export interface SoloSettings {
   seed: string; // random per device, makes question order and test partner differ between devices
   partnerName: string; // name of the simulated test partner, set by the person themselves
   partnerPronouns: string;
+  /** Own name for the configuration dialog (F-81 step 1); solo only, stays on the device. */
+  myName?: string;
+  /** Couple configuration tried out with the test partner (F-03: it agrees to everything). */
+  config?: SoloConfig;
+}
+
+export interface SoloConfig {
+  profile: OwnProfile;
+  consents: Partial<Record<ConsentStep, boolean>>;
+  shared: Partial<SharedValues>;
+  done: boolean;
+  versions: ConfigVersion[];
 }
 
 export interface DayEntry {

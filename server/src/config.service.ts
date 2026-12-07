@@ -20,36 +20,17 @@ import {
   stripStep,
   validateProfilePatch,
   validateShared,
+  type ConfigView,
   type ConsentStep,
   type OwnProfile,
-  type PublicProfile,
+  type Proposal,
   type SharedField,
   type SharedValues,
 } from "./shared/config.js";
 
+export type { ConfigView } from "./shared/config.js";
+
 const NAME_MAX = 40;
-
-export interface Proposal {
-  value: SharedValues[SharedField];
-  byMe: boolean;
-  ackedByMe: boolean;
-  ackedByPartner: boolean;
-}
-
-export interface ConfigVersion {
-  version: number;
-  createdAt: number;
-  names: string[];
-  shared: Partial<SharedValues>;
-}
-
-export interface ConfigView {
-  me: { name: string; profile: OwnProfile; consents: Record<ConsentStep, boolean>; done: boolean };
-  partner: { name: string; profile: PublicProfile; done: boolean } | null;
-  shared: Partial<SharedValues>;
-  proposals: Partial<Record<SharedField, Proposal>>;
-  versions: ConfigVersion[];
-}
 
 interface MemberRow {
   id: string;

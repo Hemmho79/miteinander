@@ -58,3 +58,9 @@ Befunde aus Screenshots und axe:
 
 ### F-11 Sprachnotiz (7. Dezember 2026)
 Eigene Karte „Sprachnotiz · Optional“ unter der Frage, damit sie die Antwort nicht verdrängt. Während der Aufnahme ein pulsierender roter Punkt mit Zeit „0:12 von 1:00“ (bei reduzierter Bewegung ohne Pulsieren) und ein großer Knopf „Aufnahme beenden“. Nach dem Aufdecken erscheint die Notiz als Knopf „Abspielen: Sprachnotiz von Alex (0:12)“ in der Antwortkachel der Person. Befund: Nach dem ▶ fehlte der Abstand, behoben.
+
+### M4, Iteration 1 (7. Dezember 2026)
+Paarprofil als Folge einzelner Karten mit Schrittpunkten oben, je Schritt „Nur über dich“ und „Gemeinsam“ getrennt. Einwilligung als hervorgehobene Box vor den Feldern; ohne sie sind die Felder gesperrt. Vorschläge der anderen Person als umrandete Karte mit „Zustimmen / Ablehnen“, geltende Werte mit Chip „Gilt für euch beide“. Ritual als Szene im Querformat mit Chip „Platzhalter“.
+
+### M4, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Vorschläge und Ritualtexte nannten die andere Person beim Namen, obwohl sie einen Spitznamen gewählt hatte; neu überall der Anzeigename, nur in Schritt 1 neben dem Spitznamen der echte Name. Offen: Die Platzhalter-Szene ist schlicht, die Schrift auf dem Schloss auf dem Telefon klein; das echte Video ersetzt sie.

@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
 import { Page } from "./pages";
-import { tabForPath, usePath } from "./router";
+import { extraForPath, tabForPath, usePath } from "./router";
+import { ConfigDialog, ProfilePage } from "./config/Dialog";
+import { RITUAL_SEEN_KEY, RitualPage } from "./config/Ritual";
 import { Card, Skeleton } from "./components/ui";
 import { Onboarding } from "./solo/Onboarding";
 import { useSolo } from "./solo/SoloContext";
@@ -14,7 +16,8 @@ export function App() {
   const { t, i18n } = useTranslation();
   const path = usePath();
   const tab = tabForPath(path);
-  const title = tab ? t(`${tab}.title`) : t("notFound.title");
+  const extra = extraForPath(path);
+  const title = tab ? t(`${tab}.title`) : extra ? t(`pages.${extra}`) : t("notFound.title");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const solo = useSolo();
@@ -27,6 +30,26 @@ export function App() {
   useEffect(() => {
     if (couple.active && joinLink) navigate("/");
   }, [couple.active, joinLink]);
+
+  // F-81: the dialog follows the pairing until it is finished (also with skipped steps).
+  const cfg = couple.config;
+  const needsDialog = couple.active && couple.me?.status === "paired" && cfg !== null && !cfg.me.done;
+  // The dialog has its own address, so its last screen stays after "done" is stored.
+  useEffect(() => {
+    if (needsDialog && extra !== "setup") navigate("/setup");
+  }, [needsDialog, extra]);
+  // F-83: the closing ritual plays once on this device when both have finished.
+  useEffect(() => {
+    if (!couple.active || !cfg?.me.done || !cfg.partner?.done) return;
+    let seen = "1";
+    try {
+      seen = localStorage.getItem(RITUAL_SEEN_KEY) ?? "";
+    } catch {
+      /* storage unavailable */
+    }
+    // Only from "Heute", so it never interrupts someone writing an answer.
+    if (!seen && path === "/") navigate("/ritual");
+  }, [couple.active, cfg?.me.done, cfg?.partner?.done, path]);
 
   useEffect(() => {
     document.title = `${title} · ${t("app.name")}`;
@@ -62,16 +85,18 @@ export function App() {
           </div>
         ) : !onboarded ? (
           <Onboarding />
+        ) : needsDialog || extra === "setup" ? (
+          <ConfigDialog />
         ) : (
           <div className="page" key={path}>
             <h1 className="page-title" ref={heading} tabIndex={-1}>
               {title}
             </h1>
-            <Page tab={tab} />
+            {extra === "ritual" ? <RitualPage /> : extra === "profile" ? <ProfilePage /> : <Page tab={tab} />}
           </div>
         )}
       </main>
-      {onboarded && <TabBar active={tab} />}
+      {onboarded && !needsDialog && extra !== "setup" && <TabBar active={tab ?? (extra ? "more" : null)} />}
     </>
   );
 }

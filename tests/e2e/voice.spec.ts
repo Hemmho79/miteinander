@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { answerToday, createCouple, joinCouple, newDevice, onboard } from "./helpers";
+import { answerToday, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
 
 test.use({ locale: "de-DE" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -46,6 +46,8 @@ test("couple: partner hears the note only after the reveal (F-11, A-02)", async 
   const b = await (await newDevice(browser)).newPage();
   const { shared } = await createCouple(a, "Alex");
   await joinCouple(b, shared, "Sam", "Alex");
+  await skipDialog(a);
+  await skipDialog(b);
 
   const voiceRequestsB: { url: string; status: number }[] = [];
   b.on("response", (r) => r.url().includes("/api/voice/") && voiceRequestsB.push({ url: r.url(), status: r.status() }));

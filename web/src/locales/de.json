@@ -235,5 +235,195 @@
     "denied": "Kein Zugriff auf das Mikrofon. Du kannst ihn in den Einstellungen deines Browsers erlauben.",
     "unsupported": "Dieser Browser kann keine Sprachnotizen aufnehmen.",
     "tooShort": "Die Aufnahme war zu kurz."
+  },
+  "pages": {
+    "setup": "Euer Paarprofil",
+    "ritual": "Abschlussritual",
+    "profile": "Paarprofil"
+  },
+  "config": {
+    "youFallback": "Du",
+    "dialogTitle": "Euer Paarprofil",
+    "progress": "Schritt {{n}} von {{total}}",
+    "stepOf": "{{n}} / {{total}}",
+    "optional": "Optional",
+    "required": "Pflicht",
+    "next": "Weiter",
+    "complete": "Abschließen",
+    "skip": "Überspringen",
+    "end": "Dialog beenden",
+    "saved": "Gespeichert.",
+    "consentLabel": "Ich willige ein, dass diese Angaben gespeichert werden. Ich kann das jederzeit unter „Mehr“ widerrufen.",
+    "consentGiven": "Einwilligung erteilt. Widerruf jederzeit im Paarprofil.",
+    "revoke": "Einwilligung widerrufen",
+    "revokeConfirm": "Wenn du widerrufst, löscht die App alle Angaben dieses Schritts, auch gemeinsame. Fortfahren?",
+    "revokeYes": "Widerrufen und löschen",
+    "agreed": "Gilt für euch beide",
+    "waiting": "Wartet",
+    "waitingFor": "Dein Vorschlag „{{value}}“ wartet auf die Zustimmung von {{name}}.",
+    "withdraw": "Zurückziehen",
+    "partnerProposes": "{{name}} schlägt vor: „{{value}}“. Es gilt erst, wenn du auch zustimmst.",
+    "agree": "Zustimmen",
+    "decline": "Ablehnen",
+    "removeShared": "Entfernen",
+    "sharedHint": "Gemeinsame Angaben gelten erst, wenn {{name}} auch zustimmt.",
+    "soloAgrees": "{{name}} ist eine Testperson und stimmt sofort zu. Mit einer echten Person gilt es erst nach beider Zustimmung.",
+    "ownPart": "Nur über dich",
+    "sharedPart": "Gemeinsam",
+    "freeText": "In eigenen Worten (optional)",
+    "nameHint": "Ein Rufname oder Fantasiename genügt.",
+    "nicknameLabel": "Spitzname (optional)",
+    "nicknameHint": "So darf dich {{name}} nennen.",
+    "petNameLabel": "Kosename für {{name}} (optional)",
+    "petNameHint": "Ihr seht ihn beide sofort.",
+    "hidePetName": "Den Kosenamen „{{petName}}“ bei mir ausblenden",
+    "salutationLegend": "Anrede",
+    "pronounsLegend": "Pronomen",
+    "pronounsCustom": "Deine Pronomen",
+    "neutralNote": "Ohne Angabe spricht die App genderneutral.",
+    "orientationLegend": "Deine Orientierung",
+    "relationshipLegend": "Eure Beziehungsform",
+    "dynamicLegend": "Wie verteilt ihr Rollen und Entscheidungen?",
+    "topicsTitle": "Themen ausschließen",
+    "topicsLegend": "Fragen zu diesen Themen soll die App nicht stellen",
+    "topicsHint": "Gilt für euch beide. Die andere Person sieht nicht, ob und welche Themen du ausschließt.",
+    "live": {
+      "nickname": "{{name}} möchte so genannt werden: {{nickname}}.",
+      "petName": "{{name}} nennt dich: {{petName}}.",
+      "pronouns": "{{name}}: {{pronouns}}.",
+      "orientation": "{{name}}: {{orientation}}."
+    },
+    "step": {
+      "name": {
+        "title": "Wie heißt du?",
+        "intro": "Nur der Name ist Pflicht. Alles andere kannst du weglassen."
+      },
+      "pronouns": {
+        "title": "Anrede und Pronomen",
+        "intro": "Wie soll die App über dich sprechen?",
+        "purpose": "Wofür: Die App nutzt Anrede und Pronomen nur dort, wo sie direkt über dich spricht. Deine Person sieht sie."
+      },
+      "relationship": {
+        "title": "Beziehungsform",
+        "intro": "Deine Orientierung legst du allein fest. Die Beziehungsform gilt erst, wenn ihr beide zustimmt.",
+        "purpose": "Wofür: Damit Fragen und Texte zu euch passen. Das sind besonders schützenswerte Angaben; sie liegen verschlüsselt auf dem Server und nur ihr beide seht sie."
+      },
+      "dynamic": {
+        "title": "Dynamik und Rollen",
+        "intro": "Gilt erst, wenn ihr beide zustimmt.",
+        "purpose": "Wofür: Damit Fragen zu eurer Art passen, Dinge zu regeln. Verschlüsselt gespeichert, nur ihr beide seht es."
+      },
+      "rituals": {
+        "title": "Rituale und Vorlieben",
+        "intro": "Uhrzeit und „Zusammen seit“ gelten, wenn ihr beide zustimmt. Themen schließt du allein aus.",
+        "purpose": "Wofür: Uhrzeit für euer Ritual, euer Jahrestag und Themen, die nicht vorkommen sollen. Verschlüsselt gespeichert."
+      }
+    },
+    "salutation": {
+      "none": "Keine Angabe",
+      "neutral": "Neutral",
+      "feminine": "Weiblich",
+      "masculine": "Männlich"
+    },
+    "pronouns": {
+      "none": "Keine Angabe",
+      "she": "sie/ihr",
+      "he": "er/ihm",
+      "they": "they/them",
+      "nameOnly": "Nur mein Name",
+      "custom": "Eigene"
+    },
+    "orientation": {
+      "none": "Keine Angabe",
+      "hetero": "Heterosexuell",
+      "gay": "Schwul",
+      "lesbian": "Lesbisch",
+      "bi": "Bisexuell",
+      "pan": "Pansexuell",
+      "ace": "Asexuell",
+      "queer": "Queer",
+      "other": "Anders"
+    },
+    "relationship": {
+      "heteroCouple": "Heterosexuelles Paar",
+      "samesexCouple": "Gleichgeschlechtliches Paar",
+      "queerCouple": "Queeres Paar",
+      "open": "Offene Beziehung",
+      "poly": "Polyamor",
+      "other": "Anders"
+    },
+    "dynamic": {
+      "equal": "Gleichberechtigt",
+      "alternating": "Wechselnd, je nach Thema",
+      "oneLeads": "Eine Person führt eher",
+      "other": "Anders"
+    },
+    "rituals": {
+      "time": "Uhrzeit für euer Ritual",
+      "since": "Zusammen seit",
+      "timeValue": "Ritual um {{time}} Uhr",
+      "sinceValue": "zusammen seit {{date}}"
+    },
+    "topics": {
+      "everyday": "Alltag",
+      "memories": "Erinnerungen",
+      "appreciation": "Wertschätzung",
+      "future": "Zukunft",
+      "fun": "Spaß",
+      "values": "Werte",
+      "communication": "Kommunikation"
+    },
+    "place": {
+      "cologne": "Hohenzollernbrücke, Köln",
+      "riverside": "Fluss im Abendlicht",
+      "harbor": "Hafen",
+      "forest": "Waldbrücke",
+      "mountain": "Bergsteg"
+    },
+    "hands": {
+      "neutral": "Neutrale Hände",
+      "female": "Weibliche Hände",
+      "male": "Männliche Hände",
+      "mixed": "Gemischte Hände"
+    },
+    "doneTitle": "Geschafft",
+    "bothDone": "Ihr seid beide fertig",
+    "bothDoneBody": "Jetzt kommt euer Abschlussritual.",
+    "toRitual": "Zum Abschlussritual",
+    "waitPartnerTitle": "Noch {{name}}",
+    "waitPartnerBody": "Sobald {{name}} auch fertig ist, spielt euer Abschlussritual. Bis dahin kannst du die App ganz normal nutzen.",
+    "profileCardBody": "Eure Angaben, Einwilligungen und euer Schloss. Alles lässt sich ändern oder löschen.",
+    "soloCardBody": "Probier aus, wie ihr euer Paarprofil gestaltet. Die Testperson stimmt allem zu, alles bleibt auf dem Gerät.",
+    "openProfile": "Paarprofil öffnen",
+    "trySetup": "Ausprobieren",
+    "error": {
+      "consent_required": "Bitte setz zuerst das Häkchen für die Einwilligung.",
+      "invalid": "Diese Angabe passt nicht. Prüfe die Eingabe.",
+      "invalid_name": "Bitte gib einen Namen mit höchstens 40 Zeichen ein.",
+      "network": "Keine Verbindung zum Server.",
+      "server": "Das hat nicht geklappt. Versuch es noch einmal."
+    }
+  },
+  "ritual": {
+    "title": "Euer Schloss",
+    "placeholderChip": "Platzhalter",
+    "placeholderNote": "Vorläufige Animation. Das echte Video folgt.",
+    "sceneLabel": "Ein Schloss mit den Namen {{a}} und {{b}} wird an ein Geländer gehängt und abgeschlossen, der Schlüssel fliegt davon. Ort: {{place}}.",
+    "replay": "Nochmal abspielen",
+    "toApp": "Zur App",
+    "chooseTitle": "Ort und Hände",
+    "chooseBody": "Wählt einen Ort und die Hände. Das gilt, wenn {{name}} auch zustimmt.",
+    "placeLegend": "Ort",
+    "handsLegend": "Hände",
+    "propose": "Vorschlagen",
+    "apply": "Übernehmen",
+    "historyTitle": "Eure Schlösser",
+    "current": "Aktuell",
+    "version": "Version {{n}}",
+    "names": "{{a}} & {{b}}",
+    "currentLock": "Aktuelles Schloss von {{a}} und {{b}}",
+    "oldLock": "Früheres Schloss von {{a}} und {{b}}",
+    "profileBody": "Euer Abschlussritual, jederzeit wieder ansehen.",
+    "watch": "Abschlussritual ansehen"
   }
 }

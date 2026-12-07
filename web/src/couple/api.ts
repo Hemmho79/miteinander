@@ -1,5 +1,6 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
 import type { AnswerValue } from "../solo/logic";
+import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
 const SESSION_KEY = "mt.session";
 
@@ -19,7 +20,7 @@ export function setToken(token: string | null): void {
   }
 }
 
-export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "unauthorized" | "network" | "server";
+export type ApiError = "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
 
 export class ApiFailure extends Error {
   constructor(public code: ApiError) {
@@ -107,6 +108,15 @@ export const api = {
     if (!res.ok) throw new ApiFailure(res.status === 401 ? "unauthorized" : "server");
     return res.blob();
   },
+  config: () => call<ConfigView>("GET", "/api/config"),
+  setName: (name: string) => call<ConfigView>("PUT", "/api/config/name", { name }),
+  setProfile: (patch: Partial<Record<keyof OwnProfile, unknown>>) => call<ConfigView>("PUT", "/api/config/profile", { patch }),
+  setConsent: (step: ConsentStep, granted: boolean) => call<ConfigView>("PUT", "/api/config/consent", { step, granted }),
+  propose: <F extends SharedField>(field: F, value: SharedValues[F]) => call<ConfigView>("POST", "/api/config/propose", { field, value }),
+  accept: (field: SharedField) => call<ConfigView>("POST", "/api/config/accept", { field }),
+  reject: (field: SharedField) => call<ConfigView>("POST", "/api/config/reject", { field }),
+  removeShared: (field: SharedField) => call<ConfigView>("POST", "/api/config/remove", { field }),
+  finish: () => call<ConfigView>("POST", "/api/config/finish", {}),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };

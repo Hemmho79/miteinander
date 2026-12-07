@@ -80,15 +80,18 @@ export function SoloProvider(props: { children: ReactNode }) {
 
   const onboarded = settings.ageConfirmed && settings.mode === "solo";
 
+  const excludedKey = (settings.config?.profile.excludedTopics ?? []).join(",");
+  const excluded = useMemo(() => (excludedKey ? excludedKey.split(",") : []), [excludedKey]);
+
   // Settle the day: create today's question, reveal answered past days, let the partner catch up.
   useEffect(() => {
     if (loading || !onboarded) return;
     const now = Date.now();
-    const { days: settled, changed } = R.settle(daysRef.current, todayDate, settings.seed, now);
+    const { days: settled, changed } = R.settle(daysRef.current, todayDate, settings.seed, now, excluded);
     const caughtUp = settled.map((d) => (d.date === todayDate ? R.partnerAnswers(d, settings.seed, now) : d));
     const extra = caughtUp.filter((d, i) => d !== settled[i]);
     if (changed.length || extra.length) void persist(caughtUp, [...changed, ...extra]);
-  }, [loading, onboarded, todayDate, settings.seed, persist]);
+  }, [loading, onboarded, todayDate, settings.seed, persist, excludedKey]);
 
   const today = days.find((d) => d.date === todayDate);
 

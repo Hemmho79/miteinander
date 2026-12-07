@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { answerToday, confirmAge, createCouple, joinCouple, newDevice } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, skipDialog } from "./helpers";
 
 const axe = async (page: Page) => {
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -25,13 +25,15 @@ test("two devices pair in under 60 seconds via link, with name confirmation (A-0
   await joinCouple(b, shared, "Sam", "Alex");
   // The passphrase does not stay in the address bar.
   expect(new URL(b.url()).hash).toBe("");
-  await expect(b.getByRole("heading", { name: "Ihr seid gekoppelt" })).toBeVisible();
-  await expect(b.getByText("Du und Alex bekommt")).toBeVisible();
-
-  // A sees the pairing live, without reloading.
-  await expect(a.getByText("Du und Sam bekommt")).toBeVisible();
+  // A sees the pairing live, without reloading: the profile dialog (F-81) opens.
+  await expect(a.getByRole("heading", { level: 1 })).toHaveText("Euer Paarprofil");
   expect(Date.now() - started).toBeLessThan(60_000);
   await axe(b);
+  await skipDialog(b);
+  await expect(b.getByRole("heading", { name: "Ihr seid gekoppelt" })).toBeVisible();
+  await expect(b.getByText("Du und Alex bekommt")).toBeVisible();
+  await skipDialog(a);
+  await expect(a.getByText("Du und Sam bekommt")).toBeVisible();
 
   // The invitation works only once.
   const c = await (await newDevice(browser)).newPage();
@@ -45,6 +47,8 @@ test("answers stay hidden until both answered, then both see them live (A-02, F-
   const b = await (await newDevice(browser)).newPage();
   const { shared } = await createCouple(a, "Alex");
   await joinCouple(b, shared, "Sam", "Alex");
+  await skipDialog(a);
+  await skipDialog(b);
 
   // Everything B receives from the server before answering.
   const bodies: string[] = [];
@@ -91,6 +95,7 @@ test("new device needs shared and personal passphrase; sign out of a device (E-1
   const b = await (await newDevice(browser)).newPage();
   const { shared, personal } = await createCouple(a, "Alex");
   await joinCouple(b, shared, "Sam", "Alex");
+  await skipDialog(a);
 
   const n = await (await newDevice(browser)).newPage();
   await n.goto("/");

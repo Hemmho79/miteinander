@@ -46,6 +46,28 @@ export interface SharedValues {
 export type SharedField = keyof SharedValues;
 export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock"];
 
+export interface Proposal {
+  value: SharedValues[SharedField];
+  byMe: boolean;
+  ackedByMe: boolean;
+  ackedByPartner: boolean;
+}
+
+export interface ConfigVersion {
+  version: number;
+  createdAt: number;
+  names: string[];
+  shared: Partial<SharedValues>;
+}
+
+export interface ConfigView {
+  me: { name: string; profile: OwnProfile; consents: Record<ConsentStep, boolean>; done: boolean };
+  partner: { name: string; profile: PublicProfile; done: boolean } | null;
+  shared: Partial<SharedValues>;
+  proposals: Partial<Record<SharedField, Proposal>>;
+  versions: ConfigVersion[];
+}
+
 /** Which consent a field needs; null: none. */
 export const OWN_FIELD_STEP: Record<keyof OwnProfile, ConsentStep | null> = {
   nickname: null,

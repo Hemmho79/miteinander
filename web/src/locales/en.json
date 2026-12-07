@@ -235,5 +235,195 @@
     "denied": "No access to the microphone. You can allow it in your browser settings.",
     "unsupported": "This browser can't record voice notes.",
     "tooShort": "The recording was too short."
+  },
+  "pages": {
+    "setup": "Your couple profile",
+    "ritual": "Closing ritual",
+    "profile": "Couple profile"
+  },
+  "config": {
+    "youFallback": "You",
+    "dialogTitle": "Your couple profile",
+    "progress": "Step {{n}} of {{total}}",
+    "stepOf": "{{n}} / {{total}}",
+    "optional": "Optional",
+    "required": "Required",
+    "next": "Next",
+    "complete": "Finish",
+    "skip": "Skip",
+    "end": "End dialog",
+    "saved": "Saved.",
+    "consentLabel": "I agree that these details are stored. I can withdraw this at any time under “More”.",
+    "consentGiven": "Consent given. You can withdraw it at any time in the couple profile.",
+    "revoke": "Withdraw consent",
+    "revokeConfirm": "If you withdraw, the app deletes everything from this step, including shared details. Continue?",
+    "revokeYes": "Withdraw and delete",
+    "agreed": "Applies to both of you",
+    "waiting": "Waiting",
+    "waitingFor": "Your suggestion “{{value}}” is waiting for {{name}} to agree.",
+    "withdraw": "Withdraw",
+    "partnerProposes": "{{name}} suggests: “{{value}}”. It only applies once you agree too.",
+    "agree": "Agree",
+    "decline": "Decline",
+    "removeShared": "Remove",
+    "sharedHint": "Shared details only apply once {{name}} agrees too.",
+    "soloAgrees": "{{name}} is a test partner and agrees right away. With a real person it only applies once you both agree.",
+    "ownPart": "Only about you",
+    "sharedPart": "Together",
+    "freeText": "In your own words (optional)",
+    "nameHint": "A first name or made-up name is enough.",
+    "nicknameLabel": "Nickname (optional)",
+    "nicknameHint": "What {{name}} may call you.",
+    "petNameLabel": "Pet name for {{name}} (optional)",
+    "petNameHint": "You both see it right away.",
+    "hidePetName": "Hide the pet name “{{petName}}” on my side",
+    "salutationLegend": "Form of address",
+    "pronounsLegend": "Pronouns",
+    "pronounsCustom": "Your pronouns",
+    "neutralNote": "Without a choice, the app uses gender-neutral language.",
+    "orientationLegend": "Your orientation",
+    "relationshipLegend": "Your relationship",
+    "dynamicLegend": "How do you share roles and decisions?",
+    "topicsTitle": "Exclude topics",
+    "topicsLegend": "The app should not ask questions about these topics",
+    "topicsHint": "Applies to both of you. The other person doesn't see whether or which topics you exclude.",
+    "live": {
+      "nickname": "{{name}} would like to be called: {{nickname}}.",
+      "petName": "{{name}} calls you: {{petName}}.",
+      "pronouns": "{{name}}: {{pronouns}}.",
+      "orientation": "{{name}}: {{orientation}}."
+    },
+    "step": {
+      "name": {
+        "title": "What's your name?",
+        "intro": "Only the name is required. You can leave out everything else."
+      },
+      "pronouns": {
+        "title": "Address and pronouns",
+        "intro": "How should the app talk about you?",
+        "purpose": "What for: the app uses address and pronouns only where it talks directly about you. Your person sees them."
+      },
+      "relationship": {
+        "title": "Relationship",
+        "intro": "You set your orientation on your own. The relationship form only applies once you both agree.",
+        "purpose": "What for: so that questions and texts fit you. These are sensitive details; they are stored encrypted on the server and only you two see them."
+      },
+      "dynamic": {
+        "title": "Dynamics and roles",
+        "intro": "Only applies once you both agree.",
+        "purpose": "What for: so that questions fit the way you sort things out. Stored encrypted; only you two see it."
+      },
+      "rituals": {
+        "title": "Rituals and preferences",
+        "intro": "Time and “together since” apply once you both agree. You exclude topics on your own.",
+        "purpose": "What for: the time for your ritual, your anniversary and topics that should not come up. Stored encrypted."
+      }
+    },
+    "salutation": {
+      "none": "No answer",
+      "neutral": "Neutral",
+      "feminine": "Feminine",
+      "masculine": "Masculine"
+    },
+    "pronouns": {
+      "none": "No answer",
+      "she": "she/her",
+      "he": "he/him",
+      "they": "they/them",
+      "nameOnly": "Just my name",
+      "custom": "Own"
+    },
+    "orientation": {
+      "none": "No answer",
+      "hetero": "Heterosexual",
+      "gay": "Gay",
+      "lesbian": "Lesbian",
+      "bi": "Bisexual",
+      "pan": "Pansexual",
+      "ace": "Asexual",
+      "queer": "Queer",
+      "other": "Other"
+    },
+    "relationship": {
+      "heteroCouple": "Heterosexual couple",
+      "samesexCouple": "Same-sex couple",
+      "queerCouple": "Queer couple",
+      "open": "Open relationship",
+      "poly": "Polyamorous",
+      "other": "Other"
+    },
+    "dynamic": {
+      "equal": "Equal",
+      "alternating": "It depends on the topic",
+      "oneLeads": "One person tends to lead",
+      "other": "Other"
+    },
+    "rituals": {
+      "time": "Time for your ritual",
+      "since": "Together since",
+      "timeValue": "ritual at {{time}}",
+      "sinceValue": "together since {{date}}"
+    },
+    "topics": {
+      "everyday": "Everyday life",
+      "memories": "Memories",
+      "appreciation": "Appreciation",
+      "future": "Future",
+      "fun": "Fun",
+      "values": "Values",
+      "communication": "Communication"
+    },
+    "place": {
+      "cologne": "Hohenzollern Bridge, Cologne",
+      "riverside": "River at dusk",
+      "harbor": "Harbour",
+      "forest": "Forest bridge",
+      "mountain": "Mountain footbridge"
+    },
+    "hands": {
+      "neutral": "Neutral hands",
+      "female": "Female hands",
+      "male": "Male hands",
+      "mixed": "Mixed hands"
+    },
+    "doneTitle": "Done",
+    "bothDone": "You have both finished",
+    "bothDoneBody": "Now comes your closing ritual.",
+    "toRitual": "To the closing ritual",
+    "waitPartnerTitle": "Waiting for {{name}}",
+    "waitPartnerBody": "As soon as {{name}} has finished too, your closing ritual plays. Until then you can use the app as usual.",
+    "profileCardBody": "Your details, consents and your lock. Everything can be changed or deleted.",
+    "soloCardBody": "Try out how you would set up your couple profile. The test partner agrees to everything; everything stays on this device.",
+    "openProfile": "Open couple profile",
+    "trySetup": "Try it",
+    "error": {
+      "consent_required": "Please tick the consent box first.",
+      "invalid": "That doesn't fit. Check your input.",
+      "invalid_name": "Please enter a name with at most 40 characters.",
+      "network": "No connection to the server.",
+      "server": "That didn't work. Please try again."
+    }
+  },
+  "ritual": {
+    "title": "Your lock",
+    "placeholderChip": "Placeholder",
+    "placeholderNote": "Provisional animation. The real video will follow.",
+    "sceneLabel": "A lock with the names {{a}} and {{b}} is hung on a railing and locked, the key flies away. Place: {{place}}.",
+    "replay": "Play again",
+    "toApp": "To the app",
+    "chooseTitle": "Place and hands",
+    "chooseBody": "Choose a place and the hands. It applies once {{name}} agrees too.",
+    "placeLegend": "Place",
+    "handsLegend": "Hands",
+    "propose": "Suggest",
+    "apply": "Apply",
+    "historyTitle": "Your locks",
+    "current": "Current",
+    "version": "Version {{n}}",
+    "names": "{{a}} & {{b}}",
+    "currentLock": "Current lock of {{a}} and {{b}}",
+    "oldLock": "Earlier lock of {{a}} and {{b}}",
+    "profileBody": "Your closing ritual, to watch again at any time.",
+    "watch": "Watch closing ritual"
   }
 }
