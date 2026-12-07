@@ -405,6 +405,8 @@
     }
   },
   "ritual": {
+    "heroEyebrow": "{{a}} & {{b}}",
+    "heroBody": "Ihr habt euer Paarprofil festgelegt. Hängt euer Schloss auf und werft den Schlüssel weg.",
     "title": "Euer Schloss",
     "placeholderChip": "Platzhalter",
     "placeholderNote": "Vorläufige Animation. Das echte Video folgt.",

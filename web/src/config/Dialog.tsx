@@ -35,7 +35,7 @@ export function ConfigDialog() {
   if (finished) {
     const both = cfg.view.partner?.done;
     return (
-      <div className="page">
+      <div className="page page-dialog">
         <h1 className="page-title" ref={heading} tabIndex={-1}>
           {t("config.doneTitle")}
         </h1>
@@ -89,7 +89,7 @@ export function ConfigDialog() {
   };
 
   return (
-    <div className="page" key={index}>
+    <div className="page page-dialog" key={index}>
       <h1 className="page-title" ref={heading} tabIndex={-1}>
         {t("config.dialogTitle")}
       </h1>

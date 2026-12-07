@@ -88,7 +88,7 @@ export function App() {
         ) : needsDialog || extra === "setup" ? (
           <ConfigDialog />
         ) : (
-          <div className="page" key={path}>
+          <div className={extra === "ritual" ? "page page-dialog" : "page"} key={path}>
             <h1 className="page-title" ref={heading} tabIndex={-1}>
               {title}
             </h1>

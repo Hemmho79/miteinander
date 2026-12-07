@@ -70,3 +70,9 @@ Geprüft: Screenshots der Ansichten Dialog (Name, Pronomen, Vorschlag, Rituale),
 - Gut: Kartenaufbau mit Symbolkachel, Titel und Chip, Kleinbuchstaben-Überschriften („Nur über dich“, „Gemeinsam“), mittiger Frage-Knopf in der Reiterleiste wie in der Vorlage. axe WCAG 2.2 AA ohne Befund, Tastatur: Fokus springt nach jedem Schritt auf die Überschrift, gesperrte Felder werden übersprungen, Pfeiltasten wählen in den Auswahlgruppen, Fokusrahmen 3 px sichtbar. Kein Bedienelement unter 24 × 24 px. `lang="de"`, alle Texte de/en vorhanden, genderneutral.
 - Offen (Geschmack, Rückfrage): Auf dem Desktop steht die Dialogkarte links mit freier Fläche rechts; die Vorlage zentriert Dialoge. Hauptknöpfe in Dialogen sind in der Vorlage auf dem Telefon volle Breite, bei uns nicht. Die Vorlage nutzt für Begrüßungen einen farbigen Kopfbereich; das würde zum Ritual passen.
 - Bekannt: Datums- und Zeitfelder zeigen im Test-Chromium US-Format („mm/dd/yyyy“), weil das Feld dem Betriebssystem folgt, nicht der Seitensprache; auf echten Geräten zu prüfen. Ganzseiten-Screenshots zeigen die feste Reiterleiste mitten in der Seite (Aufnahme-Artefakt).
+
+### M4, Iteration 3 (7. Dezember 2026)
+Umsetzung der drei Rückfragen aus dem Review (vom Auftraggeber bestätigt):
+- Dialogseiten (Paarprofil-Dialog, Ritual) stehen mittig mit höchstens 720 px Breite (`.page-dialog`), wie die Dialoge der Vorlage.
+- Auf Telefonen (unter 600 px) nimmt der Hauptknopf eines Dialogs die volle Breite ein. „Zustimmen / Ablehnen“ bleiben als gleichwertiges Paar nebeneinander.
+- Das Ritual beginnt mit einer Karte mit farbigem Kopf (Namen als Überzeile, Titel, ein Satz, Chip „Platzhalter“), die Szene füllt darunter die Kartenbreite. Farben aus den geprüften Paaren `on-primary` / `primary-grad-*`.

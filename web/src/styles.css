@@ -1091,7 +1091,6 @@ button[disabled] {
 .lock-scene {
   display: block;
   width: 100%;
-  max-width: 640px;
   height: auto;
   border-radius: var(--radius-ctrl);
 }
@@ -1196,4 +1195,69 @@ button[disabled] {
   .lock-animated * {
     animation-delay: 0ms !important;
   }
+}
+
+
+/* ---------- dialog pages (M4 design review) ---------- */
+
+/* Dialogs sit centered like the reference's dialogs, not left-aligned with empty space on the right. */
+.page-dialog {
+  max-width: 720px;
+}
+
+/* On phones the main action of a dialog spans the full width. */
+@media (max-width: 599px) {
+  .page-dialog .actions > .button-primary {
+    flex: 1 1 100%;
+  }
+  /* Agree and decline stay side by side as an equal pair. */
+  .page-dialog .shared-row .actions > .button-primary {
+    flex: 0 1 auto;
+  }
+}
+
+/* Ritual: card with a colored head, as the reference does for greetings. */
+.card-hero {
+  padding: 0;
+  overflow: hidden;
+}
+
+.hero-head {
+  position: relative;
+  padding: 20px 18px 18px;
+  background: linear-gradient(180deg, var(--color-primary-grad-a), var(--color-primary-grad-b));
+  color: var(--color-on-primary);
+}
+
+.hero-eyebrow {
+  margin: 0 0 6px;
+  padding-right: 110px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-chip {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--color-on-primary);
+  color: var(--color-primary-grad-b);
+}
+
+.hero-title {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.hero-body {
+  margin: 0;
+}
+
+.hero-content {
+  padding: 18px;
 }

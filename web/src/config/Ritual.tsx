@@ -214,40 +214,48 @@ export function RitualPage() {
 
   return (
     <div className="grid grid-single">
-      <Card
-        title={t("ritual.title")}
-        icon="🔒"
-        chip={t("ritual.placeholderChip")}
-      >
-        <LockScene
-          key={run}
-          names={lock}
-          lock={current}
-          animated
-          label={t("ritual.sceneLabel", {
-            a: lock[0],
-            b: lock[1],
-            place: describe("lock", current),
-          })}
-        />
-        <p className="muted">{t("ritual.placeholderNote")}</p>
-        <div className="actions">
-          <button
-            type="button"
-            className="button-secondary"
-            onClick={() => setRun((r) => r + 1)}
-          >
-            {t("ritual.replay")}
-          </button>
-          <button
-            type="button"
-            className="button-primary"
-            onClick={() => navigate("/")}
-          >
-            {t("ritual.toApp")}
-          </button>
+      <section className="card card-hero" aria-labelledby="ritual-hero-title">
+        <div className="hero-head">
+          <p className="hero-eyebrow">
+            {t("ritual.heroEyebrow", { a: lock[0], b: lock[1] })}
+          </p>
+          <span className="chip hero-chip">{t("ritual.placeholderChip")}</span>
+          <h2 className="hero-title" id="ritual-hero-title">
+            {t("ritual.title")}
+          </h2>
+          <p className="hero-body">{t("ritual.heroBody")}</p>
         </div>
-      </Card>
+        <div className="card-body hero-content">
+          <LockScene
+            key={run}
+            names={lock}
+            lock={current}
+            animated
+            label={t("ritual.sceneLabel", {
+              a: lock[0],
+              b: lock[1],
+              place: describe("lock", current),
+            })}
+          />
+          <p className="muted">{t("ritual.placeholderNote")}</p>
+          <div className="actions">
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => setRun((r) => r + 1)}
+            >
+              {t("ritual.replay")}
+            </button>
+            <button
+              type="button"
+              className="button-primary"
+              onClick={() => navigate("/")}
+            >
+              {t("ritual.toApp")}
+            </button>
+          </div>
+        </div>
+      </section>
       <Card title={t("ritual.chooseTitle")} icon="📍">
         <p>{t("ritual.chooseBody", { name: partner })}</p>
         <form
