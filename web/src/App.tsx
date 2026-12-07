@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
@@ -6,7 +6,7 @@ import { Page } from "./pages";
 import { extraForPath, tabForPath, usePath, type ExtraPage } from "./router";
 import { ConfigDialog, ProfilePage } from "./config/Dialog";
 import { RITUAL_SEEN_KEY, RitualPage } from "./config/Ritual";
-import { Card, Skeleton } from "./components/ui";
+import { Card, LinkButton, Skeleton } from "./components/ui";
 import { Onboarding } from "./solo/Onboarding";
 import { useSolo } from "./solo/SoloContext";
 import { useCouple } from "./couple/CoupleContext";
@@ -14,6 +14,18 @@ import { navigate } from "./router";
 import { PlusPage } from "./plus/Plus";
 import { GoogleReturnPage } from "./couple/Google";
 import { DeletePage, ExportPage, HelpPage, SeparationNotice, SharedPage, UnpairPage } from "./safety/Pages";
+
+// The privacy policy text loads only when the page is opened (M10).
+const PrivacyPage = lazy(() => import("./support/Privacy").then((m) => ({ default: m.PrivacyPage })));
+
+function Privacy() {
+  const { t } = useTranslation();
+  return (
+    <Suspense fallback={<Skeleton lines={6} label={t("common.loading")} />}>
+      <PrivacyPage />
+    </Suspense>
+  );
+}
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -90,6 +102,17 @@ export function App() {
         ) : googleReturn ? (
           // Back from Google's page (M8): also before onboarding, for a new device.
           <GoogleReturnPage />
+        ) : !onboarded && extra === "privacy" ? (
+          // Readable before the start, linked from the first screen (M10).
+          <div className="page" key={path}>
+            <h1 className="page-title" ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+            <div className="actions page-back">
+              <LinkButton href="/" label={t("privacy.back")} secondary />
+            </div>
+            <Privacy />
+          </div>
         ) : !onboarded ? (
           <Onboarding />
         ) : needsDialog || extra === "setup" ? (
@@ -128,5 +151,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
       return <DeletePage />;
     case "plus":
       return <PlusPage />;
+    case "privacy":
+      return <Privacy />;
   }
 }

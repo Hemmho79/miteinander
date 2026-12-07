@@ -42,6 +42,7 @@ export const EXTRA_PAGES = {
   "/unpair": "unpair",
   "/delete": "delete",
   "/plus": "plus",
+  "/privacy": "privacy",
 } as const;
 export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
 

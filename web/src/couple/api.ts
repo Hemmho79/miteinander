@@ -3,6 +3,8 @@ import type { AnswerValue } from "../solo/logic";
 import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
+export type ReportReason = "unsuitable" | "hurtful" | "mistake";
+
 export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] };
 
 const SESSION_KEY = "mt.session";
@@ -177,6 +179,10 @@ export const api = {
   googleEscrowSet: (personalAuth: string, key: string) => call<GoogleStatus>("PUT", "/api/google/escrow", { personalAuth, key }),
   googleEscrowRemove: () => call<GoogleStatus>("DELETE", "/api/google/escrow"),
   googleEscrowGet: () => call<{ key: string }>("GET", "/api/google/escrow"),
+  // ---------- evaluation and reports (M10, F-64, F-62) ----------
+  metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
+  setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),
+  report: (questionId: string, reason: ReportReason) => call<{ ok: true }>("POST", "/api/report", { questionId, reason }),
   // ---------- reminder (M9, F-12) ----------
   reminder: () => call<ReminderView>("GET", "/api/reminder"),
   setReminder: (r: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => call<ReminderView>("PUT", "/api/reminder", r),

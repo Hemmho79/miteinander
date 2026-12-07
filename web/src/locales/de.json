@@ -73,7 +73,8 @@
     "resetConfirmBody": "Alle Solo-Daten auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.",
     "resetConfirm": "Endgültig löschen",
     "save": "Speichern",
-    "wordlistCredit": "Wortliste für Passphrasen: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; vier Wörter ohne Bindestrich angepasst."
+    "wordlistCredit": "Wortliste für Passphrasen: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; vier Wörter ohne Bindestrich angepasst.",
+    "contact": "Hilfe und Kontakt"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -245,7 +246,8 @@
     "help": "Hilfe",
     "unpair": "Entkoppeln",
     "delete": "Konto löschen",
-    "plus": "Plus"
+    "plus": "Plus",
+    "privacy": "Datenschutzerklärung"
   },
   "config": {
     "youFallback": "Du",
@@ -514,7 +516,8 @@
       "mic_prompt": "fragt bei Bedarf",
       "mic_unknown": "nicht abfragbar",
       "micNote": "Das Mikrofon öffnet sich nur, wenn du eine Sprachnotiz aufnimmst. Ändern kannst du das in den Einstellungen deines Browsers oder Geräts.",
-      "server": "Namen, Profil, Antworten, Sprachnotizen, gemeinsame Angaben und Urlaubspläne liegen verschlüsselt auf dem Server dieser App."
+      "server": "Namen, Profil, Antworten, Sprachnotizen, gemeinsame Angaben und Urlaubspläne liegen verschlüsselt auf dem Server dieser App.",
+      "metrics": "Ob du der freiwilligen Auswertung zugestimmt hast"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -577,7 +580,8 @@
       "guide4": "Entkoppeln geht jederzeit allein und sofort.",
       "dataTitle": "Deine Daten",
       "supportTitle": "Kontakt",
-      "supportBody": "Ein Kontakt für Fragen zur App folgt."
+      "supportBody": "Ein Kontakt für Fragen zur App folgt.",
+      "supportMail": "Fragen, Hinweise oder Probleme? Schreib uns:"
     }
   },
   "plus": {
@@ -932,5 +936,40 @@
     "pushBody": "Nimm dir einen Moment für die Frage von heute.",
     "hintTitle": "Eure Frage wartet",
     "hintBody": "Deine Erinnerungszeit ist da und deine Antwort für heute fehlt noch."
+  },
+  "privacy": {
+    "title": "Wie miteinander mit deinen Daten umgeht",
+    "draftChip": "Entwurf",
+    "back": "Zurück zum Start"
+  },
+  "metrics": {
+    "title": "Freiwillige Auswertung",
+    "chipOn": "An",
+    "chipOff": "Aus",
+    "body": "Hilf uns zu verstehen, ob miteinander Paaren guttut. Dafür zählt der Server einmal am Tag, wie viele Paare das tägliche Ritual nutzen.",
+    "what": "Gezählt werden nur Summen über alle Paare: ob ihr in den ersten 48 Stunden beide geantwortet habt, wie oft ihr pro Woche aufdeckt und ob Plus läuft.",
+    "never": "Nie dabei: Antworten, Namen, Profilangaben, Geräte oder IP-Adressen. Nichts geht an andere Firmen. Zahlen unter zehn Paaren werden nicht gespeichert.",
+    "both": "Euer Paar zählt nur, wenn ihr beide zustimmt. Ob die andere Person zugestimmt hat, zeigt die App nicht.",
+    "agree": "Ich stimme der Auswertung zu (jederzeit widerrufbar)",
+    "savedOn": "Danke. Deine Zustimmung ist gespeichert.",
+    "savedOff": "Widerrufen. Ab jetzt wird euer Paar nicht mehr gezählt."
+  },
+  "report": {
+    "open": "Frage melden",
+    "title": "Frage melden",
+    "body": "Wähle einen Grund. Gespeichert werden nur die Frage, der Grund und der Tag, nicht wer gemeldet hat.",
+    "reason": "Grund",
+    "reasons": {
+      "unsuitable": "Passt nicht zu uns oder ist unangenehm",
+      "hurtful": "Verletzend oder ausgrenzend",
+      "mistake": "Fehler in Text oder Übersetzung",
+      "violence": "Ich erlebe Gewalt in der Beziehung"
+    },
+    "send": "Meldung senden",
+    "cancel": "Abbrechen",
+    "sent": "Danke. Wir sehen uns die Frage an.",
+    "violence": "Das wird nicht gesendet und nirgends gespeichert. Hier bekommst du sofort Hilfe, rund um die Uhr:",
+    "soloMail": "Im Solo-Modus sendet die App nichts. Schreib uns gern an {{email}}.",
+    "soloNoMail": "Im Solo-Modus sendet die App nichts. Danke, dass du hinschaust."
   }
 }

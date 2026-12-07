@@ -1,3 +1,4 @@
+import { ReportQuestion } from "../support/Report";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "../components/ui";
@@ -299,6 +300,7 @@ export function DailyRitual() {
             </div>
           </>
         )}
+        <ReportQuestion questionId={q.id} />
       </Card>
       {!today.revealedAt && (
         <VoiceCard

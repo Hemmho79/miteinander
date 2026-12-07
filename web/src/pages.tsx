@@ -14,6 +14,7 @@ import { questionById } from "./solo/questions";
 import { useCouple } from "./couple/CoupleContext";
 import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
 import { CoupleSettings } from "./couple/CoupleSettings";
+import { MetricsCard } from "./support/Metrics";
 
 
 function Strip() {
@@ -169,6 +170,10 @@ function About() {
         <p className="muted">{version ? t("more.version", { version }) : t("more.versionUnavailable")}</p>
       )}
       <p className="muted">{t("more.wordlistCredit")}</p>
+      <div className="actions">
+        <LinkButton href="/privacy" label={t("pages.privacy")} secondary />
+        <LinkButton href="/help" label={t("more.contact")} secondary />
+      </div>
     </Card>
   );
 }
@@ -220,6 +225,7 @@ function More() {
       {couple && <ReminderCard />}
       {couple && <PlusCard />}
       {couple && <GoogleCard />}
+      {couple && <MetricsCard />}
       <SafetyCard />
       <AppLockCard />
       <About />

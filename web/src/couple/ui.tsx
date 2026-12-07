@@ -1,3 +1,4 @@
+import { ReportQuestion } from "../support/Report";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "../components/ui";
@@ -124,6 +125,7 @@ export function CoupleRitual() {
             {error}
           </p>
         )}
+        <ReportQuestion questionId={q.id} send={api.report} />
       </Card>
       {locked && !today.revealed && <PlusRequired />}
       {!today.revealed && !locked && (

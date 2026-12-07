@@ -73,7 +73,8 @@
     "resetConfirmBody": "All solo data on this device will be deleted. This cannot be undone.",
     "resetConfirm": "Delete for good",
     "save": "Save",
-    "wordlistCredit": "Passphrase word list: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; four words adapted to remove hyphens."
+    "wordlistCredit": "Passphrase word list: EFF Large Wordlist (CC BY 3.0 US), Electronic Frontier Foundation; four words adapted to remove hyphens.",
+    "contact": "Help and contact"
   },
   "notFound": {
     "title": "Page not found",
@@ -245,7 +246,8 @@
     "help": "Help",
     "unpair": "Unpair",
     "delete": "Delete account",
-    "plus": "Plus"
+    "plus": "Plus",
+    "privacy": "Privacy policy"
   },
   "config": {
     "youFallback": "You",
@@ -514,7 +516,8 @@
       "mic_prompt": "asks when needed",
       "mic_unknown": "cannot be checked",
       "micNote": "The microphone opens only while you record a voice note. You can change this in your browser or device settings.",
-      "server": "Names, profile, answers, voice notes, shared details and vacation plans are stored encrypted on this app's server."
+      "server": "Names, profile, answers, voice notes, shared details and vacation plans are stored encrypted on this app's server.",
+      "metrics": "Whether you agreed to the optional evaluation"
     },
     "export": {
       "title": "Take your content with you",
@@ -577,7 +580,8 @@
       "guide4": "Unpairing works at any time, alone and at once.",
       "dataTitle": "Your data",
       "supportTitle": "Contact",
-      "supportBody": "A contact for questions about the app will follow."
+      "supportBody": "A contact for questions about the app will follow.",
+      "supportMail": "Questions, feedback or problems? Write to us:"
     }
   },
   "plus": {
@@ -932,5 +936,40 @@
     "pushBody": "Take a moment for today's question.",
     "hintTitle": "Your question is waiting",
     "hintBody": "Your reminder time has come and your answer for today is still missing."
+  },
+  "privacy": {
+    "title": "How miteinander handles your data",
+    "draftChip": "Draft",
+    "back": "Back to the start"
+  },
+  "metrics": {
+    "title": "Optional evaluation",
+    "chipOn": "On",
+    "chipOff": "Off",
+    "body": "Help us understand whether miteinander is good for couples. For this, the server counts once a day how many couples use the daily ritual.",
+    "what": "Only totals across all couples are counted: whether you both answered in the first 48 hours, how often you reveal per week and whether Plus is running.",
+    "never": "Never included: answers, names, profile details, devices or IP addresses. Nothing goes to other companies. Figures for fewer than ten couples are not stored.",
+    "both": "Your couple only counts if you both agree. The app does not show whether the other person agreed.",
+    "agree": "I agree to the evaluation (can be withdrawn at any time)",
+    "savedOn": "Thank you. Your consent is saved.",
+    "savedOff": "Withdrawn. From now on your couple is not counted."
+  },
+  "report": {
+    "open": "Report question",
+    "title": "Report question",
+    "body": "Choose a reason. Only the question, the reason and the day are stored, not who reported it.",
+    "reason": "Reason",
+    "reasons": {
+      "unsuitable": "Doesn't fit us or feels uncomfortable",
+      "hurtful": "Hurtful or excluding",
+      "mistake": "Mistake in the text or translation",
+      "violence": "I am experiencing violence in my relationship"
+    },
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thank you. We will look at the question.",
+    "violence": "This is not sent and not stored anywhere. Get help right away, around the clock:",
+    "soloMail": "In solo mode the app sends nothing. Feel free to write to us at {{email}}.",
+    "soloNoMail": "In solo mode the app sends nothing. Thank you for paying attention."
   }
 }

@@ -61,6 +61,17 @@ export function Onboarding() {
                     {t("onboarding.ageError")}
                   </p>
                 )}
+                <p className="muted">
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate("/privacy");
+                    }}
+                  >
+                    {t("pages.privacy")}
+                  </a>
+                </p>
                 <div className="actions">
                   <button type="submit" className="button-primary">
                     {t("onboarding.continue")}

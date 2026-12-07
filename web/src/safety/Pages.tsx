@@ -17,8 +17,32 @@ import { quickExit } from "./quickExit";
 import { checkPin, hasLock, LOCK_AFTER_MS, PIN_PATTERN, removeLock, setPin } from "./lock";
 import { setNotice, useNotice } from "./notice";
 import { wipeDevice } from "./wipe";
+import { useSupportEmail } from "../support/support";
 import { getRecord } from "../solo/db";
 import type { SoloVacation } from "../vacation/solo";
+
+// ---------- support contact (F-62) ----------
+
+/** The operator's address when one is configured; the privacy policy is always linked. */
+export function SupportCard() {
+  const { t } = useTranslation();
+  const email = useSupportEmail();
+  return (
+    <Card title={t("safety.help.supportTitle")} icon="✉️">
+      {email ? (
+        <p>
+          {t("safety.help.supportMail")}{" "}
+          <a href={`mailto:${email}`}>{email}</a>
+        </p>
+      ) : (
+        <p>{t("safety.help.supportBody")}</p>
+      )}
+      <div className="actions">
+        <LinkButton href="/privacy" label={t("pages.privacy")} secondary />
+      </div>
+    </Card>
+  );
+}
 
 // ---------- Mehr: entry cards ----------
 
@@ -325,6 +349,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.vacationQuota")}</li>}
           {couple.active && <li>{t("safety.shared.google")}</li>}
           {couple.active && <li>{t("safety.shared.reminder")}</li>}
+          {couple.active && <li>{t("safety.shared.metrics")}</li>}
           <li>{t("safety.shared.solo")}</li>
           <li>{t("safety.shared.lock")}</li>
           <li>{t("safety.shared.settings")}</li>
@@ -664,29 +689,37 @@ export function DeletePage() {
 
 // ---------- help page (F-45, E-03) ----------
 
+/** The urgent numbers; also shown directly when someone reports violence (F-62). */
+export function HelpNumbers() {
+  const { t } = useTranslation();
+  return (
+    <ul className="help-numbers">
+      <li>
+        <a href="tel:110">
+          <strong>110</strong> {t("safety.help.police")}
+        </a>
+      </li>
+      <li>
+        <a href="tel:112">
+          <strong>112</strong> {t("safety.help.emergency")}
+        </a>
+      </li>
+      <li>
+        <a href="tel:116016">
+          <strong>116 016</strong> {t("safety.help.hotline")}
+        </a>
+      </li>
+    </ul>
+  );
+}
+
 export function HelpPage() {
   const { t } = useTranslation();
   const couple = useCouple();
   return (
     <div className="grid grid-single">
       <Card title={t("safety.help.urgentTitle")} icon="📞" chip={t("safety.help.draftChip")}>
-        <ul className="help-numbers">
-          <li>
-            <a href="tel:110">
-              <strong>110</strong> {t("safety.help.police")}
-            </a>
-          </li>
-          <li>
-            <a href="tel:112">
-              <strong>112</strong> {t("safety.help.emergency")}
-            </a>
-          </li>
-          <li>
-            <a href="tel:116016">
-              <strong>116 016</strong> {t("safety.help.hotline")}
-            </a>
-          </li>
-        </ul>
+        <HelpNumbers />
         <p className="muted">{t("safety.help.draftNote")}</p>
       </Card>
       <Card title={t("safety.help.exitTitle")} icon="🚪">
@@ -726,9 +759,7 @@ export function HelpPage() {
           </li>
         </ul>
       </Card>
-      <Card title={t("safety.help.supportTitle")} icon="✉️">
-        <p>{t("safety.help.supportBody")}</p>
-      </Card>
+      <SupportCard />
     </div>
   );
 }

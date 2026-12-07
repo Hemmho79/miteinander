@@ -425,3 +425,58 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(p, "play-offer", true);
   });
 }
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`m10 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const shot = async (page: Page, name: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m10-${name}-${scheme}.png` });
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+
+    await a.goto("/more");
+    const card = a.locator(".card", { has: a.getByRole("heading", { name: "Freiwillige Auswertung" }) });
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "metrics-off");
+    await card.getByLabel(/Ich stimme der Auswertung zu/).click();
+    await card.getByText("Danke. Deine Zustimmung ist gespeichert.").waitFor();
+    await card.scrollIntoViewIfNeeded();
+    await shot(a, "metrics-on");
+
+    await a.goto("/question");
+    await a.getByRole("button", { name: "Frage melden" }).scrollIntoViewIfNeeded();
+    await shot(a, "report-link");
+    await a.getByRole("button", { name: "Frage melden" }).click();
+    await a.getByLabel("Fehler in Text oder Übersetzung").check();
+    await a.getByRole("button", { name: "Meldung senden" }).scrollIntoViewIfNeeded();
+    await shot(a, "report-reason");
+    await a.getByLabel("Ich erlebe Gewalt in der Beziehung").check();
+    await a.getByRole("link", { name: /116 016/ }).scrollIntoViewIfNeeded();
+    await shot(a, "report-violence");
+
+    await a.goto("/help");
+    await a.getByRole("link", { name: "hallo@example.org" }).scrollIntoViewIfNeeded();
+    await shot(a, "help-support");
+
+    const fresh = await device();
+    await fresh.goto("/");
+    await fresh.getByRole("link", { name: "Datenschutzerklärung" }).waitFor();
+    await shot(fresh, "onboarding-privacy-link");
+    await fresh.getByRole("link", { name: "Datenschutzerklärung" }).click();
+    await fresh.getByText(/nicht juristisch geprüft/).waitFor();
+    await shot(fresh, "privacy");
+  });
+}

@@ -52,13 +52,13 @@ test("network capture of a whole run: every request goes to our own server (A-11
   const solo = await soloCtx.newPage();
   solo.on("request", (r) => record(r.url()));
   await onboard(solo);
-  for (const path of ["/question", "/review", "/plan", "/more", "/shared", "/help", "/export"]) await solo.goto(path);
+  for (const path of ["/question", "/review", "/plan", "/more", "/shared", "/help", "/export", "/privacy"]) await solo.goto(path);
 
   await a.goto("/question");
   await answerToday(a, "Mitschnitt");
   await b.goto("/question");
   await answerToday(b, "Mitschnitt");
-  for (const path of ["/", "/review", "/plan", "/more", "/plus", "/profile", "/shared", "/help", "/export", "/unpair"]) {
+  for (const path of ["/", "/review", "/plan", "/more", "/plus", "/profile", "/shared", "/help", "/export", "/unpair", "/privacy"]) {
     await a.goto(path);
     // The live channel (server-sent events) keeps the page from going idle: wait for the page itself.
     await expect(a.getByRole("heading", { level: 1 })).toBeVisible();
