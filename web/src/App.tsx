@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
 import { Page } from "./pages";
-import { extraForPath, tabForPath, usePath } from "./router";
+import { extraForPath, tabForPath, usePath, type ExtraPage } from "./router";
 import { ConfigDialog, ProfilePage } from "./config/Dialog";
 import { RITUAL_SEEN_KEY, RitualPage } from "./config/Ritual";
 import { Card, Skeleton } from "./components/ui";
@@ -11,6 +11,7 @@ import { Onboarding } from "./solo/Onboarding";
 import { useSolo } from "./solo/SoloContext";
 import { useCouple } from "./couple/CoupleContext";
 import { navigate } from "./router";
+import { DeletePage, ExportPage, HelpPage, SeparationNotice, SharedPage, UnpairPage } from "./safety/Pages";
 
 export function App() {
   const { t, i18n } = useTranslation();
@@ -92,11 +93,32 @@ export function App() {
             <h1 className="page-title" ref={heading} tabIndex={-1}>
               {title}
             </h1>
-            {extra === "ritual" ? <RitualPage /> : extra === "profile" ? <ProfilePage /> : <Page tab={tab} />}
+            {/* After a separation the notice appears on whatever page the person is. */}
+            <SeparationNotice />
+            {extra ? <ExtraView page={extra} /> : <Page tab={tab} />}
           </div>
         )}
       </main>
       {onboarded && !needsDialog && extra !== "setup" && <TabBar active={tab ?? (extra ? "more" : null)} />}
     </>
   );
+}
+
+function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
+  switch (props.page) {
+    case "ritual":
+      return <RitualPage />;
+    case "profile":
+      return <ProfilePage />;
+    case "shared":
+      return <SharedPage />;
+    case "export":
+      return <ExportPage />;
+    case "help":
+      return <HelpPage />;
+    case "unpair":
+      return <UnpairPage />;
+    case "delete":
+      return <DeletePage />;
+  }
 }

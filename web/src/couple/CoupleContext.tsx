@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { AnswerValue } from "../solo/logic";
 import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me } from "./api";
 import type { ConfigView } from "../../../server/src/shared/config";
+import { setNotice } from "../safety/notice";
+import { useSolo } from "../solo/SoloContext";
 
 export interface CoupleState {
   /** True while a token exists on this device but /api/me has not answered yet. */
@@ -27,6 +29,8 @@ export interface CoupleState {
   react: (emoji: string | null) => Promise<void>;
   setVoice: (voice: { blob: Blob; mime: string; durationMs: number } | null) => Promise<void>;
   renew: () => Promise<void>;
+  /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
+  unpair: () => Promise<void>;
 }
 
 export interface Invite {
@@ -44,6 +48,10 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [invite, setInvite] = useState<Invite | null>(null);
   const [config, setConfig] = useState<ConfigView | null>(null);
   const historyWanted = useRef(false);
+  const leaving = useRef(false);
+  const solo = useSolo();
+  const soloRef = useRef(solo);
+  soloRef.current = solo;
 
   const drop = useCallback(() => {
     setToken(null);
@@ -60,6 +68,16 @@ export function CoupleProvider(props: { children: ReactNode }) {
     }
   }, []);
 
+  /** After a separation the device continues in the solo mode (F-03), with a one-time notice. */
+  const end = useCallback(
+    (notice: "unpaired" | "ended") => {
+      setNotice(notice);
+      drop();
+      void soloRef.current.updateSettings({ ageConfirmed: true, mode: "solo" });
+    },
+    [drop],
+  );
+
   const refresh = useCallback(async () => {
     if (!getToken()) return;
     try {
@@ -71,16 +89,21 @@ export function CoupleProvider(props: { children: ReactNode }) {
       if (historyWanted.current) setHistory(await api.history());
     } catch (e) {
       // A revoked or unknown token ends the session on this device; network errors keep it.
-      if (e instanceof ApiFailure && e.code === "unauthorized") drop();
+      if (e instanceof ApiFailure && e.code === "unauthorized") {
+        // The couple no longer exists (the other person unpaired) or this device was signed out.
+        if (!leaving.current) end("ended");
+      }
     }
-  }, [drop]);
+  }, [end]);
 
   useEffect(() => {
     if (!token) return;
     void refresh();
     // Content-free live signals: any of them means "fetch again".
     const stop = listen((event) => {
-      if (event !== "ping") void refresh();
+      if (event === "unpaired") {
+        if (!leaving.current) end("ended");
+      } else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
     document.addEventListener("visibilitychange", onVisible);
@@ -91,7 +114,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
     };
-  }, [token, refresh]);
+  }, [token, refresh, end]);
 
   const signIn = useCallback(async (t: string, inv?: Invite) => {
     setInvite(inv ?? null);
@@ -141,6 +164,21 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setMe((m) => (m ? { ...m, inviteExpiresAt: r.expiresAt } : m));
   }, []);
 
+  const unpair = useCallback(async () => {
+    leaving.current = true;
+    try {
+      await api.unpair();
+    } catch (e) {
+      // Already gone on the server: the result is the same.
+      if (!(e instanceof ApiFailure && e.code === "unauthorized")) {
+        leaving.current = false;
+        throw e;
+      }
+    }
+    end("unpaired");
+    leaving.current = false;
+  }, [end]);
+
   const value = useMemo<CoupleState>(
     () => ({
       loading: Boolean(token) && !me,
@@ -159,8 +197,9 @@ export function CoupleProvider(props: { children: ReactNode }) {
       react,
       setVoice,
       renew,
+      unpair,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

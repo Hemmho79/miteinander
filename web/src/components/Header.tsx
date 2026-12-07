@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { navigate } from "../router";
 import { Settings } from "./Settings";
+import { QuickExitButton } from "../safety/Pages";
 
 export function Header() {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ export function Header() {
         >
           <span className="wordmark-accent">mit</span>einander
         </a>
+        <QuickExitButton />
         <button type="button" className="icon-button" aria-label={t("header.openMenu")} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -47,6 +49,17 @@ export function Header() {
             </button>
           </div>
           <Settings headingLevel={3} />
+          <a
+            className="button-secondary sheet-help"
+            href="/help"
+            onClick={(e) => {
+              e.preventDefault();
+              dialog.current?.close();
+              navigate("/help");
+            }}
+          >
+            {t("pages.help")}
+          </a>
         </div>
       </dialog>
     </header>

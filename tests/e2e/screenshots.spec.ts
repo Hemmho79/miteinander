@@ -44,6 +44,25 @@ for (const scheme of ["light", "dark"] as const) {
     await page.screenshot({ path: `${dir}/more-full-${scheme}.png`, fullPage: true });
     await page.getByRole("button", { name: "Menü öffnen" }).click();
     await shot("menu");
+    await page.keyboard.press("Escape");
+
+    // M5: safety pages in solo mode, and the lock screen.
+    for (const p of ["/help", "/shared", "/export", "/delete"]) {
+      await page.goto(p);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/safety-${p.slice(1)}-${scheme}.png`, fullPage: true });
+    }
+    await page.goto("/more");
+    const lock = page.locator(".card", { has: page.getByRole("heading", { name: "App-Sperre" }) });
+    await lock.getByLabel("Neue PIN").fill("2468");
+    await lock.getByLabel("PIN wiederholen").fill("2468");
+    await lock.getByRole("button", { name: "Sperre einschalten" }).click();
+    await lock.scrollIntoViewIfNeeded();
+    await shot("safety-lock-card");
+    await page.reload();
+    await page.getByRole("heading", { name: "Gesperrt" }).waitFor();
+    await shot("safety-lock-screen");
   });
 }
 
@@ -151,5 +170,22 @@ for (const scheme of ["light", "dark"] as const) {
     await b.goto("/more");
     await b.getByRole("heading", { name: "Euer Paar" }).waitFor();
     await shot(b, "more", true);
+
+    // M5: shared overview, help with quick separation, unpairing with notice and confirmation.
+    await b.goto("/shared");
+    await b.getByRole("heading", { name: /Das sieht/ }).waitFor();
+    await shot(b, "shared", true);
+    await b.goto("/help");
+    await b.getByRole("heading", { name: "Schnelltrennung" }).waitFor();
+    await shot(b, "help", true);
+    await b.goto("/unpair");
+    await b.getByRole("button", { name: "Entkoppeln" }).click();
+    await b.getByRole("button", { name: "Ja, jetzt entkoppeln" }).waitFor();
+    await shot(b, "unpair-confirm", true);
+    await b.getByRole("button", { name: "Ja, jetzt entkoppeln" }).click();
+    await b.getByRole("heading", { name: "Ihr seid entkoppelt" }).waitFor();
+    await shot(b, "unpaired");
+    await a.getByRole("heading", { name: "Die Kopplung besteht nicht mehr" }).waitFor();
+    await shot(a, "ended");
   });
 }

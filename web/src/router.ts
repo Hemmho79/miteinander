@@ -32,7 +32,16 @@ export function usePath(): string {
 }
 
 /** Pages outside the tab bar; they belong to the "Mehr" tab. */
-export const EXTRA_PAGES = { "/setup": "setup", "/ritual": "ritual", "/profile": "profile" } as const;
+export const EXTRA_PAGES = {
+  "/setup": "setup",
+  "/ritual": "ritual",
+  "/profile": "profile",
+  "/shared": "shared",
+  "/export": "export",
+  "/help": "help",
+  "/unpair": "unpair",
+  "/delete": "delete",
+} as const;
 export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
 
 export function extraForPath(path: string): ExtraPage | null {

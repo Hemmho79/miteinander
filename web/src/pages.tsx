@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, Skeleton } from "./components/ui";
+import { Card, LinkButton, Skeleton } from "./components/ui";
+import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
 import { useSolo } from "./solo/SoloContext";
@@ -11,20 +12,6 @@ import { useCouple } from "./couple/CoupleContext";
 import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
 import { CoupleSettings } from "./couple/CoupleSettings";
 
-function LinkButton(props: { href: string; label: string; secondary?: boolean }) {
-  return (
-    <a
-      className={props.secondary ? "button-secondary" : "button-primary"}
-      href={props.href}
-      onClick={(e) => {
-        e.preventDefault();
-        navigate(props.href);
-      }}
-    >
-      {props.label}
-    </a>
-  );
-}
 
 function Strip() {
   const { t } = useTranslation();
@@ -224,6 +211,8 @@ function More() {
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
       {couple && <SoloJournal />}
+      <SafetyCard />
+      <AppLockCard />
       <About />
       <ResetSolo />
     </div>

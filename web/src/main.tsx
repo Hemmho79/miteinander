@@ -7,16 +7,21 @@ import "./i18n";
 import { App } from "./App";
 import { SoloProvider } from "./solo/SoloContext";
 import { CoupleProvider } from "./couple/CoupleContext";
+import { guardQuickExit } from "./safety/quickExit";
+import { LockGate } from "./safety/Pages";
 
 const root = document.getElementById("root");
-if (root) {
+// After a quick exit this tab goes straight back to the weather page (F-45).
+if (root && !guardQuickExit()) {
   createRoot(root).render(
     <StrictMode>
-      <SoloProvider>
-        <CoupleProvider>
-          <App />
-        </CoupleProvider>
-      </SoloProvider>
+      <LockGate>
+        <SoloProvider>
+          <CoupleProvider>
+            <App />
+          </CoupleProvider>
+        </SoloProvider>
+      </LockGate>
     </StrictMode>,
   );
 }

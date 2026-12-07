@@ -1,3 +1,4 @@
+import { navigate } from "../router";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
 export function Card(props: { title: string; icon?: string; chip?: string; children: ReactNode; headingLevel?: 2 | 3 }) {
@@ -69,5 +70,21 @@ export function Segmented<T extends string>(props: {
         );
       })}
     </div>
+  );
+}
+
+/** A link that looks like a button and navigates inside the app. */
+export function LinkButton(props: { href: string; label: string; secondary?: boolean }) {
+  return (
+    <a
+      className={props.secondary ? "button-secondary" : "button-primary"}
+      href={props.href}
+      onClick={(e) => {
+        e.preventDefault();
+        navigate(props.href);
+      }}
+    >
+      {props.label}
+    </a>
   );
 }

@@ -76,3 +76,9 @@ Umsetzung der drei Rückfragen aus dem Review (vom Auftraggeber bestätigt):
 - Dialogseiten (Paarprofil-Dialog, Ritual) stehen mittig mit höchstens 720 px Breite (`.page-dialog`), wie die Dialoge der Vorlage.
 - Auf Telefonen (unter 600 px) nimmt der Hauptknopf eines Dialogs die volle Breite ein. „Zustimmen / Ablehnen“ bleiben als gleichwertiges Paar nebeneinander.
 - Das Ritual beginnt mit einer Karte mit farbigem Kopf (Namen als Überzeile, Titel, ein Satz, Chip „Platzhalter“), die Szene füllt darunter die Kartenbreite. Farben aus den geprüften Paaren `on-primary` / `primary-grad-*`.
+
+### M5, Iteration 1 (7. Dezember 2026)
+Quick-Exit als Textknopf „🚪 Verlassen“ in der Kopfzeile, gut sichtbar, aber unauffällig neutral. Trennungshinweis (F-90) als großer, fetter Einleitungssatz in der Karte, darunter die Liste, was gelöscht wird; Bestätigung in einem rot umrandeten Kasten, Fokus springt auf „Ja, jetzt entkoppeln“. Hilfe-Seite mit Nummern als große Kacheln (`tel:`-Links), Chip „Entwurf“, bis die Inhalte geprüft sind. Sperrbildschirm als zentrierte Dialogseite. Der Hinweis nach einer Trennung erscheint auf der Seite, auf der die Person gerade ist.
+
+### M5, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Das PIN-Feld hatte eine andere Beschriftung als die übrigen Felder (dünn, grau) und war so breit wie Textfelder; neu wie alle Felder beschriftet und auf PIN-Länge verkürzt. axe meldete auf dem Sperrbildschirm zu wenig Kontrast nur während der Einblend-Animation (bekanntes Muster aus M2/M3). Offen: Auf dem Desktop stehen die Datenseiten wie das Profil links in einer Spalte; Dialoge (Sperre) mittig.

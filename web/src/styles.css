@@ -1261,3 +1261,137 @@ button[disabled] {
 .hero-content {
   padding: 18px;
 }
+
+/* ---------- safety and separation (M5) ---------- */
+
+.separation-notice {
+  margin-bottom: 16px;
+}
+.sheet-help {
+  margin-top: 16px;
+}
+
+.link-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.check-list,
+.guide-list {
+  margin: 4px 0 12px;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 6px;
+}
+
+.notice-box,
+.confirm-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface-2);
+}
+.confirm-box {
+  border: 2px solid var(--color-danger);
+}
+.confirm-box p,
+.notice-box p {
+  margin: 0;
+}
+
+/* F-90: the separation notice is large and clearly visible. */
+.separation-lead {
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.quick-exit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  margin-left: auto;
+  margin-right: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.quick-exit:active {
+  transform: scale(0.97);
+}
+.card .quick-exit {
+  margin: 0;
+}
+
+.help-numbers {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.help-numbers a {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.help-numbers strong {
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: var(--color-primary);
+  min-width: 5.5ch;
+}
+
+/* Export as PDF: the browser prints only the sheet. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  .topbar,
+  .tabbar,
+  .skip-link,
+  .page-title,
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+  }
+  .print-sheet article {
+    break-inside: avoid;
+    margin: 0 0 10pt;
+  }
+  .print-sheet h3 {
+    font-size: 11pt;
+    margin: 0 0 2pt;
+  }
+  .main {
+    padding: 0;
+  }
+}
+.input-pin {
+  max-width: 14ch;
+  letter-spacing: 0.3em;
+}

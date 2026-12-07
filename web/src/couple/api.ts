@@ -57,6 +57,17 @@ export interface Me {
   timeZone: string;
 }
 
+/** Own content from the server (F-44); never the other person's. */
+export interface ServerExport {
+  format: string;
+  version: number;
+  exportedAt: string;
+  me: { name: string; profile: OwnProfile; consents: Record<ConsentStep, boolean> };
+  sharedAgreed: Partial<SharedValues>;
+  answers: { date: string; questionId: string; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
+  voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
+}
+
 export interface DayView {
   date: string;
   questionId: string;
@@ -117,6 +128,8 @@ export const api = {
   reject: (field: SharedField) => call<ConfigView>("POST", "/api/config/reject", { field }),
   removeShared: (field: SharedField) => call<ConfigView>("POST", "/api/config/remove", { field }),
   finish: () => call<ConfigView>("POST", "/api/config/finish", {}),
+  unpair: () => call<void>("DELETE", "/api/couple"),
+  exportMine: () => call<ServerExport>("GET", "/api/export"),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };
