@@ -105,11 +105,11 @@ test("new device needs shared and personal passphrase; sign out of a device (E-1
   await n.getByLabel("Gemeinsame Passphrase (6 Wörter)").fill(shared.join(" "));
   // The other person's personal passphrase does not work, nor a wrong one.
   await n.getByLabel("Deine persönliche Passphrase (6 Wörter)").fill([...personal].reverse().join(" "));
-  await n.getByRole("button", { name: "Anmelden" }).click();
+  await n.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(n.getByRole("alert")).toHaveText("Diese Passphrase passt nicht. Prüfe die Wörter.");
   await axe(n);
   await n.getByLabel("Deine persönliche Passphrase (6 Wörter)").fill(personal.join("-").toUpperCase());
-  await n.getByRole("button", { name: "Anmelden" }).click();
+  await n.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(n.getByText("Du und Sam bekommt")).toBeVisible();
 
   await n.goto("/more");
