@@ -81,6 +81,7 @@ describe("evaluation (F-64)", () => {
       { name: "activation", couples: 1, hits: null },
       { name: "habit", couples: 0, hits: null },
       { name: "paying", couples: 0, hits: null },
+      { name: "sharing", couples: 1, hits: null },
     ]);
   });
 

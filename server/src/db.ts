@@ -216,6 +216,22 @@ const MIGRATIONS: string[] = [
     dedupe TEXT NOT NULL UNIQUE
   );
   `,
+  // M11: share card consent (F-30, F-31) per couple and revealed day. The card itself is drawn on
+  // the device and never reaches the server. Both have to agree; a decline or a revocation is final
+  // for that day and blocks every further export. Unpairing deletes it with the day (F-42).
+  `
+  CREATE TABLE share (
+    grp_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    requested_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    requested_at INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'declined', 'revoked')),
+    decided_at INTEGER,
+    last_export_at INTEGER,
+    PRIMARY KEY (grp_id, date),
+    FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

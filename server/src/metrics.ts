@@ -12,7 +12,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 export const MIN_COUPLES = 10;
 
-/** Goals of Tor 2b (Lastenheft section 5). "sharing" follows with the share card (M11). */
+/** Goals of Tor 2b (Lastenheft section 5). */
 export const METRICS = {
   /** Couples paired at least 48 h ago: both answered within 48 h after pairing. */
   activation: "activation",
@@ -20,6 +20,8 @@ export const METRICS = {
   habit: "habit",
   /** Couples paired at least 60 days ago: Plus through a license (not the trial). */
   paying: "paying",
+  /** All couples: exported a share card in the last 30 days (M11). Posting cannot be seen. */
+  sharing: "sharing",
 } as const;
 export type MetricName = keyof typeof METRICS;
 
@@ -79,10 +81,13 @@ export class MetricsService {
   compute(): Record<MetricName, { couples: number; hits: number }> {
     const t = this.now();
     const all = this.couples();
-    const result = { activation: { couples: 0, hits: 0 }, habit: { couples: 0, hits: 0 }, paying: { couples: 0, hits: 0 } };
+    const result = { activation: { couples: 0, hits: 0 }, habit: { couples: 0, hits: 0 }, paying: { couples: 0, hits: 0 }, sharing: { couples: 0, hits: 0 } };
+    const shared = this.db.prepare("SELECT 1 FROM share WHERE grp_id = ? AND last_export_at >= ? LIMIT 1");
     const answeredBy = this.db.prepare("SELECT COUNT(DISTINCT member_id) AS n FROM answer WHERE grp_id = ? AND answered_at <= ?");
     const revealed = this.db.prepare("SELECT COUNT(*) AS n FROM daily WHERE grp_id = ? AND revealed_at >= ? AND revealed_at < ?");
     for (const c of all) {
+      result.sharing.couples++;
+      if (shared.get(c.grp, t - 30 * DAY)) result.sharing.hits++;
       if (c.paired <= t - 48 * HOUR) {
         result.activation.couples++;
         if ((answeredBy.get(c.grp, c.paired + 48 * HOUR) as { n: number }).n === 2) result.activation.hits++;

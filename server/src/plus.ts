@@ -115,6 +115,13 @@ export class PlusService {
   }
 
   /** May this couple use the shared Plus parts right now? Open invitations are not gated. */
+  /** Sharing and exports (M11, Entscheidung des Auftraggebers): only with paid Plus, not in the
+   *  trial. A running paid period after a separation (grace) still counts as paid. */
+  paid(auth: Auth): boolean {
+    const s = this.status(auth.groupId, auth.memberId);
+    return s.paired && (Boolean(s.license) || (s.grace ?? 0) > s.t);
+  }
+
   allowed(auth: Auth): boolean {
     const s = this.status(auth.groupId, auth.memberId);
     if (!s.paired) return true;

@@ -14,6 +14,7 @@ import { FakePayments, type Payments } from "./payments.js";
 import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { MetricsService } from "./metrics.js";
+import { ShareService } from "./share.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
 
@@ -54,7 +55,8 @@ const csp = (stripe: boolean) => [
   "default-src 'self'",
   `script-src 'self'${stripe ? STRIPE_CSP.script : ""}`,
   "style-src 'self'",
-  "img-src 'self'",
+  // Share card previews (M11) are blob: URLs drawn on the device.
+  "img-src 'self' blob:",
   // Voice notes play from blob: URLs created on the device (F-11).
   "media-src 'self' blob:",
   "font-src 'self'",
@@ -114,6 +116,7 @@ export async function buildApp(
   const play = createPlay(opts.play ?? { mode: "off" }, now);
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
   const metrics = new MetricsService(opts.db, opts.cfg.hashKey, new Set(opts.questions.map((q) => q.id)), now);
+  const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const google = new GoogleService(
     opts.db,
@@ -398,6 +401,19 @@ export async function buildApp(
     // Development and tests only: run the scheduler now and see which endpoints it would push to.
     app.post("/api/push/fake-tick", async () => ({ sent: await reminders.tick(), endpoints: reminders.sent.splice(0) }));
   }
+  // ---------- share card (M11, F-30, F-31) ----------
+  // Asking, agreeing and exporting need paid Plus (not the trial); declining and revoking never do.
+  const paid = (a: Auth, reply: FastifyReply) => (plus.paid(a) ? null : reply.code(402).send({ error: "plus_required" }));
+  const date = (req: FastifyRequest) => (req.params as { date?: string }).date;
+  app.get("/api/share", withAuth((a) => share.list(a)));
+  app.post("/api/share/:date/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.request(a, date(req)))));
+  app.post("/api/share/:date/decide", withAuth((a, req, reply) => {
+    const approve = body(req)["approve"];
+    return (approve === true && paid(a, reply)) || send(reply, share.decide(a, date(req), approve));
+  }));
+  app.post("/api/share/:date/revoke", withAuth((a, req, reply) => send(reply, share.revoke(a, date(req)))));
+  app.post("/api/share/:date/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.exported(a, date(req)))));
+
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   app.get("/api/metrics", withAuth((a) => metrics.view(a)));
   app.put("/api/metrics", withAuth((a, req, reply) => send(reply, metrics.set(a, body(req)["enabled"]))));

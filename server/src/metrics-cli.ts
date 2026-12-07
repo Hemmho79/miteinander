@@ -18,7 +18,7 @@ m.snapshot();
 
 const pct = (hits: number | null, n: number) => (hits === null ? `fewer than ${MIN_COUPLES} couples` : `${((hits / n) * 100).toFixed(1)} % (${hits} of ${n})`);
 const rows = m.history(30);
-console.log("Evaluation (F-64): couples where both agreed. Goals for gate 2b: activation >= 50 %, habit >= 30 %, paying 3-5 %.\n");
+console.log("Evaluation (F-64): couples where both agreed. Goals for gate 2b: activation >= 50 %, habit >= 30 %, paying 3-5 %, sharing >= 10 %.\n");
 for (const name of Object.keys(METRICS) as MetricName[]) {
   console.log(name);
   const mine = rows.filter((r) => r.name === name);
