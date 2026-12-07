@@ -64,6 +64,25 @@ describe("hardening", () => {
     expect(broken.body).not.toMatch(/at .*\.js|node_modules|stack/i);
   });
 
+  it("logs no IP address and no query string", async () => {
+    const lines: string[] = [];
+    const logged = (
+      await buildApp({
+        cfg: { hashKey: randomBytes(32), dataKey: randomBytes(32), logLevel: "info" },
+        db: openDb(":memory:"),
+        questions: [],
+        version: "t",
+        logStream: { write: (l: string) => void lines.push(l) },
+      })
+    ).app;
+    await logged.inject({ url: "/api/health?secret=1", remoteAddress: "203.0.113.77" });
+    await logged.close();
+    const all = lines.join("\n");
+    expect(all).toContain("/api/health");
+    expect(all).not.toContain("203.0.113.77");
+    expect(all).not.toContain("secret=1");
+  });
+
   it("limits wrong passphrases per address (N-06)", async () => {
     const codes: number[] = [];
     for (let i = 0; i < 12; i++) {

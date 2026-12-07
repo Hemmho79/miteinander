@@ -85,9 +85,10 @@ const PLUS_STATUS: Record<string, number> = {
   locked: 409,
 };
 
-/** Request line for the log: no query string, no headers. */
-function logReq(req: { method: string; url: string; ip?: string }) {
-  return { method: req.method, url: req.url.split("?")[0], remoteAddress: req.ip };
+/** Request line for the log: method and path only. No query string, no headers and no IP
+ *  address (M9, data minimisation: the rate limit keeps addresses in memory only). */
+function logReq(req: { method: string; url: string }) {
+  return { method: req.method, url: req.url.split("?")[0] };
 }
 
 function isFail(x: unknown): x is Fail {
