@@ -1,4 +1,5 @@
 import { ReportQuestion } from "../support/Report";
+import { ShareBox, useShares } from "../share/ShareBox";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, Skeleton } from "../components/ui";
@@ -54,6 +55,7 @@ export function CoupleRitual() {
   const partner = useCouplePartnerName();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shares, putShare] = useShares();
   const q = today ? questionById(today.questionId) : undefined;
 
   useEffect(() => setEditing(false), [today?.date]);
@@ -127,6 +129,11 @@ export function CoupleRitual() {
         )}
         <ReportQuestion questionId={q.id} send={api.report} />
       </Card>
+      {today.revealed && today.mine && today.partner && (
+        <Card title={t("share.cardTitle")} icon="🖼️" chip={t("share.chip")}>
+          <ShareBox day={today} q={q} partner={partner} share={shares.find((x) => x.date === today.date)} onChange={putShare} bare />
+        </Card>
+      )}
       {locked && !today.revealed && <PlusRequired />}
       {!today.revealed && !locked && (
         <VoiceCard
@@ -154,6 +161,7 @@ export function CoupleReview() {
   const lang = useLang();
   const { history, loadHistory } = useCouple();
   const partner = useCouplePartnerName();
+  const [shares, putShare] = useShares();
 
   useEffect(() => {
     void loadHistory();
@@ -181,6 +189,7 @@ export function CoupleReview() {
           <Card key={d.date} title={q[lang].text} icon="📖">
             <p className="date-line">{fmt.format(new Date(y!, m! - 1, day!))}</p>
             <RevealedAnswers day={toEntry(d)} q={q} partnerName={partner} voices={voices(d)} />
+            <ShareBox day={d} q={q} partner={partner} share={shares.find((x) => x.date === d.date)} onChange={putShare} quiet />
           </Card>
         );
       })}

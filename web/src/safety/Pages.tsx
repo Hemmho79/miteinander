@@ -335,6 +335,7 @@ export function SharedPage() {
             <li>{t("safety.shared.answers")}</li>
             <li>{t("safety.shared.answeredToday")}</li>
             <li>{t("safety.shared.reactions")}</li>
+            <li>{t("safety.shared.share")}</li>
             <li>{sharedLines.length ? t("safety.shared.sharedValues", { list: sharedLines.join(" · ") }) : t("safety.shared.sharedNone")}</li>
             <li>{t("safety.shared.done")}</li>
             <li>{t("safety.shared.vacation")}</li>

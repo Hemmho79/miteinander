@@ -517,7 +517,8 @@
       "mic_unknown": "cannot be checked",
       "micNote": "The microphone opens only while you record a voice note. You can change this in your browser or device settings.",
       "server": "Names, profile, answers, voice notes, shared details and vacation plans are stored encrypted on this app's server.",
-      "metrics": "Whether you agreed to the optional evaluation"
+      "metrics": "Whether you agreed to the optional evaluation",
+      "share": "Whether you would like to share a moment as a card, and whether you agreed, declined or revoked"
     },
     "export": {
       "title": "Take your content with you",
@@ -880,7 +881,9 @@
       "christmas": "Christmas Day",
       "stStephen": "St. Stephen's Day",
       "restorationGE": "Restoration of the Republic (Geneva)"
-    }
+    },
+    "exportPlus": "Calendar file, printing and sharing come with Plus. They are not part of the trial. Planning still works.",
+    "exportPlusSolo": "Calendar file, printing and sharing come with Plus as a couple. In solo mode you plan without exporting."
   },
   "google": {
     "title": "Google sign-in",
@@ -971,5 +974,31 @@
     "violence": "This is not sent and not stored anywhere. Get help right away, around the clock:",
     "soloMail": "In solo mode the app sends nothing. Feel free to write to us at {{email}}.",
     "soloNoMail": "In solo mode the app sends nothing. Thank you for paying attention."
+  },
+  "share": {
+    "cardTitle": "Share as a card",
+    "chip": "Plus",
+    "title": "Share card",
+    "byline": "Us · {{date}}",
+    "intro": "Turn this moment into a picture to share. {{name}} has to agree before either of you can share it. The card shows no names.",
+    "request": "Ask to share",
+    "waiting": "Waiting for {{name}} to agree.",
+    "withdraw": "Withdraw request",
+    "asked": "{{name}} would like to share this moment as a card.",
+    "notice": "Once something is shared it cannot be taken back, not by revoking and not by separating.",
+    "approve": "Agree",
+    "decline": "Decline",
+    "plusOnly": "Share cards come with Plus. They are not part of the trial.",
+    "toPlus": "Go to Plus",
+    "approved": "You both agreed.",
+    "preview": "Show preview",
+    "previewAlt": "Preview of the card for the question: {{question}}",
+    "share": "Share",
+    "save": "Save picture",
+    "doneShared": "Shared.",
+    "doneSaved": "Picture saved.",
+    "revoke": "Revoke consent",
+    "declined": "This moment will not be shared.",
+    "revoked": "Consent is revoked. This moment can no longer be shared."
   }
 }

@@ -517,7 +517,8 @@
       "mic_unknown": "nicht abfragbar",
       "micNote": "Das Mikrofon öffnet sich nur, wenn du eine Sprachnotiz aufnimmst. Ändern kannst du das in den Einstellungen deines Browsers oder Geräts.",
       "server": "Namen, Profil, Antworten, Sprachnotizen, gemeinsame Angaben und Urlaubspläne liegen verschlüsselt auf dem Server dieser App.",
-      "metrics": "Ob du der freiwilligen Auswertung zugestimmt hast"
+      "metrics": "Ob du der freiwilligen Auswertung zugestimmt hast",
+      "share": "Ob du einen Moment als Karte teilen möchtest, und ob du zugestimmt, abgelehnt oder widerrufen hast"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -880,7 +881,9 @@
       "christmas": "1. Weihnachtstag",
       "stStephen": "2. Weihnachtstag, Stephanstag",
       "restorationGE": "Wiederherstellung der Republik"
-    }
+    },
+    "exportPlus": "Kalenderdatei, Drucken und Weitergabe gibt es mit Plus. In der Testzeit sind sie nicht enthalten. Planen geht trotzdem.",
+    "exportPlusSolo": "Kalenderdatei, Drucken und Weitergabe gibt es mit Plus zu zweit. Im Solo-Modus planst du ohne Export."
   },
   "google": {
     "title": "Google-Anmeldung",
@@ -971,5 +974,31 @@
     "violence": "Das wird nicht gesendet und nirgends gespeichert. Hier bekommst du sofort Hilfe, rund um die Uhr:",
     "soloMail": "Im Solo-Modus sendet die App nichts. Schreib uns gern an {{email}}.",
     "soloNoMail": "Im Solo-Modus sendet die App nichts. Danke, dass du hinschaust."
+  },
+  "share": {
+    "cardTitle": "Als Karte teilen",
+    "chip": "Plus",
+    "title": "Teilen-Karte",
+    "byline": "Wir · {{date}}",
+    "intro": "Macht aus diesem Moment ein Bild zum Teilen. {{name}} muss zustimmen, bevor jemand von euch es teilen kann. Auf der Karte stehen keine Namen.",
+    "request": "Teilen anfragen",
+    "waiting": "Wartet auf die Zustimmung von {{name}}.",
+    "withdraw": "Anfrage zurückziehen",
+    "asked": "{{name}} möchte diesen Moment als Karte teilen.",
+    "notice": "Was einmal geteilt ist, lässt sich nicht zurückholen, auch nicht durch einen Widerruf oder eine Trennung.",
+    "approve": "Zustimmen",
+    "decline": "Ablehnen",
+    "plusOnly": "Teilen-Karten gibt es mit Plus. In der Testzeit sind sie nicht enthalten.",
+    "toPlus": "Zu Plus",
+    "approved": "Ihr habt beide zugestimmt.",
+    "preview": "Vorschau ansehen",
+    "previewAlt": "Vorschau der Karte zur Frage: {{question}}",
+    "share": "Teilen",
+    "save": "Bild speichern",
+    "doneShared": "Geteilt.",
+    "doneSaved": "Bild gespeichert.",
+    "revoke": "Freigabe widerrufen",
+    "declined": "Dieser Moment wird nicht geteilt.",
+    "revoked": "Die Freigabe ist widerrufen. Dieser Moment lässt sich nicht mehr teilen."
   }
 }

@@ -3,6 +3,8 @@ import type { AnswerValue } from "../solo/logic";
 import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
+export type ShareView = { date: string; status: "pending" | "approved" | "declined" | "revoked"; mine: boolean };
+
 export type ReportReason = "unsuitable" | "hurtful" | "mistake";
 
 export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] };
@@ -179,6 +181,12 @@ export const api = {
   googleEscrowSet: (personalAuth: string, key: string) => call<GoogleStatus>("PUT", "/api/google/escrow", { personalAuth, key }),
   googleEscrowRemove: () => call<GoogleStatus>("DELETE", "/api/google/escrow"),
   googleEscrowGet: () => call<{ key: string }>("GET", "/api/google/escrow"),
+  // ---------- share card (M11, F-30, F-31) ----------
+  shares: () => call<ShareView[]>("GET", "/api/share"),
+  shareRequest: (date: string) => call<ShareView>("POST", `/api/share/${date}/request`),
+  shareDecide: (date: string, approve: boolean) => call<ShareView>("POST", `/api/share/${date}/decide`, { approve }),
+  shareRevoke: (date: string) => call<ShareView>("POST", `/api/share/${date}/revoke`),
+  shareExport: (date: string) => call<ShareView>("POST", `/api/share/${date}/export`),
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
   setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),

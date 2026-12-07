@@ -11,6 +11,7 @@ import { useCouple } from "../couple/CoupleContext";
 import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, ranges, type Bridge } from "./calc";
 import { Calendar, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
+import { usePaid } from "../plus/paid";
 import { schoolDays, type SchoolDays } from "./school";
 import { useVacation, type VacationBackend } from "./useVacation";
 
@@ -680,6 +681,26 @@ function ProposalCard(props: {
 }
 
 function ExportCard(props: { plan: VacationPlanView; partnerName: string }) {
+  const { t } = useTranslation();
+  const paid = usePaid();
+  const couple = useCouple();
+  // Exports, printing and sharing need paid Plus, not the trial (M11, Entscheidung des Auftraggebers).
+  if (!paid) {
+    return (
+      <Card title={t("vacation.exportTitle")} icon="📤" chip={t("share.chip")}>
+        <p>{couple.active ? t("vacation.exportPlus") : t("vacation.exportPlusSolo")}</p>
+        {couple.active && (
+          <div className="actions">
+            <LinkButton href="/plus" label={t("share.toPlus")} secondary />
+          </div>
+        )}
+      </Card>
+    );
+  }
+  return <ExportActions {...props} />;
+}
+
+function ExportActions(props: { plan: VacationPlanView; partnerName: string }) {
   const { t } = useTranslation();
   const f = useFmt();
   const { plan } = props;

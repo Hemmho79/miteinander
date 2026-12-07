@@ -1755,3 +1755,25 @@ button.cal-day {
 .page-back {
   margin-bottom: 16px;
 }
+
+/* M11: share card consent and preview (F-30, F-31). */
+.share-box {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.share-box p {
+  margin: 0;
+}
+.share-preview {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+.share-box:first-child {
+  margin-top: 0;
+}
