@@ -17,6 +17,7 @@ import { MetricsService } from "./metrics.js";
 import { ShareService } from "./share.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
+import { PasskeyService } from "./passkey.js";
 
 export interface AppOptions {
   cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
@@ -138,6 +139,7 @@ export async function buildApp(
     now,
     opts.push?.sender,
   );
+  const passkeys = new PasskeyService(opts.db, opts.cfg.hashKey, opts.publicUrl ?? "", now, (memberId) => couples.addDevice(memberId));
   const CSP = csp(payments?.mode === "stripe");
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
   const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
@@ -341,6 +343,27 @@ export async function buildApp(
       const r = plus.webhook(req.body as Buffer, sig);
       return r === "ok" ? reply.send({ received: true }) : reply.code(400).send({ error: "invalid" });
     });
+  });
+
+  // ---------- Passkeys (M13, F-01) ----------
+  const P_STATUS: Record<string, number> = { invalid: 400, not_found: 404, full: 409, unavailable: 503 };
+  const pSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(P_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/passkeys/config", async () => ({ available: passkeys.available }));
+  app.get("/api/passkeys", withAuth((a) => passkeys.list(a)));
+  app.post("/api/passkeys/register/options", withAuth(async (a, _req, reply) => pSend(reply, await passkeys.registerOptions(a))));
+  app.post("/api/passkeys/register/verify", withAuth(async (a, req, reply) => pSend(reply, await passkeys.registerVerify(a, body(req)["response"]))));
+  app.delete("/api/passkeys/:id", withAuth((a, req, reply) => pSend(reply, passkeys.remove(a, (req.params as Record<string, unknown>)["id"]))));
+  // Sign-in on a new device: counted like wrong passphrases (N-06).
+  app.post("/api/passkeys/login/options", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    return pSend(reply, await passkeys.loginOptions());
+  });
+  app.post("/api/passkeys/login/verify", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = await passkeys.loginVerify(body(req)["response"]);
+    if (isFail(r) && r.error === "invalid") limiter.fail(req.ip);
+    return pSend(reply, r);
   });
 
   // ---------- Google sign-in (M8, F-08) ----------

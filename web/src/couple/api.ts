@@ -1,4 +1,10 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
 import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
@@ -63,6 +69,12 @@ export interface ReminderView {
   quiet: boolean;
   thisDevice: boolean;
   push: { available: boolean; publicKey: string | null };
+}
+
+export interface PasskeyView {
+  id: string;
+  createdAt: number;
+  lastUsedAt: number | null;
 }
 
 export interface GoogleStatus {
@@ -177,6 +189,13 @@ export const api = {
   // ---------- Google sign-in (M8, F-08) ----------
   googleConfig: () => call<{ available: boolean }>("GET", "/api/google/config", undefined, false),
   googleStart: (intent: "link" | "signin") => call<{ url: string }>("POST", "/api/google/start", { intent }, intent === "link"),
+  passkeyConfig: () => call<{ available: boolean }>("GET", "/api/passkeys/config", undefined, false),
+  passkeys: () => call<{ available: boolean; passkeys: PasskeyView[] }>("GET", "/api/passkeys"),
+  passkeyRegisterOptions: () => call<PublicKeyCredentialCreationOptionsJSON>("POST", "/api/passkeys/register/options", {}),
+  passkeyRegisterVerify: (response: RegistrationResponseJSON) => call<{ id: string }>("POST", "/api/passkeys/register/verify", { response }),
+  passkeyRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/passkeys/${encodeURIComponent(id)}`),
+  passkeyLoginOptions: () => call<PublicKeyCredentialRequestOptionsJSON>("POST", "/api/passkeys/login/options", {}, false),
+  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string }>("POST", "/api/passkeys/login/verify", { response }, false),
   googleRedeem: (code: string) => call<{ token: string; escrow: boolean }>("POST", "/api/google/redeem", { code }, false),
   googleStatus: () => call<GoogleStatus>("GET", "/api/google/status"),
   googleUnlink: () => call<GoogleStatus>("DELETE", "/api/google"),

@@ -1023,5 +1023,24 @@
       "patchwork": "For families with children from earlier relationships. Questions for the two of you only, never about the children in detail.",
       "longterm": "For couples who have been together for many years."
     }
+  },
+  "passkey": {
+    "title": "Passkey",
+    "body": "With a passkey you sign in on a new device without a passphrase. Your device unlocks it with your fingerprint, face or device PIN.",
+    "note": "Our server keeps only an identifier and a public key, no name and no fingerprint. For your personal data on a new device you still need your personal passphrase. The other person sees none of this.",
+    "chip": "Set up",
+    "item": "Passkey {{n}}, set up on {{date}}",
+    "lastUsed": "last used on {{date}}",
+    "add": "Set up a passkey",
+    "added": "The passkey is set up.",
+    "remove": "Remove",
+    "removeLabel": "Remove passkey {{n}}",
+    "removed": "The passkey is removed.",
+    "cancelled": "Cancelled. Nothing was changed.",
+    "exists": "A passkey for you is already set up on this device.",
+    "failed": "That didn't work. Try again or sign in with your passphrases.",
+    "signInTitle": "Sign in with a passkey",
+    "signInBody": "Already set up a passkey? Then you can sign in without passphrases.",
+    "signIn": "Sign in with a passkey"
   }
 }

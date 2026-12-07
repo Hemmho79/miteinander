@@ -232,6 +232,21 @@ const MIGRATIONS: string[] = [
     FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
   );
   `,
+  // M13: passkeys per person (F-01). Only the credential id and the public key are stored, no name
+  // and no device label. Unpairing deletes them with the person (F-42).
+  `
+  CREATE TABLE passkey (
+    id TEXT PRIMARY KEY,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    credential_id TEXT NOT NULL UNIQUE,
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL,
+    transports TEXT,
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER
+  );
+  CREATE INDEX passkey_member ON passkey (member_id);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -1,0 +1,179 @@
+// Passkeys (M13, F-01): set up under "Mehr" on a paired device, sign in with one on a new device.
+// Everything stays between this device and our own server; no third party is asked. A passkey
+// replaces the shared passphrase only: personal data still needs the personal passphrase or the
+// Google key (decision A).
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { browserSupportsWebAuthn, startAuthentication, startRegistration } from "@simplewebauthn/browser";
+import { Card } from "../components/ui";
+import { navigate } from "../router";
+import { api, ApiFailure, type PasskeyView } from "./api";
+import { useCouple } from "./CoupleContext";
+import { useErrorText } from "./Pairing";
+
+let available: Promise<boolean> | null = null;
+/** Whether this browser and the server both support passkeys. Asked once per page load. */
+export function usePasskeyAvailable(): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    available ??= browserSupportsWebAuthn() ? api.passkeyConfig().then((c) => c.available, () => false) : Promise.resolve(false);
+    void available.then((v) => alive && setOn(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return on;
+}
+
+/** Cancelling the device's dialog is no error worth an alarm. */
+function useFailText() {
+  const { t } = useTranslation();
+  const errorText = useErrorText();
+  return (e: unknown) => {
+    if (e instanceof ApiFailure) return e.code === "invalid" ? t("passkey.failed") : errorText(e);
+    const name = (e as { name?: string } | null)?.name;
+    if (name === "NotAllowedError" || name === "AbortError") return t("passkey.cancelled");
+    if (name === "InvalidStateError") return t("passkey.exists");
+    return t("passkey.failed");
+  };
+}
+
+/** Recovery screen: sign in on a new device with a passkey. */
+export function PasskeySignInCard() {
+  const { t } = useTranslation();
+  const failText = useFailText();
+  const { signIn } = useCouple();
+  const on = usePasskeyAvailable();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!on) return null;
+
+  async function go() {
+    setBusy(true);
+    setError(null);
+    try {
+      const optionsJSON = await api.passkeyLoginOptions();
+      const response = await startAuthentication({ optionsJSON });
+      const { token } = await api.passkeyLoginVerify(response);
+      await signIn(token);
+      navigate("/");
+    } catch (e) {
+      setError(failText(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title={t("passkey.signInTitle")} icon="🔑">
+      <p>{t("passkey.signInBody")}</p>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="button-secondary" disabled={busy} aria-busy={busy || undefined} onClick={() => void go()}>
+          {t("passkey.signIn")}
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+/** "Mehr": own passkeys, add or remove. The other person sees nothing of this. */
+export function PasskeyCard() {
+  const { t, i18n } = useTranslation();
+  const failText = useFailText();
+  const on = usePasskeyAvailable();
+  const [list, setList] = useState<PasskeyView[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    void api.passkeys().then(
+      (r) => alive && setList(r.passkeys),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [on]);
+
+  if (!on || !list) return null;
+  const date = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { day: "numeric", month: "long", year: "numeric" });
+
+  async function add() {
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      const optionsJSON = await api.passkeyRegisterOptions();
+      const response = await startRegistration({ optionsJSON });
+      await api.passkeyRegisterVerify(response);
+      setList((await api.passkeys()).passkeys);
+      setDone(t("passkey.added"));
+    } catch (e) {
+      setError(failText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(id: string) {
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      await api.passkeyRemove(id);
+      setList((await api.passkeys()).passkeys);
+      setDone(t("passkey.removed"));
+    } catch (e) {
+      setError(failText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title={t("passkey.title")} icon="🔑" chip={list.length ? t("passkey.chip") : undefined}>
+      <p>{t("passkey.body")}</p>
+      <p className="muted">{t("passkey.note")}</p>
+      {list.length > 0 && (
+        <ul className="passkey-list">
+          {list.map((p, i) => (
+            <li key={p.id} className="passkey-row">
+              <span>
+                {t("passkey.item", { n: i + 1, date: date(p.createdAt) })}
+                {p.lastUsedAt && <span className="muted"> · {t("passkey.lastUsed", { date: date(p.lastUsedAt) })}</span>}
+              </span>
+              <button
+                type="button"
+                className="button-secondary"
+                disabled={busy}
+                aria-label={t("passkey.removeLabel", { n: i + 1 })}
+                onClick={() => void remove(p.id)}
+              >
+                {t("passkey.remove")}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      {done && <p role="status">{done}</p>}
+      <div className="actions">
+        <button type="button" className="button-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => void add()}>
+          {t("passkey.add")}
+        </button>
+      </div>
+    </Card>
+  );
+}

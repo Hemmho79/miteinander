@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GoogleSignInCard } from "./Google";
+import { PasskeySignInCard } from "./Passkey";
 import { Card } from "../components/ui";
 import { ApiFailure, api, type ApiError } from "./api";
 import { useCouple } from "./CoupleContext";
@@ -408,6 +409,7 @@ function RecoverFlow(props: { onBack: () => void }) {
           <SubmitRow busy={busy} label={t("couple.recoverSubmit")} onBack={props.onBack} />
         </form>
       </Card>
+      <PasskeySignInCard />
       <GoogleSignInCard />
     </Frame>
   );

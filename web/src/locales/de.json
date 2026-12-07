@@ -1023,5 +1023,24 @@
       "patchwork": "Für Familien mit Kindern aus früheren Beziehungen. Fragen nur an euch, nie über die Kinder im Einzelnen.",
       "longterm": "Für Paare, die schon viele Jahre zusammen sind."
     }
+  },
+  "passkey": {
+    "title": "Passkey",
+    "body": "Mit einem Passkey meldest du dich auf einem neuen Gerät ohne Passphrase an. Dein Gerät entsperrt ihn mit Fingerabdruck, Gesicht oder Geräte-PIN.",
+    "note": "Gespeichert werden auf unserem Server nur eine Kennung und ein öffentlicher Schlüssel, kein Name und kein Fingerabdruck. Für deine persönlichen Daten brauchst du auf einem neuen Gerät weiter deine persönliche Passphrase. Die andere Person sieht davon nichts.",
+    "chip": "Eingerichtet",
+    "item": "Passkey {{n}}, eingerichtet am {{date}}",
+    "lastUsed": "zuletzt genutzt am {{date}}",
+    "add": "Passkey einrichten",
+    "added": "Der Passkey ist eingerichtet.",
+    "remove": "Entfernen",
+    "removeLabel": "Passkey {{n}} entfernen",
+    "removed": "Der Passkey ist entfernt.",
+    "cancelled": "Abgebrochen. Es wurde nichts geändert.",
+    "exists": "Auf diesem Gerät ist schon ein Passkey für dich eingerichtet.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal oder melde dich mit euren Passphrasen an.",
+    "signInTitle": "Mit Passkey anmelden",
+    "signInBody": "Hast du schon einen Passkey eingerichtet? Dann geht es ohne Passphrasen.",
+    "signIn": "Mit Passkey anmelden"
   }
 }

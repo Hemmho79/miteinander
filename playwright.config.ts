@@ -27,17 +27,19 @@ export default defineConfig({
     trace: "off",
   },
   projects: Object.entries(sizes).map(([name, viewport]) => ({ name, use: { viewport } })),
-  // Three servers with the payment and Google stand-ins (M6, M8), differing only in the trial length:
+  // Servers with the payment and Google stand-ins (M6, M8), differing only in the trial length:
   // 14 days (normal), 0 days (trial over at once) and 1 day (end reminder shows at once).
   webServer: [
     { port, trial: 14, dir: ".e2e-data" },
     { port: port + 1, trial: 0, dir: ".e2e-data-paid" },
     { port: port + 2, trial: 1, dir: ".e2e-data-reminder" },
-  ].map((s) => ({
+    // M13: passkeys need a domain as relying party, an IP address is never one (F-01).
+    { port: port + 3, trial: 14, dir: ".e2e-data-passkey", host: "localhost" },
+  ].map((s: { port: number; trial: number; dir: string; host?: string }) => ({
     // Fresh data dir per run, so pairing tests never see old couples.
     command: `rm -rf ${s.dir} && node dist/server/index.js`,
     url: `http://127.0.0.1:${s.port}/api/health`,
     reuseExistingServer: false,
-    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial), MT_GOOGLE: "fake", MT_PUSH: "fake", MT_PLAY: "fake", MT_SUPPORT_EMAIL: "hallo@example.org", MT_CONTENT: "all", PUBLIC_URL: `http://127.0.0.1:${s.port}` },
+    env: { HOST: "127.0.0.1", PORT: String(s.port), DATA_DIR: s.dir, LOG_LEVEL: "warn", MT_PAYMENTS: "fake", MT_TRIAL_DAYS: String(s.trial), MT_GOOGLE: "fake", MT_PUSH: "fake", MT_PLAY: "fake", MT_SUPPORT_EMAIL: "hallo@example.org", MT_CONTENT: "all", PUBLIC_URL: `http://${s.host ?? "127.0.0.1"}:${s.port}` },
   })),
 });
