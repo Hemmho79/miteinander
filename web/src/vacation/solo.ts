@@ -61,7 +61,10 @@ function rng(seed: string): () => number {
 /** The test partner's wishes: about half of the own wishes plus one week of its own. */
 export function partnerWishes(mine: string[], from: string, to: string, seed: string): string[] {
   const r = rng(seed);
-  const out = new Set(mine.filter(() => r() < 0.6));
+  const kept = mine.filter(() => r() < 0.6);
+  // Always some overlap, so the solo reveal has a proposal to confirm.
+  if (kept.length === 0 && mine.length > 0) kept.push(mine[Math.floor(r() * mine.length)]!);
+  const out = new Set(kept);
   const start = `${from}-01`;
   const span = monthsBetween(from, to) * 30;
   let d = addDays(start, Math.floor(r() * Math.max(1, span - 14)));
