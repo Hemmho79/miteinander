@@ -292,6 +292,12 @@ for (const scheme of ["light", "dark"] as const) {
     await s.getByRole("button", { name: "Bestätigen" }).click();
     await s.getByRole("heading", { name: "Euer gemeinsamer Plan" }).waitFor();
     await shot(s, "confirmed");
+    // F-91: plan more days; the new matches are outlined hearts next to the filled ones.
+    await s.getByRole("button", { name: "Weitere Tage planen" }).click();
+    for (const d of ["2027-07-12", "2027-07-13", "2027-07-14"]) await s.locator(`[data-day="${d}"]`).click();
+    await s.getByRole("button", { name: "Fertig markiert" }).click();
+    await s.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
+    await shot(s, "round2");
 
     const a = await device();
     const b = await device();

@@ -33,6 +33,8 @@ interface PlanRow {
   proposal_enc: Buffer | null;
   proposal_version: number;
   confirmed_enc: Buffer | null;
+  round: number;
+  base_enc: Buffer | null;
   created_at: number;
 }
 
@@ -127,6 +129,8 @@ export class VacationService {
       proposal: revealed ? (this.open<string[]>(p.proposal_enc, this.aad(p.id, "plan", "proposal")) ?? []) : null,
       proposalVersion: p.proposal_version,
       confirmed: this.open<string[]>(p.confirmed_enc, this.aad(p.id, "plan", "confirmed")),
+      round: p.round,
+      earlier: this.base(p),
     };
   }
 
@@ -191,7 +195,9 @@ export class VacationService {
     const both = rows.length === 2 && rows.every((r) => r.done_at !== null);
     if (both) {
       const [a, b] = rows.map((r) => new Set(this.open<string[]>(r.wishes_enc, this.aad(p.id, r.member_id, "wishes")) ?? [])) as [Set<string>, Set<string>];
-      const matches = [...a].filter((d) => b.has(d)).sort();
+      // Days already confirmed in an earlier round are not proposed again (F-91).
+      const done = new Set(this.base(p));
+      const matches = [...a].filter((d) => b.has(d) && !done.has(d)).sort();
       this.db
         .prepare("UPDATE vacation_plan SET revealed_at = ?, proposal_enc = ?, proposal_version = 1 WHERE id = ?")
         .run(this.now(), this.seal(matches, this.aad(p.id, "plan", "proposal")), p.id);
@@ -229,8 +235,12 @@ export class VacationService {
     this.db.prepare("UPDATE vacation_member SET ack_version = ? WHERE plan_id = ? AND member_id = ?").run(p.proposal_version, p.id, auth.memberId);
     const rows = this.members(p.id);
     if (rows.length === 2 && rows.every((r) => r.ack_version === p.proposal_version)) {
+      // Each round adds to the days of earlier rounds (F-91); within a round the proposal may still
+      // drop its own days, never those of an earlier round.
+      const before = this.base(p);
+      const proposal = this.open<string[]>(p.proposal_enc, this.aad(p.id, "plan", "proposal")) ?? [];
       this.db.prepare("UPDATE vacation_plan SET confirmed_enc = ?, confirmed_at = ? WHERE id = ?").run(
-        this.seal(this.open<string[]>(p.proposal_enc, this.aad(p.id, "plan", "proposal")) ?? [], this.aad(p.id, "plan", "confirmed")),
+        this.seal([...new Set([...before, ...proposal])].sort(), this.aad(p.id, "plan", "confirmed")),
         this.now(),
         p.id,
       );
@@ -238,6 +248,36 @@ export class VacationService {
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
+  }
+
+  /**
+   * "Plan more days" (F-91): once the current round is confirmed by both, either person starts the
+   * next one. Wishes, "done", the reveal and the proposal start over; the confirmed days stay. The
+   * other person's wishes of the earlier round are no longer sent (only the confirmed days are).
+   */
+  nextRound(auth: Auth, planId: unknown, round: unknown): VacationFail | VacationPlanView {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    // The round number guards against both starting a round at the same time (one round, not two).
+    if (round !== p.round) return { error: "invalid" };
+    const rows = this.members(p.id);
+    const confirmedNow = p.revealed_at !== null && p.proposal_version > 0 && rows.length === 2 && rows.every((r) => r.ack_version === p.proposal_version);
+    if (!confirmedNow) return { error: "locked" };
+    this.db.transaction(() => {
+      const confirmed = this.open<string[]>(p.confirmed_enc, this.aad(p.id, "plan", "confirmed")) ?? [];
+      this.db
+        .prepare("UPDATE vacation_plan SET round = round + 1, base_enc = ?, revealed_at = NULL, proposal_enc = NULL, proposal_version = 0 WHERE id = ?")
+        .run(this.seal(confirmed, this.aad(p.id, "plan", "base")), p.id);
+      this.db.prepare("UPDATE vacation_member SET wishes_enc = NULL, done_at = NULL, ack_version = NULL WHERE plan_id = ?").run(p.id);
+    })();
+    this.touch(p.id);
+    this.hub.publish(auth.groupId, "vacation");
+    return this.view(auth, this.plan(auth, p.id)!);
+  }
+
+  /** Days confirmed in earlier rounds (F-91); empty in round 1. */
+  private base(p: PlanRow): string[] {
+    return this.open<string[]>(p.base_enc, this.aad(p.id, "plan", "base")) ?? [];
   }
 
   /** Either person may delete a plan: nobody is held to it. */

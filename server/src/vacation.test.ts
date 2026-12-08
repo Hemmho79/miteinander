@@ -186,3 +186,76 @@ describe("vacation planning", () => {
     expect(db.prepare("SELECT COUNT(*) AS n FROM vacation_member").get()).toEqual({ n: 0 });
   });
 });
+
+describe("vacation planning in rounds (F-91)", () => {
+  async function round(a: string, b: string, id: string, wa: string[], wb: string[]) {
+    for (const [t, w] of [
+      [a, wa],
+      [b, wb],
+    ] as const) {
+      await call("PUT", `/api/vacation/${id}/mine`, t, { wishes: w });
+      await call("PUT", `/api/vacation/${id}/done`, t, { done: true });
+    }
+  }
+  async function confirmBoth(a: string, b: string, id: string) {
+    const v = await view(a, id);
+    await call("POST", `/api/vacation/${id}/accept`, a, { version: v.proposalVersion });
+    return (await call("POST", `/api/vacation/${id}/accept`, b, { version: v.proposalVersion })).json() as VacationPlanView;
+  }
+
+  it("a new round starts only after both confirmed, keeps the confirmed days and hides the new wishes until both are done", async () => {
+    const { a, b, id } = await planned();
+    await round(a, b, id, WISH_A, WISH_B);
+    // Not yet confirmed by both: no new round.
+    expect((await call("POST", `/api/vacation/${id}/round`, a, { round: 1 })).statusCode).toBe(409);
+    expect((await confirmBoth(a, b, id)).confirmed).toEqual(["2027-08-04", "2027-08-05"]);
+
+    // A wrong round number is refused (two people starting at once start one round, not two).
+    expect((await call("POST", `/api/vacation/${id}/round`, a, { round: 2 })).statusCode).toBe(400);
+    const r2 = (await call("POST", `/api/vacation/${id}/round`, a, { round: 1 })).json() as VacationPlanView;
+    expect(r2).toMatchObject({ round: 2, phase: "marking", proposal: null, confirmed: ["2027-08-04", "2027-08-05"] });
+    expect(r2.me).toMatchObject({ wishes: [], done: false, acked: false });
+    expect((await call("POST", `/api/vacation/${id}/round`, b, { round: 1 })).statusCode).toBe(400);
+
+    // Round 2: A marks new days and is done. B sees nothing of them (A-02 rule), and no longer
+    // the wishes of round 1 either: only the confirmed days.
+    const A2 = ["2027-10-11", "2027-10-12", "2027-10-13", "2027-08-04"];
+    await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: A2 });
+    await call("PUT", `/api/vacation/${id}/done`, a, { done: true });
+    const raw = (await call("GET", "/api/vacation", b)).body;
+    for (const d of ["2027-10-11", "2027-10-12", "2027-10-13", "2027-08-02", "2027-08-03", "2027-08-06"]) expect(raw).not.toContain(d);
+    const vb = await view(b, id);
+    expect(vb.partner).toMatchObject({ done: true, wishes: null, settings: null });
+
+    // Both done: matches without the days already confirmed, then confirmed days grow.
+    await call("PUT", `/api/vacation/${id}/mine`, b, { wishes: ["2027-10-12", "2027-10-13", "2027-10-14", "2027-08-04"] });
+    await call("PUT", `/api/vacation/${id}/done`, b, { done: true });
+    expect((await view(a, id)).proposal).toEqual(["2027-10-12", "2027-10-13"]);
+    // Until both confirm, the confirmed days stay those of round 1 (F-82).
+    const v = await view(a, id);
+    await call("POST", `/api/vacation/${id}/accept`, a, { version: v.proposalVersion });
+    expect((await view(b, id)).confirmed).toEqual(["2027-08-04", "2027-08-05"]);
+    const done = (await call("POST", `/api/vacation/${id}/accept`, b, { version: v.proposalVersion })).json() as VacationPlanView;
+    expect(done.confirmed).toEqual(["2027-08-04", "2027-08-05", "2027-10-12", "2027-10-13"]);
+    expect((await view(a, id)).confirmed).toEqual(done.confirmed);
+
+    // Changing the round-2 plan may drop its own days, never those of round 1.
+    await call("PUT", `/api/vacation/${id}/proposal`, b, { days: ["2027-10-13"] });
+    const changed = await confirmBoth(a, b, id);
+    expect(changed.confirmed).toEqual(["2027-08-04", "2027-08-05", "2027-10-13"]);
+  });
+
+  it("the quota stays private in every round; nothing personal in the log; unpairing deletes the rounds", async () => {
+    const { a, b, id } = await planned();
+    await call("PUT", `/api/vacation/${id}/mine`, a, { quota: { total: 30, used: 4 } });
+    await round(a, b, id, WISH_A, WISH_B);
+    await confirmBoth(a, b, id);
+    await call("POST", `/api/vacation/${id}/round`, b, { round: 1 });
+    const raw = (await call("GET", "/api/vacation", b)).body;
+    expect(raw).not.toContain('"total":30');
+    expect((await view(a, id)).me.quota).toEqual({ total: 30, used: 4 });
+    expect(log.join("\n")).not.toMatch(/2027-08|"total"/);
+    expect((await call("DELETE", "/api/couple", a)).statusCode).toBe(204);
+    expect((db.prepare("SELECT COUNT(*) AS n FROM vacation_plan").get() as { n: number }).n).toBe(0);
+  });
+});

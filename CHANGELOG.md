@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht (M15)
+
+- Urlaubsplanung in Runden (F-91): Nach einem gemeinsamen Plan lassen sich weitere Tage planen, wieder erst privat markieren und gleichzeitig aufdecken. Bestätigte Tage bleiben; eine Runde kann nur ihre eigenen Tage ändern.
+- Übereinstimmungen im Kalender als Herz statt Quadrat: Herz mit Rand im Vorschlag, volles Herz im gemeinsamen Plan.
+
 ## 0.2.1 (8. Dezember 2026)
 
 - Paket: Die Sicherheits-Header der App (Content-Security-Policy, X-Frame-Options, Permissions-Policy) kommen jetzt durch; YunoHost hatte sie mit schwächeren Standardwerten überschrieben (Befund S4 auf der Testinstanz).

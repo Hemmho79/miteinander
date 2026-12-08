@@ -30,8 +30,12 @@ export interface VacationPlanView {
   proposal: string[] | null;
   /** Sent back with a confirmation, so a changed proposal is never confirmed by mistake. */
   proposalVersion: number;
-  /** The shared plan: only what both confirmed (F-82). */
+  /** The shared plan: only what both confirmed (F-82), over all rounds. */
   confirmed: string[] | null;
+  /** M15 (F-91): round of marking; after a confirmed plan both may plan more days. */
+  round: number;
+  /** F-91: days confirmed in earlier rounds; a round may change only its own days. */
+  earlier: string[];
 }
 
 export const MAX_PLAN_MONTHS = 24;

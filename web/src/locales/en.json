@@ -718,7 +718,7 @@
     "phaseBody": {
       "marking": "Each person marks on their own first. Everything is revealed at the same time once you are both done.",
       "revealed": "Your wishes are revealed. The matches are your proposal. It applies once you both confirm.",
-      "confirmed": "You both confirmed. This is your shared plan."
+      "confirmed": "You both confirmed. This is your shared plan. You can plan more days at any time."
     },
     "newTitle": "New plan",
     "newBodyCouple": "Choose the period. The other person is invited to plan with you.",
@@ -778,15 +778,17 @@
       "dayOff": "day off",
       "mine": "your wish",
       "partner": "wish of {{name}}",
-      "shared": "in the shared proposal"
+      "shared": "in the shared proposal",
+      "planned": "planned together"
     },
     "legend": {
       "mine": "Your wish",
       "partner": "Wish of {{name}}",
-      "shared": "Proposal or shared plan",
+      "shared": "Outlined heart: in the proposal",
       "holiday": "Public holiday",
       "school": "School holidays",
-      "off": "Day off"
+      "off": "Day off",
+      "planned": "Filled heart: planned together"
     },
     "rangeTitle": "Mark a period at once",
     "rangeFrom": "First day",
@@ -919,7 +921,14 @@
       "restorationGE": "Restoration of the Republic (Geneva)"
     },
     "exportPlus": "Calendar file, printing and sharing come with Plus. They are not part of the trial. Planning still works.",
-    "exportPlusSolo": "Calendar file, printing and sharing come with Plus as a couple. In solo mode you plan without exporting."
+    "exportPlusSolo": "Calendar file, printing and sharing come with Plus as a couple. In solo mode you plan without exporting.",
+    "round": "Round {{n}}",
+    "statusTitleRound": "Mark more days",
+    "calBodyRound": "The filled hearts are already planned together. Mark more days you would like. Only you see them until you are both done.",
+    "proposalBodyRound": "You both chose these extra days. Once you both confirm, they are added to your plan.",
+    "proposalEmptyRound": "This time you have no new days in common. You can change the proposal.",
+    "moreDays": "Plan more days",
+    "moreDaysBody": "Each person marks on their own again, then you reveal together. Your plan so far stays."
   },
   "google": {
     "title": "Google sign-in",

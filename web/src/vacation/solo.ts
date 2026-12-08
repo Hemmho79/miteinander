@@ -26,6 +26,12 @@ export interface SoloPlan {
   proposal: string[] | null;
   proposalVersion: number;
   confirmed: string[] | null;
+  /** M15 (F-91): missing in plans stored before rounds existed, then round 1. */
+  round?: number;
+  /** The current proposal is confirmed (the test partner always agrees). */
+  acked?: boolean;
+  /** Days confirmed in earlier rounds (F-91). */
+  base?: string[];
 }
 
 export type SoloVacationAction =
@@ -34,6 +40,7 @@ export type SoloVacationAction =
   | { kind: "done"; id: string; done: boolean; seed: string }
   | { kind: "propose"; id: string; days: string[] }
   | { kind: "accept"; id: string }
+  | { kind: "round"; id: string }
   | { kind: "remove"; id: string };
 
 export const EMPTY: SoloVacation = { trialStart: null, plans: [] };
@@ -117,17 +124,28 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         if (!a.done) return { ...p, done: false };
         // The test partner is always done: reveal at once.
         const partner = partnerWishes(p.wishes, p.from, p.to, `${a.seed}:${p.id}`);
-        const proposal = p.wishes.filter((d) => partner.includes(d));
-        return { ...p, done: true, partnerWishes: partner, proposal, proposalVersion: 1 };
+        const proposal = p.wishes.filter((d) => partner.includes(d) && !(p.base ?? []).includes(d));
+        return { ...p, done: true, partnerWishes: partner, proposal, proposalVersion: 1, acked: false };
       });
     case "propose":
-      return map((p) => (p.partnerWishes === null || !validDays(a.days, p.from, p.to) ? p : { ...p, proposal: [...a.days].sort(), proposalVersion: p.proposalVersion + 1 }));
+      return map((p) => (p.partnerWishes === null || !validDays(a.days, p.from, p.to) ? p : { ...p, proposal: [...a.days].sort(), proposalVersion: p.proposalVersion + 1, acked: false }));
     case "accept":
-      // The test partner agrees to everything (F-03), so the own confirmation completes it.
-      return map((p) => (p.proposal === null ? p : { ...p, confirmed: p.proposal }));
+      // The test partner agrees to everything (F-03), so the own confirmation completes it. Each
+      // round adds to the days of earlier rounds (F-91) and may still drop its own.
+      return map((p) => (p.proposal === null ? p : { ...p, confirmed: [...new Set([...(p.base ?? []), ...p.proposal])].sort(), acked: true }));
+    case "round":
+      return map((p) =>
+        !isAcked(p) ? p : { ...p, round: (p.round ?? 1) + 1, base: p.confirmed ?? [], wishes: [], done: false, partnerWishes: null, proposal: null, proposalVersion: 0, acked: false },
+      );
     case "remove":
       return map(() => null);
   }
+}
+
+/** Plans stored before M15 have no "acked": then the confirmed days equal the proposal. */
+function isAcked(p: SoloPlan): boolean {
+  if (p.acked !== undefined) return p.acked;
+  return p.confirmed !== null && p.proposal !== null && p.confirmed.join() === p.proposal.join();
 }
 
 export function soloViews(v: SoloVacation): VacationPlanView[] {
@@ -135,7 +153,7 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
     .sort((a, b) => a.from.localeCompare(b.from) || a.createdAt - b.createdAt)
     .map((p) => {
       const revealed = p.partnerWishes !== null;
-      const confirmedCurrent = p.confirmed !== null && p.proposal !== null && p.confirmed.join() === p.proposal.join();
+      const confirmedCurrent = isAcked(p);
       return {
         id: p.id,
         from: p.from,
@@ -147,6 +165,8 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
         proposal: p.proposal,
         proposalVersion: p.proposalVersion,
         confirmed: p.confirmed,
+        round: p.round ?? 1,
+        earlier: p.base ?? [],
       };
     });
 }

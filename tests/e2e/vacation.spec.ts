@@ -115,6 +115,38 @@ test("couple: marking stays private until both are done, then both see everythin
   await expect(a.getByText(/Sam braucht 2\./)).toBeVisible();
   await axe(a);
 
+  // F-91: matches are hearts; the confirmed days are filled hearts.
+  await expect(day(a, "2027-08-04")).toHaveClass(/is-planned/);
+  await expect(day(a, "2027-08-04")).toHaveAttribute("aria-label", /gemeinsam geplant/);
+  await expect(a.locator(".is-shared")).toHaveCount(0);
+
+  // Round 2: either person starts it, the plan stays, marking is private again (A-02 rule).
+  await a.getByRole("button", { name: "Weitere Tage planen" }).click();
+  for (const p of [a, b]) await expect(p.getByRole("heading", { name: "Weitere Tage markieren" })).toBeVisible();
+  await expect(b.getByRole("heading", { name: "Euer gemeinsamer Plan" })).toBeVisible();
+  await expect(day(b, "2027-08-05")).toHaveClass(/is-planned/);
+  for (const d of ["2027-07-12", "2027-07-13"]) await day(a, d).click();
+  await a.getByRole("button", { name: "Fertig markiert" }).click();
+  await expect(b.getByText("Alex ist fertig")).toBeVisible();
+  await expect(b.locator('[aria-label*="Wunsch von Alex"]')).toHaveCount(0);
+  await expect(day(b, "2027-07-12")).not.toHaveClass(/is-partner/);
+  for (const d of ["2027-07-13", "2027-07-14"]) await day(b, d).click();
+  await axe(b);
+  await b.getByRole("button", { name: "Fertig markiert" }).click();
+
+  // The new match is an outlined heart until both confirm; then it joins the plan.
+  await expect(day(a, "2027-07-13")).toHaveClass(/is-proposed/);
+  await expect(day(a, "2027-08-04")).toHaveClass(/is-planned/);
+  await axe(a);
+  await a.getByRole("button", { name: "Bestätigen" }).click();
+  await b.getByRole("button", { name: "Bestätigen" }).click();
+  for (const p of [a, b]) {
+    await expect(day(p, "2027-07-13")).toHaveClass(/is-planned/);
+    await expect(day(p, "2027-08-05")).toHaveClass(/is-planned/);
+    await expect(p.getByRole("button", { name: "Weitere Tage planen" })).toBeVisible();
+  }
+  await expect(day(a, "2027-07-14")).not.toHaveClass(/has-heart/);
+
   // Either person deletes, for both, without the other's agreement.
   await b.getByRole("button", { name: "Plan löschen" }).click();
   await b.getByRole("button", { name: "Ja, löschen" }).click();

@@ -231,6 +231,7 @@ export const api = {
   vacationDone: (id: string, done: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/done`, { done }),
   vacationPropose: (id: string, days: string[]) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/proposal`, { days }),
   vacationAccept: (id: string, version: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/accept`, { version }),
+  vacationRound: (id: string, round: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/round`, { round }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

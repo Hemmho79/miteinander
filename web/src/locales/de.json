@@ -718,7 +718,7 @@
     "phaseBody": {
       "marking": "Jede Person markiert zuerst für sich. Aufgedeckt wird gleichzeitig, wenn ihr beide fertig seid.",
       "revealed": "Eure Wünsche sind aufgedeckt. Die Treffer sind euer Vorschlag. Er gilt, wenn ihr beide bestätigt.",
-      "confirmed": "Ihr habt beide bestätigt. Das ist euer gemeinsamer Plan."
+      "confirmed": "Ihr habt beide bestätigt. Das ist euer gemeinsamer Plan. Ihr könnt jederzeit weitere Tage planen."
     },
     "newTitle": "Neue Planung",
     "newBodyCouple": "Wähle den Zeitraum. Die andere Person wird zur Planung eingeladen.",
@@ -778,15 +778,17 @@
       "dayOff": "arbeitsfrei",
       "mine": "dein Wunsch",
       "partner": "Wunsch von {{name}}",
-      "shared": "im gemeinsamen Vorschlag"
+      "shared": "im gemeinsamen Vorschlag",
+      "planned": "gemeinsam geplant"
     },
     "legend": {
       "mine": "Dein Wunsch",
       "partner": "Wunsch von {{name}}",
-      "shared": "Vorschlag oder gemeinsamer Plan",
+      "shared": "Herz mit Rand: im Vorschlag",
       "holiday": "Feiertag",
       "school": "Schulferien",
-      "off": "Arbeitsfrei"
+      "off": "Arbeitsfrei",
+      "planned": "Volles Herz: gemeinsam geplant"
     },
     "rangeTitle": "Zeitraum auf einmal markieren",
     "rangeFrom": "Erster Tag",
@@ -919,7 +921,14 @@
       "restorationGE": "Wiederherstellung der Republik"
     },
     "exportPlus": "Kalenderdatei, Drucken und Weitergabe gibt es mit Plus. In der Testzeit sind sie nicht enthalten. Planen geht trotzdem.",
-    "exportPlusSolo": "Kalenderdatei, Drucken und Weitergabe gibt es mit Plus zu zweit. Im Solo-Modus planst du ohne Export."
+    "exportPlusSolo": "Kalenderdatei, Drucken und Weitergabe gibt es mit Plus zu zweit. Im Solo-Modus planst du ohne Export.",
+    "round": "Runde {{n}}",
+    "statusTitleRound": "Weitere Tage markieren",
+    "calBodyRound": "Die vollen Herzen sind schon gemeinsam geplant. Markiere weitere Wunschtage. Nur du siehst sie, bis ihr beide fertig seid.",
+    "proposalBodyRound": "Diese Tage habt ihr beide zusätzlich gewählt. Wenn ihr beide bestätigt, kommen sie zu eurem Plan dazu.",
+    "proposalEmptyRound": "Diesmal habt ihr keine neuen gemeinsamen Tage. Ihr könnt den Vorschlag ändern.",
+    "moreDays": "Weitere Tage planen",
+    "moreDaysBody": "Ihr markiert wieder jede Person für sich, dann deckt ihr gemeinsam auf. Der bisherige Plan bleibt."
   },
   "google": {
     "title": "Google-Anmeldung",

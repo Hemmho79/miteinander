@@ -247,6 +247,13 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX passkey_member ON passkey (member_id);
   `,
+  // M15: vacation planning in rounds (F-91). After a confirmed plan both may plan more days; the
+  // round counts up, wishes, "done" and the reveal start over, confirmed days stay. base_enc holds
+  // the days confirmed in earlier rounds: a round adds to them and can change only its own days.
+  `
+  ALTER TABLE vacation_plan ADD COLUMN round INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE vacation_plan ADD COLUMN base_enc BLOB;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

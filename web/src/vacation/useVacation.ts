@@ -23,6 +23,8 @@ export interface VacationBackend {
   setDone: (id: string, done: boolean) => Promise<void>;
   propose: (id: string, days: string[]) => Promise<void>;
   accept: (id: string, version: number) => Promise<void>;
+  /** F-91: plan more days after a confirmed round. */
+  nextRound: (id: string, round: number) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -104,6 +106,7 @@ export function useVacation(): VacationBackend {
         setDone: (id, done) => run(api.vacationDone(id, done)),
         propose: (id, days) => run(api.vacationPropose(id, days)),
         accept: (id, version) => run(api.vacationAccept(id, version)),
+        nextRound: (id, round) => run(api.vacationRound(id, round)),
         remove: (id) => run(api.vacationRemove(id)),
       };
     const v = local;
@@ -122,6 +125,7 @@ export function useVacation(): VacationBackend {
       setDone: (id, done) => soloDo({ kind: "done", id, done, seed }),
       propose: (id, days) => soloDo({ kind: "propose", id, days }),
       accept: (id) => soloDo({ kind: "accept", id }),
+      nextRound: (id) => soloDo({ kind: "round", id }),
       remove: (id) => soloDo({ kind: "remove", id }),
     };
   }, [mode, plans, couple.plus, error, load, run, local, soloDo, seed]);

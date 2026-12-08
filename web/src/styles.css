@@ -1662,8 +1662,55 @@ button.cal-day {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-.cal-day.is-shared {
-  box-shadow: inset 0 0 0 3px var(--color-plum);
+/* F-91: shared days are hearts, not squares. Filled: planned by both; outlined: proposed. */
+.cal-day.has-heart {
+  background: transparent;
+  color: var(--color-text);
+}
+.cal-day.has-heart:not(.is-holiday) {
+  border-color: transparent;
+}
+.cal-heart {
+  position: absolute;
+  inset: -1px;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cal-day.has-heart > :not(.cal-heart) {
+  position: relative;
+}
+/* The heart says it all; dot and diamond would crowd its tip (the accessible name keeps them). */
+.cal-day.has-heart .cal-marks {
+  display: none;
+}
+.cal-day.has-heart .cal-num {
+  margin-top: 2px;
+}
+.cal-day.is-proposed .cal-heart path {
+  fill: var(--color-surface);
+  stroke: var(--color-plum);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.cal-day.is-planned {
+  color: var(--color-on-primary);
+}
+.cal-day.is-planned .cal-heart path {
+  fill: var(--color-primary);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.cal-day.is-planned .mark-partner {
+  border-color: var(--color-on-primary);
+}
+.cal-day.is-proposed.is-holiday {
+  color: var(--color-plum);
+}
+.cal-day.is-planned.is-holiday {
+  color: var(--color-on-primary);
 }
 .cal-day.is-mine.is-holiday {
   border-color: var(--color-on-primary);

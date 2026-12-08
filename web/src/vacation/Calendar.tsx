@@ -12,10 +12,15 @@ export interface DayInfo {
   school: boolean;
   mine: boolean;
   partner: boolean;
-  /** In the proposal or the confirmed plan. */
-  shared: boolean;
+  /**
+   * F-91: a shared day is a heart, not a square. "planned": confirmed by both (filled);
+   * "proposed": in the current proposal (outlined).
+   */
+  heart: Heart;
   workday: boolean;
 }
+
+export type Heart = "planned" | "proposed" | null;
 
 export function Calendar(props: {
   from: string; // YYYY-MM
@@ -80,7 +85,8 @@ export function Calendar(props: {
     if (!info.workday && info.holidays.length === 0) parts.push(t("vacation.cal.dayOff"));
     if (info.mine) parts.push(t("vacation.cal.mine"));
     if (info.partner) parts.push(t("vacation.cal.partner", { name: props.partnerName }));
-    if (info.shared) parts.push(t("vacation.cal.shared"));
+    if (info.heart === "planned") parts.push(t("vacation.cal.planned"));
+    else if (info.heart === "proposed") parts.push(t("vacation.cal.shared"));
     return parts.join(", ");
   };
 
@@ -112,7 +118,7 @@ export function Calendar(props: {
                   info.school ? "is-school" : "",
                   info.mine ? "is-mine" : "",
                   info.partner ? "is-partner" : "",
-                  info.shared ? "is-shared" : "",
+                  info.heart ? `has-heart is-${info.heart}` : "",
                 ]
                   .filter(Boolean)
                   .join(" ");
@@ -149,6 +155,7 @@ export function Calendar(props: {
 function DayInner(props: { d: string; info: DayInfo }) {
   return (
     <>
+      {props.info.heart && <HeartShape />}
       <span className="cal-num">{Number(props.d.slice(8))}</span>
       <span className="cal-marks" aria-hidden="true">
         {props.info.mine && <span className="mark mark-mine" />}
@@ -158,8 +165,17 @@ function DayInner(props: { d: string; info: DayInfo }) {
   );
 }
 
+/** The heart behind the day number (decorative: the accessible name says it in words). */
+function HeartShape() {
+  return (
+    <svg className="cal-heart" viewBox="0 0 24 22" aria-hidden="true" focusable="false">
+      <path d="M12 20.5 3.1 12.1A5.6 5.6 0 0 1 12 4.6a5.6 5.6 0 0 1 8.9 7.5Z" />
+    </svg>
+  );
+}
+
 /** The legend explains every mark in words. */
-export function Legend(props: { partnerName: string; revealed: boolean; shared: boolean }) {
+export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="cal-legend">
@@ -181,10 +197,20 @@ export function Legend(props: { partnerName: string; revealed: boolean; shared: 
           {t("vacation.legend.partner", { name: props.partnerName })}
         </li>
       )}
-      {props.shared && (
+      {props.proposed && (
         <li>
-          <span className="cal-day is-shared legend-swatch" aria-hidden="true" />
+          <span className="cal-day has-heart is-proposed legend-swatch" aria-hidden="true">
+            <HeartShape />
+          </span>
           {t("vacation.legend.shared")}
+        </li>
+      )}
+      {props.planned && (
+        <li>
+          <span className="cal-day has-heart is-planned legend-swatch" aria-hidden="true">
+            <HeartShape />
+          </span>
+          {t("vacation.legend.planned")}
         </li>
       )}
       <li>
