@@ -44,10 +44,18 @@ export const EXTRA_PAGES = {
   "/plus": "plus",
   "/privacy": "privacy",
   "/sources": "sources",
+  "/brueckentage": "bridges",
+  "/quiz": "quiz",
 } as const;
 export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
 
 export function extraForPath(path: string): ExtraPage | null {
   const clean = (path.replace(/\/+$/, "") || "/") as keyof typeof EXTRA_PAGES;
   return EXTRA_PAGES[clean] ?? null;
+}
+
+/** Pages that work before onboarding and without an account (M10, M18a). */
+export const PUBLIC_PATHS = { privacy: "/privacy", bridges: "/brueckentage", quiz: "/quiz" } as const;
+export function isPublicPage(page: ExtraPage | null): page is keyof typeof PUBLIC_PATHS {
+  return page === "privacy" || page === "bridges" || page === "quiz";
 }

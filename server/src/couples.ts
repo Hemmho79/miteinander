@@ -19,6 +19,21 @@ import {
   type Variant,
 } from "./shared/logic.js";
 
+/** Which question an invitation shows (F-94): no answer, no name beyond the inviting person. */
+export interface InviteQuestion {
+  date: string;
+  questionId: string;
+  variant: Variant;
+}
+
+function parseFirst(v: unknown): { date: string; questionId: string; value: unknown } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o["date"] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o["date"])) return null;
+  if (typeof o["questionId"] !== "string" || o["questionId"].length > 40) return null;
+  return { date: o["date"], questionId: o["questionId"], value: o["value"] };
+}
+
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // F-02: invitation expires after 24 hours
 const NAME_MAX = 40;
 const VAULT_MAX_BYTES = 64 * 1024;
@@ -201,16 +216,21 @@ export class Couples {
   }
 
   /** E-10: before joining, show who invited. Reveals nothing once the couple is complete. */
-  preview(passphrase: unknown): Fail | { creatorName: string; expiresAt: number } {
+  preview(passphrase: unknown): Fail | { creatorName: string; expiresAt: number; today: InviteQuestion } {
     const g = this.findByPassphrase(passphrase);
     if (!g) return { error: "invalid" };
     if (g.status === "paired") return { error: "full" };
     if (g.invite_expires_at < this.now()) return { error: "expired" };
     const creator = this.members(g.id)[0]!;
-    return { creatorName: this.decName(creator), expiresAt: g.invite_expires_at };
+    // F-94: the couple's question of today, so the invited person can answer before joining.
+    // Only which question it is: never whether or what the other person answered (A-02).
+    const date = this.today(g);
+    const questionId = this.ensureDaily(g, date);
+    const q = this.questions.find((x) => x.id === questionId);
+    return { creatorName: this.decName(creator), expiresAt: g.invite_expires_at, today: { date, questionId, variant: q ? variantFor(q, g.seed) : "a" } };
   }
 
-  join(input: { passphrase: unknown; name: unknown; personalAuth: unknown }): Fail | { token: string } {
+  join(input: { passphrase: unknown; name: unknown; personalAuth: unknown; first?: unknown }): Fail | { token: string; first?: "saved" | "stale" } {
     const name = cleanName(input.name);
     if (!name) return { error: "invalid_name" };
     if (!validPersonalAuth(input.personalAuth)) return { error: "invalid_key" };
@@ -218,21 +238,39 @@ export class Couples {
     if (!g) return { error: "invalid" };
     if (g.status === "paired") return { error: "full" };
     if (g.invite_expires_at < this.now()) return { error: "expired" };
+    // F-94: an answer to the invitation's question, kept on the device until now. It counts only
+    // for today's question; after midnight or a changed question the person answers again.
+    const firstIn = parseFirst(input.first);
+    if (input.first !== undefined && input.first !== null && !firstIn) return { error: "invalid_answer" };
     const memberId = newId();
+    const t = this.now();
     let token = "";
+    let first: "saved" | "stale" | undefined;
+    let revealed = false;
     const ok = this.db.transaction(() => {
       // Re-check inside the transaction: the seat can be taken only once.
       const updated = this.db.prepare("UPDATE grp SET status = 'paired' WHERE id = ? AND status = 'open'").run(g.id);
       if (updated.changes !== 1) return false;
       this.db
         .prepare("INSERT INTO member (id, grp_id, slot, name_enc, personal_hash, joined_at) VALUES (?, ?, 2, ?, ?, ?)")
-        .run(memberId, g.id, this.encName(memberId, name), this.personalHash(input.personalAuth as string), this.now());
+        .run(memberId, g.id, this.encName(memberId, name), this.personalHash(input.personalAuth as string), t);
       token = this.addDevice(memberId);
+      if (firstIn) {
+        const date = this.today(g);
+        const questionId = this.ensureDaily(g, date);
+        const q = this.questions.find((x) => x.id === questionId);
+        const valid = q && firstIn.date === date && firstIn.questionId === questionId ? validateAnswer(q, firstIn.value) : null;
+        if (valid) {
+          revealed = this.storeAnswer(g, date, memberId, valid, t) === "revealed";
+          first = "saved";
+        } else first = "stale";
+      }
       return true;
     })();
     if (!ok) return { error: "full" };
     this.hub.publish(g.id, "paired");
-    return { token };
+    if (revealed) this.hub.publish(g.id, "revealed");
+    return first ? { token, first } : { token };
   }
 
   /** Proves the personal passphrase of a person (M8: consent to the key escrow). */
@@ -384,23 +422,28 @@ export class Couples {
     const result = this.db.transaction((): Fail | "answered" | "revealed" => {
       const d = this.db.prepare("SELECT revealed_at FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { revealed_at: number | null };
       if (d.revealed_at !== null) return { error: "locked" };
-      this.db
-        .prepare(
-          `INSERT INTO answer (grp_id, date, member_id, value_enc, answered_at) VALUES (?, ?, ?, ?, ?)
-           ON CONFLICT (grp_id, date, member_id) DO UPDATE SET value_enc = excluded.value_enc, answered_at = excluded.answered_at`,
-        )
-        .run(g.id, date, auth.memberId, encrypt(this.cfg.dataKey, JSON.stringify(valid), `answer:${g.id}:${date}:${auth.memberId}`), this.now());
-      const count = (this.db.prepare("SELECT COUNT(*) AS n FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) as { n: number }).n;
-      const memberCount = (this.db.prepare("SELECT COUNT(*) AS n FROM member WHERE grp_id = ?").get(g.id) as { n: number }).n;
-      if (memberCount >= 2 && count >= memberCount) {
-        this.db.prepare("UPDATE daily SET revealed_at = ? WHERE grp_id = ? AND date = ?").run(this.now(), g.id, date);
-        return "revealed";
-      }
-      return "answered";
+      return this.storeAnswer(g, date, auth.memberId, valid, this.now());
     })();
     if (typeof result === "object") return result;
     this.hub.publish(g.id, result);
     return this.todayView(auth);
+  }
+
+  /** Stores an answer and reveals the day once everybody answered. Runs inside a transaction. */
+  private storeAnswer(g: GroupRow, date: string, memberId: string, valid: AnswerValue, t: number): "answered" | "revealed" {
+    this.db
+      .prepare(
+        `INSERT INTO answer (grp_id, date, member_id, value_enc, answered_at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (grp_id, date, member_id) DO UPDATE SET value_enc = excluded.value_enc, answered_at = excluded.answered_at`,
+      )
+      .run(g.id, date, memberId, encrypt(this.cfg.dataKey, JSON.stringify(valid), `answer:${g.id}:${date}:${memberId}`), t);
+    const count = (this.db.prepare("SELECT COUNT(*) AS n FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) as { n: number }).n;
+    const memberCount = (this.db.prepare("SELECT COUNT(*) AS n FROM member WHERE grp_id = ?").get(g.id) as { n: number }).n;
+    if (memberCount >= 2 && count >= memberCount) {
+      this.db.prepare("UPDATE daily SET revealed_at = ? WHERE grp_id = ? AND date = ?").run(t, g.id, date);
+      return "revealed";
+    }
+    return "answered";
   }
 
   react(auth: Auth, emoji: unknown): Fail | DayView {

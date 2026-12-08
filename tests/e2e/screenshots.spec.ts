@@ -917,4 +917,60 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("heading", { name: "Eure Tage" }).waitFor();
     await shot("our-days");
   });
+
+  test(`m18a screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const shot = async (page: Page, name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m18a-${name}-${scheme}.png` });
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await b.goto(`/join#${shared.join("-")}`);
+    await confirmAge(b);
+    await b.getByRole("heading", { name: "Die Frage von heute" }).waitFor();
+    await shot(b, "invite-question");
+    await answerToday(b, "Ich freu mich auf uns");
+    await b.getByText("Deine Antwort ist bereit.").waitFor();
+    await shot(b, "invite-ready");
+
+    const p = await device();
+    await p.goto("/brueckentage");
+    await p.getByLabel("Region").selectOption("DE-BY");
+    await p.locator(".bridge-list").waitFor();
+    await shot(p, "bridges");
+    await shot(p, "bridges-list", p.locator(".bridge-list"));
+
+    await p.goto("/quiz");
+    await p.getByRole("button", { name: "Quiz starten" }).waitFor();
+    await shot(p, "quiz-start");
+    await p.getByLabel("Name von Person 1 (freiwillig)").fill("Kim");
+    await p.getByLabel("Name von Person 2 (freiwillig)").fill("Noa");
+    await p.getByLabel("Wir bestätigen, dass wir beide 18 Jahre oder älter sind.").check();
+    await p.getByRole("button", { name: "Quiz starten" }).click();
+    for (let person = 0; person < 2; person++) {
+      for (let i = 0; i < 10; i++) {
+        await p.locator(".pref-option input").nth(person === 1 && i % 3 === 0 ? 1 : 0).check();
+        if (person === 0 && i === 0) await shot(p, "quiz-question");
+        await p.getByRole("button", { name: i < 9 ? "Weiter" : "Fertig" }).click();
+      }
+      if (person === 0) {
+        await shot(p, "quiz-handover");
+        await p.getByRole("button", { name: "Noa ist bereit" }).click();
+      }
+    }
+    await p.locator(".quiz-result").waitFor();
+    await shot(p, "quiz-result");
+    await shot(p, "quiz-result-list", p.locator(".quiz-item").nth(3));
+  });
+
 }

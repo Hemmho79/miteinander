@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (M18a, 8. Dezember 2026)
+
+- Erste Frage als Einladung (F-94): Wer eine Einladung öffnet, sieht die Frage von heute und kann schon vor der Kopplung antworten. Die Antwort bleibt bis zur Kopplung auf dem Gerät; aufgedeckt wird erst, wenn ihr beide geantwortet habt.
+- Brückentage-Rechner ohne Konto unter /brueckentage: Region, Jahr und Arbeitstage wählen, alles wird auf dem Gerät berechnet, nichts gespeichert.
+- Paar-Quiz ohne Konto unter /quiz: zehn Fragen, nacheinander an einem Gerät, danach seht ihr, wo ihr gleich gewählt habt. Keine Punkte, keine Rangliste, nichts wird gespeichert. Die Fragen sind Entwürfe bis zur Freigabe.
+- Freiwillige Auswertung: zählt in Summen, wie viele neue Paare mit der ersten Frage starten.
+
 ## 0.7.0 (M17c, 8. Dezember 2026)
 
 - Budget je Plan (F-99): Jede Person nennt einen Betrag. Standard ist privat: Für die Vorschläge gilt der niedrigere Betrag von euch beiden. Kreuzt ihr beide „gemeinsames Budget“ an, werden die Beträge zu einem Topf, und ihr seht beide, wer wie viel beiträgt. Zurücknehmen geht jederzeit allein.

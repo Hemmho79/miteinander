@@ -218,7 +218,16 @@
       "too_large": "The file is too large.",
       "beta_full": "The beta is full right now. Try the app on your own until a place opens up."
     },
-    "betaFull": "The beta is full right now: new couples can be created again once a place opens up. Anyone already invited can join. Trying the app on your own always works."
+    "betaFull": "The beta is full right now: new couples can be created again once a place opens up. Anyone already invited can join. Trying the app on your own always works.",
+    "first": {
+      "title": "Today's question",
+      "chip": "Optional",
+      "body": "You can answer right now. Your answer stays on this device until you are paired. {{name}} sees it only once you have both answered.",
+      "ready": "Your answer is ready. It is saved when you pair.",
+      "change": "Change answer",
+      "remove": "Discard answer",
+      "stale": "Today's question has changed in the meantime. Your answer was not saved. You will find the new question under “Today” in a moment."
+    }
   },
   "voice": {
     "title": "Voice note",
@@ -250,7 +259,9 @@
     "delete": "Delete account",
     "plus": "Plus",
     "privacy": "Privacy policy",
-    "sources": "Sources and licences"
+    "sources": "Sources and licences",
+    "bridges": "Bridge day calculator",
+    "quiz": "Couple quiz"
   },
   "config": {
     "youFallback": "You",
@@ -1428,5 +1439,50 @@
     "hidden": "Because “rather not again” is among the answers, the idea is hidden for you both.",
     "ourDays": "Your days",
     "who": "{{name}}:"
+  },
+  "bridgesPublic": {
+    "title": "Bridge day calculator",
+    "intro": "Choose your region and the year. The calculator shows where a few days of leave give you a long break. No account, everything is calculated on your device.",
+    "year": "Year",
+    "resultTitle": "Bridge days {{year}} · {{region}}",
+    "sum_one": "{{count}} suggestion. Some suggestions are alternatives to each other.",
+    "sum_other": "{{count}} suggestions. Some suggestions are alternatives to each other.",
+    "note": "Calculated from rules for whole countries, states and cantons, without guarantee. Local holidays are missing. Nothing is stored or sent.",
+    "appTitle": "Plan together",
+    "appBody": "In miteinander you plan your days off together: each person marks their own wishes, shared days show up as a heart.",
+    "appTry": "Try miteinander",
+    "appOpen": "Go to holiday planning",
+    "settingsTitle": "Your details"
+  },
+  "quiz": {
+    "title": "Couple quiz",
+    "intro": "{{count}} questions, you answer one after the other on this device. Then you see where you chose the same. No account, no points, no ranking.",
+    "nameLabel": "Name of person {{n}} (optional)",
+    "nameHint": "The names stay on this page only and are gone when you reload.",
+    "person": "Person {{n}}",
+    "age": "We confirm that we are both 18 or older.",
+    "ageError": "Please confirm your age first.",
+    "start": "Start quiz",
+    "privacy": "Nothing is stored or sent. The answers disappear as soon as you close the page.",
+    "turn": "{{name}}'s turn",
+    "progress": "Question {{n}} of {{total}}",
+    "next": "Next",
+    "done": "Done",
+    "back": "Back",
+    "handoverTitle": "Switch",
+    "handover": "Now hand the device to {{name}}.",
+    "handoverNote": "{{name}}'s answers stay hidden until you have both finished.",
+    "handoverGo": "{{name}} is ready",
+    "resultTitle": "Your result",
+    "result_one": "You chose the same in {{count}} of {{total}} questions.",
+    "result_other": "You chose the same in {{count}} of {{total}} questions.",
+    "resultNote": "Differences are not a minus point but good things to talk about.",
+    "same": "Same",
+    "again": "New round",
+    "appTitle": "One question every day",
+    "appBody": "In miteinander you get one question every day, answer separately and reveal together.",
+    "appTry": "Try miteinander",
+    "appOpen": "Go to the app",
+    "startTitle": "How it works"
   }
 }

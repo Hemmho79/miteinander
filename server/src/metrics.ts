@@ -23,6 +23,11 @@ export const METRICS = {
   paying: "paying",
   /** All couples: exported a share card in the last 30 days (M11). Posting cannot be seen. */
   sharing: "sharing",
+  /**
+   * Couples paired in the last 30 days (M18a): the invited person answered the first question before
+   * joining (F-94). Read from the answer's time, which equals the join time; nothing extra is stored.
+   */
+  invite: "invite",
 } as const;
 export type MetricName = keyof typeof METRICS;
 
@@ -88,11 +93,18 @@ export class MetricsService {
   compute(): Record<MetricName, { couples: number; hits: number }> {
     const t = this.now();
     const all = this.couples();
-    const result = { activation: { couples: 0, hits: 0 }, habit: { couples: 0, hits: 0 }, paying: { couples: 0, hits: 0 }, sharing: { couples: 0, hits: 0 } };
+    const result = { activation: { couples: 0, hits: 0 }, habit: { couples: 0, hits: 0 }, paying: { couples: 0, hits: 0 }, sharing: { couples: 0, hits: 0 }, invite: { couples: 0, hits: 0 } };
     const shared = this.db.prepare("SELECT 1 FROM share WHERE grp_id = ? AND last_export_at >= ? LIMIT 1");
     const answeredBy = this.db.prepare("SELECT COUNT(DISTINCT member_id) AS n FROM answer WHERE grp_id = ? AND answered_at <= ?");
     const revealed = this.db.prepare("SELECT COUNT(*) AS n FROM daily WHERE grp_id = ? AND revealed_at >= ? AND revealed_at < ?");
+    const firstAtJoin = this.db.prepare(
+      "SELECT 1 FROM member m JOIN answer a ON a.grp_id = m.grp_id AND a.member_id = m.id AND a.answered_at = m.joined_at WHERE m.grp_id = ? AND m.slot = 2 LIMIT 1",
+    );
     for (const c of all) {
+      if (c.paired > t - 30 * DAY) {
+        result.invite.couples++;
+        if (firstAtJoin.get(c.grp)) result.invite.hits++;
+      }
       result.sharing.couples++;
       if (shared.get(c.grp, t - 30 * DAY)) result.sharing.hits++;
       if (c.paired <= t - 48 * HOUR) {

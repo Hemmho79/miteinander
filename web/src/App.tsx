@@ -1,10 +1,10 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SourcesPage } from "./ideas/Sources";
 import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
 import { Page } from "./pages";
-import { extraForPath, tabForPath, usePath, type ExtraPage } from "./router";
+import { extraForPath, isPublicPage, tabForPath, usePath, type ExtraPage } from "./router";
 import { ConfigDialog, ProfilePage } from "./config/Dialog";
 import { RITUAL_SEEN_KEY, RitualPage } from "./config/Ritual";
 import { Card, LinkButton, Skeleton } from "./components/ui";
@@ -18,6 +18,19 @@ import { DeletePage, ExportPage, HelpPage, SeparationNotice, SharedPage, UnpairP
 
 // The privacy policy text loads only when the page is opened (M10).
 const PrivacyPage = lazy(() => import("./support/Privacy").then((m) => ({ default: m.PrivacyPage })));
+// Public pages without an account (M18a), loaded only when opened.
+const PublicBridgesPage = lazy(() => import("./vacation/PublicBridges").then((m) => ({ default: m.PublicBridgesPage })));
+const QuizPage = lazy(() => import("./quiz/QuizPage").then((m) => ({ default: m.QuizPage })));
+
+function Lazy(props: { children: ReactNode }) {
+  const { t } = useTranslation();
+  return <Suspense fallback={<Skeleton lines={6} label={t("common.loading")} />}>{props.children}</Suspense>;
+}
+
+function PublicView(props: { page: "privacy" | "bridges" | "quiz"; onboarded: boolean }) {
+  if (props.page === "privacy") return <Privacy />;
+  return <Lazy>{props.page === "bridges" ? <PublicBridgesPage onboarded={props.onboarded} /> : <QuizPage onboarded={props.onboarded} />}</Lazy>;
+}
 
 function Privacy() {
   const { t } = useTranslation();
@@ -103,8 +116,8 @@ export function App() {
         ) : googleReturn ? (
           // Back from Google's page (M8): also before onboarding, for a new device.
           <GoogleReturnPage />
-        ) : !onboarded && extra === "privacy" ? (
-          // Readable before the start, linked from the first screen (M10).
+        ) : !onboarded && isPublicPage(extra) ? (
+          // Readable before the start, linked from the first screen (M10, M18a).
           <div className="page" key={path}>
             <h1 className="page-title" ref={heading} tabIndex={-1}>
               {title}
@@ -112,7 +125,7 @@ export function App() {
             <div className="actions page-back">
               <LinkButton href="/" label={t("privacy.back")} secondary />
             </div>
-            <Privacy />
+            <PublicView page={extra} onboarded={false} />
           </div>
         ) : !onboarded ? (
           <Onboarding />
@@ -153,7 +166,9 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
     case "plus":
       return <PlusPage />;
     case "privacy":
-      return <Privacy />;
+    case "bridges":
+    case "quiz":
+      return <PublicView page={props.page} onboarded />;
     case "sources":
       return <SourcesPage />;
   }

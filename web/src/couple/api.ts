@@ -151,9 +151,10 @@ export interface DayView {
 export const api = {
   create: (name: string, tz: string, personalAuth: string) =>
     call<{ token: string; passphrase: string[]; expiresAt: number }>("POST", "/api/pair/create", { name, tz, personalAuth }, false),
-  preview: (passphrase: string) => call<{ creatorName: string; expiresAt: number }>("POST", "/api/pair/preview", { passphrase }, false),
-  join: (passphrase: string, name: string, personalAuth: string) =>
-    call<{ token: string }>("POST", "/api/pair/join", { passphrase, name, personalAuth }, false),
+  preview: (passphrase: string) =>
+    call<{ creatorName: string; expiresAt: number; today?: { date: string; questionId: string; variant: Variant } }>("POST", "/api/pair/preview", { passphrase }, false),
+  join: (passphrase: string, name: string, personalAuth: string, first?: { date: string; questionId: string; value: AnswerValue }) =>
+    call<{ token: string; first?: "saved" | "stale" }>("POST", "/api/pair/join", { passphrase, name, personalAuth, ...(first ? { first } : {}) }, false),
   recover: (passphrase: string, personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { passphrase, personalAuth }, false),
   renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
   me: () => call<Me>("GET", "/api/me"),

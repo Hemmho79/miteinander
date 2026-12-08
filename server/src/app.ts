@@ -249,7 +249,7 @@ export async function buildApp(
     return send(reply, result);
   });
   app.post("/api/pair/preview", guarded((b) => couples.preview(b["passphrase"])));
-  app.post("/api/pair/join", guarded((b) => couples.join({ passphrase: b["passphrase"], name: b["name"], personalAuth: b["personalAuth"] })));
+  app.post("/api/pair/join", guarded((b) => couples.join({ passphrase: b["passphrase"], name: b["name"], personalAuth: b["personalAuth"], first: b["first"] })));
   app.post("/api/pair/recover", guarded((b) => couples.recover({ passphrase: b["passphrase"], personalAuth: b["personalAuth"] })));
   app.post("/api/pair/renew", withAuth((a, _req, reply) => send(reply, couples.renewInvite(a))));
 
