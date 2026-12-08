@@ -264,6 +264,17 @@ const MIGRATIONS: string[] = [
     updated_at INTEGER NOT NULL
   );
   `,
+  // M17a: own travel modes and longest trip (F-92), with the preferences consent, encrypted.
+  // Vetoed ideas of the couple (F-93): no sender is stored, so nobody can tell who vetoed.
+  `
+  ALTER TABLE preference ADD COLUMN travel_enc BLOB;
+  CREATE TABLE idea_veto (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    idea_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, idea_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

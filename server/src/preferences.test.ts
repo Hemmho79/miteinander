@@ -54,11 +54,11 @@ const put = (t: string, body: unknown) => call("PUT", "/api/preferences", t, bod
 describe("preferences", () => {
   it("stores nothing without the own consent", async () => {
     const { a } = await pair();
-    expect(await view(a)).toEqual({ consent: false, mine: {}, partnerIn: false, together: [] });
+    expect(await view(a)).toEqual({ consent: false, mine: {}, partnerIn: false, together: [], travel: null, travelTogether: null });
     expect((await put(a, { answers: { nature: "like" } })).statusCode).toBe(409);
     expect((db.prepare("SELECT COUNT(*) AS n FROM preference").get() as { n: number }).n).toBe(0);
     const v = (await put(a, { consent: true, answers: { nature: "like" } })).json() as PreferencesView;
-    expect(v).toEqual({ consent: true, mine: { nature: "like" }, partnerIn: false, together: [] });
+    expect(v).toEqual({ consent: true, mine: { nature: "like" }, partnerIn: false, together: [], travel: null, travelTogether: null });
   });
 
   it("the other person sees only what both like, never a single answer or a no (F-92)", async () => {
@@ -67,7 +67,7 @@ describe("preferences", () => {
     // B has not agreed: nothing shared, and B's view holds nothing of A's answers.
     let raw = (await call("GET", "/api/preferences", b)).body;
     for (const id of ["nature", "city", "museum", "atHome", "free", "markets"]) expect(raw).not.toContain(id);
-    expect(await view(b)).toEqual({ consent: false, mine: {}, partnerIn: true, together: [] });
+    expect(await view(b)).toEqual({ consent: false, mine: {}, partnerIn: true, together: [], travel: null, travelTogether: null });
 
     await put(b, { consent: true, answers: { nature: "like", city: "like", museum: "neutral", atHome: "like", free: "like" } });
     const va = await view(a);
@@ -107,7 +107,7 @@ describe("preferences", () => {
 
     expect((await view(a)).together).toEqual(["wellness"]);
     expect((await call("DELETE", "/api/preferences", b)).statusCode).toBe(200);
-    expect(await view(a)).toMatchObject({ partnerIn: false, together: [] });
+    expect(await view(a)).toMatchObject({ partnerIn: false, together: [], travel: null, travelTogether: null });
     expect((db.prepare("SELECT COUNT(*) AS n FROM preference").get() as { n: number }).n).toBe(1);
 
     expect((await call("DELETE", "/api/couple", a)).statusCode).toBe(204);

@@ -4,7 +4,8 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { COUNTRIES, SUBDIVISIONS, isRegion } from "../../../server/src/shared/holidays";
-import { CORE_IDS, PREF_ANSWERS, PREF_AREAS, PREF_ITEMS, type PrefAnswer, type PrefAnswers } from "../../../server/src/shared/preferences";
+import { CORE_IDS, MAX_TIMES, PREF_ANSWERS, PREF_AREAS, PREF_ITEMS, TRAVEL_MODES, type PrefAnswer, type PrefAnswers, type Travel, type TravelMode } from "../../../server/src/shared/preferences";
+import { loadPack, type Town } from "../ideas/places";
 import { Card } from "../components/ui";
 import { useNames } from "../config/useConfig";
 import { usePreferences, type PreferencesBackend } from "./usePreferences";
@@ -102,7 +103,9 @@ export function PreferencesCard() {
             </div>
           )}
           <Together p={p} partner={partner} />
+          <TravelField p={p} partner={partner} />
           <RegionField p={p} />
+          <HomeField p={p} />
           <div className="no-print">
             {askWithdraw ? (
               <div className="confirm-box" role="group" aria-label={t("prefs.withdraw")}>
@@ -179,6 +182,110 @@ function RegionField(props: { p: PreferencesBackend }) {
           </optgroup>
         ))}
       </select>
+    </div>
+  );
+}
+
+/** Travel modes and the longest trip (F-92, M17a): own choice, the other person sees only shared modes. */
+function TravelField(props: { p: PreferencesBackend; partner: string }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const v = props.p.view!;
+  const travel = v.travel ?? { modes: [], maxTime: null };
+  const set = (next: Travel) => void props.p.setTravel(next.modes.length || next.maxTime !== null ? next : null);
+  const toggle = (m: TravelMode, on: boolean) =>
+    set({ ...travel, modes: TRAVEL_MODES.filter((x) => (x === m ? on : travel.modes.includes(x))) });
+  const both = v.travelTogether;
+  return (
+    <section className="pref-travel" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`} className="sub-title">
+        {t("prefs.travel.title")}
+      </h3>
+      <fieldset className="pref-q">
+        <legend className="pref-q-label">{t("prefs.travel.modes")}</legend>
+        <div className="pref-options">
+          {TRAVEL_MODES.map((m) => (
+            <label key={m} className={`pref-option${travel.modes.includes(m) ? " is-checked" : ""}`}>
+              <input type="checkbox" checked={travel.modes.includes(m)} onChange={(e) => toggle(m, e.target.checked)} />
+              <span aria-hidden="true">{TRAVEL_ICON[m]}</span> {t(`prefs.travel.mode.${m}`)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="field">
+        <label className="field-label" htmlFor={`${id}-max`}>
+          {t("prefs.travel.maxTime")}
+        </label>
+        <select
+          id={`${id}-max`}
+          className="input"
+          value={travel.maxTime === null ? "" : String(travel.maxTime)}
+          onChange={(e) => set({ ...travel, maxTime: e.target.value ? (Number(e.target.value) as Travel["maxTime"]) : null })}
+        >
+          <option value="">{t("prefs.travel.noLimit")}</option>
+          {MAX_TIMES.map((m) => (
+            <option key={m} value={m}>
+              {t(`prefs.travel.upTo${m}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="muted small" role="status">
+        {!both
+          ? t("prefs.travel.notBoth", { name: props.partner })
+          : both.modes.length === 0
+            ? t("prefs.travel.noShared")
+            : t("prefs.travel.shared", { list: both.modes.map((m) => t(`prefs.travel.mode.${m}`)).join(", ") })}
+      </p>
+    </section>
+  );
+}
+
+const TRAVEL_ICON: Record<TravelMode, string> = { transit: "🚆", car: "🚗", bike: "🚲", walk: "🚶" };
+
+/** Home town for travel times: picked from the region's towns, only on this device (F-92, M17a). */
+function HomeField(props: { p: PreferencesBackend }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const { region, home } = props.p;
+  const [towns, setTowns] = useState<Town[] | null>(null);
+  const [text, setText] = useState(home?.name ?? "");
+  useEffect(() => setText(home?.name ?? ""), [home]);
+  useEffect(() => {
+    let alive = true;
+    if (region && region.includes("-")) void loadPack(region).then((p) => alive && setTowns(p?.towns ?? []));
+    else setTowns(null);
+    return () => {
+      alive = false;
+    };
+  }, [region]);
+  if (home === undefined || !towns?.length) return null;
+  const pick = (name: string) => {
+    setText(name);
+    const town = towns.find((x) => x.name === name);
+    if (town) void props.p.setHome({ name: town.name, lat: town.lat, lon: town.lon });
+  };
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {t("prefs.homeLabel")}
+      </label>
+      <p className="muted small" id={`${id}-hint`}>
+        {t("prefs.homeHint")}
+      </p>
+      <input id={id} className="input" list={`${id}-list`} value={text} autoComplete="off" aria-describedby={`${id}-hint`} onChange={(e) => pick(e.target.value)} />
+      <datalist id={`${id}-list`}>
+        {towns.map((x) => (
+          <option key={`${x.name}-${x.lat}`} value={x.name} />
+        ))}
+      </datalist>
+      {home && (
+        <div className="actions">
+          <button type="button" className="button-text" onClick={() => void props.p.setHome(null)}>
+            {t("prefs.homeClear")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

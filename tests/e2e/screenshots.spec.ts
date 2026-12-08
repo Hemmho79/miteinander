@@ -769,3 +769,51 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(a, "mini-thanks", mini);
   });
 }
+
+// M17a: ideas on a heart day (F-93) with a place and travel time; travel in the preferences;
+// sources page. Solo mode with a fixed place pack, so the shots are stable.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m17 screens ${scheme}`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const pack = (await import("node:fs")).readFileSync(new URL("./fixtures/places-DE-HB.json", import.meta.url), "utf8");
+    await page.route("**/places/DE-HB.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: pack }));
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m17-${name}-${scheme}.png` });
+    };
+    await onboard(page, "/profile");
+    const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Vorlieben", exact: true }) });
+    await card.getByLabel(/Ich willige ein, dass meine Vorlieben/).check();
+    await card.getByRole("button", { name: "Vorlieben angeben" }).click();
+    await card.getByLabel("Bahn und Bus").check();
+    await card.getByLabel("zu Fuß").check();
+    await card.getByLabel("Längste Anreise für einen Ausflug").selectOption("60");
+    await card.getByLabel("Region für Ideen (optional)").selectOption("DE-HB");
+    await card.getByLabel("Heimatort für Anreisezeiten (optional)").fill("Bremen");
+    await card.getByRole("button", { name: "Heimatort entfernen" }).waitFor();
+    await shot("travel", page.locator(".pref-travel"));
+    await shot("home", card.getByLabel("Heimatort für Anreisezeiten (optional)"));
+
+    await page.goto("/plan");
+    await page.getByLabel("Von (Monat)").fill("2027-07");
+    await page.getByLabel("Bis (Monat)").fill("2027-08");
+    await page.getByRole("button", { name: "Planung starten" }).click();
+    for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await page.locator(`[data-day="${d}"]`).click();
+    await page.getByRole("button", { name: "Übermitteln" }).click();
+    await page.locator("[data-day].is-planned").first().click();
+    await page.getByRole("button", { name: "Ausflug" }).click();
+    const ideas = page.locator(".day-ideas");
+    await page.locator(".idea-card").first().waitFor();
+    await shot("ideas", page.locator(".idea-card").first());
+    await page.locator(".idea-card").first().getByRole("button", { name: "Nicht für uns" }).click();
+    await page.getByText(/ist für euch beide ausgeblendet/).waitFor();
+    await shot("veto", page.locator(".idea-hidden"));
+    await shot("ideas-footer", ideas.getByRole("button", { name: "Andere Ideen" }));
+    await page.goto("/sources");
+    await page.getByRole("heading", { level: 1, name: "Quellen und Lizenzen" }).waitFor();
+    await shot("sources");
+  });
+}

@@ -103,6 +103,15 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
 
 ## 7. Veröffentlichen und von GitHub installieren
 
+**Vor einem Release: Ortsdaten erneuern (F-93).** Die Regionspakete unter `web/public/places/` stammen aus Wikidata und werden mitgeliefert, die App fragt nie live. Bei Bedarf (etwa einmal im Quartal) neu erzeugen, das dauert rund eine Stunde:
+
+```bash
+python3 -u tools/update_places.py          # Orte je Ortsart, schreibt alle Pakete neu
+python3 -u tools/update_places.py --towns  # Orte für die Heimatauswahl ergänzen
+```
+
+Danach Größe und Stichproben prüfen und die Dateien mit committen.
+
 **Variante A: Release auf GitHub (Standard).**
 
 1. Repository öffentlich (siehe Schritt 2).

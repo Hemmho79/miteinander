@@ -164,6 +164,22 @@ export class VacationService {
     };
   }
 
+  /** For ideas (F-93): the agreed kind of a heart day and the length of its block of hearts. */
+  dayInfo(auth: Auth, planId: unknown, day: unknown): VacationFail | { kind: DayKind; blockDays: number } {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    if (typeof day !== "string") return { error: "invalid" };
+    const v = this.view(auth, p);
+    const k = v.kinds.find((x) => x.day === day);
+    if (!k || !k.agreed) return { error: "locked" };
+    const shared = new Set(v.matches);
+    const step = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+    let blockDays = 1;
+    for (let d = step(day, -1); shared.has(d); d = step(d, -1)) blockDays++;
+    for (let d = step(day, 1); shared.has(d); d = step(d, 1)) blockDays++;
+    return { kind: k.kind, blockDays };
+  }
+
   list(auth: Auth): { plans: VacationPlanView[] } {
     const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? ORDER BY from_month, created_at").all(auth.groupId) as PlanRow[];
     // Joining a plan just means opening it; the own row starts with the last settings.

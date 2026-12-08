@@ -24,3 +24,4 @@ docs/LASTENHEFT.md
 *.jks
 android/*
 !android/twa-manifest.json
+__pycache__/

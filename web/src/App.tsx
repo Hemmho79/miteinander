@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { SourcesPage } from "./ideas/Sources";
 import { Header } from "./components/Header";
 import { TabBar } from "./components/TabBar";
 import { Page } from "./pages";
@@ -153,5 +154,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
       return <PlusPage />;
     case "privacy":
       return <Privacy />;
+    case "sources":
+      return <SourcesPage />;
   }
 }

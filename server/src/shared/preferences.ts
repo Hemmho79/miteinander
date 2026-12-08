@@ -81,6 +81,38 @@ export function bothLike(a: PrefAnswers, b: PrefAnswers): string[] {
   return PREF_ITEMS.map((i) => i.id).filter((id) => a[id] === "like" && b[id] === "like");
 }
 
+/** How each person likes to travel (F-92, M17a): own choice, several allowed. */
+export const TRAVEL_MODES = ["transit", "car", "bike", "walk"] as const;
+export type TravelMode = (typeof TRAVEL_MODES)[number];
+/** Longest trip for a day out, in minutes; null = no limit. */
+export const MAX_TIMES = [30, 60, 120] as const;
+export type MaxTime = (typeof MAX_TIMES)[number] | null;
+
+export interface Travel {
+  modes: TravelMode[];
+  maxTime: MaxTime;
+}
+
+export function validTravel(v: unknown): v is Travel {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  const t = v as Record<string, unknown>;
+  if (Object.keys(t).some((k) => k !== "modes" && k !== "maxTime")) return false;
+  const modes = t["modes"];
+  if (!Array.isArray(modes) || modes.length > TRAVEL_MODES.length || new Set(modes).size !== modes.length) return false;
+  if (!modes.every((m) => (TRAVEL_MODES as readonly unknown[]).includes(m))) return false;
+  return t["maxTime"] === null || (MAX_TIMES as readonly unknown[]).includes(t["maxTime"]);
+}
+
+/**
+ * What applies to both: the modes both chose and the shorter limit. Only when both set travel:
+ * otherwise the other person would see the own choice through this.
+ */
+export function travelTogether(a: Travel | null, b: Travel | null): Travel | null {
+  if (!a || !b) return null;
+  const maxTime = a.maxTime === null ? b.maxTime : b.maxTime === null ? a.maxTime : (Math.min(a.maxTime, b.maxTime) as MaxTime);
+  return { modes: TRAVEL_MODES.filter((m) => a.modes.includes(m) && b.modes.includes(m)), maxTime };
+}
+
 export interface PreferencesView {
   /** Own consent (N-01); without it nothing is stored. */
   consent: boolean;
@@ -90,4 +122,8 @@ export interface PreferencesView {
   partnerIn: boolean;
   /** Items both like, in catalogue order. Empty unless both agreed. */
   together: string[];
+  /** Own travel modes and longest trip, null when not set. */
+  travel: Travel | null;
+  /** Modes both chose and the shorter limit; null unless both set travel. */
+  travelTogether: Travel | null;
 }

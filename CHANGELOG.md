@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (M17a, 8. Dezember 2026)
+
+- Ideen für gemeinsame Tage (F-93): Sobald ihr euch auf Urlaub, Ausflug oder Date Night geeinigt habt, schlägt die Tageskarte drei Ideen vor, mit Grund, Ort in der Nähe, grober Anfahrt und Plan B bei schlechtem Wetter.
+- Ein „Lieber nicht“ in den Vorlieben schließt Ideen aus, ohne dass jemand erfährt, von wem. „Nicht für uns“ blendet eine Idee für beide aus, ebenfalls ohne Absender, und lässt sich zurücknehmen.
+- Verkehrsmittel und längste Anfahrt wählt jede Person selbst; für Vorschläge zählt, was ihr beide nutzt. Heimatort und Region bleiben auf dem Gerät.
+- Orte aus Wikidata (CC0) als Regionspakete vom eigenen Server, ohne Live-Abfragen; Seite „Quellen und Lizenzen“ und „Ort fehlerhaft melden“.
+- Plus, in der Testzeit nutzbar. Die Ideen sind Entwürfe bis zur Freigabe.
+
 ## 0.4.0 (M16, 8. Dezember 2026)
 
 - Vorlieben (F-92): 41 freiwillige Fragen zu Urlaub, Ausflügen, Date Nights und Rahmen, acht davon als Kernfragen. Erst nach eigener Einwilligung, jederzeit widerrufbar, dann ist alles gelöscht.

@@ -249,7 +249,8 @@
     "unpair": "Entkoppeln",
     "delete": "Konto löschen",
     "plus": "Plus",
-    "privacy": "Datenschutzerklärung"
+    "privacy": "Datenschutzerklärung",
+    "sources": "Quellen und Lizenzen"
   },
   "config": {
     "youFallback": "Du",
@@ -532,8 +533,9 @@
       "share": "Ob du einen Moment als Karte teilen möchtest, und ob du zugestimmt, abgelehnt oder widerrufen hast",
       "timeZone": "Deine Zeitzone: {{value}}",
       "reachable": "Wann du erreichbar bist: {{from}} bis {{to}} Uhr",
-      "preferences": "Vorlieben (nur mit deiner Einwilligung): nur, was ihr beide mögt, nie deine einzelnen Antworten",
-      "prefRegion": "Region für Ideen: bleibt auf diesem Gerät"
+      "preferences": "Vorlieben (nur mit deiner Einwilligung): nur, was ihr beide mögt, und die Verkehrsmittel, die ihr beide nutzt; nie deine einzelnen Antworten",
+      "prefRegion": "Region und Heimatort für Ideen: bleiben auf diesem Gerät",
+      "ideas": "Ideen, die eine Person von euch ausgeblendet hat, ohne zu zeigen, wer"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -1218,6 +1220,121 @@
       "spontaneous": "Spontan statt lange geplant",
       "withPet": "Mit Haustier"
     },
-    "consentLabel": "Ich willige ein, dass meine Vorlieben gespeichert werden. Ich kann das hier jederzeit widerrufen."
+    "consentLabel": "Ich willige ein, dass meine Vorlieben gespeichert werden. Ich kann das hier jederzeit widerrufen.",
+    "travel": {
+      "title": "Anreise",
+      "modes": "Wie seid ihr gern unterwegs?",
+      "mode": {
+        "transit": "Bahn und Bus",
+        "car": "Auto",
+        "bike": "Fahrrad",
+        "walk": "zu Fuß"
+      },
+      "maxTime": "Längste Anreise für einen Ausflug",
+      "noLimit": "Egal",
+      "upTo30": "bis 30 Minuten",
+      "upTo60": "bis 1 Stunde",
+      "upTo120": "bis 2 Stunden",
+      "notBoth": "Sobald auch {{name}} die Anreise angibt, zählt, was ihr beide nutzt. Einzelne Angaben sieht keine Person.",
+      "noShared": "Ihr habt noch kein gemeinsames Verkehrsmittel. Ideen mit Ort fallen dann weg.",
+      "shared": "Gemeinsam: {{list}}"
+    },
+    "homeLabel": "Heimatort für Anreisezeiten (optional)",
+    "homeHint": "Bleibt nur auf diesem Gerät und wird nicht geteilt. Die Zeiten sind grob geschätzt, ohne Fahrplan.",
+    "homeClear": "Heimatort entfernen"
+  },
+  "ideas": {
+    "title": "Ideen für diesen Tag",
+    "noRegion": "Mit einer Region in den Vorlieben werden die Ideen konkret, mit Orten in eurer Nähe.",
+    "toPreferences": "Zu den Vorlieben",
+    "noPack": "Für diese Region gibt es noch keine Orte. Wählt ein Bundesland oder einen Kanton, dann werden die Ideen konkret.",
+    "hidden": "„{{title}}“ ist für euch beide ausgeblendet.",
+    "undo": "Rückgängig",
+    "plus": "Ideen gehören zu Plus. In der Testzeit könnt ihr sie nutzen.",
+    "error": "Die Ideen lassen sich gerade nicht laden. Versucht es gleich noch einmal.",
+    "loading": "Ideen werden geladen …",
+    "none": "Für diesen Tag passt gerade keine Idee. Ändert die Art des Tages oder eure Anreise, oder schaut morgen wieder vorbei.",
+    "more": "Andere Ideen",
+    "noMore": "Für heute sind das alle Vorschläge. Morgen gibt es neue.",
+    "stepFree": "Nur Ideen zeigen, die meist stufenlos möglich sind (gilt nur auf diesem Gerät)",
+    "sources": "Quellen und Lizenzen der Orte",
+    "budget": {
+      "0": "kostenlos",
+      "1": "{{sign}} günstig",
+      "2": "{{sign}} mittel",
+      "3": "{{sign}} gönnt euch was"
+    },
+    "setting": {
+      "indoor": "drinnen",
+      "outdoor": "draußen",
+      "mixed": "drinnen und draußen"
+    },
+    "why": "Ihr mögt beide: {{list}}",
+    "planB": "Bei schlechtem Wetter: {{title}}",
+    "veto": "Nicht für uns",
+    "place": "{{name}} ({{kind}})",
+    "kind": {
+      "museum": "Museum",
+      "openAirMuseum": "Freilichtmuseum",
+      "castle": "Burg oder Schloss",
+      "monastery": "Kloster",
+      "oldTown": "Altstadt",
+      "archaeology": "Ausgrabungsstätte",
+      "zoo": "Zoo oder Wildpark",
+      "aquarium": "Aquarium",
+      "garden": "Garten",
+      "park": "Park",
+      "lake": "See",
+      "beach": "Strand",
+      "waterfall": "Wasserfall",
+      "gorge": "Schlucht",
+      "viewpoint": "Aussichtspunkt",
+      "mountain": "Berg",
+      "nationalPark": "Nationalpark",
+      "showCave": "Schauhöhle",
+      "themePark": "Freizeitpark",
+      "thermalBath": "Therme",
+      "spaTown": "Kurort",
+      "pool": "Schwimmbad",
+      "climbing": "Kletterhalle",
+      "winery": "Weingut",
+      "theatre": "Theater oder Konzerthaus",
+      "cinema": "Kino",
+      "planetarium": "Planetarium",
+      "island": "Insel",
+      "skiResort": "Wintersportgebiet"
+    },
+    "trip": {
+      "transit_one": "etwa {{count}} Minute mit Bahn und Bus",
+      "transit_other": "etwa {{count}} Minuten mit Bahn und Bus",
+      "car_one": "etwa {{count}} Minute mit dem Auto",
+      "car_other": "etwa {{count}} Minuten mit dem Auto",
+      "bike_one": "etwa {{count}} Minute mit dem Rad",
+      "bike_other": "etwa {{count}} Minuten mit dem Rad",
+      "walk_one": "etwa {{count}} Minute zu Fuß",
+      "walk_other": "etwa {{count}} Minuten zu Fuß"
+    },
+    "aboutPlace": "Mehr über {{name}}",
+    "report": "Ort fehlerhaft melden",
+    "reported": "Danke, wir prüfen den Ort."
+  },
+  "sources": {
+    "places": {
+      "title": "Orte",
+      "body": "Die Orte in den Ideen stammen aus Wikidata. Wir übernehmen nur Fakten: Name, Art, Lage und den Abstand zum nächsten Bahnhof.",
+      "wikidata": "Wikidata, frei nutzbar unter CC0 1.0:",
+      "stand_one": "{{count}} Ort, Stand {{date}}.",
+      "stand_other": "{{count}} Orte, Stand {{date}}.",
+      "only": "Keine Texte und keine Bilder anderer. Die Daten liegen auf unserem Server; die App fragt keine fremden Dienste ab. Öffnungszeiten, Preise und Barrierefreiheit bitte vor Ort prüfen.",
+      "report": "Stimmt ein Ort nicht, meldet ihn direkt bei der Idee."
+    },
+    "holidays": {
+      "title": "Feiertage und Schulferien",
+      "body": "Schulferien stammen von der OpenHolidays API (openholidaysapi.org) unter der Open Database License (ODbL) 1.0. Feiertage berechnet die App selbst."
+    },
+    "ideas": {
+      "title": "Ideen",
+      "body": "Die Ideen hat das miteinander-Team geschrieben. Sie sind Entwürfe, bis sie geprüft sind."
+    }
   }
 }
