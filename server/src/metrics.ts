@@ -42,8 +42,10 @@ export class MetricsService {
     private hashKey: Buffer,
     private questions: Question[],
     private now: () => number,
+    /** Ideas (M17a) can be reported like questions (F-62). */
+    ideaIds: readonly string[] = [],
   ) {
-    this.questionIds = new Set(questions.map((q) => q.id));
+    this.questionIds = new Set([...questions.map((q) => q.id), ...ideaIds]);
   }
 
   private questionIds: Set<string>;
@@ -167,7 +169,9 @@ export class MetricsService {
 
   /** F-62: a question is reported with a fixed reason, no free text, once per person and question. */
   report(auth: Auth, questionId: unknown, reason: unknown): { error: "invalid" } | { ok: true } {
-    if (typeof questionId !== "string" || !this.questionIds.has(questionId)) return { error: "invalid" };
+    // A question, an idea (M17a) or a place of the packs as "place:<Wikidata id>" (F-62, F-93).
+    const known = typeof questionId === "string" && (this.questionIds.has(questionId) || /^place:Q[1-9]\d{0,11}$/.test(questionId));
+    if (!known) return { error: "invalid" };
     if (typeof reason !== "string" || !(REPORT_REASONS as readonly string[]).includes(reason)) return { error: "invalid" };
     const day = new Date(this.now()).toISOString().slice(0, 10);
     this.db

@@ -1,6 +1,6 @@
 // Safety and separation (M5): "Was wird geteilt?" (F-40), app lock (F-41), unpairing with the
 // separation notice (F-42, F-90), account deletion (F-43), export (F-44), help page (F-45).
-import type { PrefAnswers } from "../../../server/src/shared/preferences";
+import type { PrefAnswers, Travel } from "../../../server/src/shared/preferences";
 import type { SoloPreferences } from "../prefs/usePreferences";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -428,6 +428,7 @@ export function SharedPage() {
             <li>{t("safety.shared.done")}</li>
             <li>{t("safety.shared.vacation")}</li>
             <li>{t("safety.shared.preferences")}</li>
+            <li>{t("safety.shared.ideas")}</li>
           </ul>
         </Card>
       )}
@@ -496,6 +497,9 @@ interface ExportData {
   soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: string }[] }[];
   /** M16: own preferences in the solo mode (not the test partner's). */
   soloPreferences: PrefAnswers | null;
+  /** M17a: own travel modes and hidden ideas in the solo mode. */
+  soloTravel: Travel | null;
+  soloIdeaVetoes: string[];
 }
 
 const blobToBase64 = (b: Blob) =>
@@ -518,6 +522,8 @@ function useCollect() {
     const prefs = couple.active ? null : await getRecord<SoloPreferences>("preferences").catch(() => undefined);
     return {
       soloPreferences: prefs?.consent ? prefs.mine : null,
+      soloTravel: prefs?.consent ? (prefs.travel ?? null) : null,
+      soloIdeaVetoes: couple.active ? [] : ((await getRecord<string[]>("ideaVetoes").catch(() => undefined)) ?? []),
       soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind })) })),
       app: "miteinander",
       exportedAt: new Date().toISOString(),

@@ -4,6 +4,7 @@
 // applies after both agreed (F-82). The own leave quota stays private.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DayIdeas } from "../ideas/DayIdeas";
 import { COUNTRIES, SUBDIVISIONS, addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
 import { DAY_KINDS, leaveCandidates, type DayKind, type DayKindView, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
 import { Card, LinkButton, Segmented, Skeleton } from "../components/ui";
@@ -366,6 +367,7 @@ function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: strin
         </div>
       </fieldset>
       <p className="muted small">{t("vacation.day.dateNote")}</p>
+      {k?.agreed && <DayIdeas plan={plan} day={day} />}
       <div className="actions">
         {k && (k.agreed || k.byMe) && (
           <button type="button" className="button-text" onClick={() => set(null)}>

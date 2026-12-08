@@ -249,7 +249,8 @@
     "unpair": "Unpair",
     "delete": "Delete account",
     "plus": "Plus",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "sources": "Sources and licences"
   },
   "config": {
     "youFallback": "You",
@@ -532,8 +533,9 @@
       "share": "Whether you would like to share a moment as a card, and whether you agreed, declined or revoked",
       "timeZone": "Your time zone: {{value}}",
       "reachable": "When you can be reached: {{from}} to {{to}}",
-      "preferences": "Preferences (only with your consent): only what you both like, never your single answers",
-      "prefRegion": "Region for ideas: stays on this device"
+      "preferences": "Preferences (only with your consent): only what you both like and the ways of travel you both use; never your single answers",
+      "prefRegion": "Region and home town for ideas: stay on this device",
+      "ideas": "Ideas one of you hid, without showing who"
     },
     "export": {
       "title": "Take your content with you",
@@ -1218,6 +1220,121 @@
       "spontaneous": "Spontaneous rather than planned",
       "withPet": "With a pet"
     },
-    "consentLabel": "I agree that my preferences are stored. I can withdraw this here at any time."
+    "consentLabel": "I agree that my preferences are stored. I can withdraw this here at any time.",
+    "travel": {
+      "title": "Getting there",
+      "modes": "How do you like to travel?",
+      "mode": {
+        "transit": "Train and bus",
+        "car": "Car",
+        "bike": "Bike",
+        "walk": "On foot"
+      },
+      "maxTime": "Longest trip for a day out",
+      "noLimit": "No limit",
+      "upTo30": "up to 30 minutes",
+      "upTo60": "up to 1 hour",
+      "upTo120": "up to 2 hours",
+      "notBoth": "Once {{name}} sets this too, what you both use counts. Nobody sees the other person's single choices.",
+      "noShared": "You have no shared way to travel yet. Ideas with a place are left out.",
+      "shared": "Shared: {{list}}"
+    },
+    "homeLabel": "Home town for travel times (optional)",
+    "homeHint": "Stays on this device only and is not shared. Times are rough estimates, without timetables.",
+    "homeClear": "Remove home town"
+  },
+  "ideas": {
+    "title": "Ideas for this day",
+    "noRegion": "With a region in your preferences, the ideas get concrete, with places near you.",
+    "toPreferences": "Go to preferences",
+    "noPack": "There are no places for this region yet. Choose a state or canton and the ideas get concrete.",
+    "hidden": "“{{title}}” is hidden for both of you.",
+    "undo": "Undo",
+    "plus": "Ideas are part of Plus. You can use them during the trial.",
+    "error": "The ideas cannot be loaded right now. Please try again in a moment.",
+    "loading": "Loading ideas …",
+    "none": "No idea fits this day right now. Change the kind of day or your travel settings, or check back tomorrow.",
+    "more": "Other ideas",
+    "noMore": "That is all for today. There will be new ideas tomorrow.",
+    "stepFree": "Only show ideas that are usually step-free (applies to this device only)",
+    "sources": "Sources and licences of the places",
+    "budget": {
+      "0": "free",
+      "1": "{{sign}} low cost",
+      "2": "{{sign}} medium",
+      "3": "{{sign}} treat yourselves"
+    },
+    "setting": {
+      "indoor": "indoors",
+      "outdoor": "outdoors",
+      "mixed": "indoors and outdoors"
+    },
+    "why": "You both like: {{list}}",
+    "planB": "If the weather is bad: {{title}}",
+    "veto": "Not for us",
+    "place": "{{name}} ({{kind}})",
+    "kind": {
+      "museum": "Museum",
+      "openAirMuseum": "Open-air museum",
+      "castle": "Castle or palace",
+      "monastery": "Monastery",
+      "oldTown": "Old town",
+      "archaeology": "Archaeological site",
+      "zoo": "Zoo or wildlife park",
+      "aquarium": "Aquarium",
+      "garden": "Garden",
+      "park": "Park",
+      "lake": "Lake",
+      "beach": "Beach",
+      "waterfall": "Waterfall",
+      "gorge": "Gorge",
+      "viewpoint": "Viewpoint",
+      "mountain": "Mountain",
+      "nationalPark": "National park",
+      "showCave": "Show cave",
+      "themePark": "Theme park",
+      "thermalBath": "Thermal baths",
+      "spaTown": "Spa town",
+      "pool": "Swimming pool",
+      "climbing": "Climbing gym",
+      "winery": "Winery",
+      "theatre": "Theatre or concert hall",
+      "cinema": "Cinema",
+      "planetarium": "Planetarium",
+      "island": "Island",
+      "skiResort": "Ski area"
+    },
+    "trip": {
+      "transit_one": "about {{count}} minute by train and bus",
+      "transit_other": "about {{count}} minutes by train and bus",
+      "car_one": "about {{count}} minute by car",
+      "car_other": "about {{count}} minutes by car",
+      "bike_one": "about {{count}} minute by bike",
+      "bike_other": "about {{count}} minutes by bike",
+      "walk_one": "about {{count}} minute on foot",
+      "walk_other": "about {{count}} minutes on foot"
+    },
+    "aboutPlace": "More about {{name}}",
+    "report": "Report a wrong place",
+    "reported": "Thank you, we will check the place."
+  },
+  "sources": {
+    "places": {
+      "title": "Places",
+      "body": "The places in the ideas come from Wikidata. We only use facts: name, kind, location and the distance to the nearest station.",
+      "wikidata": "Wikidata, free to use under CC0 1.0:",
+      "stand_one": "{{count}} place, as of {{date}}.",
+      "stand_other": "{{count}} places, as of {{date}}.",
+      "only": "No texts and no images of others. The data is on our server; the app does not query any outside service. Please check opening hours, prices and accessibility on site.",
+      "report": "If a place is wrong, report it right at the idea."
+    },
+    "holidays": {
+      "title": "Public and school holidays",
+      "body": "School holidays come from the OpenHolidays API (openholidaysapi.org) under the Open Database License (ODbL) 1.0. Public holidays are calculated by the app."
+    },
+    "ideas": {
+      "title": "Ideas",
+      "body": "The ideas were written by the miteinander team. They are drafts until reviewed."
+    }
   }
 }

@@ -7,7 +7,8 @@ import type {
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
 import type { DayKind, Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
-import type { PrefAnswer, PrefAnswers, PreferencesView } from "../../../server/src/shared/preferences";
+import type { IdeasView } from "../../../server/src/shared/ideas";
+import type { PrefAnswer, PrefAnswers, PreferencesView, Travel } from "../../../server/src/shared/preferences";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
 export type ShareView = { date: string; status: "pending" | "approved" | "declined" | "revoked"; mine: boolean };
@@ -124,6 +125,9 @@ export interface ServerExport {
   reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
   /** M16: own preferences, null without consent. */
   preferences?: PrefAnswers | null;
+  /** M17a: own travel modes, and the ideas the couple hid (no sender). */
+  travel?: Travel | null;
+  ideas?: { vetoed: string[] };
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
 
@@ -234,8 +238,12 @@ export const api = {
   vacationSubmit: (id: string, submitted: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/submit`, { submitted }),
   vacationKind: (id: string, day: string, kind: DayKind | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/kind`, { day, kind }),
   preferences: () => call<PreferencesView>("GET", "/api/preferences"),
-  preferencesUpdate: (body: { consent?: true; answers?: Record<string, PrefAnswer | null> }) => call<PreferencesView>("PUT", "/api/preferences", body),
+  preferencesUpdate: (body: { consent?: true; answers?: Record<string, PrefAnswer | null>; travel?: Travel | null }) => call<PreferencesView>("PUT", "/api/preferences", body),
   preferencesWithdraw: () => call<PreferencesView>("DELETE", "/api/preferences"),
+  ideas: (id: string, day: string, round: number) =>
+    call<IdeasView>("GET", `/api/vacation/${encodeURIComponent(id)}/ideas?day=${encodeURIComponent(day)}&round=${round}`),
+  ideaVeto: (idea: string) => call<{ vetoed: string[] }>("PUT", "/api/ideas/veto", { idea }),
+  ideaUnveto: (idea: string) => call<{ vetoed: string[] }>("DELETE", "/api/ideas/veto", { idea }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

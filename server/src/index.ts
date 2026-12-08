@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildApp, loadQuestions } from "./app.js";
+import { loadIdeas } from "./ideas.js";
 import { fakeModesInProduction, loadConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { createOidc } from "./google.js";
@@ -37,6 +38,7 @@ const { app } = await buildApp({
   cfg,
   db,
   questions,
+  ideas: loadIdeas(path.join(root, "content/ideas.json")),
   content: cfg.content,
   version: pkg.version,
   webRoot: path.join(root, "dist/web"),

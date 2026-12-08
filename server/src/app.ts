@@ -18,6 +18,8 @@ import { ShareService } from "./share.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
 import { PreferencesService } from "./preferences.js";
+import { IdeasService } from "./ideas.js";
+import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
 
 export interface AppOptions {
@@ -50,6 +52,8 @@ export interface AppOptions {
   maxCouples?: number | null;
   /** M12: which questions are served (A-12); default "all" (tests, development). */
   content?: ContentMode;
+  /** M17a: idea catalogue (F-93); same content rule as the questions. */
+  ideas?: Idea[];
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -121,10 +125,11 @@ export async function buildApp(
   const payments = opts.payments ?? null;
   const play = createPlay(opts.play ?? { mode: "off" }, now);
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
-  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now);
+  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now, (opts.ideas ?? []).map((i) => i.id));
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const preferences = new PreferencesService(opts.db, opts.cfg.dataKey, hub, now);
+  const ideas = new IdeasService(opts.db, hub, preferences, vacation, opts.ideas ?? [], opts.content ?? "all", now);
   const google = new GoogleService(
     opts.db,
     opts.cfg,
@@ -290,7 +295,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------
@@ -317,6 +322,15 @@ export async function buildApp(
   }));
   app.put("/api/vacation/:id/kind", withPlus((a, req, reply) => vSend(reply, vacation.setKind(a, planId(req), body(req)["day"], body(req)["kind"]))));
   app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
+
+  // ---------- ideas (M17a, F-93): Plus, usable in the trial; never a "no" or a sender ----------
+  app.get("/api/vacation/:id/ideas", withPlus((a, req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    const q = req.query as Record<string, string>;
+    return vSend(reply, ideas.forDay(a, planId(req), q["day"], q["round"]));
+  }));
+  app.put("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.veto(a, body(req)["idea"]))));
+  app.delete("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.unveto(a, body(req)["idea"]))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {
     await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");

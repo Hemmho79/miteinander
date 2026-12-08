@@ -2,7 +2,7 @@
 // (solo, with simulated preferences of the test partner). The region for ideas stays on this
 // device in both modes and is never sent.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { bothLike, PREF_ITEMS, type PrefAnswer, type PrefAnswers, type PreferencesView } from "../../../server/src/shared/preferences";
+import { bothLike, PREF_ITEMS, TRAVEL_MODES, travelTogether, type PrefAnswer, type PrefAnswers, type PreferencesView, type Travel } from "../../../server/src/shared/preferences";
 import type { Region } from "../../../server/src/shared/holidays";
 import { api, ApiFailure } from "../couple/api";
 import { useCouple } from "../couple/CoupleContext";
@@ -11,10 +11,19 @@ import { useSolo } from "../solo/SoloContext";
 
 const KEY = "preferences";
 const REGION_KEY = "prefRegion";
+const HOME_KEY = "prefHome";
 
 export interface SoloPreferences {
   consent: boolean;
   mine: PrefAnswers;
+  travel?: Travel | null;
+}
+
+/** Home town for travel times (F-92, M17a): only on this device, never sent. */
+export interface Home {
+  name: string;
+  lat: number;
+  lon: number;
 }
 
 export interface PreferencesBackend {
@@ -28,7 +37,13 @@ export interface PreferencesBackend {
   /** Device-only region for ideas (F-92); null: none. */
   region: Region | null | undefined;
   setRegion: (r: Region | null) => Promise<void>;
+  setTravel: (t: Travel | null) => Promise<void>;
+  home: Home | null | undefined;
+  setHome: (h: Home | null) => Promise<void>;
 }
+
+/** The test partner takes every mode and has no limit, so the own choice applies (F-03). */
+export const TEST_PARTNER_TRAVEL: Travel = { modes: [...TRAVEL_MODES], maxTime: null };
 
 /** Small deterministic random numbers from a text seed. */
 function rng(seed: string): () => number {
@@ -48,7 +63,15 @@ export function testPartnerPreferences(seed: string): PrefAnswers {
 }
 
 export function soloView(s: SoloPreferences, seed: string): PreferencesView {
-  return { consent: s.consent, mine: s.consent ? s.mine : {}, partnerIn: true, together: s.consent ? bothLike(s.mine, testPartnerPreferences(seed)) : [] };
+  const travel = s.consent ? (s.travel ?? null) : null;
+  return {
+    consent: s.consent,
+    mine: s.consent ? s.mine : {},
+    partnerIn: true,
+    together: s.consent ? bothLike(s.mine, testPartnerPreferences(seed)) : [],
+    travel,
+    travelTogether: travelTogether(travel, TEST_PARTNER_TRAVEL),
+  };
 }
 
 export function usePreferences(): PreferencesBackend {
@@ -60,6 +83,7 @@ export function usePreferences(): PreferencesBackend {
   const [local, setLocal] = useState<SoloPreferences | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [region, setRegionState] = useState<Region | null | undefined>(undefined);
+  const [home, setHomeState] = useState<Home | null | undefined>(undefined);
 
   const load = useCallback(async () => {
     try {
@@ -82,6 +106,7 @@ export function usePreferences(): PreferencesBackend {
   }, [mode]);
   useEffect(() => {
     void getRecord<Region | null>(REGION_KEY).then((r) => setRegionState(r ?? null));
+    void getRecord<Home | null>(HOME_KEY).then((h) => setHomeState(h ?? null));
   }, []);
 
   const run = useCallback(
@@ -105,6 +130,10 @@ export function usePreferences(): PreferencesBackend {
       setRegionState(r);
       await putRecord(REGION_KEY, r);
     };
+    const setHome = async (h: Home | null) => {
+      setHomeState(h);
+      await putRecord(HOME_KEY, h);
+    };
     if (mode === "couple")
       return {
         mode,
@@ -125,6 +154,12 @@ export function usePreferences(): PreferencesBackend {
         withdraw: () => run(api.preferencesWithdraw()),
         region,
         setRegion,
+        setTravel: (travel) => {
+          setServer((prev) => (prev ? { ...prev, travel } : prev));
+          return run(api.preferencesUpdate({ travel }));
+        },
+        home,
+        setHome,
       };
     const s = local;
     return {
@@ -142,6 +177,11 @@ export function usePreferences(): PreferencesBackend {
       withdraw: () => saveLocal({ consent: false, mine: {} }),
       region,
       setRegion,
+      setTravel: async (travel) => {
+        if (s?.consent) await saveLocal({ ...s, travel });
+      },
+      home,
+      setHome,
     };
-  }, [mode, server, error, run, local, seed, saveLocal, region]);
+  }, [mode, server, error, run, local, seed, saveLocal, region, home]);
 }
