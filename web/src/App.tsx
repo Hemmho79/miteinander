@@ -21,6 +21,7 @@ const PrivacyPage = lazy(() => import("./support/Privacy").then((m) => ({ defaul
 // Public pages without an account (M18a), loaded only when opened.
 const PublicBridgesPage = lazy(() => import("./vacation/PublicBridges").then((m) => ({ default: m.PublicBridgesPage })));
 const QuizPage = lazy(() => import("./quiz/QuizPage").then((m) => ({ default: m.QuizPage })));
+const IdeaPage = lazy(() => import("./ideas/IdeaPage").then((m) => ({ default: m.IdeaPage })));
 const GiftPage = lazy(() => import("./plus/GiftPage").then((m) => ({ default: m.GiftPage })));
 
 function Lazy(props: { children: ReactNode }) {
@@ -28,7 +29,7 @@ function Lazy(props: { children: ReactNode }) {
   return <Suspense fallback={<Skeleton lines={6} label={t("common.loading")} />}>{props.children}</Suspense>;
 }
 
-function PublicView(props: { page: "privacy" | "bridges" | "quiz" | "gift"; onboarded: boolean }) {
+function PublicView(props: { page: "privacy" | "bridges" | "quiz" | "gift" | "idea"; onboarded: boolean }) {
   if (props.page === "privacy") return <Privacy />;
   return (
     <Lazy>
@@ -36,6 +37,8 @@ function PublicView(props: { page: "privacy" | "bridges" | "quiz" | "gift"; onbo
         <PublicBridgesPage onboarded={props.onboarded} />
       ) : props.page === "quiz" ? (
         <QuizPage onboarded={props.onboarded} />
+      ) : props.page === "idea" ? (
+        <IdeaPage onboarded={props.onboarded} />
       ) : (
         <GiftPage onboarded={props.onboarded} />
       )}
@@ -180,6 +183,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
     case "bridges":
     case "quiz":
     case "gift":
+    case "idea":
       return <PublicView page={props.page} onboarded />;
     case "sources":
       return <SourcesPage />;

@@ -3,6 +3,7 @@
 // (a veto without a sender) and "Andere Ideen". Device-only filter: step-free ideas.
 // M17b (F-97): the plan of the day (proposal and consent), hearts, the ideas both kept, own
 // ideas and "Programm ansehen" as a plain link.
+import { IdeaLink } from "./IdeaLink";
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { navigate } from "../router";
@@ -434,6 +435,7 @@ function IdeaCard(props: Shared & { idea: Idea; match: Match | null; together: r
         <button type="button" className="button-text" onClick={props.onVeto} aria-describedby={titleId}>
           {t("ideas.veto")}
         </button>
+        <IdeaLink id={idea.id} title={text.title} describedBy={titleId} />
       </IdeaActions>
     </li>
   );

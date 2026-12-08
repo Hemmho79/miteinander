@@ -13,6 +13,9 @@ import { DAY_KINDS, leaveCandidates, type DayKind, type DayKindView, type Quota,
 import { Card, LinkButton, Segmented, Skeleton } from "../components/ui";
 import { useNames } from "../config/useConfig";
 import { useCouple } from "../couple/CoupleContext";
+import { BridgesShare } from "./BridgesShare";
+import { ConsentCard } from "../share/ConsentCard";
+import { drawMatchCard } from "../share/cards";
 import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, ranges, type Bridge } from "./calc";
 import { Calendar, KIND_ICON, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
@@ -357,6 +360,7 @@ function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: strin
       <p className="muted small">{t("vacation.day.dateNote")}</p>
       {k?.agreed && day < localToday() && <DayReview v={v} plan={plan} day={day} partnerName={name} />}
       {k?.agreed && <DayIdeas v={v} plan={plan} day={day} partnerName={name} />}
+      {k?.agreed && <MatchShare plan={plan} day={day} kind={k.kind} idea={k.idea?.agreed ? k.idea.id : null} partnerName={name} />}
       <div className="actions">
         {k && (k.agreed || k.byMe) && (
           <button type="button" className="button-text" onClick={() => set(null)}>
@@ -647,6 +651,11 @@ function BridgesCard(props: { settings: WorkSettingsData; from: string; to: stri
           })}
         </ul>
       )}
+      <BridgesShare
+        list={list}
+        title={t("cards.bridgesPlanTitle", { range: f.monthRange(props.from.slice(0, 7), props.to.slice(0, 7)), region: regionLabel(t, props.settings.region) })}
+        fileName={`brueckentage-${props.from.slice(0, 7)}.png`}
+      />
     </Card>
   );
 }
@@ -664,6 +673,32 @@ function kindRanges(days: string[], kinds: DayKindView[], titleOf: (id: string) 
     else out.push({ from: d, to: d, kind, idea });
   }
   return out;
+}
+
+/** The date-match card of a heart day (M18c, F-94): only for a couple, with paid Plus and both. */
+function MatchShare(props: { plan: VacationPlanView; day: string; kind: DayKind; idea: string | null; partnerName: string }) {
+  const { t, i18n } = useTranslation();
+  const couple = useCouple();
+  const titleOf = useIdeaTitles();
+  if (!couple.active) return null;
+  const date = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(parse(props.day));
+  const idea = props.idea ? titleOf(props.idea) : null;
+  const kind = t(`vacation.kind.${props.kind}`);
+  return (
+    <section className="day-share" aria-labelledby="match-share-title">
+      <h4 id="match-share-title" className="sub-title">
+        {t("cards.matchTitle")}
+      </h4>
+      <ConsentCard
+        subject={`match:${props.plan.id}:${props.day}`}
+        partner={props.partnerName}
+        intro={t("cards.matchIntro", { name: props.partnerName })}
+        fileName={`miteinander-${props.day}.png`}
+        alt={t("cards.matchAlt", { date, kind })}
+        draw={() => drawMatchCard({ byline: t("cards.byline"), date, kind, idea, appName: t("app.name") })}
+      />
+    </section>
+  );
 }
 
 /** Titles of catalogue and own ideas for the plan list and the calendar file. */

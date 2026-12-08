@@ -352,6 +352,21 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE gift ADD COLUMN code_enc BLOB;
   ALTER TABLE gift ADD COLUMN secret_hash TEXT;
   `,
+  // M18c (F-94, F-30, F-31): consent for the date-match card of a heart day ("match:<plan>:<day>")
+  // and for "Euer Jahr in Herzen" ("year:<YYYY>"). Same rules as the share card; the card itself
+  // is drawn on the device. Goes with the couple (F-42) and with the plan or heart day.
+  `
+  CREATE TABLE card_share (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL,
+    requested_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    requested_at INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'declined', 'revoked')),
+    decided_at INTEGER,
+    last_export_at INTEGER,
+    PRIMARY KEY (grp_id, subject)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

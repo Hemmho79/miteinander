@@ -346,6 +346,10 @@ for (const scheme of ["light", "dark"] as const) {
     await b.getByText("Alex schlägt Date Night vor.").waitFor();
     await b.locator(".day-card").scrollIntoViewIfNeeded();
     await shot(b, "couple-kind-proposed", false);
+    // M18c: once both agreed, the date-match card (in the trial only the way to Plus).
+    await b.locator(".day-card").getByRole("button", { name: "Zustimmen" }).click();
+    await b.locator(".day-share").scrollIntoViewIfNeeded();
+    await shot(b, "couple-match-card", false);
   });
 }
 
@@ -1000,4 +1004,47 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(p, "quiz-result-list", p.locator(".quiz-item").nth(3));
   });
 
+  // M18c: cards to share. Bridge day picture, an idea as a page, the year in hearts.
+  test(`m18c screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const shot = async (page: Page, name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m18c-${name}-${scheme}.png` });
+    };
+    const p = await device();
+    await p.goto("/brueckentage");
+    await p.getByLabel("Region").selectOption("DE-BY");
+    await p.getByRole("button", { name: "Als Bild teilen" }).click();
+    const img = p.locator(".share-preview");
+    await img.waitFor();
+    await img.evaluate((i: HTMLImageElement) => i.decode());
+    await shot(p, "bridges-card", img);
+
+    await p.goto("/idee/date01");
+    await p.getByRole("button", { name: "Link teilen" }).waitFor();
+    await shot(p, "idea");
+
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+    await a.goto("/question");
+    await answerToday(a, "Ein ruhiger Abend");
+    await b.goto("/question");
+    await answerToday(b, "Zusammen kochen");
+    await b.goto("/review");
+    const year = b.locator(".card", { has: b.locator(".year-figures") });
+    await year.waitFor();
+    await shot(b, "year", year);
+  });
 }

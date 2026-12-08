@@ -94,7 +94,10 @@ export class MetricsService {
     const t = this.now();
     const all = this.couples();
     const result = { activation: { couples: 0, hits: 0 }, habit: { couples: 0, hits: 0 }, paying: { couples: 0, hits: 0 }, sharing: { couples: 0, hits: 0 }, invite: { couples: 0, hits: 0 } };
-    const shared = this.db.prepare("SELECT 1 FROM share WHERE grp_id = ? AND last_export_at >= ? LIMIT 1");
+    // M18c: date-match cards and "Euer Jahr in Herzen" count as sharing too.
+    const shared = this.db.prepare(
+      "SELECT 1 FROM share WHERE grp_id = ? AND last_export_at >= ? UNION ALL SELECT 1 FROM card_share WHERE grp_id = ? AND last_export_at >= ? LIMIT 1",
+    );
     const answeredBy = this.db.prepare("SELECT COUNT(DISTINCT member_id) AS n FROM answer WHERE grp_id = ? AND answered_at <= ?");
     const revealed = this.db.prepare("SELECT COUNT(*) AS n FROM daily WHERE grp_id = ? AND revealed_at >= ? AND revealed_at < ?");
     const firstAtJoin = this.db.prepare(
@@ -106,7 +109,7 @@ export class MetricsService {
         if (firstAtJoin.get(c.grp)) result.invite.hits++;
       }
       result.sharing.couples++;
-      if (shared.get(c.grp, t - 30 * DAY)) result.sharing.hits++;
+      if (shared.get(c.grp, t - 30 * DAY, c.grp, t - 30 * DAY)) result.sharing.hits++;
       if (c.paired <= t - 48 * HOUR) {
         result.activation.couples++;
         if ((answeredBy.get(c.grp, c.paired + 48 * HOUR) as { n: number }).n === 2) result.activation.hits++;
