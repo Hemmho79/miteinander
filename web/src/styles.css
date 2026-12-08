@@ -2039,3 +2039,85 @@ button.cal-day {
 .cal-day.has-heart > .cal-kind {
   position: absolute;
 }
+
+/* M16 (F-92): preferences. Three choices per question as pills; a native radio group underneath
+   (arrow keys, no choice = not answered). */
+.pref-list {
+  display: grid;
+  gap: 14px;
+}
+.pref-area {
+  margin-top: 8px;
+}
+.pref-q {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pref-q-label {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.pref-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pref-option {
+  position: relative;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pref-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pref-option.is-checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.pref-option:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.pref-q:disabled .pref-option {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pref-together {
+  margin-top: 16px;
+}
+.pref-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pref-chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-chip-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}

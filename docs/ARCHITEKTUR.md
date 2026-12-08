@@ -259,3 +259,14 @@ Beta-Vorbereitung, technischer Teil von Tor 2a. Juristisches und Fachliches blei
 - **Prüfpaket und Startsperre (F-61, A-12):** `npm run content:review -- --beta` wählt 120 Grundfragen gleichmäßig über Themen und Fragetypen (`content/review/beta-review.csv`). Mit `MT_CONTENT=approved` startet der Dienst erst ab 90 geprüften Grundfragen; Fragen der Pakete zählen nicht.
 - **Release 0.1.0:** `CHANGELOG.md`, Checkliste für die Testinstanz `docs/BETA_CHECKLISTE.md`. Das Archiv aus `tools/release.sh` startet lokal mit `npm ci --omit=dev` unter `NODE_ENV=production`. Tag und GitHub-Release setzt der Auftraggeber (die Release-Aktion schreibt auf `main`).
 - **Google-Anmeldung (F-08, Entscheidung M14-C):** unverändert bis zur Entscheidung des Auftraggebers zu Tor 2a.
+
+## Änderungen in M16 (8. Dezember 2026)
+
+- **Vorlieben (F-92, N-01):** Katalog in `server/src/shared/preferences.ts`: 41 Fragen in vier Bereichen (Urlaub, Ausflug, Date Night, Rahmen), davon acht Kernfragen; Antworten „Mag ich“, „Egal“, „Lieber nicht“. Jede Frage ist freiwillig, `null` löscht eine Antwort.
+- **Speicher (Migration 12):** Tabelle `preference` (eine Zeile je Person, verschlüsselt mit `MT_DATA_KEY`, AAD `preferences:<member>`). Ohne Einwilligung speichert der Server nichts (409). Widerruf löscht die Zeile; Entkoppeln und Konto löschen löschen sie über die Fremdschlüssel.
+- **Sichtbarkeit (F-82, A-02 sinngemäß):** `GET /api/preferences` liefert die eigenen Antworten und für das Paar nur die Schnittmenge „beide mögen“. Einzelne Antworten der anderen Person, ein „Lieber nicht“ oder „Egal“ verlassen den Server nie (Test). Änderungen gehen live über das Signal `preferences` ohne Inhalt.
+- **Routen:** `GET/PUT/DELETE /api/preferences`, ohne Plus (Datenschutzfunktion und Grundlage für M17). Der Export (F-44) enthält die eigenen Antworten.
+- **Mini-Frage:** nach dem Aufdecken auf „Heute“ höchstens eine am Tag (Gerät merkt sich das Datum in `localStorage`), nur mit Einwilligung, erst Kernfragen, dann der Rest.
+- **Region für Ideen:** optional, nur auf dem Gerät (IndexedDB, Schlüssel `prefRegion`), wird nie gesendet.
+- **Solo (F-03):** Daten in IndexedDB, die Testperson hat feste Vorlieben aus einem Startwert.
+- **Offen:** Die Fragen sind Entwürfe bis zur Freigabe durch den Auftraggeber (A-12). Die Einwilligung nach Art. 9 DSGVO ist hier nicht berührt (keine besonderen Kategorien); die Einordnung ist zu prüfen.

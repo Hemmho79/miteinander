@@ -17,6 +17,7 @@ import { MetricsService } from "./metrics.js";
 import { ShareService } from "./share.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
+import { PreferencesService } from "./preferences.js";
 import { PasskeyService } from "./passkey.js";
 
 export interface AppOptions {
@@ -123,6 +124,7 @@ export async function buildApp(
   const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now);
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
+  const preferences = new PreferencesService(opts.db, opts.cfg.dataKey, hub, now);
   const google = new GoogleService(
     opts.db,
     opts.cfg,
@@ -288,8 +290,13 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
   }));
+
+  // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------
+  app.get("/api/preferences", withAuth((a) => preferences.view(a)));
+  app.put("/api/preferences", withAuth((a, req, reply) => send(reply, preferences.update(a, body(req)))));
+  app.delete("/api/preferences", withAuth((a) => preferences.withdraw(a)));
 
   // ---------- vacation planning (M7, F-88.8) ----------
   // Changing a plan is Plus after the trial (like answering); reading and deleting stay free.

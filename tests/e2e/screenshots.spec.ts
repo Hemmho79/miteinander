@@ -715,3 +715,57 @@ for (const scheme of ["light", "dark"] as const) {
     await help.screenshot({ path: `${dir}/m14-feedback-${scheme}.png` });
   });
 }
+
+// M16: preferences (F-92): consent, the questions, "what you both like", the mini question.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m16 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(150_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport)).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      return page;
+    };
+    const card = (p: Page) => p.locator("section.card").filter({ has: p.getByRole("heading", { name: "Vorlieben", exact: true }) });
+    const shot = async (p: Page, name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: `${dir}/m16-${name}-${scheme}.png` });
+    };
+    const pick = (p: Page, item: string, answer: string) => p.getByRole("group", { name: item }).getByLabel(answer).click();
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+
+    await a.goto("/profile");
+    await shot(a, "consent", card(a));
+    await card(a).getByLabel(/Ich willige ein, dass meine Vorlieben/).check();
+    await card(a).getByRole("button", { name: "Vorlieben angeben" }).click();
+    for (const [item, ans] of [["Natur und Landschaft", "Mag ich"], ["Städte entdecken", "Lieber nicht"], ["Wellness und Erholung", "Mag ich"], ["Ideen, die nichts kosten", "Egal"]]) await pick(a, item!, ans!);
+    await shot(a, "questions", a.getByRole("group", { name: "Natur und Landschaft" }));
+    await b.goto("/profile");
+    await card(b).getByLabel(/Ich willige ein, dass meine Vorlieben/).check();
+    await card(b).getByRole("button", { name: "Vorlieben angeben" }).click();
+    for (const [item, ans] of [["Natur und Landschaft", "Mag ich"], ["Wellness und Erholung", "Mag ich"]]) await pick(b, item!, ans!);
+    await a.locator(".pref-chips").getByText("Wellness und Erholung").waitFor();
+    await shot(a, "together", a.locator(".pref-together"));
+    await a.getByLabel("Region für Ideen (optional)").scrollIntoViewIfNeeded();
+    await shot(a, "region");
+
+    await a.goto("/question");
+    await answerToday(a, "Ein Spaziergang");
+    await b.goto("/question");
+    await answerToday(b, "Zusammen kochen");
+    await a.goto("/");
+    const mini = a.locator(".card", { has: a.getByRole("heading", { name: "Kurze Frage für eure Ideen" }) });
+    await mini.waitFor();
+    await shot(a, "mini", mini);
+    await mini.getByRole("radio").first().click();
+    await mini.getByText("Danke! Das fließt in eure Ideen ein.").waitFor();
+    await shot(a, "mini-thanks", mini);
+  });
+}

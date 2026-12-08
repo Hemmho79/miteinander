@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (M16, 8. Dezember 2026)
+
+- Vorlieben (F-92): 41 freiwillige Fragen zu Urlaub, Ausflügen, Date Nights und Rahmen, acht davon als Kernfragen. Erst nach eigener Einwilligung, jederzeit widerrufbar, dann ist alles gelöscht.
+- Die andere Person sieht nur, was ihr beide mögt, nie eine einzelne Antwort und nie ein „Lieber nicht“. Änderungen erscheinen sofort.
+- Nach dem Aufdecken stellt „Heute“ höchstens eine kurze Frage am Tag.
+- Region für Ideen: optional, bleibt auf dem Gerät.
+- Die Vorlieben sind Grundlage für die Ideen am gemeinsamen Tag (M17).
+
 ## 0.3.0 (M15, 8. Dezember 2026)
 
 - Urlaubsplanung live (F-91): Jede Person plant zuerst für sich und übermittelt dann. Ab da sieht die andere Person die Tage und jede Änderung sofort. Übermitteln lässt sich jederzeit zurückziehen, auch ohne Plus.

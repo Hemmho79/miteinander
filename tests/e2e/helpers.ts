@@ -74,7 +74,8 @@ export async function joinCouple(page: Page, shared: string[], name: string, cre
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Du koppelst dich mit ${creatorName}`);
   await page.getByLabel("Dein Name").fill(name);
   await page.getByRole("button", { name: "Koppeln" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deine persönliche Passphrase");
+  // Joining derives keys on the device; under a full parallel run this can take longer than 5 s.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deine persönliche Passphrase", { timeout: 15_000 });
   const personal = await readWords(page);
   await page.getByLabel("Ich habe meine persönliche Passphrase notiert.").check();
   await page.getByRole("button", { name: "Weiter" }).click();
