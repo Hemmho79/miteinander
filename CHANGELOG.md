@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1.0 (Beta-Kandidat, Stand 8. Dezember 2026)
+## 0.2.0 (Beta-Kandidat, Stand 8. Dezember 2026)
 
-Erste Version für die geschlossene Beta (Tor 2a). Das YunoHost-Paket ist noch auf keiner Instanz gelaufen; vor der Weitergabe die Checkliste `docs/BETA_CHECKLISTE.md` durchgehen.
+Erste Version für die geschlossene Beta (Tor 2a). Ab hier liegt die App im Paket-Repository `miteinander_ynh`, denn YunoHost installiert nur Adressen, die auf `_ynh` enden. Das YunoHost-Paket ist noch auf keiner Instanz gelaufen; vor der Weitergabe die Checkliste `docs/BETA_CHECKLISTE.md` durchgehen.
 
 ### Funktionen
 
@@ -25,3 +25,7 @@ Erste Version für die geschlossene Beta (Tor 2a). Das YunoHost-Paket ist noch a
 ### Offen (zu prüfen)
 
 - Juristische Prüfung (A-08), DSFA, Penetrationstest (A-09), Fachprüfung der Fragen, Nummern der Hilfe-Seite, Lizenz (`Proprietary`, bewusst gewählt) rechtlich, Markenname.
+
+## 0.1.0 (6. Dezember 2026)
+
+Starter-Gerüst: Server mit Gesundheitsprüfung, Platzhalterseite, YunoHost-Paket.

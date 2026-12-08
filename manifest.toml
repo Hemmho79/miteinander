@@ -18,8 +18,8 @@ maintainers = ["Hemmho79"]
 
 [upstream]
 license = "Proprietary"  # Chosen on purpose (8 December 2026): code visible, not free to use. Legal review pending.
-website = "https://github.com/Hemmho79/miteinander"
-code = "https://github.com/Hemmho79/miteinander"
+website = "https://github.com/Hemmho79/miteinander_ynh"
+code = "https://github.com/Hemmho79/miteinander_ynh"
 
 [integration]
 yunohost = ">= 12.0.0"

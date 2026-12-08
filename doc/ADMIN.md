@@ -5,7 +5,7 @@
 Prerequisites: YunoHost 12 or newer, a dedicated domain or subdomain with a valid certificate, and a published release (see `docs/ANLEITUNG_CLAUDE_CODE.md`).
 
 ```bash
-sudo yunohost app install https://github.com/<owner>/miteinander --debug
+sudo yunohost app install https://github.com/<owner>/miteinander_ynh --debug
 ```
 
 Choose the domain, keep the path `/` and leave the app public. The repository must be reachable without a login (a private repository normally cannot be installed this way).
@@ -13,7 +13,7 @@ Choose the domain, keep the path `/` and leave the app public. The repository mu
 ## Update
 
 ```bash
-sudo yunohost app upgrade miteinander -u https://github.com/<owner>/miteinander --debug
+sudo yunohost app upgrade miteinander -u https://github.com/<owner>/miteinander_ynh --debug
 ```
 
 ## Secrets
