@@ -24,4 +24,4 @@ Erste Version für die geschlossene Beta (Tor 2a). Das YunoHost-Paket ist noch a
 
 ### Offen (zu prüfen)
 
-- Juristische Prüfung (A-08), DSFA, Penetrationstest (A-09), Fachprüfung der Fragen, Nummern der Hilfe-Seite, Lizenz im Manifest, Markenname.
+- Juristische Prüfung (A-08), DSFA, Penetrationstest (A-09), Fachprüfung der Fragen, Nummern der Hilfe-Seite, Lizenz (`Proprietary`, bewusst gewählt) rechtlich, Markenname.

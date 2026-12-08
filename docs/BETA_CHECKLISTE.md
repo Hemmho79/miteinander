@@ -5,7 +5,7 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 ## Vorher
 
 - [ ] Testserver oder VM mit YunoHost 12 oder neuer, eigene Testdomain mit Zertifikat (Passkeys und Push brauchen HTTPS und einen Domainnamen).
-- [ ] Lizenz in `manifest.toml` entschieden (`license`, heute „Proprietary“ mit TODO).
+- [x] Lizenz in `manifest.toml`: `Proprietary`, bewusst gewählt am 8. Dezember 2026 (rechtlich zu prüfen).
 - [ ] Release `v0.1.0` erstellt (Tag pushen, Schritt 7). Die Aktion schreibt Adresse und Prüfsumme in `manifest.toml` auf `main`. Vorher den Arbeitszweig nach `main` übernehmen, sonst installiert YunoHost den alten Stand.
 
 ## Installation

@@ -2,7 +2,7 @@
 
 # YunoHost package manifest (packaging format 2, helpers 2.1).
 # Not yet tested on a YunoHost instance: see docs/ANLEITUNG_CLAUDE_CODE.md, step 6.
-# Fields marked TODO must be filled in before the first release (website, license; sha256 is written by the release workflow).
+# sha256 and the source url are written by the release workflow (tools/update_manifest.py).
 
 packaging_format = 2
 
@@ -17,7 +17,7 @@ version = "0.1.0~ynh1"
 maintainers = ["Hemmho79"]
 
 [upstream]
-license = "Proprietary"  # TODO: decide the license (open question in the Lastenheft, section 11)
+license = "Proprietary"  # Chosen on purpose (8 December 2026): code visible, not free to use. Legal review pending.
 website = "https://github.com/Hemmho79/miteinander"
 code = "https://github.com/Hemmho79/miteinander"
 

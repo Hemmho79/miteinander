@@ -81,7 +81,7 @@ Löschen: Entkoppeln entfernt in einer Transaktion alles Gemeinsame der Gruppe (
 1. **Oberfläche:** React mit Vite und `vite-plugin-pwa`.
 2. **E-Mail und Passkey:** Passkey in Phase 1, E-Mail später. Abweichung von F-01 (Muss, Phase 1): Das Lastenheft ist vom Auftraggeber anzupassen.
 3. **Schulferien-Quelle und Lizenz:** verschoben auf M7, wo sie gebraucht wird. Kandidat bleibt OpenHolidays (ODbL, zu prüfen).
-4. **Quellcode:** öffentlich auf GitHub, das Lastenheft bleibt lokal. Offen: Lizenz (`manifest.toml` steht auf `Proprietary`, TODO). Ohne Lizenz ist der Code einsehbar, aber nicht frei nutzbar.
+4. **Quellcode:** öffentlich auf GitHub, das Lastenheft bleibt lokal. Lizenz: `Proprietary`, bewusst gewählt am 8. Dezember 2026. Der Code ist einsehbar, aber nicht frei nutzbar. **Zu prüfen:** ob das rechtlich so trägt (zusammen mit Rechtsform und Markenname, Lastenheft 11).
 5. **Name:** Arbeitstitel „miteinander“ vorläufig gesetzt. Endgültiger Name, Domain und Markenrecherche bleiben beim Auftraggeber (Lastenheft 11, Punkt 1).
 6. **Farbwelt (vorläufig):** warmes Koralle als Akzent, tiefes Pflaume für Überschriften und Flächen im Dark Mode. Tokens in `web/src/theme.css`, hell und dunkel gleichwertig. Alle Text-Hintergrund-Paare erfüllen WCAG 2.2 AA (mindestens 4,5:1), geprüft mit `npm run check:contrast` (auch in CI).
 
