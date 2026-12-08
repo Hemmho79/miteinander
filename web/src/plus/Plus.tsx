@@ -1,12 +1,13 @@
 // Plus per couple (M6): status, fair purchase with the price shown first, cancellation in two
 // clicks, and the hints around the end of the trial (F-50 to F-55, A-05, A-21).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, LinkButton } from "../components/ui";
 import { useCouple } from "../couple/CoupleContext";
 import { api, ApiFailure, type Plan, type PlusState } from "../couple/api";
 import { useCouplePartnerName } from "../couple/ui";
 import { PRODUCT as PRODUCT_IDS, playBuy, playPrices, playService } from "./play";
+import { normalizeGift } from "../../../server/src/shared/gift";
 
 function useFormat() {
   const { i18n } = useTranslation();
@@ -75,9 +76,22 @@ function StatusLine(props: { state: PlusState }) {
   if (s.via === "trial") return <p>{t("plus.status.trial", { date })}</p>;
   if (s.via === "grace") return <p>{t("plus.status.grace", { date })}</p>;
   if (s.via === "license" && s.license) {
-    const who = s.license.mine ? t("plus.status.youPay") : t("plus.status.partnerPays", { name: partner });
+    const gift = s.source === "gift";
+    const who = gift
+      ? s.license.mine
+        ? t("plus.status.giftMine")
+        : t("plus.status.giftPartner", { name: partner })
+      : s.license.mine
+        ? t("plus.status.youPay")
+        : t("plus.status.partnerPays", { name: partner });
     const when =
-      s.license.plan === "lifetime" ? t("plus.status.lifetime") : s.renews ? t("plus.status.renews", { date }) : t("plus.status.endsOn", { date });
+      s.license.plan === "lifetime"
+        ? t(gift ? "plus.status.giftLifetime" : "plus.status.lifetime")
+        : gift
+          ? t("plus.status.giftEnds", { date })
+          : s.renews
+            ? t("plus.status.renews", { date })
+            : t("plus.status.endsOn", { date });
     return (
       <p>
         {who} {when}
@@ -120,10 +134,11 @@ export function PlusPage() {
     <div className="grid grid-single">
       <Card title={t("plus.statusTitle")} icon="✨" chip={s.plus ? t(`plus.chip.${s.via ?? "trial"}`) : undefined}>
         <StatusLine state={s} />
-        {s.license?.mine && s.license.plan !== "lifetime" && <CancelBox state={s} />}
+        {s.license?.mine && s.license.plan !== "lifetime" && s.source !== "gift" && <CancelBox state={s} />}
         <p className="muted">{t("plus.free")}</p>
       </Card>
       {s.via !== "license" && (play === undefined ? null : play ? <PlayOffer service={play} /> : <Offer state={s} />)}
+      {s.via !== "license" && <RedeemCard />}
     </div>
   );
 }
@@ -503,5 +518,71 @@ function StripePayment(props: { publishableKey: string; clientSecret: string; on
         </button>
       </div>
     </div>
+  );
+}
+
+/** M18b (F-94): redeem a gift code. Plus then counts for the couple like a purchase. */
+function RedeemCard() {
+  const { t } = useTranslation();
+  const { setPlus } = useCouple();
+  const id = useId();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!normalizeGift(code)) return setError(t("plus.gift.format"));
+    setBusy(true);
+    api.redeemGift(normalizeGift(code)!).then(
+      (p) => {
+        setBusy(false);
+        setCode("");
+        setPlus(p);
+      },
+      (err) => {
+        setBusy(false);
+        const c = err instanceof ApiFailure ? err.code : "network";
+        setError(t(c === "rate_limited" ? "plus.gift.tooMany" : c === "network" ? "plus.network" : c === "already" ? "plus.gift.already" : "plus.gift.invalid"));
+      },
+    );
+  };
+  return (
+    <Card title={t("plus.gift.redeemTitle")} icon="🎁">
+      <p>{t("plus.gift.redeemBody")}</p>
+      <form className="answer-form" noValidate onSubmit={submit}>
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-code`}>
+            {t("plus.gift.codeLabel")}
+          </label>
+          <input
+            id={`${id}-code`}
+            className="input gift-input"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={24}
+            placeholder="XXXX-XXXX-XXXX-XXXX"
+            value={code}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-err` : undefined}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setError(null);
+            }}
+          />
+          {error && (
+            <p id={`${id}-err`} className="field-error" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="actions">
+          <button type="submit" className="button-primary" disabled={busy} aria-busy={busy || undefined}>
+            {t("plus.gift.redeem")}
+          </button>
+        </div>
+      </form>
+    </Card>
   );
 }

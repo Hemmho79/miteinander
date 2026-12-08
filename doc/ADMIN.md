@@ -69,6 +69,20 @@ sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/metrics-cl
 
 Untested on YunoHost. The output lists activation, habit, paying, sharing and invite (share of new couples that started with the first question, M18a) for the last 30 days (no value below ten couples), the answer rate per wording variant (M12, F-60) and the reports per question and reason.
 
+## Gift codes for testing (M18b)
+
+Plus as a gift (F-94) is redeemed under "Plus" with a 16-character code. For tests the operator creates codes on the server; only a keyed hash is stored, the code is printed once:
+
+```bash
+NODE=$(grep -oP '^ExecStart=\K\S+' /etc/systemd/system/miteinander.service)
+cd "$(sudo yunohost app setting miteinander install_dir)"
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/gift-cli.js test year"      # or: test lifetime
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/gift-cli.js list"           # counts, never codes
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/gift-cli.js remove-test"    # removes test codes and the Plus redeemed with them
+```
+
+A redeemed test code gives real Plus (it also counts as "paying" in the evaluation) until `remove-test`. Remove test codes before the beta. Untested on YunoHost.
+
 ## Questions (M12)
 
 `MT_CONTENT` in `secrets.env` decides which questions the app serves (A-12):

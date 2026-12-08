@@ -8,6 +8,8 @@ import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
 import { PLANS, type Payments, type Plan, type Price } from "./payments.js";
 import { PLAY_PRODUCTS, type PlayVerifier } from "./play.js";
+import { giftHash } from "./gifts.js";
+import { normalizeGift } from "./shared/gift.js";
 
 const PRODUCT_OF: Record<Plan, string> = { month: "plus_month", year: "plus_year", lifetime: "plus_lifetime" };
 
@@ -36,7 +38,7 @@ export interface PlusState {
   /** M9: purchases through Google Play are possible (inside the Android app only). */
   play: boolean;
   /** Where the license was bought; a Play subscription is resumed in the Play Store. */
-  source: "stripe" | "fake" | "play" | null;
+  source: "stripe" | "fake" | "play" | "gift" | null;
 }
 
 interface LicenseRow {
@@ -218,6 +220,44 @@ export class PlusService {
     return this.state(auth);
   }
 
+  // ---------- gifts (M18b, F-94) ----------
+
+  /**
+   * Redeems a gift code for the couple. It becomes a license of the person who redeems it, so
+   * the rules of a purchase apply (F-53). A year runs from now and does not renew. Codes are
+   * single use; a couple with a running license keeps the code for later ("already").
+   * Returns "invalid" for every unknown, used or expired code, so a guess learns nothing.
+   */
+  redeemGift(auth: Auth, code: unknown): PlusFail | { ok: true } {
+    const c = normalizeGift(code);
+    if (!c) return { error: "invalid" };
+    const s = this.status(auth.groupId, auth.memberId);
+    if (!s.paired) return { error: "locked" };
+    if (!s.me.claim_hash) return { error: "claim_required" };
+    const hash = giftHash(this.cfg.hashKey, c);
+    const t = this.now();
+    const gift = this.db.prepare("SELECT id, plan, status, expires_at FROM gift WHERE code_hash = ?").get(hash) as
+      | { id: string; plan: "year" | "lifetime"; status: string; expires_at: number | null }
+      | undefined;
+    if (!gift || gift.status !== "paid" || (gift.expires_at !== null && gift.expires_at <= t)) return { error: "invalid" };
+    if (s.license) return { error: "already" };
+    const licenseId = newId();
+    const ok = this.db.transaction(() => {
+      const taken = this.db.prepare("UPDATE gift SET status = 'redeemed', redeemed_at = ?, license_id = ? WHERE id = ? AND status = 'paid'").run(t, licenseId, gift.id);
+      if (taken.changes !== 1) return false;
+      this.db
+        .prepare(
+          `INSERT INTO license (id, owner_claim, source, plan, status, ref, period_end, cancel_at_period_end, created_at, updated_at)
+           VALUES (?, ?, 'gift', ?, 'active', ?, ?, ?, ?, ?)`,
+        )
+        .run(licenseId, s.me.claim_hash, gift.plan, `gift_${gift.id}`, gift.plan === "year" ? t + 365 * DAY : null, gift.plan === "year" ? 1 : 0, t, t);
+      return true;
+    })();
+    if (!ok) return { error: "invalid" };
+    this.hub.publish(auth.groupId, "plus");
+    return { ok: true };
+  }
+
   // ---------- Google Play (M9, F-52) ----------
 
   /** The app reports a Play purchase; it counts only after Google confirms it. */
@@ -338,7 +378,7 @@ export class PlusService {
     if (deleteAccount && s.me.claim_hash) {
       const own = this.db.prepare("SELECT * FROM license WHERE owner_claim = ? AND status != 'ended'").all(s.me.claim_hash) as LicenseRow[];
       for (const l of own) {
-        if (!l.ref) continue;
+        if (!l.ref || l.source === "gift") continue; // a redeemed gift has nothing to cancel at a provider
         // Play: renewal ends; a refund for the running period is up to Google's rules.
         if (l.source === "play") await this.play?.cancel(PRODUCT_OF[l.plan], l.ref).catch(() => undefined);
         else if (this.payments) await this.payments.cancelNow(l.ref).catch(() => undefined);

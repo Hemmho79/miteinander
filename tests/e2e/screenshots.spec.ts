@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
 
@@ -229,6 +230,9 @@ for (const scheme of ["light", "dark"] as const) {
     await a.getByRole("link", { name: "Plus ansehen" }).click();
     await a.getByRole("radio", { name: /Jährlich/ }).check();
     await shot(a, "offer");
+    // M18b: redeem a gift.
+    await a.getByRole("heading", { name: "Gutschein einlösen" }).scrollIntoViewIfNeeded();
+    await shot(a, "redeem", false);
     await a.getByLabel("E-Mail-Adresse für Belege").fill("test@example.org");
     await a.getByRole("button", { name: "Weiter zur Zahlung" }).click();
     await a.getByRole("button", { name: "Testzahlung ausführen" }).waitFor();
@@ -243,6 +247,15 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "partner");
     await b.goto("/more");
     await shot(b, "more-card");
+
+    // M18b: a couple with a redeemed test code (never removed here, so parallel runs do not collide).
+    const g = await couple(3199);
+    const out = execFileSync("node", ["dist/server/gift-cli.js", "test", "lifetime"], { env: { ...process.env, DATA_DIR: ".e2e-data-paid" }, encoding: "utf8" });
+    await g.a.goto("/plus");
+    await g.a.getByLabel("Gutscheincode (16 Zeichen)").fill(/: (\S+)$/m.exec(out)![1]!);
+    await g.a.getByRole("button", { name: "Einlösen" }).click();
+    await g.a.getByText("Du hast einen Gutschein für euch beide eingelöst.").waitFor();
+    await shot(g.a, "gift-active");
   });
 }
 

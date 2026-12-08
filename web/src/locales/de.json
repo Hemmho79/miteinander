@@ -659,7 +659,11 @@
       "lifetime": "Einmal gekauft, ohne Ablauf.",
       "renews": "Es verlängert sich am {{date}}.",
       "endsOn": "Es ist gekündigt und endet am {{date}}.",
-      "none": "Die Testzeit zu zweit ist vorbei. Lesen, Rückblick und Export gehen weiter, gemeinsam antworten braucht Plus."
+      "none": "Die Testzeit zu zweit ist vorbei. Lesen, Rückblick und Export gehen weiter, gemeinsam antworten braucht Plus.",
+      "giftMine": "Du hast einen Gutschein für euch beide eingelöst.",
+      "giftPartner": "{{name}} hat einen Gutschein für euch beide eingelöst.",
+      "giftEnds": "Es läuft bis {{date}} und endet dann von selbst.",
+      "giftLifetime": "Es gilt ohne Ablauf."
     },
     "reminder": {
       "ending_trial": "Die Testzeit zu zweit endet bald",
@@ -718,7 +722,17 @@
     "playContinue": "Weiter zu Google Play",
     "playNote": "Bezahlt wird in der Android-App über Google Play. Plus gilt danach für euch beide, auch im Browser. Verwalten kannst du das Abo auch im Play Store.",
     "playResume": "Das Abo endet zum genannten Datum. Fortsetzen kannst du es im Play Store.",
-    "playManage": "Im Play Store verwalten"
+    "playManage": "Im Play Store verwalten",
+    "gift": {
+      "redeemTitle": "Gutschein einlösen",
+      "redeemBody": "Ihr habt Plus geschenkt bekommen? Gib den Code ein, dann gilt Plus für euch beide.",
+      "codeLabel": "Gutscheincode (16 Zeichen)",
+      "redeem": "Einlösen",
+      "format": "Ein Gutscheincode hat 16 Zeichen, zum Beispiel ABCD-EFGH-JKMN-PQRS.",
+      "invalid": "Dieser Code passt nicht, ist abgelaufen oder wurde schon eingelöst.",
+      "already": "Ihr habt schon Plus. Hebt den Code für später auf.",
+      "tooMany": "Zu viele Versuche. Warte eine Weile und versuch es dann noch einmal."
+    }
   },
   "vacation": {
     "lockedTitle": "Urlaubsplanung mit Plus",
