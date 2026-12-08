@@ -121,3 +121,9 @@ Im Paarprofil die Karte „Themenpakete“ (Chip „Plus“): kurzer Satz, Einwi
 
 ### M12, Iteration 2 (7. Dezember 2026)
 Befund aus den Screenshots: Ob ein Paket gewählt ist, zeigte nur die Füllfarbe. Jetzt steht vor jedem Namen ein Kästchen, gewählt mit Haken (WCAG 1.4.1). Geprüft in hell und dunkel in allen fünf Größen.
+
+### M13, Iteration 1 (7. Dezember 2026)
+Unter „Mehr“ die Karte „Passkey“ (🔑): zwei kurze Absätze, was gespeichert wird und was nicht, die eigenen Passkeys als Zeilen mit Datum und „Entfernen“, darunter „Passkey einrichten“. Auf dem Anmeldeweg für ein neues Gerät steht „Mit Passkey anmelden“ zwischen den Passphrasen und Google, als Zweitknopf. Die App-Sperre bekommt das Kästchen „Mit Fingerabdruck oder Gesicht entsperren“ mit Erklärung, nur wenn das Gerät es kann und die PIN-Sperre an ist. Im Paarprofil die Karte „Auf Distanz“ (🧭, Chip „Kostenlos“) mit drei Teilen: deine Zeit (Zeitzone, erreichbar von–bis), nächstes Treffen (Datum, Uhrzeit optional) und die grobe Entfernung als Auswahl, die beiden letzten mit dem bekannten Block für Vorschlag und Zustimmung. Unter „Heute“ die Karte „Auf Distanz“ nur, wenn etwas gesetzt ist: Countdown groß, beide Uhrzeiten als Liste, Zeitunterschied, gemeinsame Zeitfenster in beiden Uhrzeiten, die Entfernung klein darunter. Das Druckblatt für das PDF: A4, schwarz auf weiß, Abschnitte mit Linie, keine Farben und keine Bedienelemente.
+
+### M13, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Auf dem Sperrbildschirm hieß die Karte „Gib deine PIN ein“, obwohl Fingerabdruck oder Gesicht der erste Weg ist. Jetzt „Entsperre die App“, darunter „Oder mit deiner PIN:“ und der PIN-Knopf als Zweitknopf. In „Gemeinsam vereinbart“ (Druckblatt, „Was wird geteilt?“) stand beim Treffen nur ein Datum; jetzt „Treffen am …“ und „Entfernung: …“. Geprüft in hell und dunkel in allen fünf Größen.

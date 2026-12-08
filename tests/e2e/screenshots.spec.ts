@@ -586,4 +586,104 @@ for (const scheme of ["light", "dark"] as const) {
     await card(b, "Themenpakete").getByRole("button", { name: "Zustimmen" }).waitFor();
     await shot(b, "packs-incoming", "Themenpakete");
   });
+
+  test(`m13 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(150_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const viewport = info.project.use.viewport!;
+    // Passkeys and the biometric lock need a domain: the "localhost" server (playwright.config.ts).
+    const device = async () => {
+      const page = await (await newDevice(browser, viewport, { baseURL: "http://localhost:3201" })).newPage();
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("WebAuthn.enable");
+      await cdp.send("WebAuthn.addVirtualAuthenticator", {
+        options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+      });
+      return page;
+    };
+    const card = (p: Page, title: string) => p.locator(".card", { has: p.getByRole("heading", { name: title, exact: true }) });
+    const shot = async (p: Page, name: string, title?: string) => {
+      if (title) await card(p, title).scrollIntoViewIfNeeded();
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: `${dir}/m13-${name}-${scheme}.png` });
+    };
+    const a = await device();
+    const b = await device();
+    const { shared } = await createCouple(a, "Alex");
+    await joinCouple(b, shared, "Sam", "Alex");
+    await skipDialog(a);
+    await skipDialog(b);
+
+    // F-01: passkey under "Mehr".
+    await a.goto("/more");
+    await shot(a, "passkey-empty", "Passkey");
+    await card(a, "Passkey").getByRole("button", { name: "Passkey einrichten" }).click();
+    await card(a, "Passkey").getByText("Der Passkey ist eingerichtet.").waitFor();
+    await shot(a, "passkey-set", "Passkey");
+
+    // F-41: app lock with fingerprint or face.
+    const lock = card(a, "App-Sperre");
+    await lock.getByLabel("Neue PIN").fill("2468");
+    await lock.getByLabel("PIN wiederholen").fill("2468");
+    await lock.getByRole("button", { name: "Sperre einschalten" }).click();
+    await lock.getByLabel("Mit Fingerabdruck oder Gesicht entsperren").click();
+    await lock.getByText("Entsperren mit Fingerabdruck oder Gesicht ist an.").waitFor();
+    await shot(a, "lock-bio", "App-Sperre");
+    await a.reload();
+    await a.getByRole("heading", { level: 1, name: "Gesperrt" }).waitFor();
+    await shot(a, "lock-screen");
+    await a.getByRole("button", { name: "Mit Fingerabdruck oder Gesicht entsperren" }).click();
+    await a.getByRole("heading", { level: 1, name: "Mehr" }).waitFor();
+    // The lock would come back on every page load below.
+    await a.evaluate(() => localStorage.removeItem("mt.lock"));
+
+    // Recovery screen with the passkey card.
+    const n = await device();
+    await n.goto("/");
+    await confirmAge(n);
+    await n.getByRole("button", { name: /Zu zweit beginnen/ }).click();
+    await n.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
+    await shot(n, "recover-passkey", "Mit Passkey anmelden");
+
+    // F-21: distance mode.
+    await a.goto("/profile");
+    const dist = (p: Page) => p.locator(".card", { has: p.getByRole("heading", { name: "Auf Distanz", level: 2 }) });
+    await dist(a).getByLabel("Deine Zeitzone").selectOption("Europe/Berlin");
+    await dist(a).getByLabel("Erreichbar ab").fill("18:00");
+    await dist(a).getByLabel("Erreichbar bis").fill("22:00");
+    await dist(a).getByRole("button", { name: "Speichern" }).click();
+    await dist(a).getByText("Gespeichert.").waitFor();
+    const d = new Date(Date.now() + 12 * 86_400_000);
+    await dist(a).getByLabel("Datum").fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    await dist(a).getByRole("button", { name: "Vorschlagen" }).first().click();
+    await dist(a).getByText(/wartet auf die Zustimmung/).waitFor();
+    await dist(a).scrollIntoViewIfNeeded();
+    await shot(a, "distance-settings");
+    await b.goto("/profile");
+    await dist(b).getByLabel("Deine Zeitzone").selectOption("America/New_York");
+    await dist(b).getByLabel("Erreichbar ab").fill("12:00");
+    await dist(b).getByLabel("Erreichbar bis").fill("16:00");
+    await dist(b).getByRole("button", { name: "Speichern" }).click();
+    await dist(b).getByText("Gespeichert.").waitFor();
+    await dist(b).getByRole("button", { name: "Zustimmen" }).first().click();
+    await dist(b).getByText("Gilt für euch beide").waitFor();
+    await a.goto("/");
+    await card(a, "Auf Distanz").getByText(/bis zu eurem Treffen/).waitFor();
+    await shot(a, "distance-today", "Auf Distanz");
+
+    // F-44: the print sheet as it goes to paper.
+    await a.goto("/question");
+    await answerToday(a, "Ein Spaziergang am Fluss");
+    await a.goto("/export");
+    await shot(a, "export");
+    await a.evaluate(() => {
+      window.print = () => undefined;
+    });
+    await a.getByRole("button", { name: "Als PDF speichern" }).click();
+    await a.emulateMedia({ media: "print" });
+    await a.locator(".print-sheet").waitFor();
+    await shot(a, "print-sheet");
+    if (scheme === "light" && info.project.name === "desktop") await a.pdf({ path: `${dir}/m13-export.pdf`, format: "A4" });
+  });
 }

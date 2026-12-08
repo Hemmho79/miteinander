@@ -481,7 +481,9 @@
       "bioFailed": "That didn't work. The PIN still works.",
       "bioUnavailable": "This device or browser doesn't offer unlocking with fingerprint or face.",
       "bioUnlock": "Unlock with fingerprint or face",
-      "bioWrong": "That didn't work. Try again or enter your PIN."
+      "bioWrong": "That didn't work. Try again or enter your PIN.",
+      "enterTitleBio": "Unlock the app",
+      "orPin": "Or with your PIN:"
     },
     "shared": {
       "soloTitle": "In solo mode nothing is shared",
@@ -1096,8 +1098,8 @@
       "500to2000": "500 to 2,000 km",
       "over2000": "over 2,000 km"
     },
-    "meetingAt": "{{date}}, {{time}} ({{zone}})",
-    "meetingOn": "{{date}} ({{zone}})",
+    "meetingAt": "Meeting on {{date}}, {{time}} ({{zone}})",
+    "meetingOn": "Meeting on {{date}} ({{zone}})",
     "todayTitle": "Long distance",
     "countdown": "{{days}} days until you meet",
     "countdownOne": "You meet tomorrow",

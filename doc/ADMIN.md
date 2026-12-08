@@ -77,3 +77,8 @@ Untested on YunoHost. The output lists activation, habit, paying and sharing for
 - `approved`: only questions with status `approved`. Without the line, a production server uses `approved`; it refuses to start while no question is approved.
 
 The professional review (Lastenheft 11, item 6) runs in the repository, not on the server: `npm run content:review -- review.csv` writes a CSV with all questions in both languages; the reviewer fills in `new_status`; `npm run content:import -- review.csv` takes the statuses back; `npm run check:content` checks the catalogue; then commit and release a new version. Once enough questions are approved, set `MT_CONTENT=approved` and restart the service.
+
+## Passkeys and biometric unlock (M13)
+
+Passkeys (sign-in on a new device) and unlocking the app lock with fingerprint or face use WebAuthn. They need the app on a real domain with HTTPS, which YunoHost provides; the relying party is the host of `PUBLIC_URL`. If `PUBLIC_URL` is an IP address, both are hidden. Moving the app to another domain makes existing passkeys unusable: people then sign in with their passphrases and set up a new passkey. No secret or configuration is needed; verification runs on this server only. Untested on a YunoHost instance so far.
+

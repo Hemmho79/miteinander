@@ -54,7 +54,7 @@ export function useDescribeShared() {
       }
       case "distance": {
         const v = value as SharedValues["distance"];
-        return t(`distance.range.${v.range}`);
+        return t("distance.rangeShown", { range: t(`distance.range.${v.range}`) });
       }
       case "lock": {
         const v = value as SharedValues["lock"];

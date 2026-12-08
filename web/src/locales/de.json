@@ -481,7 +481,9 @@
       "bioFailed": "Das hat nicht geklappt. Die PIN gilt weiter.",
       "bioUnavailable": "Entsperren mit Fingerabdruck oder Gesicht bietet dieses Gerät oder dieser Browser nicht an.",
       "bioUnlock": "Mit Fingerabdruck oder Gesicht entsperren",
-      "bioWrong": "Das hat nicht geklappt. Versuch es noch einmal oder gib deine PIN ein."
+      "bioWrong": "Das hat nicht geklappt. Versuch es noch einmal oder gib deine PIN ein.",
+      "enterTitleBio": "Entsperre die App",
+      "orPin": "Oder mit deiner PIN:"
     },
     "shared": {
       "soloTitle": "Im Solo-Modus wird nichts geteilt",
@@ -1096,8 +1098,8 @@
       "500to2000": "500 bis 2.000 km",
       "over2000": "über 2.000 km"
     },
-    "meetingAt": "{{date}}, {{time}} Uhr ({{zone}})",
-    "meetingOn": "{{date}} ({{zone}})",
+    "meetingAt": "Treffen am {{date}}, {{time}} Uhr ({{zone}})",
+    "meetingOn": "Treffen am {{date}} ({{zone}})",
     "todayTitle": "Auf Distanz",
     "countdown": "Noch {{days}} Tage bis zu eurem Treffen",
     "countdownOne": "Morgen seht ihr euch",

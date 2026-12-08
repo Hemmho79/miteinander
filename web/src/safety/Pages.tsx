@@ -290,13 +290,16 @@ function LockScreen(props: { onUnlock: () => void }) {
         <div className="page page-dialog">
           <h1 className="page-title">{t("safety.lock.screenTitle")}</h1>
           <div className="grid grid-single">
-            <Card title={t("safety.lock.enterTitle")} icon="🔒">
+            <Card title={bio ? t("safety.lock.enterTitleBio") : t("safety.lock.enterTitle")} icon="🔒">
               {bio && (
-                <div className="actions">
-                  <button type="button" className="button-primary" disabled={busy} aria-busy={busy || undefined} onClick={tryBio}>
-                    {t("safety.lock.bioUnlock")}
-                  </button>
-                </div>
+                <>
+                  <div className="actions">
+                    <button type="button" className="button-primary" disabled={busy} aria-busy={busy || undefined} onClick={tryBio}>
+                      {t("safety.lock.bioUnlock")}
+                    </button>
+                  </div>
+                  <p className="muted">{t("safety.lock.orPin")}</p>
+                </>
               )}
               <form
                 className="answer-form"

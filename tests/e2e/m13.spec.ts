@@ -147,7 +147,7 @@ test("distance mode: own hours, shared meeting and range only after both agreed,
   await expect(card(a).getByText(/wartet auf die Zustimmung von Sam/)).toBeVisible();
   await card(a).getByLabel("500 bis 2.000 km").check();
   await card(a).getByRole("button", { name: "Vorschlagen" }).last().click();
-  await expect(card(a).getByText(/„500 bis 2.000 km“ wartet auf die Zustimmung/)).toBeVisible();
+  await expect(card(a).getByText(/„Entfernung: 500 bis 2.000 km“ wartet auf die Zustimmung/)).toBeVisible();
   await axe(a);
 
   // Nothing counts before B agreed.
