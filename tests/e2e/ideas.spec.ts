@@ -69,7 +69,12 @@ test("couple: the same ideas for both on an agreed day, veto without a sender, l
 
   // B hides the first idea: gone on both devices; the notice names no person.
   const first = ta[0]!;
-  await b.locator(".idea-card", { hasText: first }).getByRole("button", { name: "Nicht für uns" }).click();
+  // By title: another card can name the same idea as its plan B.
+  await b
+    .locator(".idea-card")
+    .filter({ has: b.locator(".idea-title").getByText(first, { exact: true }) })
+    .getByRole("button", { name: "Nicht für uns" })
+    .click();
   await expect(b.getByText(`„${first}“ ist für euch beide ausgeblendet.`)).toBeVisible();
   await expect(a.locator(".idea-title", { hasText: first })).toHaveCount(0);
   await axe(b);
@@ -144,7 +149,7 @@ test("couple: hearts stay private until both keep an idea, the plan of a day nee
 
   // A keeps an idea: B sees nothing of it, not even in the server response.
   const title = (await a.locator(".idea-card .idea-title").first().textContent())!;
-  const card = (p: Page) => p.locator(".idea-card", { hasText: title });
+  const card = (p: Page) => p.locator(".idea-card").filter({ has: p.locator(".idea-title").getByText(title, { exact: true }) });
   await card(a).getByRole("button", { name: "Merken" }).click();
   await expect(card(a).getByRole("button", { name: "Gemerkt" })).toHaveAttribute("aria-pressed", "true");
   const ours = (p: Page) => p.locator(".our-ideas");
