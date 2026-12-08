@@ -430,6 +430,8 @@ export function SharedPage() {
             <li>{t("safety.shared.vacation")}</li>
             <li>{t("safety.shared.preferences")}</li>
             <li>{t("safety.shared.ideas")}</li>
+            <li>{t("safety.shared.budget")}</li>
+            <li>{t("safety.shared.reviews")}</li>
           </ul>
         </Card>
       )}
@@ -440,6 +442,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.personal")}</li>}
           {couple.active && <li>{t("safety.shared.vacationQuota")}</li>}
           {couple.active && <li>{t("safety.shared.ideaLikes")}</li>}
+          {couple.active && <li>{t("safety.shared.budgetPrivate")}</li>}
           <li>{t("safety.shared.prefRegion")}</li>
           {couple.active && <li>{t("safety.shared.google")}</li>}
           {couple.active && <li>{t("safety.shared.reminder")}</li>}
@@ -496,7 +499,7 @@ interface ExportData {
   couple: ServerExport | null;
   solo: { date: string; questionId: string; question: string; answer: AnswerValue; voice?: { mime: string; durationMs: number; base64: string } }[];
   /** Solo vacation plans: own settings, quota, wishes and the plan (not the test partner's wishes). */
-  soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: string; idea?: string }[] }[];
+  soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: string; idea?: string }[]; budget?: unknown; reviews?: unknown }[];
   /** M16: own preferences in the solo mode (not the test partner's). */
   soloPreferences: PrefAnswers | null;
   /** M17a: own travel modes and hidden ideas in the solo mode. */
@@ -531,7 +534,7 @@ function useCollect() {
       soloIdeaVetoes: couple.active ? [] : ((await getRecord<string[]>("ideaVetoes").catch(() => undefined)) ?? []),
       soloIdeaLikes: couple.active ? [] : ((await getRecord<string[]>("ideaLikes").catch(() => undefined)) ?? []),
       soloOwnIdeas: couple.active ? [] : ((await getRecord<OwnIdeaView[]>("ownIdeas").catch(() => undefined)) ?? []),
-      soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind, ...(k.idea ? { idea: k.idea.id } : {}) })) })),
+      soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind, ...(k.idea ? { idea: k.idea.id } : {}) })), budget: p.budget.mine, reviews: p.reviews.filter((r) => r.mine).map((r) => ({ day: r.day, mine: r.mine })) })),
       app: "miteinander",
       exportedAt: new Date().toISOString(),
       couple: server,

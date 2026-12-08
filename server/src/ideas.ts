@@ -25,6 +25,7 @@ import {
   type OwnIdeaView,
 } from "./shared/ideas.js";
 import type { DayKind, VacationPlanView } from "./shared/vacation.js";
+import { maxLevel, restPerDay } from "./shared/budget.js";
 
 export type { CoupleIdeasView, IdeasView };
 
@@ -174,6 +175,27 @@ export class IdeasService {
     return this.couple(auth);
   }
 
+  private level(groupId: string, id: string) {
+    if (!id.startsWith(OWN_PREFIX)) return this.byId(id)?.budget ?? 0;
+    const r = this.db.prepare("SELECT id, created_by, data_enc FROM own_idea WHERE id = ? AND grp_id = ?").get(id, groupId) as OwnRow | undefined;
+    return r ? this.ownData(groupId, r).budget : 0;
+  }
+
+  /** M17c (F-99): the most expensive level that still fits, from the budget that applies. */
+  private maxBudget(auth: Auth, planId: unknown) {
+    const b = this.vacation.budgetInfo(auth, planId);
+    if (!b || b.applies === null) return null;
+    return maxLevel(restPerDay(b.applies, b.planned.map((id) => this.level(auth.groupId, id)), b.openDays));
+  }
+
+  /** M17c: "Wie war's?"; a "not again" of either hides the idea once both answered. */
+  review(auth: Auth, planId: unknown, day: unknown, data: unknown): IdeasFail | VacationPlanView {
+    return this.vacation.setReview(auth, planId, day, data, (idea) => {
+      this.db.prepare("INSERT OR IGNORE INTO idea_veto (grp_id, idea_id, created_at) VALUES (?, ?, ?)").run(auth.groupId, idea, this.now());
+      this.hub.publish(auth.groupId, "ideas");
+    });
+  }
+
   /** An idea as the plan of a heart day (F-97): proposal and consent like the kind (F-82). */
   assign(auth: Auth, planId: unknown, day: unknown, idea: unknown): IdeasFail | VacationPlanView {
     return this.vacation.setDayIdea(auth, planId, day, idea, (id, kind) =>
@@ -196,6 +218,7 @@ export class IdeasService {
       nos: nosOf(...this.prefs.coupleAnswers(auth.groupId)),
       vetoed: new Set(vetoed),
       blockDays: info.blockDays,
+      maxBudget: this.maxBudget(auth, planId),
     });
     return { ideas: ids, round: r, maxRounds: MAX_ROUNDS, vetoed };
   }

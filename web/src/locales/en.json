@@ -536,7 +536,10 @@
       "preferences": "Preferences (only with your consent): only what you both like and the ways of travel you both use; never your single answers",
       "prefRegion": "Region and home town for ideas: stay on this device",
       "ideas": "Ideas one of you hid, without showing who; ideas you both kept; your own ideas with their author; proposals for the plan of a day",
-      "ideaLikes": "Ideas only you kept"
+      "ideaLikes": "Ideas only you kept",
+      "budget": "Budget: your amount only once you both ticked “shared budget”; before that only the lower amount that applies to suggestions",
+      "reviews": "“How was it?”: that you answered; your answer only once you both answered",
+      "budgetPrivate": "Your budget, as long as you have not both ticked “shared budget”, and whether you ticked it"
     },
     "export": {
       "title": "Take your content with you",
@@ -1376,5 +1379,54 @@
       "title": "Ideas",
       "body": "The ideas were written by the miteinander team. They are drafts until reviewed."
     }
+  },
+  "budget": {
+    "title": "Budget for this plan",
+    "chip": "rough",
+    "intro": "How much may this plan cost in total? Just roughly, so the ideas fit.",
+    "none": "No budget from you yet.",
+    "mine": "Your amount: {{amount}}. It applies to the suggestions.",
+    "lower": "For suggestions: up to {{amount}}, the lower amount of you two.",
+    "pot": "Your shared pot: {{total}} (you {{mine}}, {{name}} {{partner}}).",
+    "amountLabel": "Your amount for the whole plan",
+    "lowerNote": "Without a shared budget, the lower amount of you two applies to suggestions. If yours is higher, you can tell the other one from it.",
+    "invalid": "Please enter a whole amount between 0 and 100,000 €.",
+    "sharedLabel": "Shared budget",
+    "sharedNote": "Only when {{name}} ticks it too are your amounts added up, and you both see who adds how much. Until then nobody sees the other person's amount. You can take this back on your own at any time.",
+    "save": "Save budget",
+    "unshare": "No longer shared",
+    "remove": "Remove budget",
+    "overview": "Overview",
+    "open": "still open",
+    "free": "free",
+    "range": "about {{lo}}–{{hi}}",
+    "estimate": "Estimate: {{range}}",
+    "over": "The estimate is above the budget. Suggestions now show free ideas only.",
+    "rest_one": "Left for the open day: about {{rest}}.",
+    "rest_other": "Left for {{count}} open days: about {{rest}} per day.",
+    "fits": "The estimate fits the budget.",
+    "note": "Estimates only, for two people per day. The app records no spending and settles nothing.",
+    "upTo": "up to {{hi}}"
+  },
+  "dayReview": {
+    "title": "How was it?",
+    "question": "How was the day for you?",
+    "rating": {
+      "good": "Lovely",
+      "ok": "Okay",
+      "notAgain": "Rather not again"
+    },
+    "noteLabel": "One sentence about it (optional)",
+    "noteHint": "{{name}} sees your answer only once you both answered.",
+    "save": "Save answer",
+    "cancel": "Cancel",
+    "change": "Change answer",
+    "remove": "Remove answer",
+    "waiting": "You answered. It is revealed once {{name}} answered too.",
+    "partnerAnswered": "{{name}} has answered. You see the answer once you answered too.",
+    "you": "You",
+    "hidden": "Because “rather not again” is among the answers, the idea is hidden for you both.",
+    "ourDays": "Your days",
+    "who": "{{name}}:"
   }
 }

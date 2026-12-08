@@ -2,7 +2,9 @@
 // device. The test partner submits days the first time the person submits (some overlap, some
 // not), so the hearts can be tried out, and agrees to every kind at once.
 import { addDays, weekday } from "../../../server/src/shared/holidays";
-import { MAX_PLAN_MONTHS, monthsBetween, validDays, validMonth, type DayKind, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
+import { budgetView, type BudgetData } from "../../../server/src/shared/budget";
+import { hash } from "../../../server/src/shared/ideas";
+import { MAX_PLAN_MONTHS, monthsBetween, validDays, validMonth, type DayKind, type Quota, type ReviewData, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
 
 export const SOLO_TRIAL_DAYS = 14;
 const DAY = 86_400_000;
@@ -30,6 +32,12 @@ export interface SoloPlan {
   kinds?: Record<string, DayKind>;
   /** M17b: an idea as the plan of a day with an agreed kind (the test partner agrees at once). */
   ideas?: Record<string, string>;
+  /** M17c: own budget; the test partner always shares one. */
+  budget?: BudgetData | null;
+  /** M17c: own reviews of past days; the test partner answers at once. */
+  reviews?: Record<string, ReviewData>;
+  /** Seed for the test partner's budget and reviews. */
+  seed?: string;
 }
 
 export type SoloVacationAction =
@@ -38,6 +46,8 @@ export type SoloVacationAction =
   | { kind: "submit"; id: string; submitted: boolean; seed: string }
   | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
   | { kind: "dayIdea"; id: string; day: string; idea: string | null }
+  | { kind: "budget"; id: string; budget: BudgetData | null }
+  | { kind: "review"; id: string; day: string; review: ReviewData | null }
   | { kind: "remove"; id: string };
 
 const isSubmitted = (p: SoloPlan) => p.submitted ?? p.done ?? false;
@@ -53,7 +63,8 @@ function pruned(p: SoloPlan): SoloPlan {
   const shared = new Set(soloMatches(p));
   const kinds = Object.fromEntries(Object.entries(p.kinds ?? {}).filter(([d]) => shared.has(d)));
   const ideas = Object.fromEntries(Object.entries(p.ideas ?? {}).filter(([d]) => d in kinds));
-  return { ...p, kinds, ideas };
+  const reviews = Object.fromEntries(Object.entries(p.reviews ?? {}).filter(([d]) => d in kinds));
+  return { ...p, kinds, ideas, reviews };
 }
 
 export const EMPTY: SoloVacation = { trialStart: null, plans: [] };
@@ -116,6 +127,7 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         submitted: false,
         partnerWishes: null,
         kinds: {},
+        seed: a.seed,
       };
       return { trialStart: v.trialStart ?? now, plans: [...v.plans, plan] };
     }
@@ -140,11 +152,15 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         if (!soloMatches(p).includes(a.day)) return p;
         const kinds = { ...(p.kinds ?? {}) };
         const ideas = { ...(p.ideas ?? {}) };
-        // Another kind, another kind of idea: the plan of the day goes.
-        if (kinds[a.day] !== a.dayKind) delete ideas[a.day];
+        // Another kind, another kind of idea: the plan of the day and its reviews go.
+        const reviews = { ...(p.reviews ?? {}) };
+        if (kinds[a.day] !== a.dayKind) {
+          delete ideas[a.day];
+          delete reviews[a.day];
+        }
         if (a.dayKind === null) delete kinds[a.day];
         else kinds[a.day] = a.dayKind;
-        return { ...p, kinds, ideas };
+        return { ...p, kinds, ideas, reviews };
       });
     case "dayIdea":
       return map((p) => {
@@ -153,6 +169,16 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         if (a.idea === null) delete ideas[a.day];
         else ideas[a.day] = a.idea;
         return { ...p, ideas };
+      });
+    case "budget":
+      return map((p) => ({ ...p, budget: a.budget }));
+    case "review":
+      return map((p) => {
+        if (!p.kinds?.[a.day]) return p;
+        const reviews = { ...(p.reviews ?? {}) };
+        if (a.review === null) delete reviews[a.day];
+        else reviews[a.day] = { rating: a.review.rating, note: a.review.note.trim() };
+        return { ...p, reviews };
       });
     case "remove":
       return map(() => null);
@@ -176,6 +202,20 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
         kinds: Object.entries(p.kinds ?? {})
           .map(([day, kind]) => ({ day, kind, byMe: true, agreed: true, ...(p.ideas?.[day] ? { idea: { id: p.ideas[day], byMe: true, agreed: true } } : {}) }))
           .sort((x, y) => x.day.localeCompare(y.day)),
+        budget: budgetView(p.budget ?? null, partnerIn ? testPartnerBudget(`${p.seed ?? ""}:${p.id}`) : null),
+        reviews: Object.entries(p.reviews ?? {})
+          .sort(([x], [y]) => x.localeCompare(y))
+          .map(([day, mine]) => ({ day, mine, partnerAnswered: true, partner: testPartnerReview(`${p.seed ?? ""}:${p.id}`, day) })),
       };
     });
+}
+
+/** The test partner shares a budget of 200, 400 or 600 euros (M17c). */
+export function testPartnerBudget(seed: string): BudgetData {
+  return { amount: [200, 400, 600][hash(`${seed}:budget`) % 3]!, shared: true };
+}
+
+/** The test partner liked the day, mostly; never "not again", so nothing is hidden by surprise. */
+export function testPartnerReview(seed: string, day: string): ReviewData {
+  return { rating: hash(`${seed}:review:${day}`) % 3 === 0 ? "ok" : "good", note: "" };
 }

@@ -1,4 +1,5 @@
 // Shared types and checks for the vacation planning (F-88.8), used by server and app.
+import type { BudgetView } from "./budget.js";
 import { isRegion, type Region } from "./holidays.js";
 
 export interface WorkSettingsData {
@@ -40,6 +41,27 @@ export interface DayIdeaView {
   agreed: boolean;
 }
 
+/** M17c (F-99): how a day went, one per person; the other person's only after both answered. */
+export const RATINGS = ["good", "ok", "notAgain"] as const;
+export type Rating = (typeof RATINGS)[number];
+export const REVIEW_NOTE_MAX = 280;
+export interface ReviewData {
+  rating: Rating;
+  note: string;
+}
+export interface DayReviewView {
+  day: string;
+  mine: ReviewData | null;
+  partnerAnswered: boolean;
+  partner: ReviewData | null;
+}
+export function validReview(v: unknown): v is ReviewData {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  if (Object.keys(o).some((k) => k !== "rating" && k !== "note")) return false;
+  return (RATINGS as readonly unknown[]).includes(o["rating"]) && typeof o["note"] === "string" && o["note"].length <= REVIEW_NOTE_MAX;
+}
+
 export interface VacationPlanView {
   id: string;
   from: string; // YYYY-MM
@@ -53,6 +75,10 @@ export interface VacationPlanView {
   matches: string[];
   /** Kinds of shared days, only for current matches. */
   kinds: DayKindView[];
+  /** M17c (F-99): the budget as this person may see it. */
+  budget: BudgetView;
+  /** M17c: reviews of past heart days with an agreed kind. */
+  reviews: DayReviewView[];
 }
 
 /** Shared days that cost leave: an agreed date night is an evening (F-91). */

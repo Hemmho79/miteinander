@@ -135,7 +135,7 @@ export function seasonOf(day: string): Season {
  */
 export function candidates(
   ideas: readonly Idea[],
-  opts: { area: IdeaArea; day: string; seed: string; round: number; nos: ReadonlySet<string>; vetoed: ReadonlySet<string>; blockDays: number },
+  opts: { area: IdeaArea; day: string; seed: string; round: number; nos: ReadonlySet<string>; vetoed: ReadonlySet<string>; blockDays: number; maxBudget?: Budget | null },
 ): string[] {
   const season = seasonOf(opts.day);
   const allowed = ideas.filter(
@@ -145,6 +145,8 @@ export function candidates(
       !i.tags.some((t) => opts.nos.has(t)) &&
       (i.seasons.length === 0 || i.seasons.includes(season)) &&
       (i.duration !== "days" || opts.blockDays >= 2) &&
+      // M17c: the budget that applies (no reason given; the daily drop hides it among others).
+      (opts.maxBudget === undefined || opts.maxBudget === null || i.budget <= opts.maxBudget) &&
       // The daily random drop: same for the whole day, different every day.
       hash(`${opts.seed}:${opts.day}:${i.id}`) / 2 ** 32 >= ROTATION_DROP,
   );
@@ -162,14 +164,18 @@ export function nosOf(...answers: (PrefAnswers | null)[]): Set<string> {
   return out;
 }
 
-/** Device side: rank candidates by what both like and the budget; ties keep the server order. */
-export function rank(ideas: readonly Idea[], ids: readonly string[], together: readonly string[], maxBudget: Budget | null): Idea[] {
+/**
+ * Device side: rank candidates by what both like and the budget; ties keep the server order.
+ * `loved`: tags of ideas both found "schön" (M17c), one point each.
+ */
+export function rank(ideas: readonly Idea[], ids: readonly string[], together: readonly string[], maxBudget: Budget | null, loved: readonly string[] = []): Idea[] {
   const byId = new Map(ideas.map((i) => [i.id, i]));
   const like = new Set(together);
+  const love = new Set(loved);
   return ids
     .map((id, n) => ({ idea: byId.get(id), n }))
     .filter((x): x is { idea: Idea; n: number } => Boolean(x.idea) && (maxBudget === null || x.idea!.budget <= maxBudget))
-    .map((x) => ({ ...x, score: x.idea.tags.filter((t) => like.has(t)).length * 2 + (like.has("free") && x.idea.budget === 0 ? 1 : 0) }))
+    .map((x) => ({ ...x, score: x.idea.tags.filter((t) => like.has(t)).length * 2 + x.idea.tags.filter((t) => love.has(t)).length + (like.has("free") && x.idea.budget === 0 ? 1 : 0) }))
     .sort((a, b) => b.score - a.score || a.n - b.n)
     .map((x) => x.idea);
 }

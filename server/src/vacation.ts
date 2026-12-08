@@ -8,6 +8,8 @@ import type { Auth } from "./couples.js";
 import { decrypt, encrypt, newId } from "./crypto.js";
 import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
+import { budgetView, effectiveBudget, validBudget, type BudgetData } from "./shared/budget.js";
+import { dateIn } from "./shared/distance.js";
 import {
   MAX_PLAN_MONTHS,
   isDayKind,
@@ -15,8 +17,11 @@ import {
   validDays,
   validMonth,
   validQuota,
+  validReview,
   validSettings,
   type DayKind,
+  type DayReviewView,
+  type ReviewData,
   type Quota,
   type VacationPlanView,
   type WorkSettingsData,
@@ -44,6 +49,14 @@ interface MemberRow {
   wishes_enc: Buffer | null;
   /** M15: the moment the person submitted; null = private. */
   done_at: number | null;
+  /** M17c: own budget for the plan. */
+  budget_enc: Buffer | null;
+}
+
+interface ReviewRow {
+  day: string;
+  member_id: string;
+  data_enc: Buffer;
 }
 
 type IdeaEntry = { id: string; by: string; ok: boolean };
@@ -130,6 +143,28 @@ export class VacationService {
     const shared = new Set(this.matches(p, this.members(p.id)));
     const kept = Object.fromEntries(Object.entries(k).filter(([d]) => shared.has(d)));
     if (Object.keys(kept).length !== Object.keys(k).length) this.saveKinds(p.id, kept);
+    // A review lives only as long as its day is a heart with an agreed kind.
+    const reviewed = this.db.prepare("SELECT DISTINCT day FROM day_review WHERE plan_id = ?").all(p.id) as { day: string }[];
+    for (const { day } of reviewed) if (!kept[day]?.ok) this.db.prepare("DELETE FROM day_review WHERE plan_id = ? AND day = ?").run(p.id, day);
+  }
+
+  private budget(p: PlanRow, r: MemberRow | undefined): BudgetData | null {
+    return r ? this.open<BudgetData>(r.budget_enc, this.aad(p.id, r.member_id, "budget")) : null;
+  }
+
+  private reviewData(p: PlanRow, r: ReviewRow): ReviewData {
+    return this.open<ReviewData>(r.data_enc, this.aad(p.id, r.member_id, `review:${r.day}`))!;
+  }
+
+  /** Reviews of agreed heart days: the other person's only once both answered (A-02 rule). */
+  private reviews(auth: Auth, p: PlanRow, agreed: Set<string>): DayReviewView[] {
+    const rows = this.db.prepare("SELECT day, member_id, data_enc FROM day_review WHERE plan_id = ? ORDER BY day").all(p.id) as ReviewRow[];
+    const days = [...new Set(rows.map((r) => r.day))].filter((d) => agreed.has(d));
+    return days.map((day) => {
+      const mine = rows.find((r) => r.day === day && r.member_id === auth.memberId);
+      const theirs = rows.find((r) => r.day === day && r.member_id !== auth.memberId);
+      return { day, mine: mine ? this.reviewData(p, mine) : null, partnerAnswered: Boolean(theirs), partner: mine && theirs ? this.reviewData(p, theirs) : null };
+    });
   }
 
   private view(auth: Auth, p: PlanRow): VacationPlanView {
@@ -168,6 +203,8 @@ export class VacationService {
       },
       matches,
       kinds,
+      budget: budgetView(this.budget(p, mine), this.budget(p, other)),
+      reviews: this.reviews(auth, p, new Set(kinds.filter((k) => k.agreed).map((k) => k.day))),
     };
   }
 
@@ -294,6 +331,82 @@ export class VacationService {
     return this.view(auth, this.plan(auth, p.id)!);
   }
 
+  /**
+   * M17c (F-99): the own budget for the plan; null removes it. Unticking "shared" is one-sided
+   * and immediate (E-02). The live signal goes out only when the other person's view changes.
+   */
+  setBudget(auth: Auth, planId: unknown, data: unknown): VacationFail | VacationPlanView {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    if (data !== null && !validBudget(data)) return { error: "invalid" };
+    this.memberRow(p.id, auth.memberId);
+    const other = this.members(p.id).find((r) => r.member_id !== auth.memberId);
+    const theirView = () => (other ? JSON.stringify(this.view({ ...auth, memberId: other.member_id }, p).budget) : "");
+    const before = theirView();
+    const effBefore = this.effectiveBudget(p);
+    this.db
+      .prepare("UPDATE vacation_member SET budget_enc = ? WHERE plan_id = ? AND member_id = ?")
+      .run(data === null ? null : this.seal({ amount: (data as BudgetData).amount, shared: (data as BudgetData).shared }, this.aad(p.id, auth.memberId, "budget")), p.id, auth.memberId);
+    this.touch(p.id);
+    if (theirView() !== before) this.hub.publish(auth.groupId, "vacation");
+    if (this.effectiveBudget(p) !== effBefore) this.hub.publish(auth.groupId, "ideas");
+    return this.view(auth, this.plan(auth, p.id)!);
+  }
+
+  /** Own budget entry (for the Plus check: removing it or unticking "shared" stays free). */
+  ownBudget(auth: Auth, planId: unknown): BudgetData | null {
+    const p = this.plan(auth, planId);
+    return p ? this.budget(p, this.members(p.id).find((r) => r.member_id === auth.memberId)) : null;
+  }
+
+  private effectiveBudget(p: PlanRow): number | null {
+    const [a, b] = this.members(p.id).map((r) => this.budget(p, r));
+    return effectiveBudget(a ?? null, b ?? null);
+  }
+
+  /** For the idea filter (F-99): the budget that applies, the agreed ideas and the open days. */
+  budgetInfo(auth: Auth, planId: unknown): { applies: number | null; planned: string[]; openDays: number } | null {
+    const p = this.plan(auth, planId);
+    if (!p) return null;
+    const v = this.view(auth, p);
+    const agreed = v.kinds.filter((k) => k.agreed);
+    return {
+      applies: this.effectiveBudget(p),
+      planned: agreed.filter((k) => k.idea?.agreed).map((k) => k.idea!.id),
+      openDays: agreed.filter((k) => !k.idea?.agreed).length,
+    };
+  }
+
+  /**
+   * M17c (F-99): "Wie war's?" for a past heart day with an agreed kind; null removes the own
+   * answer. Once both answered, a "not again" of either hides the idea of the day for both
+   * (`onNotAgain`), never before (that would show the answer early).
+   */
+  setReview(auth: Auth, planId: unknown, day: unknown, data: unknown, onNotAgain: (idea: string) => void): VacationFail | VacationPlanView {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    if (typeof day !== "string" || (data !== null && !validReview(data))) return { error: "invalid" };
+    const k = this.kinds(p)[day];
+    if (!k?.ok || !this.matches(p, this.members(p.id)).includes(day)) return { error: "locked" };
+    const g = this.db.prepare("SELECT tz FROM grp WHERE id = ?").get(auth.groupId) as { tz: string };
+    if (day >= dateIn(g.tz, this.now())) return { error: "locked" };
+    if (data === null) this.db.prepare("DELETE FROM day_review WHERE plan_id = ? AND day = ? AND member_id = ?").run(p.id, day, auth.memberId);
+    else {
+      const r = data as ReviewData;
+      this.db
+        .prepare(
+          `INSERT INTO day_review (plan_id, day, member_id, data_enc, updated_at) VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT (plan_id, day, member_id) DO UPDATE SET data_enc = excluded.data_enc, updated_at = excluded.updated_at`,
+        )
+        .run(p.id, day, auth.memberId, this.seal({ rating: r.rating, note: r.note.trim() }, this.aad(p.id, auth.memberId, `review:${day}`)), this.now());
+      const rows = this.db.prepare("SELECT day, member_id, data_enc FROM day_review WHERE plan_id = ? AND day = ?").all(p.id, day) as ReviewRow[];
+      if (rows.length === 2 && k.idea?.ok && rows.some((x) => this.reviewData(p, x).rating === "notAgain")) onNotAgain(k.idea.id);
+    }
+    this.touch(p.id);
+    this.hub.publish(auth.groupId, "vacation");
+    return this.view(auth, this.plan(auth, p.id)!);
+  }
+
   /** M17b: an own idea that is deleted leaves no plan behind. */
   dropIdea(groupId: string, idea: string): void {
     const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ?").all(groupId) as PlanRow[];
@@ -328,6 +441,9 @@ export class VacationService {
       wishes: p.me.wishes,
       confirmed: p.matches.length ? p.matches : null,
       kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind, ...(k.idea?.agreed ? { idea: k.idea.id } : {}) })),
+      budget: p.budget.mine,
+      // Own reviews only: the other person's answers are theirs (F-44).
+      reviews: p.reviews.filter((r) => r.mine).map((r) => ({ day: r.day, mine: r.mine })),
     }));
   }
 

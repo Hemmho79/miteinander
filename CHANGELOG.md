@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (M17c, 8. Dezember 2026)
+
+- Budget je Plan (F-99): Jede Person nennt einen Betrag. Standard ist privat: Für die Vorschläge gilt der niedrigere Betrag von euch beiden. Kreuzt ihr beide „gemeinsames Budget“ an, werden die Beträge zu einem Topf, und ihr seht beide, wer wie viel beiträgt. Zurücknehmen geht jederzeit allein.
+- Übersicht: gemeinsame Tage mit Art und Idee, eine grobe Schätzung gegen das Budget und was je offenem Tag übrig ist. Die Vorschläge passen sich an. Keine Ausgaben, kein Abrechnen.
+- „Wie war's?“: Nach einem gemeinsamen Tag bewertet jede Person ihn mit Schön, Okay oder Lieber nicht wieder, gern mit einem Satz. Aufgedeckt wird erst, wenn ihr beide geantwortet habt. „Lieber nicht wieder“ blendet die Idee danach für beide aus; was ihr beide schön fandet, wird öfter vorgeschlagen.
+- Rückblick: neue Karte „Eure Tage“.
+
 ## 0.6.0 (M17b, 8. Dezember 2026)
 
 - Ideen merken (F-97): Mit dem Herz merkt sich jede Person Ideen. Die andere Person sieht eine Idee erst, wenn ihr sie beide gemerkt habt, dann steht sie unter „Eure Ideen“.

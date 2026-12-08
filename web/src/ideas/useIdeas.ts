@@ -2,7 +2,8 @@
 // (solo, with the test partner's simulated preferences). The catalogue is loaded only when
 // needed. In both modes the device then ranks, adds places and picks three.
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MAX_ROUNDS, candidates, nosOf, type Idea } from "../../../server/src/shared/ideas";
+import { maxLevel, restPerDay } from "../../../server/src/shared/budget";
+import { MAX_ROUNDS, OWN_PREFIX, candidates, nosOf, type Budget, type Idea, type OwnIdeaView } from "../../../server/src/shared/ideas";
 import type { VacationPlanView } from "../../../server/src/shared/vacation";
 import { api, ApiFailure } from "../couple/api";
 import { useCouple } from "../couple/CoupleContext";
@@ -76,6 +77,15 @@ export function useIdeas(plan: VacationPlanView, day: string): IdeasBackend {
         const prefs = await getRecord<SoloPreferences>("preferences");
         const vetoes = (await getRecord<string[]>(VETO_KEY)) ?? [];
         const mine = prefs?.consent ? prefs.mine : null;
+        // M17c: the budget that applies, as the server does it for couples.
+        const own = (await getRecord<OwnIdeaView[]>("ownIdeas")) ?? [];
+        const levelOf = (id: string): Budget => (id.startsWith(OWN_PREFIX) ? own.find((o) => o.id === id)?.budget : ideas.find((i) => i.id === id)?.budget) ?? 0;
+        const agreed = plan.kinds.filter((k) => k.agreed);
+        const applies = plan.budget.applies;
+        const maxBudget =
+          applies === null
+            ? null
+            : maxLevel(restPerDay(applies, agreed.filter((k) => k.idea?.agreed).map((k) => levelOf(k.idea!.id)), agreed.filter((k) => !k.idea?.agreed).length));
         setIds(
           candidates(ideas, {
             area: kind,
@@ -85,6 +95,7 @@ export function useIdeas(plan: VacationPlanView, day: string): IdeasBackend {
             nos: nosOf(mine, mine ? testPartnerPreferences(seed) : null),
             vetoed: new Set(vetoes),
             blockDays: blockDays(plan, day),
+            maxBudget,
           }),
         );
         setVetoed(vetoes);
@@ -98,6 +109,11 @@ export function useIdeas(plan: VacationPlanView, day: string): IdeasBackend {
   useEffect(() => {
     void fetchIdeas();
   }, [fetchIdeas, couple.ideasTick, couple.prefTick]);
+  useEffect(() => {
+    const on = () => void fetchIdeas();
+    window.addEventListener("mt:ideas-changed", on);
+    return () => window.removeEventListener("mt:ideas-changed", on);
+  }, [fetchIdeas]);
 
   const setVetoes = useCallback(
     async (change: (v: string[]) => string[], remote: () => Promise<{ vetoed: string[] }>) => {
