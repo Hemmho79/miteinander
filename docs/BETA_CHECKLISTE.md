@@ -6,7 +6,7 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 
 - [ ] Testserver oder VM mit YunoHost 12 oder neuer, eigene Testdomain mit Zertifikat (Passkeys und Push brauchen HTTPS und einen Domainnamen).
 - [x] Lizenz in `manifest.toml`: `Proprietary`, bewusst gewählt am 8. Dezember 2026 (rechtlich zu prüfen).
-- [ ] Release `v0.1.0` erstellt (Tag pushen, Schritt 7). Die Aktion schreibt Adresse und Prüfsumme in `manifest.toml` auf `main`. Vorher den Arbeitszweig nach `main` übernehmen, sonst installiert YunoHost den alten Stand.
+- [ ] Release `v0.1.0` im Repository `miteinander` erstellt: *Actions → release → Run workflow*, Version `0.1.0` (oder Tag pushen, Schritt 7). Die Aktion schreibt Adresse und Prüfsumme in `manifest.toml` auf `main`. Nicht das alte Repository `miteinander_ynh` installieren: Es enthält nur das Gerüst vom 6. Dezember.
 
 ## Installation
 

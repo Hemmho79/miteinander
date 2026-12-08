@@ -113,6 +113,8 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
    git push origin v0.1.0
    ```
 
+   Ohne Befehlszeile (zum Beispiel vom Handy): auf github.com im Repository *Actions → release → Run workflow* öffnen und die Version ohne „v“ eintragen (`0.1.0`). Die Aktion legt Tag und Release selbst an.
+
 3. Die Aktion `.github/workflows/release.yml` baut das Archiv, legt es als Release an und schreibt Version, Adresse und Prüfsumme in `manifest.toml` auf dem Hauptzweig. Prüfe nach dem ersten Lauf, ob das funktioniert hat (Reiter „Actions“).
 4. Installation auf jedem YunoHost-Server:
 

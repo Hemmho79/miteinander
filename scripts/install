@@ -7,6 +7,8 @@ source /usr/share/yunohost/helpers
 # INSTALL
 #=================================================
 
+require_root_path
+
 ynh_script_progression "Setting up source files..."
 
 # Downloads the release tarball declared in [resources.sources.main] into $install_dir.
@@ -33,6 +35,8 @@ chown "$app:$app" "$install_dir/.env"
 
 ensure_secrets_file
 
+ensure_log_dir
+
 ynh_config_add_systemd
 
 yunohost service add "$app" --description="miteinander couples app" --log="/var/log/$app/$app.log"
@@ -44,7 +48,7 @@ ynh_config_add_logrotate
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
-ynh_systemd_action --service_name="$app" --action="start" --log_path="/var/log/$app/$app.log"
+ynh_systemctl --service="$app" --action="start"
 
 #=================================================
 # END OF SCRIPT
