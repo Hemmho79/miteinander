@@ -218,7 +218,16 @@
       "too_large": "Die Datei ist zu groß.",
       "beta_full": "Die Beta ist gerade voll. Probier die App allein aus, bis ein Platz frei wird."
     },
-    "betaFull": "Die Beta ist gerade voll: Neue Paare können erst wieder angelegt werden, wenn ein Platz frei wird. Wer schon eingeladen ist, kann beitreten. Allein ausprobieren geht immer."
+    "betaFull": "Die Beta ist gerade voll: Neue Paare können erst wieder angelegt werden, wenn ein Platz frei wird. Wer schon eingeladen ist, kann beitreten. Allein ausprobieren geht immer.",
+    "first": {
+      "title": "Die Frage von heute",
+      "chip": "Freiwillig",
+      "body": "Du kannst schon jetzt antworten. Deine Antwort bleibt auf diesem Gerät, bis ihr gekoppelt seid. {{name}} sieht sie erst, wenn ihr beide geantwortet habt.",
+      "ready": "Deine Antwort ist bereit. Sie wird mit der Kopplung gespeichert.",
+      "change": "Antwort ändern",
+      "remove": "Antwort verwerfen",
+      "stale": "Die Frage von heute hat inzwischen gewechselt. Deine Antwort wurde nicht gespeichert. Die neue Frage findest du gleich unter „Heute“."
+    }
   },
   "voice": {
     "title": "Sprachnotiz",
@@ -250,7 +259,9 @@
     "delete": "Konto löschen",
     "plus": "Plus",
     "privacy": "Datenschutzerklärung",
-    "sources": "Quellen und Lizenzen"
+    "sources": "Quellen und Lizenzen",
+    "bridges": "Brückentage-Rechner",
+    "quiz": "Paar-Quiz"
   },
   "config": {
     "youFallback": "Du",
@@ -1428,5 +1439,50 @@
     "hidden": "Weil „Lieber nicht wieder“ dabei ist, ist die Idee für euch beide ausgeblendet.",
     "ourDays": "Eure Tage",
     "who": "{{name}}:"
+  },
+  "bridgesPublic": {
+    "title": "Brückentage-Rechner",
+    "intro": "Wähle deine Region und das Jahr. Der Rechner zeigt, wo du mit wenigen Urlaubstagen lange frei hast. Ohne Konto, alles wird auf deinem Gerät berechnet.",
+    "year": "Jahr",
+    "resultTitle": "Brückentage {{year}} · {{region}}",
+    "sum_one": "{{count}} Vorschlag. Manche Vorschläge sind Alternativen zueinander.",
+    "sum_other": "{{count}} Vorschläge. Manche Vorschläge sind Alternativen zueinander.",
+    "note": "Berechnet aus Regeln für ganze Länder, Bundesländer und Kantone, ohne Gewähr. Örtliche Feiertage fehlen. Nichts wird gespeichert oder gesendet.",
+    "appTitle": "Zu zweit planen",
+    "appBody": "In miteinander plant ihr eure freien Tage gemeinsam: Jede Person markiert die eigenen Wünsche, gemeinsame Tage erscheinen als Herz.",
+    "appTry": "miteinander ausprobieren",
+    "appOpen": "Zur Urlaubsplanung",
+    "settingsTitle": "Deine Angaben"
+  },
+  "quiz": {
+    "title": "Paar-Quiz",
+    "intro": "{{count}} Fragen, ihr antwortet nacheinander an diesem Gerät. Danach seht ihr, wo ihr gleich gewählt habt. Kein Konto, keine Punkte, keine Rangliste.",
+    "nameLabel": "Name von Person {{n}} (freiwillig)",
+    "nameHint": "Die Namen bleiben nur auf dieser Seite und sind beim Neuladen weg.",
+    "person": "Person {{n}}",
+    "age": "Wir bestätigen, dass wir beide 18 Jahre oder älter sind.",
+    "ageError": "Bitte bestätigt zuerst euer Alter.",
+    "start": "Quiz starten",
+    "privacy": "Nichts wird gespeichert oder gesendet. Die Antworten verschwinden, sobald ihr die Seite schließt.",
+    "turn": "{{name}} ist dran",
+    "progress": "Frage {{n}} von {{total}}",
+    "next": "Weiter",
+    "done": "Fertig",
+    "back": "Zurück",
+    "handoverTitle": "Wechsel",
+    "handover": "Gib das Gerät jetzt an {{name}} weiter.",
+    "handoverNote": "Die Antworten von {{name}} bleiben verdeckt, bis ihr beide fertig seid.",
+    "handoverGo": "{{name}} ist bereit",
+    "resultTitle": "Euer Ergebnis",
+    "result_one": "Bei {{count}} von {{total}} Fragen habt ihr gleich gewählt.",
+    "result_other": "Bei {{count}} von {{total}} Fragen habt ihr gleich gewählt.",
+    "resultNote": "Unterschiede sind kein Minuspunkt, sondern guter Gesprächsstoff.",
+    "same": "Gleich",
+    "again": "Neue Runde",
+    "appTitle": "Jeden Tag eine Frage",
+    "appBody": "In miteinander bekommt ihr jeden Tag eine Frage, antwortet getrennt und deckt gemeinsam auf.",
+    "appTry": "miteinander ausprobieren",
+    "appOpen": "Zur App",
+    "startTitle": "So geht's"
   }
 }

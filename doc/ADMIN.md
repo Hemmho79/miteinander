@@ -67,7 +67,7 @@ sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/metrics-cl
 
 `.env` sets `DATA_DIR`; the node binary is the one the service uses.
 
-Untested on YunoHost. The output lists activation, habit, paying and sharing for the last 30 days (no value below ten couples), the answer rate per wording variant (M12, F-60) and the reports per question and reason.
+Untested on YunoHost. The output lists activation, habit, paying, sharing and invite (share of new couples that started with the first question, M18a) for the last 30 days (no value below ten couples), the answer rate per wording variant (M12, F-60) and the reports per question and reason.
 
 ## Questions (M12)
 

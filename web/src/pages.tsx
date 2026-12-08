@@ -194,6 +194,8 @@ function About() {
       <div className="actions">
         <LinkButton href="/privacy" label={t("pages.privacy")} secondary />
         <LinkButton href="/help" label={t("more.contact")} secondary />
+        <LinkButton href="/brueckentage" label={t("pages.bridges")} secondary />
+        <LinkButton href="/quiz" label={t("pages.quiz")} secondary />
       </div>
     </Card>
   );

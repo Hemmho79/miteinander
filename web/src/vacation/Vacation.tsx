@@ -19,26 +19,10 @@ import { toIcs } from "./ics";
 import { usePaid } from "../plus/paid";
 import { schoolDays, type SchoolDays } from "./school";
 import { useVacation, type VacationBackend } from "./useVacation";
+import { regionLabel, useFmt } from "./format";
 
 const DEFAULT_SETTINGS: WorkSettingsData = { region: "DE", workdays: FIVE_DAYS, halfDays: false };
 
-function useFmt() {
-  const { i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
-  return useMemo(() => {
-    const day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-    const wd = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-    const month = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" });
-    const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
-    return {
-      range: (a: string, b: string) => (a === b ? day.format(parse(a)) : day.formatRange(parse(a), parse(b))),
-      weekdayDate: (d: string) => wd.format(parse(d)),
-      monthRange: (a: string, b: string) => (a === b ? month.format(parse(`${a}-01`)) : month.formatRange(parse(`${a}-01`), parse(`${b}-01`))),
-      num: (n: number) => num.format(n),
-      date: (ms: number) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" }).format(ms),
-    };
-  }, [lang]);
-}
 
 export function VacationPage() {
   const v = useVacation();
@@ -390,10 +374,6 @@ function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: strin
   );
 }
 
-function regionLabel(t: (k: string) => string, r: Region) {
-  const [c, s] = r.split("-");
-  return s ? t(`vacation.region.${c}-${s}`) : t(`vacation.region.${c}`);
-}
 
 function SettingsCard(props: { v: VacationBackend; plan: VacationPlanView }) {
   const { t, i18n } = useTranslation();
