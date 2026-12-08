@@ -3,6 +3,7 @@
 ## 0.2.1 (8. Dezember 2026)
 
 - Paket: Die Sicherheits-Header der App (Content-Security-Policy, X-Frame-Options, Permissions-Policy) kommen jetzt durch; YunoHost hatte sie mit schwächeren Standardwerten überschrieben (Befund S4 auf der Testinstanz).
+- Solo-Modus: Einwilligung ankreuzen und den Schritt speichern meldete „Häkchen fehlt“ und blendete das Kästchen aus; das Speichern rechnete mit dem Stand vor der Einwilligung. Betraf alle Browser.
 
 ## 0.2.0 (Beta-Kandidat, Stand 8. Dezember 2026)
 

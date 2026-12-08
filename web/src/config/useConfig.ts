@@ -29,7 +29,7 @@ export function useConfig(): ConfigBackend {
 
   const soloDo = useCallback(
     async (a: SoloConfigAction) => {
-      await solo.updateSettings(soloConfigReduce(solo.settings, a, Date.now(), partnerFallback));
+      await solo.updateSettings(soloConfigReduce(solo.latestSettings(), a, Date.now(), partnerFallback));
     },
     [solo, partnerFallback],
   );
