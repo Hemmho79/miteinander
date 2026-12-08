@@ -16,6 +16,7 @@ trap 'rm -rf "$STAGE"' EXIT
 # The tarball holds the built app only. Production dependencies are installed
 # on the server by scripts/install (npm ci --omit=dev).
 cp -r dist "$STAGE/dist"
+cp -r content "$STAGE/content"
 cp package.json package-lock.json "$STAGE/"
 
 # Keep package.json in the tarball in sync with the release version.

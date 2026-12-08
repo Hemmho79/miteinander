@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.2.0 (Beta-Kandidat, Stand 8. Dezember 2026)
+
+Erste Version für die geschlossene Beta (Tor 2a). Ab hier liegt die App im Paket-Repository `miteinander_ynh`, denn YunoHost installiert nur Adressen, die auf `_ynh` enden. Das YunoHost-Paket ist noch auf keiner Instanz gelaufen; vor der Weitergabe die Checkliste `docs/BETA_CHECKLISTE.md` durchgehen.
+
+### Funktionen
+
+- Tagesfrage mit getrennten Antworten und gemeinsamem Aufdecken (F-10, F-11, A-02), Solo-Modus mit simuliertem Testpartner (F-03).
+- Kopplung ohne Konto per Passphrase aus sechs Wörtern, je Gerät ein Token, persönliche Passphrase, Passkeys (F-01, F-07), optional Google-Anmeldung hinter einem Schalter (F-08, Entscheidung zu Tor 2a).
+- Paarkonfiguration mit Einwilligung je Schritt, gemeinsame Angaben erst nach Zustimmung beider, Abschlussritual (F-81 bis F-86).
+- Sicherheit und Trennung: „Was wird geteilt?“, Entkoppeln einseitig und sofort, Quick-Exit, Schnelltrennung, Datenexport als Datei und Druckblatt, Konto löschen, App-Sperre mit PIN und Fingerabdruck oder Gesicht (F-40 bis F-45, F-90).
+- Plus pro Paar mit Testzeit zu zweit, Stripe eingebettet, Play Billing in der Android-Hülle (F-50 bis F-55).
+- Urlaubsplanung mit Feiertagen, Schulferien, Brückentagen und ICS-Export (F-88.8).
+- Erinnerungen per Web Push (F-12), datensparsame Auswertung nur mit Zustimmung (F-64), Melde- und Supportweg mit Rückmeldung (F-62), Teilen-Karte (F-30, F-31).
+- Inhalte: 400 Grundfragen und fünf Themenpakete (Auf Distanz, Queer, Patchwork, Lange zusammen, Frisch zusammen) mit je 150 Fragen, alle als Entwurf bis zur Fachprüfung (F-13, F-20, F-60, F-61). Distanz-Modus mit Zeitzonen und Countdown (F-21).
+
+### Betrieb (neu in M14)
+
+- Beta-Obergrenze `MT_MAX_COUPLES` (Vorgabe 100, 0 = ohne Grenze), freundlicher Hinweis beim Anlegen eines Paares.
+- Start wird verweigert, wenn Entwicklungs-Platzhalter (`MT_PAYMENTS=fake` usw.) unter `NODE_ENV=production` gesetzt sind.
+- Mit `MT_CONTENT=approved` startet der Dienst erst ab 90 geprüften Grundfragen; Prüfpaket mit 120 Fragen: `npm run content:review -- --beta`.
+- Eigene Grenzen für Passkey-Anfragen und offene Live-Verbindungen; Sicherheitsübersicht in `doc/SECURITY.md`.
+
+### Offen (zu prüfen)
+
+- Juristische Prüfung (A-08), DSFA, Penetrationstest (A-09), Fachprüfung der Fragen, Nummern der Hilfe-Seite, Lizenz (`Proprietary`, bewusst gewählt) rechtlich, Markenname.
+
+## 0.1.0 (6. Dezember 2026)
+
+Starter-Gerüst: Server mit Gesundheitsprüfung, Platzhalterseite, YunoHost-Paket.

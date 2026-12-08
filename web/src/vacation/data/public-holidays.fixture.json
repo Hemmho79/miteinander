@@ -1,0 +1,2452 @@
+{
+"source": "OpenHolidays API (openholidaysapi.org), Open Database License (ODbL) 1.0",
+"years": [
+2026,
+2029
+],
+"fetched": "2026-12-07",
+"holidays": [
+{
+"date": "2026-01-01",
+"country": "AT",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2026-01-06",
+"country": "AT",
+"regions": [],
+"name": "Heilige drei Könige"
+},
+{
+"date": "2026-04-06",
+"country": "AT",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2026-05-01",
+"country": "AT",
+"regions": [],
+"name": "Staatsfeiertag"
+},
+{
+"date": "2026-05-14",
+"country": "AT",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2026-05-25",
+"country": "AT",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2026-06-04",
+"country": "AT",
+"regions": [],
+"name": "Fronleichnam"
+},
+{
+"date": "2026-08-15",
+"country": "AT",
+"regions": [],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2026-10-26",
+"country": "AT",
+"regions": [],
+"name": "Nationalfeiertag"
+},
+{
+"date": "2026-11-01",
+"country": "AT",
+"regions": [],
+"name": "Allerheiligen"
+},
+{
+"date": "2026-12-08",
+"country": "AT",
+"regions": [],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2026-12-25",
+"country": "AT",
+"regions": [],
+"name": "Christtag"
+},
+{
+"date": "2026-12-26",
+"country": "AT",
+"regions": [],
+"name": "Stefanitag"
+},
+{
+"date": "2027-01-01",
+"country": "AT",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2027-01-06",
+"country": "AT",
+"regions": [],
+"name": "Heilige drei Könige"
+},
+{
+"date": "2027-03-29",
+"country": "AT",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2027-05-01",
+"country": "AT",
+"regions": [],
+"name": "Staatsfeiertag"
+},
+{
+"date": "2027-05-06",
+"country": "AT",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2027-05-17",
+"country": "AT",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2027-05-27",
+"country": "AT",
+"regions": [],
+"name": "Fronleichnam"
+},
+{
+"date": "2027-08-15",
+"country": "AT",
+"regions": [],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2027-10-26",
+"country": "AT",
+"regions": [],
+"name": "Nationalfeiertag"
+},
+{
+"date": "2027-11-01",
+"country": "AT",
+"regions": [],
+"name": "Allerheiligen"
+},
+{
+"date": "2027-12-08",
+"country": "AT",
+"regions": [],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2027-12-25",
+"country": "AT",
+"regions": [],
+"name": "Christtag"
+},
+{
+"date": "2027-12-26",
+"country": "AT",
+"regions": [],
+"name": "Stefanitag"
+},
+{
+"date": "2028-01-01",
+"country": "AT",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2028-01-06",
+"country": "AT",
+"regions": [],
+"name": "Heilige drei Könige"
+},
+{
+"date": "2028-04-17",
+"country": "AT",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2028-05-01",
+"country": "AT",
+"regions": [],
+"name": "Staatsfeiertag"
+},
+{
+"date": "2028-05-25",
+"country": "AT",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2028-06-05",
+"country": "AT",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2028-06-15",
+"country": "AT",
+"regions": [],
+"name": "Fronleichnam"
+},
+{
+"date": "2028-08-15",
+"country": "AT",
+"regions": [],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2028-10-26",
+"country": "AT",
+"regions": [],
+"name": "Nationalfeiertag"
+},
+{
+"date": "2028-11-01",
+"country": "AT",
+"regions": [],
+"name": "Allerheiligen"
+},
+{
+"date": "2028-12-08",
+"country": "AT",
+"regions": [],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2028-12-25",
+"country": "AT",
+"regions": [],
+"name": "Christtag"
+},
+{
+"date": "2028-12-26",
+"country": "AT",
+"regions": [],
+"name": "Stefanitag"
+},
+{
+"date": "2029-01-01",
+"country": "AT",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2029-01-06",
+"country": "AT",
+"regions": [],
+"name": "Heilige drei Könige"
+},
+{
+"date": "2029-04-02",
+"country": "AT",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2029-05-01",
+"country": "AT",
+"regions": [],
+"name": "Staatsfeiertag"
+},
+{
+"date": "2029-05-10",
+"country": "AT",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2029-05-21",
+"country": "AT",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2029-05-31",
+"country": "AT",
+"regions": [],
+"name": "Fronleichnam"
+},
+{
+"date": "2029-08-15",
+"country": "AT",
+"regions": [],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2029-10-26",
+"country": "AT",
+"regions": [],
+"name": "Nationalfeiertag"
+},
+{
+"date": "2029-11-01",
+"country": "AT",
+"regions": [],
+"name": "Allerheiligen"
+},
+{
+"date": "2029-12-08",
+"country": "AT",
+"regions": [],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2029-12-25",
+"country": "AT",
+"regions": [],
+"name": "Christtag"
+},
+{
+"date": "2029-12-26",
+"country": "AT",
+"regions": [],
+"name": "Stefanitag"
+},
+{
+"date": "2026-01-01",
+"country": "CH",
+"regions": [],
+"name": "Neujahrstag"
+},
+{
+"date": "2026-01-02",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-VS",
+"CH-SO",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2026-01-02",
+"country": "CH",
+"regions": [
+"CH-ZH"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2026-01-06",
+"country": "CH",
+"regions": [
+"CH-SZ",
+"CH-UR",
+"CH-TI"
+],
+"name": "Dreikönigstag"
+},
+{
+"date": "2026-03-01",
+"country": "CH",
+"regions": [
+"CH-NE"
+],
+"name": "Jahrestag der Ausrufung der Republik"
+},
+{
+"date": "2026-03-19",
+"country": "CH",
+"regions": [
+"CH-VS",
+"CH-SZ",
+"CH-NW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Josephstag"
+},
+{
+"date": "2026-04-03",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-AG",
+"CH-BS"
+],
+"name": "Karfreitag"
+},
+{
+"date": "2026-04-06",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Ostermontag"
+},
+{
+"date": "2026-04-09",
+"country": "CH",
+"regions": [
+"CH-GL"
+],
+"name": "Näfelser Fahrt"
+},
+{
+"date": "2026-05-01",
+"country": "CH",
+"regions": [
+"CH-BL",
+"CH-SH",
+"CH-ZH",
+"CH-NE",
+"CH-TG",
+"CH-JU",
+"CH-AG",
+"CH-BS",
+"CH-TI"
+],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2026-05-14",
+"country": "CH",
+"regions": [],
+"name": "Auffahrt"
+},
+{
+"date": "2026-05-25",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Pfingstmontag"
+},
+{
+"date": "2026-06-04",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-NE",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2026-06-23",
+"country": "CH",
+"regions": [
+"CH-JU"
+],
+"name": "Fest der Unabhängigkeit"
+},
+{
+"date": "2026-06-29",
+"country": "CH",
+"regions": [
+"CH-TI"
+],
+"name": "Peter und Paul"
+},
+{
+"date": "2026-08-01",
+"country": "CH",
+"regions": [],
+"name": "Bundesfeiertag"
+},
+{
+"date": "2026-08-15",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2026-09-10",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Genfer Bettag"
+},
+{
+"date": "2026-09-20",
+"country": "CH",
+"regions": [
+"CH-VD"
+],
+"name": "Bettagsmontag"
+},
+{
+"date": "2026-09-20",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS"
+],
+"name": "Eidgenössischer Dank-, Buss- und Bettag"
+},
+{
+"date": "2026-09-25",
+"country": "CH",
+"regions": [
+"CH-OW"
+],
+"name": "Bruder-Klausen-Fest"
+},
+{
+"date": "2026-11-01",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-GR",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-OW",
+"CH-SG",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2026-12-08",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2026-12-25",
+"country": "CH",
+"regions": [],
+"name": "Weihnachten"
+},
+{
+"date": "2026-12-26",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Stephanstag"
+},
+{
+"date": "2026-12-31",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Wiederherstellung der Republik"
+},
+{
+"date": "2027-01-01",
+"country": "CH",
+"regions": [],
+"name": "Neujahrstag"
+},
+{
+"date": "2027-01-02",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-VS",
+"CH-SO",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2027-01-02",
+"country": "CH",
+"regions": [
+"CH-ZH"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2027-01-06",
+"country": "CH",
+"regions": [
+"CH-SZ",
+"CH-UR",
+"CH-TI"
+],
+"name": "Dreikönigstag"
+},
+{
+"date": "2027-03-01",
+"country": "CH",
+"regions": [
+"CH-NE"
+],
+"name": "Jahrestag der Ausrufung der Republik"
+},
+{
+"date": "2027-03-19",
+"country": "CH",
+"regions": [
+"CH-VS",
+"CH-SZ",
+"CH-NW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Josephstag"
+},
+{
+"date": "2027-03-26",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-AG",
+"CH-BS"
+],
+"name": "Karfreitag"
+},
+{
+"date": "2027-03-29",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Ostermontag"
+},
+{
+"date": "2027-04-01",
+"country": "CH",
+"regions": [
+"CH-GL"
+],
+"name": "Näfelser Fahrt"
+},
+{
+"date": "2027-05-01",
+"country": "CH",
+"regions": [
+"CH-BL",
+"CH-SH",
+"CH-ZH",
+"CH-NE",
+"CH-TG",
+"CH-JU",
+"CH-AG",
+"CH-BS",
+"CH-TI"
+],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2027-05-06",
+"country": "CH",
+"regions": [],
+"name": "Auffahrt"
+},
+{
+"date": "2027-05-17",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Pfingstmontag"
+},
+{
+"date": "2027-05-27",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-NE",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2027-06-23",
+"country": "CH",
+"regions": [
+"CH-JU"
+],
+"name": "Fest der Unabhängigkeit"
+},
+{
+"date": "2027-06-29",
+"country": "CH",
+"regions": [
+"CH-TI"
+],
+"name": "Peter und Paul"
+},
+{
+"date": "2027-08-01",
+"country": "CH",
+"regions": [],
+"name": "Bundesfeiertag"
+},
+{
+"date": "2027-08-15",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2027-09-09",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Genfer Bettag"
+},
+{
+"date": "2027-09-19",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS"
+],
+"name": "Eidgenössischer Dank-, Buss- und Bettag"
+},
+{
+"date": "2027-09-20",
+"country": "CH",
+"regions": [
+"CH-VD"
+],
+"name": "Bettagsmontag"
+},
+{
+"date": "2027-09-25",
+"country": "CH",
+"regions": [
+"CH-OW"
+],
+"name": "Bruder-Klausen-Fest"
+},
+{
+"date": "2027-11-01",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-GR",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-OW",
+"CH-SG",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2027-12-08",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2027-12-25",
+"country": "CH",
+"regions": [],
+"name": "Weihnachten"
+},
+{
+"date": "2027-12-26",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Stephanstag"
+},
+{
+"date": "2027-12-31",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Wiederherstellung der Republik"
+},
+{
+"date": "2028-01-01",
+"country": "CH",
+"regions": [],
+"name": "Neujahrstag"
+},
+{
+"date": "2028-01-02",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-VS",
+"CH-SO",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2028-01-02",
+"country": "CH",
+"regions": [
+"CH-ZH"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2028-01-06",
+"country": "CH",
+"regions": [
+"CH-SZ",
+"CH-UR",
+"CH-TI"
+],
+"name": "Dreikönigstag"
+},
+{
+"date": "2028-03-01",
+"country": "CH",
+"regions": [
+"CH-NE"
+],
+"name": "Jahrestag der Ausrufung der Republik"
+},
+{
+"date": "2028-03-19",
+"country": "CH",
+"regions": [
+"CH-VS",
+"CH-SZ",
+"CH-NW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Josephstag"
+},
+{
+"date": "2028-04-06",
+"country": "CH",
+"regions": [
+"CH-GL"
+],
+"name": "Näfelser Fahrt"
+},
+{
+"date": "2028-04-14",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-AG",
+"CH-BS"
+],
+"name": "Karfreitag"
+},
+{
+"date": "2028-04-17",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Ostermontag"
+},
+{
+"date": "2028-05-01",
+"country": "CH",
+"regions": [
+"CH-BL",
+"CH-SH",
+"CH-ZH",
+"CH-NE",
+"CH-TG",
+"CH-JU",
+"CH-AG",
+"CH-BS",
+"CH-TI"
+],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2028-05-25",
+"country": "CH",
+"regions": [],
+"name": "Auffahrt"
+},
+{
+"date": "2028-06-05",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Pfingstmontag"
+},
+{
+"date": "2028-06-15",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-NE",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2028-06-23",
+"country": "CH",
+"regions": [
+"CH-JU"
+],
+"name": "Fest der Unabhängigkeit"
+},
+{
+"date": "2028-06-29",
+"country": "CH",
+"regions": [
+"CH-TI"
+],
+"name": "Peter und Paul"
+},
+{
+"date": "2028-08-01",
+"country": "CH",
+"regions": [],
+"name": "Bundesfeiertag"
+},
+{
+"date": "2028-08-15",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2028-09-07",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Genfer Bettag"
+},
+{
+"date": "2028-09-17",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS"
+],
+"name": "Eidgenössischer Dank-, Buss- und Bettag"
+},
+{
+"date": "2028-09-18",
+"country": "CH",
+"regions": [
+"CH-VD"
+],
+"name": "Bettagsmontag"
+},
+{
+"date": "2028-09-25",
+"country": "CH",
+"regions": [
+"CH-OW"
+],
+"name": "Bruder-Klausen-Fest"
+},
+{
+"date": "2028-11-01",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-GR",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-OW",
+"CH-SG",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2028-12-08",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2028-12-25",
+"country": "CH",
+"regions": [],
+"name": "Weihnachten"
+},
+{
+"date": "2028-12-26",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Stephanstag"
+},
+{
+"date": "2028-12-31",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Wiederherstellung der Republik"
+},
+{
+"date": "2029-01-01",
+"country": "CH",
+"regions": [],
+"name": "Neujahrstag"
+},
+{
+"date": "2029-01-02",
+"country": "CH",
+"regions": [
+"CH-ZH"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2029-01-02",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-VS",
+"CH-SO",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU"
+],
+"name": "Berchtoldstag"
+},
+{
+"date": "2029-01-06",
+"country": "CH",
+"regions": [
+"CH-SZ",
+"CH-UR",
+"CH-TI"
+],
+"name": "Dreikönigstag"
+},
+{
+"date": "2029-03-01",
+"country": "CH",
+"regions": [
+"CH-NE"
+],
+"name": "Jahrestag der Ausrufung der Republik"
+},
+{
+"date": "2029-03-19",
+"country": "CH",
+"regions": [
+"CH-VS",
+"CH-SZ",
+"CH-NW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Josephstag"
+},
+{
+"date": "2029-03-30",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-AG",
+"CH-BS"
+],
+"name": "Karfreitag"
+},
+{
+"date": "2029-04-02",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Ostermontag"
+},
+{
+"date": "2029-04-05",
+"country": "CH",
+"regions": [
+"CH-GL"
+],
+"name": "Näfelser Fahrt"
+},
+{
+"date": "2029-05-01",
+"country": "CH",
+"regions": [
+"CH-BL",
+"CH-SH",
+"CH-ZH",
+"CH-NE",
+"CH-TG",
+"CH-JU",
+"CH-AG",
+"CH-BS",
+"CH-TI"
+],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2029-05-10",
+"country": "CH",
+"regions": [],
+"name": "Auffahrt"
+},
+{
+"date": "2029-05-21",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-GE",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-VD",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-JU",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Pfingstmontag"
+},
+{
+"date": "2029-05-31",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-NE",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2029-06-23",
+"country": "CH",
+"regions": [
+"CH-JU"
+],
+"name": "Fest der Unabhängigkeit"
+},
+{
+"date": "2029-06-29",
+"country": "CH",
+"regions": [
+"CH-TI"
+],
+"name": "Peter und Paul"
+},
+{
+"date": "2029-08-01",
+"country": "CH",
+"regions": [],
+"name": "Bundesfeiertag"
+},
+{
+"date": "2029-08-15",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2029-09-06",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Genfer Bettag"
+},
+{
+"date": "2029-09-16",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-NE",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS"
+],
+"name": "Eidgenössischer Dank-, Buss- und Bettag"
+},
+{
+"date": "2029-09-17",
+"country": "CH",
+"regions": [
+"CH-VD"
+],
+"name": "Bettagsmontag"
+},
+{
+"date": "2029-09-25",
+"country": "CH",
+"regions": [
+"CH-OW"
+],
+"name": "Bruder-Klausen-Fest"
+},
+{
+"date": "2029-11-01",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-GR",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-OW",
+"CH-SG",
+"CH-JU",
+"CH-UR",
+"CH-TI"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2029-12-08",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-VS",
+"CH-FR",
+"CH-SZ",
+"CH-NW",
+"CH-ZG",
+"CH-OW",
+"CH-UR",
+"CH-TI"
+],
+"name": "Mariä Empfängnis"
+},
+{
+"date": "2029-12-25",
+"country": "CH",
+"regions": [],
+"name": "Weihnachten"
+},
+{
+"date": "2029-12-26",
+"country": "CH",
+"regions": [
+"CH-LU",
+"CH-AI",
+"CH-BL",
+"CH-VS",
+"CH-GR",
+"CH-SO",
+"CH-FR",
+"CH-SZ",
+"CH-AR",
+"CH-NW",
+"CH-GL",
+"CH-ZG",
+"CH-SH",
+"CH-OW",
+"CH-ZH",
+"CH-SG",
+"CH-TG",
+"CH-BE",
+"CH-UR",
+"CH-BS",
+"CH-TI"
+],
+"name": "Stephanstag"
+},
+{
+"date": "2029-12-31",
+"country": "CH",
+"regions": [
+"CH-GE"
+],
+"name": "Wiederherstellung der Republik"
+},
+{
+"date": "2026-01-01",
+"country": "DE",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2026-01-06",
+"country": "DE",
+"regions": [
+"DE-ST",
+"DE-BW",
+"DE-BY"
+],
+"name": "Heilige Drei Könige"
+},
+{
+"date": "2026-03-08",
+"country": "DE",
+"regions": [
+"DE-BE",
+"DE-MV"
+],
+"name": "Internationaler Frauentag"
+},
+{
+"date": "2026-04-03",
+"country": "DE",
+"regions": [],
+"name": "Karfreitag"
+},
+{
+"date": "2026-04-05",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Ostersonntag"
+},
+{
+"date": "2026-04-06",
+"country": "DE",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2026-05-01",
+"country": "DE",
+"regions": [],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2026-05-14",
+"country": "DE",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2026-05-24",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Pfingstsonntag"
+},
+{
+"date": "2026-05-25",
+"country": "DE",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2026-06-04",
+"country": "DE",
+"regions": [
+"DE-HE",
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2026-08-15",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-BY"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2026-09-20",
+"country": "DE",
+"regions": [
+"DE-TH"
+],
+"name": "Weltkindertag"
+},
+{
+"date": "2026-10-03",
+"country": "DE",
+"regions": [],
+"name": "Tag der Deutschen Einheit"
+},
+{
+"date": "2026-10-31",
+"country": "DE",
+"regions": [
+"DE-SH",
+"DE-ST",
+"DE-HH",
+"DE-HB",
+"DE-TH",
+"DE-MV",
+"DE-SN",
+"DE-NI",
+"DE-BB"
+],
+"name": "Reformationstag"
+},
+{
+"date": "2026-11-01",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2026-11-18",
+"country": "DE",
+"regions": [
+"DE-SN"
+],
+"name": "Buß- und Bettag"
+},
+{
+"date": "2026-12-25",
+"country": "DE",
+"regions": [],
+"name": "1. Weihnachtsfeiertag"
+},
+{
+"date": "2026-12-26",
+"country": "DE",
+"regions": [],
+"name": "2. Weihnachtsfeiertag"
+},
+{
+"date": "2027-01-01",
+"country": "DE",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2027-01-06",
+"country": "DE",
+"regions": [
+"DE-ST",
+"DE-BW",
+"DE-BY"
+],
+"name": "Heilige Drei Könige"
+},
+{
+"date": "2027-03-08",
+"country": "DE",
+"regions": [
+"DE-BE",
+"DE-MV"
+],
+"name": "Internationaler Frauentag"
+},
+{
+"date": "2027-03-26",
+"country": "DE",
+"regions": [],
+"name": "Karfreitag"
+},
+{
+"date": "2027-03-28",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Ostersonntag"
+},
+{
+"date": "2027-03-29",
+"country": "DE",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2027-05-01",
+"country": "DE",
+"regions": [],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2027-05-06",
+"country": "DE",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2027-05-16",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Pfingstsonntag"
+},
+{
+"date": "2027-05-17",
+"country": "DE",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2027-05-27",
+"country": "DE",
+"regions": [
+"DE-HE",
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2027-08-15",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-BY"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2027-09-20",
+"country": "DE",
+"regions": [
+"DE-TH"
+],
+"name": "Weltkindertag"
+},
+{
+"date": "2027-10-03",
+"country": "DE",
+"regions": [],
+"name": "Tag der Deutschen Einheit"
+},
+{
+"date": "2027-10-31",
+"country": "DE",
+"regions": [
+"DE-SH",
+"DE-ST",
+"DE-HH",
+"DE-HB",
+"DE-TH",
+"DE-MV",
+"DE-SN",
+"DE-NI",
+"DE-BB"
+],
+"name": "Reformationstag"
+},
+{
+"date": "2027-11-01",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2027-11-17",
+"country": "DE",
+"regions": [
+"DE-SN"
+],
+"name": "Buß- und Bettag"
+},
+{
+"date": "2027-12-25",
+"country": "DE",
+"regions": [],
+"name": "1. Weihnachtsfeiertag"
+},
+{
+"date": "2027-12-26",
+"country": "DE",
+"regions": [],
+"name": "2. Weihnachtsfeiertag"
+},
+{
+"date": "2028-01-01",
+"country": "DE",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2028-01-06",
+"country": "DE",
+"regions": [
+"DE-ST",
+"DE-BW",
+"DE-BY"
+],
+"name": "Heilige Drei Könige"
+},
+{
+"date": "2028-03-08",
+"country": "DE",
+"regions": [
+"DE-BE",
+"DE-MV"
+],
+"name": "Internationaler Frauentag"
+},
+{
+"date": "2028-04-14",
+"country": "DE",
+"regions": [],
+"name": "Karfreitag"
+},
+{
+"date": "2028-04-16",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Ostersonntag"
+},
+{
+"date": "2028-04-17",
+"country": "DE",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2028-05-01",
+"country": "DE",
+"regions": [],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2028-05-25",
+"country": "DE",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2028-06-04",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Pfingstsonntag"
+},
+{
+"date": "2028-06-05",
+"country": "DE",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2028-06-15",
+"country": "DE",
+"regions": [
+"DE-HE",
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2028-06-17",
+"country": "DE",
+"regions": [
+"DE-BE"
+],
+"name": "75-jährige Jubiläum des Volksaufstands in der DDR"
+},
+{
+"date": "2028-08-15",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-BY"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2028-09-20",
+"country": "DE",
+"regions": [
+"DE-TH"
+],
+"name": "Weltkindertag"
+},
+{
+"date": "2028-10-03",
+"country": "DE",
+"regions": [],
+"name": "Tag der Deutschen Einheit"
+},
+{
+"date": "2028-10-31",
+"country": "DE",
+"regions": [
+"DE-SH",
+"DE-ST",
+"DE-HH",
+"DE-HB",
+"DE-TH",
+"DE-MV",
+"DE-SN",
+"DE-NI",
+"DE-BB"
+],
+"name": "Reformationstag"
+},
+{
+"date": "2028-11-01",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2028-11-22",
+"country": "DE",
+"regions": [
+"DE-SN"
+],
+"name": "Buß- und Bettag"
+},
+{
+"date": "2028-12-25",
+"country": "DE",
+"regions": [],
+"name": "1. Weihnachtsfeiertag"
+},
+{
+"date": "2028-12-26",
+"country": "DE",
+"regions": [],
+"name": "2. Weihnachtsfeiertag"
+},
+{
+"date": "2029-01-01",
+"country": "DE",
+"regions": [],
+"name": "Neujahr"
+},
+{
+"date": "2029-01-06",
+"country": "DE",
+"regions": [
+"DE-ST",
+"DE-BW",
+"DE-BY"
+],
+"name": "Heilige Drei Könige"
+},
+{
+"date": "2029-03-08",
+"country": "DE",
+"regions": [
+"DE-BE",
+"DE-MV"
+],
+"name": "Internationaler Frauentag"
+},
+{
+"date": "2029-03-30",
+"country": "DE",
+"regions": [],
+"name": "Karfreitag"
+},
+{
+"date": "2029-04-01",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Ostersonntag"
+},
+{
+"date": "2029-04-02",
+"country": "DE",
+"regions": [],
+"name": "Ostermontag"
+},
+{
+"date": "2029-05-01",
+"country": "DE",
+"regions": [],
+"name": "Tag der Arbeit"
+},
+{
+"date": "2029-05-10",
+"country": "DE",
+"regions": [],
+"name": "Christi Himmelfahrt"
+},
+{
+"date": "2029-05-20",
+"country": "DE",
+"regions": [
+"DE-BB"
+],
+"name": "Pfingstsonntag"
+},
+{
+"date": "2029-05-21",
+"country": "DE",
+"regions": [],
+"name": "Pfingstmontag"
+},
+{
+"date": "2029-05-31",
+"country": "DE",
+"regions": [
+"DE-HE",
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Fronleichnam"
+},
+{
+"date": "2029-08-15",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-BY"
+],
+"name": "Mariä Himmelfahrt"
+},
+{
+"date": "2029-09-20",
+"country": "DE",
+"regions": [
+"DE-TH"
+],
+"name": "Weltkindertag"
+},
+{
+"date": "2029-10-03",
+"country": "DE",
+"regions": [],
+"name": "Tag der Deutschen Einheit"
+},
+{
+"date": "2029-10-31",
+"country": "DE",
+"regions": [
+"DE-SH",
+"DE-ST",
+"DE-HH",
+"DE-HB",
+"DE-TH",
+"DE-MV",
+"DE-SN",
+"DE-NI",
+"DE-BB"
+],
+"name": "Reformationstag"
+},
+{
+"date": "2029-11-01",
+"country": "DE",
+"regions": [
+"DE-SL",
+"DE-NW",
+"DE-BW",
+"DE-RP",
+"DE-BY"
+],
+"name": "Allerheiligen"
+},
+{
+"date": "2029-11-21",
+"country": "DE",
+"regions": [
+"DE-SN"
+],
+"name": "Buß- und Bettag"
+},
+{
+"date": "2029-12-25",
+"country": "DE",
+"regions": [],
+"name": "1. Weihnachtsfeiertag"
+},
+{
+"date": "2029-12-26",
+"country": "DE",
+"regions": [],
+"name": "2. Weihnachtsfeiertag"
+}
+]
+}

@@ -1,0 +1,271 @@
+// SQLite access. All SQL lives here or in the repositories; migrations run at start.
+import Database from "better-sqlite3";
+import path from "node:path";
+
+export type DB = Database.Database;
+
+// Append only. Each entry runs once, in order, inside a transaction.
+const MIGRATIONS: string[] = [
+  `
+  CREATE TABLE grp (
+    id TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    tz TEXT NOT NULL,
+    seed TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('open', 'paired')),
+    pass_hash TEXT NOT NULL UNIQUE,
+    invite_expires_at INTEGER NOT NULL
+  );
+  CREATE TABLE member (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    slot INTEGER NOT NULL,
+    name_enc BLOB NOT NULL,
+    personal_hash TEXT NOT NULL,
+    vault BLOB,
+    vault_updated_at INTEGER,
+    joined_at INTEGER NOT NULL,
+    UNIQUE (grp_id, slot)
+  );
+  CREATE TABLE device (
+    id TEXT PRIMARY KEY,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL
+  );
+  CREATE TABLE daily (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    question_id TEXT NOT NULL,
+    revealed_at INTEGER,
+    PRIMARY KEY (grp_id, date)
+  );
+  CREATE TABLE answer (
+    grp_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    answered_at INTEGER NOT NULL,
+    reaction TEXT,
+    PRIMARY KEY (grp_id, date, member_id),
+    FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
+  );
+  `,
+  // M3b: voice note per person and day (F-11), encrypted with MT_DATA_KEY like answers.
+  `
+  CREATE TABLE voice (
+    grp_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    mime TEXT NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    data_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, date, member_id),
+    FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
+  );
+  `,
+  // M4: couple configuration (F-81 to F-84). Contents encrypted with MT_DATA_KEY; logs hold no content.
+  `
+  ALTER TABLE member ADD COLUMN profile_enc BLOB;
+  ALTER TABLE member ADD COLUMN config_done_at INTEGER;
+  CREATE TABLE consent_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    step TEXT NOT NULL,
+    granted INTEGER NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE TABLE shared_value (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    field TEXT NOT NULL,
+    value_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field)
+  );
+  CREATE TABLE proposal (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    field TEXT NOT NULL,
+    value_enc BLOB NOT NULL,
+    proposed_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    proposed_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field)
+  );
+  CREATE TABLE proposal_ack (
+    grp_id TEXT NOT NULL,
+    field TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    acked_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, field, member_id),
+    FOREIGN KEY (grp_id, field) REFERENCES proposal(grp_id, field) ON DELETE CASCADE
+  );
+  CREATE TABLE config_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    member_id TEXT,
+    field TEXT NOT NULL,
+    action TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE TABLE config_version (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    version INTEGER NOT NULL,
+    snapshot_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, version)
+  );
+  `,
+  // M6: licenses live outside the couple, so unpairing does not delete a paid period (F-53).
+  // claim_hash: keyed hash of a random id that only the person's device knows; it recognises
+  // the payer (and, for a while, the other person) in a later couple. No names, no content.
+  `
+  ALTER TABLE member ADD COLUMN claim_hash TEXT;
+  CREATE TABLE license (
+    id TEXT PRIMARY KEY,
+    owner_claim TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('stripe', 'fake', 'play')),
+    plan TEXT NOT NULL CHECK (plan IN ('month', 'year', 'lifetime')),
+    status TEXT NOT NULL CHECK (status IN ('incomplete', 'active', 'ended')),
+    customer TEXT,
+    ref TEXT UNIQUE,
+    period_end INTEGER,
+    cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX license_owner ON license(owner_claim);
+  CREATE TABLE grace (
+    claim TEXT PRIMARY KEY,
+    until INTEGER NOT NULL
+  );
+  `,
+  // M7: vacation planning (F-88.8). Belongs to the couple: unpairing deletes it (F-42).
+  // Per person: settings (shared after the reveal), quota (never shared), wishes (hidden until
+  // both are done). Per plan: the proposal and what both confirmed. All encrypted.
+  `
+  CREATE TABLE vacation_plan (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    from_month TEXT NOT NULL,
+    to_month TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    revealed_at INTEGER,
+    proposal_enc BLOB,
+    proposal_version INTEGER NOT NULL DEFAULT 0,
+    confirmed_enc BLOB,
+    confirmed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX vacation_plan_grp ON vacation_plan(grp_id);
+  CREATE TABLE vacation_member (
+    plan_id TEXT NOT NULL REFERENCES vacation_plan(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    settings_enc BLOB,
+    quota_enc BLOB,
+    wishes_enc BLOB,
+    done_at INTEGER,
+    ack_version INTEGER,
+    PRIMARY KEY (plan_id, member_id)
+  );
+  `,
+  // M8: Google sign-in (F-08). google_hash: keyed hash of Google's account id, nothing else from
+  // Google. key_escrow: the person's vault key, encrypted, only with the person's consent.
+  // Both live on the member row, so unpairing and deleting the account remove them (F-42).
+  `
+  ALTER TABLE member ADD COLUMN google_hash TEXT;
+  CREATE UNIQUE INDEX member_google ON member(google_hash) WHERE google_hash IS NOT NULL;
+  ALTER TABLE member ADD COLUMN key_escrow BLOB;
+  `,
+  // M9: daily reminder (F-12). Time and zone per person (E-07), "once a day" by reminder_last.
+  // push_sub: one Web Push subscription per device, endpoint encrypted; no keys are stored,
+  // because pushes carry no payload. Removed with the device, the person and the couple.
+  `
+  ALTER TABLE member ADD COLUMN reminder_time TEXT;
+  ALTER TABLE member ADD COLUMN reminder_tz TEXT;
+  ALTER TABLE member ADD COLUMN reminder_quiet INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE member ADD COLUMN reminder_last TEXT;
+  CREATE TABLE push_sub (
+    device_id TEXT PRIMARY KEY REFERENCES device(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    endpoint_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL,
+    failures INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX push_sub_member ON push_sub(member_id);
+  `,
+  // M10: data-minimal evaluation (F-64) and reports (F-62). metrics_ok: the person's opt-in; a
+  // couple counts only when both agreed. metric_day holds one aggregate row per day and metric,
+  // no couple, person, device or content. report: which question, which reason, which day; the
+  // dedupe value is a keyed hash, so a person cannot report the same question twice.
+  `
+  ALTER TABLE member ADD COLUMN metrics_ok INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE metric_day (
+    day TEXT NOT NULL,
+    name TEXT NOT NULL,
+    couples INTEGER NOT NULL,
+    hits INTEGER,
+    PRIMARY KEY (day, name)
+  );
+  CREATE TABLE report (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    day TEXT NOT NULL,
+    dedupe TEXT NOT NULL UNIQUE
+  );
+  `,
+  // M11: share card consent (F-30, F-31) per couple and revealed day. The card itself is drawn on
+  // the device and never reaches the server. Both have to agree; a decline or a revocation is final
+  // for that day and blocks every further export. Unpairing deletes it with the day (F-42).
+  `
+  CREATE TABLE share (
+    grp_id TEXT NOT NULL,
+    date TEXT NOT NULL,
+    requested_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    requested_at INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'approved', 'declined', 'revoked')),
+    decided_at INTEGER,
+    last_export_at INTEGER,
+    PRIMARY KEY (grp_id, date),
+    FOREIGN KEY (grp_id, date) REFERENCES daily(grp_id, date) ON DELETE CASCADE
+  );
+  `,
+  // M13: passkeys per person (F-01). Only the credential id and the public key are stored, no name
+  // and no device label. Unpairing deletes them with the person (F-42).
+  `
+  CREATE TABLE passkey (
+    id TEXT PRIMARY KEY,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    credential_id TEXT NOT NULL UNIQUE,
+    public_key BLOB NOT NULL,
+    counter INTEGER NOT NULL,
+    transports TEXT,
+    created_at INTEGER NOT NULL,
+    last_used_at INTEGER
+  );
+  CREATE INDEX passkey_member ON passkey (member_id);
+  `,
+];
+
+export function openDb(dataDir: string | ":memory:"): DB {
+  const db = new Database(dataDir === ":memory:" ? ":memory:" : path.join(dataDir, "miteinander.db"));
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  // Deleted content is overwritten in the file, not just unlinked (F-42, A-03, A-04).
+  db.pragma("secure_delete = ON");
+  db.pragma("busy_timeout = 5000");
+  migrate(db);
+  return db;
+}
+
+function migrate(db: DB): void {
+  const current = db.pragma("user_version", { simple: true }) as number;
+  for (let v = current; v < MIGRATIONS.length; v++) {
+    db.transaction(() => {
+      db.exec(MIGRATIONS[v]!);
+      db.pragma(`user_version = ${v + 1}`);
+    })();
+  }
+}

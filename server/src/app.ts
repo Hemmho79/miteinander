@@ -1,0 +1,527 @@
+// Fastify app factory: used by index.ts and by the tests (inject).
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
+import fastifyStatic from "@fastify/static";
+import type { Config } from "./config.js";
+import { Couples, VOICE_MAX_BYTES, type Auth, type Fail } from "./couples.js";
+import type { DB } from "./db.js";
+import { EventHub } from "./events.js";
+import { FailureLimiter } from "./ratelimit.js";
+import type { ContentMode, Question } from "./shared/logic.js";
+import { GoogleService, type OidcProvider } from "./google.js";
+import { FakePayments, type Payments } from "./payments.js";
+import { createPlay, FakePlay, type PlayConfig } from "./play.js";
+import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
+import { MetricsService } from "./metrics.js";
+import { ShareService } from "./share.js";
+import { PlusService } from "./plus.js";
+import { VacationService } from "./vacation.js";
+import { PasskeyService } from "./passkey.js";
+
+export interface AppOptions {
+  cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
+  db: DB;
+  questions: Question[];
+  version: string;
+  webRoot?: string;
+  now?: () => number;
+  logger?: boolean;
+  /** M6: payment provider; null means "off" (nothing can be bought yet). */
+  payments?: Payments | null;
+  /** F-55: trial days after pairing. */
+  trialDays?: number;
+  /** M8: Google sign-in provider (F-08); null or missing means "off". */
+  google?: { provider: OidcProvider; clientId: string } | null;
+  /** Public address without trailing slash (Google redirect URI). */
+  publicUrl?: string;
+  /** M9: Web Push for reminders; missing means "off". */
+  push?: { mode: PushMode; vapidPrivateKey: string; sender?: PushSender; intervalMs?: number };
+  /** M9: Google Play Billing in the Android app (F-52); missing means "off". */
+  play?: PlayConfig;
+  /** M9: Android app for the Digital Asset Links file; null means no Android app yet. */
+  android?: { packageName: string; fingerprints: string[] } | null;
+  /** M10: support address (F-62), from secrets.env; null hides the contact. */
+  supportEmail?: string | null;
+  /** M10: how often the daily aggregates are refreshed (F-64); missing means only on demand. */
+  metricsIntervalMs?: number;
+  /** M14: beta limit of couples; missing or null means no limit. */
+  maxCouples?: number | null;
+  /** M12: which questions are served (A-12); default "all" (tests, development). */
+  content?: ContentMode;
+  /** Tests capture the log here to prove it holds no personal data. */
+  logStream?: { write: (line: string) => void };
+}
+
+// Content-Security-Policy: everything from our own origin only (N-02, A-11). With real Stripe
+// payments (M6) exactly Stripe's hosts are added, as Stripe documents for the Payment Element.
+const STRIPE_CSP = { script: " https://js.stripe.com", frame: "https://js.stripe.com https://hooks.stripe.com", connect: " https://api.stripe.com" };
+const csp = (stripe: boolean) => [
+  "default-src 'self'",
+  `script-src 'self'${stripe ? STRIPE_CSP.script : ""}`,
+  "style-src 'self'",
+  // Share card previews (M11) are blob: URLs drawn on the device.
+  "img-src 'self' blob:",
+  // Voice notes play from blob: URLs created on the device (F-11).
+  "media-src 'self' blob:",
+  "font-src 'self'",
+  `connect-src 'self'${stripe ? STRIPE_CSP.connect : ""}`,
+  ...(stripe ? [`frame-src ${STRIPE_CSP.frame}`] : []),
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const STATUS: Record<Fail["error"], number> = {
+  invalid_name: 400,
+  invalid_key: 400,
+  invalid_answer: 400,
+  invalid: 400,
+  too_large: 413,
+  expired: 410,
+  full: 409,
+  locked: 409,
+  not_found: 404,
+  consent_required: 409,
+};
+const PLUS_STATUS: Record<string, number> = {
+  invalid: 400,
+  not_found: 404,
+  already: 409,
+  claim_required: 409,
+  not_owner: 403,
+  unavailable: 503,
+  locked: 409,
+};
+
+/** Request line for the log: method and path only. No query string, no headers and no IP
+ *  address (M9, data minimisation: the rate limit keeps addresses in memory only). */
+function logReq(req: { method: string; url: string }) {
+  return { method: req.method, url: req.url.split("?")[0] };
+}
+
+function isFail(x: unknown): x is Fail {
+  return typeof x === "object" && x !== null && "error" in x;
+}
+
+export function loadQuestions(file: string): Question[] {
+  return (JSON.parse(readFileSync(file, "utf8")) as { questions: Question[] }).questions;
+}
+
+export async function buildApp(
+  opts: AppOptions,
+): Promise<{ app: FastifyInstance; couples: Couples; hub: EventHub; plus: PlusService; play: ReturnType<typeof createPlay>; metrics: MetricsService }> {
+  const now = opts.now ?? Date.now;
+  const hub = new EventHub();
+  const couples = new Couples(opts.db, opts.cfg, opts.questions, hub, now, opts.content ?? "all");
+  const payments = opts.payments ?? null;
+  const play = createPlay(opts.play ?? { mode: "off" }, now);
+  const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
+  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now);
+  const share = new ShareService(opts.db, hub, now);
+  const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
+  const google = new GoogleService(
+    opts.db,
+    opts.cfg,
+    opts.google ?? null,
+    `${opts.publicUrl ?? ""}/api/google/callback`,
+    now,
+    (memberId) => couples.addDevice(memberId),
+    (memberId, personalAuth) => couples.checkPersonal(memberId, personalAuth),
+  );
+  const reminders = new ReminderService(
+    opts.db,
+    opts.cfg.dataKey,
+    opts.push?.mode ?? "off",
+    opts.push && opts.push.mode !== "off" ? loadVapid(opts.push.vapidPrivateKey) : null,
+    opts.publicUrl?.startsWith("https://") ? opts.publicUrl : "https://miteinander.invalid",
+    now,
+    opts.push?.sender,
+  );
+  const passkeys = new PasskeyService(opts.db, opts.cfg.hashKey, opts.publicUrl ?? "", now, (memberId) => couples.addDevice(memberId));
+  const CSP = csp(payments?.mode === "stripe");
+  // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
+  const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
+  const createLimiter = new FailureLimiter({ perKey: 20, global: 1000, windowMs: 60 * 60 * 1000, now });
+  // M14: passkey challenges handed out without sign-in, so a flood cannot push out real ones.
+  const challengeLimiter = new FailureLimiter({ perKey: 60, global: 2000, windowMs: 15 * 60 * 1000, now });
+  // M14: live streams per person; a few devices are normal, hundreds are not.
+  const MAX_STREAMS = 8;
+  const streams = new Map<string, number>();
+
+  const app = Fastify({
+    // Privacy: the request log has method, path and status only. The query string is cut off,
+    // because Google's callback carries a code and a state there (M8); bodies are never logged
+    // (CLAUDE.md rule 3).
+    logger:
+      opts.logger === false
+        ? false
+        : { level: opts.cfg.logLevel, ...(opts.logStream ? { stream: opts.logStream } : {}), serializers: { req: logReq } },
+    // Only the local YunoHost nginx is trusted; req.ip is then the address nginx appended,
+    // never one a client wrote into X-Forwarded-For itself (N-06 rate limit).
+    trustProxy: ["127.0.0.1", "::1"],
+    bodyLimit: 128 * 1024,
+  });
+
+  app.addHook("onSend", async (req, reply) => {
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("Permissions-Policy", "camera=(), microphone=(self), geolocation=()");
+    reply.header("Content-Security-Policy", CSP);
+    const url = req.url.split("?")[0] ?? "";
+    if (url.startsWith("/api/")) {
+      reply.header("Cache-Control", "no-store");
+    } else if (url.startsWith("/assets/")) {
+      reply.header("Cache-Control", "public, max-age=31536000, immutable");
+    } else {
+      reply.header("Cache-Control", "no-cache");
+    }
+  });
+
+  const send = (reply: FastifyReply, result: unknown) => {
+    if (isFail(result)) return reply.code(STATUS[result.error]).send(result);
+    return reply.send(result);
+  };
+
+  const auth = (req: FastifyRequest): Auth | null => {
+    const h = req.headers.authorization;
+    return h?.startsWith("Bearer ") ? couples.authenticate(h.slice(7)) : null;
+  };
+
+  const withAuth =
+    (handler: (a: Auth, req: FastifyRequest, reply: FastifyReply) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+      const a = auth(req);
+      if (!a) return reply.code(401).send({ error: "unauthorized" });
+      return handler(a, req, reply);
+    };
+
+  /** Shared Plus parts after the trial (A-21): answering, reacting, voice notes. Reading stays free. */
+  const withPlus =
+    (handler: (a: Auth, req: FastifyRequest, reply: FastifyReply) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+      const a = auth(req);
+      if (!a) return reply.code(401).send({ error: "unauthorized" });
+      if (!plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+      return handler(a, req, reply);
+    };
+
+  /** Passphrase attempts: counted per IP, failures limited (N-06). */
+  const guarded = (fn: (body: Record<string, unknown>) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const result = fn((req.body ?? {}) as Record<string, unknown>);
+    if (isFail(result) && (result.error === "invalid" || result.error === "full" || result.error === "expired")) limiter.fail(req.ip);
+    return send(reply, result);
+  };
+
+  const body = (req: FastifyRequest) => (req.body ?? {}) as Record<string, unknown>;
+
+  // Digital Asset Links: proves to Android that the app and this site belong together (TWA, M9).
+  app.get("/.well-known/assetlinks.json", async (_req, reply) => {
+    if (!opts.android) return reply.code(404).send({ error: "not_found" });
+    return [
+      {
+        relation: ["delegate_permission/common.handle_all_urls"],
+        target: { namespace: "android_app", package_name: opts.android.packageName, sha256_cert_fingerprints: opts.android.fingerprints },
+      },
+    ];
+  });
+
+  const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
+  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));
+
+  app.post("/api/pair/create", async (req, reply) => {
+    if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
+    // M14: the beta takes a limited number of couples; the solo mode stays open to everyone.
+    if (full()) return reply.code(409).send({ error: "beta_full" });
+    const b = body(req);
+    const result = couples.create({ name: b["name"], tz: b["tz"], personalAuth: b["personalAuth"] });
+    if (!isFail(result)) createLimiter.fail(req.ip); // counts creations, not failures
+    return send(reply, result);
+  });
+  app.post("/api/pair/preview", guarded((b) => couples.preview(b["passphrase"])));
+  app.post("/api/pair/join", guarded((b) => couples.join({ passphrase: b["passphrase"], name: b["name"], personalAuth: b["personalAuth"] })));
+  app.post("/api/pair/recover", guarded((b) => couples.recover({ passphrase: b["passphrase"], personalAuth: b["personalAuth"] })));
+  app.post("/api/pair/renew", withAuth((a, _req, reply) => send(reply, couples.renewInvite(a))));
+
+  app.get("/api/me", withAuth((a) => couples.me(a)));
+  app.delete("/api/device", withAuth((a, _req, reply) => {
+    couples.logout(a);
+    return reply.code(204).send();
+  }));
+
+  app.get("/api/today", withAuth((a) => couples.todayView(a)));
+  app.put("/api/today/answer", withPlus((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
+  app.put("/api/today/reaction", withPlus((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
+  app.get("/api/history", withAuth((a) => couples.history(a)));
+
+  // Voice note (F-11): raw audio body, length in a header. Never logged.
+  app.addContentTypeParser(/^audio\//, { parseAs: "buffer", bodyLimit: VOICE_MAX_BYTES }, (_req, body, done) => done(null, body));
+  app.put("/api/today/voice", withPlus((a, req, reply) =>
+    send(reply, couples.voicePut(a, { mime: req.headers["content-type"], durationMs: req.headers["x-duration-ms"], data: req.body })),
+  ));
+  app.delete("/api/today/voice", withAuth((a, _req, reply) => send(reply, couples.voiceDelete(a))));
+  app.get("/api/voice/:date/:who", withAuth((a, req, reply) => {
+    const p = req.params as { date?: string; who?: string };
+    const r = couples.voiceGet(a, p.date, p.who);
+    if (isFail(r)) return send(reply, r);
+    return reply.header("Content-Type", r.mime).send(r.data);
+  }));
+
+  // Couple configuration (F-81 to F-84). Contents are never logged.
+  const config = couples.config;
+  app.get("/api/config", withAuth((a) => config.view(a)));
+  app.put("/api/config/name", withAuth((a, req, reply) => send(reply, config.setName(a, body(req)["name"]))));
+  app.put("/api/config/profile", withAuth((a, req, reply) => send(reply, config.setProfile(a, body(req)["patch"]))));
+  app.put("/api/config/consent", withAuth((a, req, reply) => send(reply, config.setConsent(a, body(req)["step"], body(req)["granted"]))));
+  // Topic packs are Plus (M12-C, F-20); the trial counts. Removing them is always possible.
+  const packsNeedPlus = (a: Auth, field: unknown, reply: FastifyReply) =>
+    field === "packs" && !plus.allowed(a) ? reply.code(402).send({ error: "plus_required" }) : null;
+  app.post("/api/config/propose", withAuth((a, req, reply) => packsNeedPlus(a, body(req)["field"], reply) ?? send(reply, config.propose(a, body(req)["field"], body(req)["value"]))));
+  app.post("/api/config/accept", withAuth((a, req, reply) => packsNeedPlus(a, body(req)["field"], reply) ?? send(reply, config.accept(a, body(req)["field"]))));
+  app.post("/api/config/reject", withAuth((a, req, reply) => send(reply, config.reject(a, body(req)["field"]))));
+  app.post("/api/config/remove", withAuth((a, req, reply) => send(reply, config.removeShared(a, body(req)["field"]))));
+  app.post("/api/config/finish", withAuth((a) => config.finish(a)));
+
+  app.get("/api/export", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    const g = google.status(a);
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
+  }));
+
+  // ---------- vacation planning (M7, F-88.8) ----------
+  // Changing a plan is Plus after the trial (like answering); reading and deleting stay free.
+  const vSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(PLUS_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const planId = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/vacation", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return vacation.list(a);
+  }));
+  app.post("/api/vacation", withPlus((a, req, reply) => vSend(reply, vacation.create(a, body(req)["from"], body(req)["to"]))));
+  app.put("/api/vacation/:id/mine", withPlus((a, req, reply) => vSend(reply, vacation.setMine(a, planId(req), body(req)))));
+  app.put("/api/vacation/:id/done", withPlus((a, req, reply) => vSend(reply, vacation.setDone(a, planId(req), body(req)["done"]))));
+  app.put("/api/vacation/:id/proposal", withPlus((a, req, reply) => vSend(reply, vacation.propose(a, planId(req), body(req)["days"]))));
+  app.post("/api/vacation/:id/accept", withPlus((a, req, reply) => vSend(reply, vacation.accept(a, planId(req), body(req)["version"]))));
+  app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
+  // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
+  app.delete("/api/couple", withAuth(async (a, req, reply) => {
+    await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");
+    couples.unpair(a);
+    return reply.code(204).send();
+  }));
+
+  // ---------- Plus (M6) ----------
+  const plusSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(PLUS_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/plus", withAuth((a) => plus.state(a)));
+  app.post("/api/plus/claim", withAuth((a, req, reply) => plusSend(reply, plus.registerClaim(a, body(req)["claim"]))));
+  app.post("/api/plus/checkout", withAuth(async (a, req, reply) => plusSend(reply, await plus.checkout(a, body(req)["plan"], body(req)["email"]))));
+  app.post("/api/plus/cancel", withAuth(async (a, req, reply) => plusSend(reply, await plus.setCancel(a, body(req)["cancel"] !== false))));
+  app.post("/api/plus/play", withAuth(async (a, req, reply) => plusSend(reply, await plus.playPurchase(a, body(req)["productId"], body(req)["purchaseToken"]))));
+  if (play instanceof FakePlay) {
+    // Development and tests only: the token the Play billing sheet would hand the app.
+    app.post("/api/plus/fake-play-token", withAuth((_a, req, reply) => {
+      const id = body(req)["productId"];
+      return typeof id === "string" && /^plus_(month|year|lifetime)$/.test(id) ? { purchaseToken: FakePlay.token(id) } : reply.code(400).send({ error: "invalid" });
+    }));
+  }
+  // Background jobs run only in the real server (index.ts sets the interval), not in tests.
+  if (play && opts.push?.intervalMs) {
+    const timer = setInterval(() => void plus.refreshPlay().catch(() => undefined), 60 * 60_000);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
+  if (payments instanceof FakePayments) {
+    // Development and tests only: stands in for the payment form and Stripe's webhook.
+    app.post("/api/plus/fake-pay", withAuth(async (a, req, reply) => {
+      const state = await plus.state(a);
+      const ref = body(req)["ref"];
+      const own = typeof ref === "string" && (opts.db.prepare("SELECT 1 FROM license l JOIN member m ON m.claim_hash = l.owner_claim WHERE l.ref = ? AND m.id = ?").get(ref, a.memberId));
+      if (!own || !state.paired) return reply.code(404).send({ error: "not_found" });
+      const ev = payments.pay(ref);
+      plus.webhook(ev.body, ev.signature);
+      return plus.state(a);
+    }));
+  }
+  // Provider webhook: raw body, signature checked before anything is read.
+  await app.register(async (inst) => {
+    inst.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, raw, done) => done(null, raw));
+    inst.post("/api/payments/webhook", async (req, reply) => {
+      const sig = (req.headers["stripe-signature"] ?? req.headers["x-fake-signature"]) as string | undefined;
+      const r = plus.webhook(req.body as Buffer, sig);
+      return r === "ok" ? reply.send({ received: true }) : reply.code(400).send({ error: "invalid" });
+    });
+  });
+
+  // ---------- Passkeys (M13, F-01) ----------
+  const P_STATUS: Record<string, number> = { invalid: 400, not_found: 404, full: 409, unavailable: 503 };
+  const pSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(P_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/passkeys/config", async () => ({ available: passkeys.available }));
+  app.get("/api/passkeys", withAuth((a) => passkeys.list(a)));
+  app.post("/api/passkeys/register/options", withAuth(async (a, _req, reply) => pSend(reply, await passkeys.registerOptions(a))));
+  app.post("/api/passkeys/register/verify", withAuth(async (a, req, reply) => pSend(reply, await passkeys.registerVerify(a, body(req)["response"]))));
+  app.delete("/api/passkeys/:id", withAuth((a, req, reply) => pSend(reply, passkeys.remove(a, (req.params as Record<string, unknown>)["id"]))));
+  // Sign-in on a new device: counted like wrong passphrases (N-06).
+  app.post("/api/passkeys/login/options", async (req, reply) => {
+    if (limiter.blocked(req.ip) || challengeLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    challengeLimiter.fail(req.ip); // counts requests, not failures
+    return pSend(reply, await passkeys.loginOptions());
+  });
+  app.post("/api/passkeys/login/verify", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = await passkeys.loginVerify(body(req)["response"]);
+    if (isFail(r) && r.error === "invalid") limiter.fail(req.ip);
+    return pSend(reply, r);
+  });
+
+  // ---------- Google sign-in (M8, F-08) ----------
+  const G_STATUS: Record<string, number> = { invalid: 400, not_found: 404, locked: 409, unavailable: 503 };
+  const gSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(G_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/google/config", async () => ({ available: google.available }));
+  app.post("/api/google/start", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    return gSend(reply, google.start(body(req)["intent"], auth(req)));
+  });
+  // Google sends the browser here. The result goes to the app in the URL fragment, which the
+  // browser keeps to itself; a sign-in hands over a short one-time code, never a token.
+  app.get("/api/google/callback", async (req, reply) => {
+    const q = req.query as Record<string, unknown>;
+    if (limiter.blocked(req.ip)) return reply.redirect("/google#error=rate_limited", 303);
+    const r = await google.callback(q["code"], q["state"]);
+    if (r === "failed") limiter.fail(req.ip);
+    return reply.redirect(typeof r === "object" ? `/google#code=${r.code}` : r === "linked" ? "/google#result=linked" : `/google#error=${r}`, 303);
+  });
+  app.post("/api/google/redeem", guarded((b) => google.redeem(b["code"])));
+  app.get("/api/google/status", withAuth((a) => google.status(a)));
+  app.delete("/api/google", withAuth((a) => google.unlink(a)));
+  app.get("/api/google/escrow", withAuth((a, _req, reply) => gSend(reply, google.getEscrow(a))));
+  app.put("/api/google/escrow", withAuth((a, req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = google.setEscrow(a, body(req)["personalAuth"], body(req)["key"]);
+    if (isFail(r) && r.error === "invalid") limiter.fail(req.ip);
+    return gSend(reply, r);
+  }));
+  app.delete("/api/google/escrow", withAuth((a) => google.removeEscrow(a)));
+  const fake = google.fake;
+  if (fake) {
+    // Development and tests only: a stand-in for Google's sign-in page. Plain English, no
+    // translations, never reachable with MT_GOOGLE=google.
+    app.get("/api/google/fake-authorize", async (req, reply) => {
+      const q = req.query as Record<string, string>;
+      const hidden = ["state", "nonce", "challenge"].map((k) => `<input type="hidden" name="${k}" value="${esc(q[k] ?? "")}">`).join("");
+      return reply
+        .type("text/html; charset=utf-8")
+        .send(
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fake Google sign-in</title></head><body><main><h1>Fake Google sign-in (development)</h1><form method="get" action="/api/google/fake-approve">${hidden}<label for="account">Test account</label> <input id="account" name="account" required pattern="[a-z0-9]{1,32}"> <button type="submit">Continue</button></form></main></body></html>`,
+        );
+    });
+    app.get("/api/google/fake-approve", async (req, reply) => {
+      const q = req.query as Record<string, string>;
+      if (!/^[a-z0-9]{1,32}$/.test(q["account"] ?? "")) return reply.code(400).send({ error: "invalid" });
+      const code = fake.issueCode(q["account"]!, q["nonce"] ?? "", q["challenge"] ?? "");
+      // Always back to our own callback, never to an address from the query.
+      return reply.redirect(`/api/google/callback?${new URLSearchParams({ code, state: q["state"] ?? "" }).toString()}`, 303);
+    });
+  }
+
+  // ---------- reminder (M9, F-12) ----------
+  app.get("/api/reminder", withAuth((a) => reminders.view(a)));
+  app.put("/api/reminder", withAuth((a, req, reply) => {
+    const b = body(req);
+    return gSend(reply, reminders.set(a, { enabled: b["enabled"], time: b["time"], timeZone: b["timeZone"], quiet: b["quiet"] }));
+  }));
+  app.put("/api/push/subscription", withAuth((a, req, reply) => gSend(reply, reminders.subscribe(a, body(req)["endpoint"]))));
+  app.delete("/api/push/subscription", withAuth((a) => reminders.unsubscribe(a)));
+  if (opts.push?.mode === "fake") {
+    // Development and tests only: run the scheduler now and see which endpoints it would push to.
+    app.post("/api/push/fake-tick", async () => ({ sent: await reminders.tick(), endpoints: reminders.sent.splice(0) }));
+  }
+  // ---------- share card (M11, F-30, F-31) ----------
+  // Asking, agreeing and exporting need paid Plus (not the trial); declining and revoking never do.
+  const paid = (a: Auth, reply: FastifyReply) => (plus.paid(a) ? null : reply.code(402).send({ error: "plus_required" }));
+  const date = (req: FastifyRequest) => (req.params as { date?: string }).date;
+  app.get("/api/share", withAuth((a) => share.list(a)));
+  app.post("/api/share/:date/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.request(a, date(req)))));
+  app.post("/api/share/:date/decide", withAuth((a, req, reply) => {
+    const approve = body(req)["approve"];
+    return (approve === true && paid(a, reply)) || send(reply, share.decide(a, date(req), approve));
+  }));
+  app.post("/api/share/:date/revoke", withAuth((a, req, reply) => send(reply, share.revoke(a, date(req)))));
+  app.post("/api/share/:date/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.exported(a, date(req)))));
+
+  // ---------- evaluation and reports (M10, F-64, F-62) ----------
+  app.get("/api/metrics", withAuth((a) => metrics.view(a)));
+  app.put("/api/metrics", withAuth((a, req, reply) => send(reply, metrics.set(a, body(req)["enabled"]))));
+  app.post("/api/report", withAuth((a, req, reply) => send(reply, metrics.report(a, body(req)["questionId"], body(req)["reason"]))));
+  if (opts.metricsIntervalMs) {
+    const timer = setInterval(() => {
+      try {
+        metrics.snapshot();
+      } catch {
+        /* next run */
+      }
+    }, opts.metricsIntervalMs);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
+
+  if (opts.push?.intervalMs) {
+    const timer = setInterval(() => void reminders.tick().catch(() => undefined), opts.push.intervalMs);
+    app.addHook("onClose", async () => clearInterval(timer));
+  }
+
+  app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
+  app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
+
+  // Live signals (server-sent events). Content-free: clients re-fetch /api/today.
+  app.get("/api/events", withAuth((a, req, reply) => {
+    const open = streams.get(a.memberId) ?? 0;
+    if (open >= MAX_STREAMS) return reply.code(429).header("Retry-After", "60").send({ error: "rate_limited" });
+    streams.set(a.memberId, open + 1);
+    reply.hijack();
+    const res = reply.raw;
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-store",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    });
+    res.write("retry: 5000\n\n");
+    const unsubscribe = hub.subscribe(a.groupId, (event) => {
+      res.write(`event: ${event}\ndata: {}\n\n`);
+      // After unpairing the device has no access any more: close the stream.
+      if (event === "unpaired") res.end();
+    });
+    const ping = setInterval(() => res.write(": ping\n\n"), 25_000);
+    req.raw.on("close", () => {
+      clearInterval(ping);
+      unsubscribe();
+      const left = (streams.get(a.memberId) ?? 1) - 1;
+      if (left > 0) streams.set(a.memberId, left);
+      else streams.delete(a.memberId);
+    });
+  }));
+
+  if (opts.webRoot) {
+    await app.register(fastifyStatic, { root: opts.webRoot, cacheControl: false });
+  }
+
+  // Single-page app fallback; unknown API routes stay 404.
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith("/api/") || !opts.webRoot) return reply.code(404).send({ error: "not_found" });
+    return reply.sendFile("index.html");
+  });
+
+  return { app, couples, hub, plus, play, metrics };
+}
+
+const reminderExport = (v: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => ({ enabled: v.enabled, time: v.time, timeZone: v.timeZone, quiet: v.quiet });
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export function webRootFrom(dir: string): string {
+  return path.resolve(dir, "../web");
+}

@@ -1,0 +1,80 @@
+/*
+ * miteinander colour world (provisional, decided in M0 on 2026-12-07).
+ * Direction: warm coral accent + deep plum. Own palette, not taken from the design template.
+ * Text/background pairs are checked against WCAG 2.2 AA by tools/check-contrast.mjs.
+ * Light tokens live in the first :root block, dark tokens in :root[data-theme="dark"];
+ * the media-query block must repeat the dark values (checked by the same script).
+ */
+:root {
+  color-scheme: light;
+  --color-bg: #fff8f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6edee;    /* inset areas, segmented controls */
+  --color-border: #efe2e4;       /* decorative only, never the sole cue */
+  --color-text: #2b1b2e;
+  --color-text-muted: #6b5a6e;
+  --color-primary: #c4432f;      /* coral: links, active tab, focus */
+  --color-on-primary: #ffffff;
+  --color-primary-grad-a: #c94530;
+  --color-primary-grad-b: #a8372a;
+  --color-chip-bg: #fbe7e3;
+  --color-chip-text: #a8372a;
+  --color-plum: #5b2a5e;         /* headings, emphasis */
+  --color-plum-soft: #f3e6f2;
+  --color-danger: #b3261e;
+  --color-strip: #2b1b2e;        /* dark highlight strip */
+  --color-on-strip: #ffffff;
+  --color-skeleton: #f0e4e6;
+  --shadow-card: 0 1px 2px rgb(43 27 46 / 6%), 0 4px 12px -4px rgb(43 27 46 / 10%);
+  --shadow-primary: 0 2px 8px -1px rgb(201 69 48 / 35%), 0 1px 2px rgb(201 69 48 / 25%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #140b16;
+    --color-surface: #2b1b2e;
+    --color-surface-2: #241726;
+    --color-border: #3d2a40;
+    --color-text: #f7ecef;
+    --color-text-muted: #c9b6c8;
+    --color-primary: #ff8a7a;
+    --color-on-primary: #1e1220;
+    --color-primary-grad-a: #ff9a8b;
+    --color-primary-grad-b: #f27565;
+    --color-chip-bg: #3a2030;
+    --color-chip-text: #ff8a7a;
+    --color-plum: #e8a0d8;
+    --color-plum-soft: #3a2340;
+    --color-danger: #ffb4ab;
+    --color-strip: #3a2340;
+    --color-on-strip: #f7ecef;
+    --color-skeleton: #3a2a3d;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px -4px rgb(0 0 0 / 40%);
+    --shadow-primary: 0 2px 10px -2px rgb(255 138 122 / 35%);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #140b16;
+  --color-surface: #2b1b2e;
+  --color-surface-2: #241726;
+  --color-border: #3d2a40;
+  --color-text: #f7ecef;
+  --color-text-muted: #c9b6c8;
+  --color-primary: #ff8a7a;
+  --color-on-primary: #1e1220;
+  --color-primary-grad-a: #ff9a8b;
+  --color-primary-grad-b: #f27565;
+  --color-chip-bg: #3a2030;
+  --color-chip-text: #ff8a7a;
+  --color-plum: #e8a0d8;
+  --color-plum-soft: #3a2340;
+  --color-danger: #ffb4ab;
+  --color-strip: #3a2340;
+  --color-on-strip: #f7ecef;
+  --color-skeleton: #3a2a3d;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px -4px rgb(0 0 0 / 40%);
+  --shadow-primary: 0 2px 10px -2px rgb(255 138 122 / 35%);
+}

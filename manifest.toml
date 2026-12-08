@@ -2,7 +2,7 @@
 
 # YunoHost package manifest (packaging format 2, helpers 2.1).
 # Not yet tested on a YunoHost instance: see docs/ANLEITUNG_CLAUDE_CODE.md, step 6.
-# Fields marked TODO must be filled in before the first release (website, license; sha256 is written by the release workflow).
+# sha256 and the source url are written by the release workflow (tools/update_manifest.py).
 
 packaging_format = 2
 
@@ -17,7 +17,7 @@ version = "0.1.0~ynh1"
 maintainers = ["Hemmho79"]
 
 [upstream]
-license = "Proprietary"  # TODO: decide the license (open question in the Lastenheft, section 11)
+license = "Proprietary"  # Chosen on purpose (8 December 2026): code visible, not free to use. Legal review pending.
 website = "https://github.com/Hemmho79/miteinander_ynh"
 code = "https://github.com/Hemmho79/miteinander_ynh"
 
@@ -41,6 +41,13 @@ ram.runtime = "150M"
     # A PWA (and the later Android TWA) needs its own origin: use a dedicated (sub)domain and path "/".
     default = "/"
 
+    [install.support_email]
+    # Support and feedback contact shown in the app (F-62). Written once into $data_dir/secrets.env.
+    ask.en = "Support email address shown in the app (optional)"
+    ask.de = "Support-Adresse, die die App anzeigt (optional)"
+    type = "email"
+    optional = true
+
     [install.init_main_permission]
     type = "group"
     default = "visitors"  # public: the app has its own passphrase / Google login (F-07, F-08)
@@ -49,8 +56,8 @@ ram.runtime = "150M"
 
     [resources.sources.main]
     # Built tarball of a GitHub release, written by tools/update_manifest.py after each release.
-    url = "https://github.com/Hemmho79/miteinander_ynh/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
-    sha256 = "4ebbd547469d8f0f875744dab67533258f02d2d62107f439a35e84c9f5e27f9e"
+    url = "https://github.com/Hemmho79/miteinander/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
+    sha256 = "TODO"
     format = "tar.gz"
     in_subdir = false
 

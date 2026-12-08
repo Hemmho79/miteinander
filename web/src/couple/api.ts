@@ -1,0 +1,285 @@
+// Client for the couple API. The device token lives in localStorage on this device only.
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from "@simplewebauthn/browser";
+import type { AnswerValue, Variant } from "../solo/logic";
+import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
+
+export type ShareView = { date: string; status: "pending" | "approved" | "declined" | "revoked"; mine: boolean };
+
+export type ReportReason = "unsuitable" | "hurtful" | "mistake";
+
+export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] };
+
+const SESSION_KEY = "mt.session";
+
+export function getToken(): string | null {
+  try {
+    return localStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+export function setToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(SESSION_KEY, token);
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export type ApiError = "beta_full" | "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
+
+export class ApiFailure extends Error {
+  constructor(public code: ApiError) {
+    super(code);
+  }
+}
+
+async function call<T>(method: string, url: string, body?: unknown, auth = true): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (auth && token) headers["Authorization"] = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch {
+    throw new ApiFailure("network");
+  }
+  if (res.status === 204) return undefined as T;
+  const data = (await res.json().catch(() => ({}))) as { error?: ApiError };
+  if (!res.ok) {
+    if (res.status === 401) throw new ApiFailure("unauthorized");
+    if (res.status === 402) throw new ApiFailure("plus_required");
+    throw new ApiFailure(data.error ?? (res.status >= 500 ? "server" : "invalid"));
+  }
+  return data as T;
+}
+
+export interface ReminderView {
+  enabled: boolean;
+  time: string;
+  timeZone: string;
+  quiet: boolean;
+  thisDevice: boolean;
+  push: { available: boolean; publicKey: string | null };
+}
+
+export interface PasskeyView {
+  id: string;
+  createdAt: number;
+  lastUsedAt: number | null;
+}
+
+export interface GoogleStatus {
+  available: boolean;
+  linked: boolean;
+  escrow: boolean;
+}
+
+export interface Me {
+  name: string;
+  slot: number;
+  partnerName: string | null;
+  status: "open" | "paired";
+  inviteExpiresAt: number | null;
+  timeZone: string;
+}
+
+export type Plan = "month" | "year" | "lifetime";
+
+/** Plus per couple (M6), as the server computes it. */
+export interface PlusState {
+  paired: boolean;
+  plus: boolean;
+  via: "trial" | "license" | "grace" | null;
+  endsAt: number | null;
+  renews: boolean;
+  reminder: "ending" | "renewing" | null;
+  license: { plan: Plan; mine: boolean; cancelAtPeriodEnd: boolean; periodEnd: number | null; ref: string | null } | null;
+  claimRegistered: boolean;
+  offer: { mode: "stripe" | "fake"; publishableKey: string | null; prices: { plan: Plan; amount: number; currency: string }[] } | null;
+  /** M9: Google Play Billing is set up on the server (used only inside the Android app). */
+  play: boolean;
+  source: "stripe" | "fake" | "play" | null;
+}
+
+/** Own content from the server (F-44); never the other person's. */
+export interface ServerExport {
+  format: string;
+  version: number;
+  exportedAt: string;
+  me: { name: string; profile: OwnProfile; consents: Record<ConsentStep, boolean> };
+  sharedAgreed: Partial<SharedValues>;
+  answers: { date: string; questionId: string; variant?: Variant; answer: AnswerValue; myReaction: string | null; answeredAt: string }[];
+  voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
+  google?: { linked: boolean; keyStored: boolean };
+  reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
+  vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null }[];
+}
+
+export interface DayView {
+  date: string;
+  questionId: string;
+  /** Wording variant fixed for this couple (F-60). */
+  variant: Variant;
+  mine: AnswerValue | null;
+  myReaction: string | null;
+  partnerAnswered: boolean;
+  revealed: boolean;
+  revealedBy: "both" | "timeout" | null;
+  partner: AnswerValue | null;
+  partnerReaction: string | null;
+  myVoiceMs: number | null;
+  partnerVoiceMs: number | null;
+}
+
+export const api = {
+  create: (name: string, tz: string, personalAuth: string) =>
+    call<{ token: string; passphrase: string[]; expiresAt: number }>("POST", "/api/pair/create", { name, tz, personalAuth }, false),
+  preview: (passphrase: string) => call<{ creatorName: string; expiresAt: number }>("POST", "/api/pair/preview", { passphrase }, false),
+  join: (passphrase: string, name: string, personalAuth: string) =>
+    call<{ token: string }>("POST", "/api/pair/join", { passphrase, name, personalAuth }, false),
+  recover: (passphrase: string, personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { passphrase, personalAuth }, false),
+  renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
+  me: () => call<Me>("GET", "/api/me"),
+  logout: () => call<void>("DELETE", "/api/device"),
+  today: () => call<DayView>("GET", "/api/today"),
+  answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
+  react: (emoji: string | null) => call<DayView>("PUT", "/api/today/reaction", { emoji }),
+  history: () => call<DayView[]>("GET", "/api/history"),
+  voicePut: async (blob: Blob, mime: string, durationMs: number): Promise<DayView> => {
+    let res: Response;
+    try {
+      res = await fetch("/api/today/voice", {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${getToken() ?? ""}`, "Content-Type": mime, "X-Duration-Ms": String(Math.round(durationMs)) },
+        body: blob,
+      });
+    } catch {
+      throw new ApiFailure("network");
+    }
+    const data = (await res.json().catch(() => ({}))) as DayView & { error?: ApiError };
+    if (!res.ok) throw new ApiFailure(res.status === 401 ? "unauthorized" : res.status === 413 ? "too_large" : (data.error ?? "server"));
+    return data;
+  },
+  voiceDelete: () => call<DayView>("DELETE", "/api/today/voice"),
+  voiceGet: async (date: string, who: "mine" | "partner"): Promise<Blob> => {
+    const res = await fetch(`/api/voice/${date}/${who}`, { headers: { Authorization: `Bearer ${getToken() ?? ""}` } }).catch(() => {
+      throw new ApiFailure("network");
+    });
+    if (!res.ok) throw new ApiFailure(res.status === 401 ? "unauthorized" : "server");
+    return res.blob();
+  },
+  config: () => call<ConfigView>("GET", "/api/config"),
+  setName: (name: string) => call<ConfigView>("PUT", "/api/config/name", { name }),
+  setProfile: (patch: Partial<Record<keyof OwnProfile, unknown>>) => call<ConfigView>("PUT", "/api/config/profile", { patch }),
+  setConsent: (step: ConsentStep, granted: boolean) => call<ConfigView>("PUT", "/api/config/consent", { step, granted }),
+  propose: <F extends SharedField>(field: F, value: SharedValues[F]) => call<ConfigView>("POST", "/api/config/propose", { field, value }),
+  accept: (field: SharedField) => call<ConfigView>("POST", "/api/config/accept", { field }),
+  reject: (field: SharedField) => call<ConfigView>("POST", "/api/config/reject", { field }),
+  removeShared: (field: SharedField) => call<ConfigView>("POST", "/api/config/remove", { field }),
+  finish: () => call<ConfigView>("POST", "/api/config/finish", {}),
+  // ---------- Google sign-in (M8, F-08) ----------
+  googleConfig: () => call<{ available: boolean }>("GET", "/api/google/config", undefined, false),
+  googleStart: (intent: "link" | "signin") => call<{ url: string }>("POST", "/api/google/start", { intent }, intent === "link"),
+  passkeyConfig: () => call<{ available: boolean }>("GET", "/api/passkeys/config", undefined, false),
+  passkeys: () => call<{ available: boolean; passkeys: PasskeyView[] }>("GET", "/api/passkeys"),
+  passkeyRegisterOptions: () => call<PublicKeyCredentialCreationOptionsJSON>("POST", "/api/passkeys/register/options", {}),
+  passkeyRegisterVerify: (response: RegistrationResponseJSON) => call<{ id: string }>("POST", "/api/passkeys/register/verify", { response }),
+  passkeyRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/passkeys/${encodeURIComponent(id)}`),
+  passkeyLoginOptions: () => call<PublicKeyCredentialRequestOptionsJSON>("POST", "/api/passkeys/login/options", {}, false),
+  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string }>("POST", "/api/passkeys/login/verify", { response }, false),
+  googleRedeem: (code: string) => call<{ token: string; escrow: boolean }>("POST", "/api/google/redeem", { code }, false),
+  googleStatus: () => call<GoogleStatus>("GET", "/api/google/status"),
+  googleUnlink: () => call<GoogleStatus>("DELETE", "/api/google"),
+  googleEscrowSet: (personalAuth: string, key: string) => call<GoogleStatus>("PUT", "/api/google/escrow", { personalAuth, key }),
+  googleEscrowRemove: () => call<GoogleStatus>("DELETE", "/api/google/escrow"),
+  googleEscrowGet: () => call<{ key: string }>("GET", "/api/google/escrow"),
+  // ---------- share card (M11, F-30, F-31) ----------
+  shares: () => call<ShareView[]>("GET", "/api/share"),
+  shareRequest: (date: string) => call<ShareView>("POST", `/api/share/${date}/request`),
+  shareDecide: (date: string, approve: boolean) => call<ShareView>("POST", `/api/share/${date}/decide`, { approve }),
+  shareRevoke: (date: string) => call<ShareView>("POST", `/api/share/${date}/revoke`),
+  shareExport: (date: string) => call<ShareView>("POST", `/api/share/${date}/export`),
+  // ---------- evaluation and reports (M10, F-64, F-62) ----------
+  metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
+  setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),
+  report: (questionId: string, reason: ReportReason) => call<{ ok: true }>("POST", "/api/report", { questionId, reason }),
+  // ---------- reminder (M9, F-12) ----------
+  reminder: () => call<ReminderView>("GET", "/api/reminder"),
+  setReminder: (r: { enabled: boolean; time: string; timeZone: string; quiet: boolean }) => call<ReminderView>("PUT", "/api/reminder", r),
+  pushSubscribe: (endpoint: string) => call<ReminderView>("PUT", "/api/push/subscription", { endpoint }),
+  pushUnsubscribe: () => call<ReminderView>("DELETE", "/api/push/subscription"),
+  unpair: (account = false) => call<void>("DELETE", account ? "/api/couple?account=1" : "/api/couple"),
+  plus: () => call<PlusState>("GET", "/api/plus"),
+  plusClaim: (claim: string) => call<{ ok: true }>("POST", "/api/plus/claim", { claim }),
+  checkout: (plan: Plan, email: string) => call<{ licenseId: string; clientSecret: string; ref: string }>("POST", "/api/plus/checkout", { plan, email }),
+  cancelPlus: (cancel: boolean) => call<PlusState>("POST", "/api/plus/cancel", { cancel }),
+  playPurchase: (productId: string, purchaseToken: string) => call<PlusState>("POST", "/api/plus/play", { productId, purchaseToken }),
+  fakePay: (ref: string) => call<PlusState>("POST", "/api/plus/fake-pay", { ref }),
+  exportMine: () => call<ServerExport>("GET", "/api/export"),
+  vacation: () => call<{ plans: VacationPlanView[] }>("GET", "/api/vacation"),
+  vacationCreate: (from: string, to: string) => call<VacationPlanView>("POST", "/api/vacation", { from, to }),
+  vacationMine: (id: string, patch: VacationPatch) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/mine`, patch),
+  vacationDone: (id: string, done: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/done`, { done }),
+  vacationPropose: (id: string, days: string[]) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/proposal`, { days }),
+  vacationAccept: (id: string, version: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/accept`, { version }),
+  vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
+  vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
+  vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
+};
+
+/**
+ * Live signals over server-sent events, read with fetch so the token goes in a header,
+ * never in the URL. Reconnects with backoff. Returns a function that stops listening.
+ */
+export function listen(onEvent: (event: string) => void): () => void {
+  let stopped = false;
+  let controller: AbortController | null = null;
+  let delay = 1000;
+
+  const run = async () => {
+    while (!stopped) {
+      const token = getToken();
+      if (!token) return;
+      controller = new AbortController();
+      try {
+        const res = await fetch("/api/events", { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+        if (res.status === 401) return;
+        if (!res.ok || !res.body) throw new Error("events");
+        delay = 1000;
+        onEvent("connected");
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buffer = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          let idx;
+          while ((idx = buffer.indexOf("\n\n")) >= 0) {
+            const block = buffer.slice(0, idx);
+            buffer = buffer.slice(idx + 2);
+            const m = /^event: (\w+)$/m.exec(block);
+            if (m?.[1]) onEvent(m[1]);
+          }
+        }
+      } catch {
+        if (stopped) return;
+      }
+      await new Promise((r) => setTimeout(r, delay));
+      delay = Math.min(delay * 2, 30_000);
+    }
+  };
+  void run();
+  return () => {
+    stopped = true;
+    controller?.abort();
+  };
+}

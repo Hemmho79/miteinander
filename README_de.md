@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-> **Stand: früher Rohbau, Paket ungetestet.** Die App selbst ist noch eine Platzhalterseite mit Gesundheitsprüfung. Das YunoHost-Paket ist nach der Paketdokumentation geschrieben und lief bisher auf keiner YunoHost-Instanz. Bitte noch nicht für echte Daten nutzen.
+> **Stand: Beta-Kandidat 0.2.0, Paket ungetestet.** Die App ist für die geschlossene Beta vollständig (siehe [CHANGELOG.md](CHANGELOG.md)). Die Fragen sind Entwürfe bis zur Fachprüfung, und das YunoHost-Paket wurde noch nicht erfolgreich installiert. Bitte noch nicht für echte Daten nutzen.
 
-*miteinander* (Arbeitstitel) ist eine faire Paar-App für alle Paare: jeden Tag eine Frage, getrennte Antworten, dann das gemeinsame Aufdecken. Sie läuft im Browser als PWA (Android-App und iOS später), auf Deutsch und Englisch, mit Datenschutz zuerst: kein Tracking, keine Werbung, kein Datenverkauf. Geplant sind unter anderem Tagesfrage, gemeinsames Aufdecken, gemeinsame Urlaubsplanung und ein kostenloser Solo-Modus mit simuliertem Testpartner.
+*miteinander* (Arbeitstitel) ist eine faire Paar-App für alle Paare: jeden Tag eine Frage, getrennte Antworten, dann das gemeinsame Aufdecken. Sie läuft im Browser als PWA (Android-App und iOS später), auf Deutsch und Englisch, mit Datenschutz zuerst: kein Tracking, keine Werbung, kein Datenverkauf. Enthalten sind unter anderem Tagesfrage mit gemeinsamem Aufdecken, Paarkonfiguration, gemeinsame Urlaubsplanung, Erinnerungen, Passkeys und ein kostenloser Solo-Modus mit simuliertem Testpartner.
 
 Dieses Repository ist das YunoHost-Paket der App. Du installierst sie auf deinem eigenen Server, die Daten bleiben dort.
 
@@ -28,9 +28,10 @@ Fragen bei der Installation:
 | --- | --- |
 | Domain | eine eigene (Sub-)Domain |
 | Pfad | `/` (andere Pfade werden abgelehnt) |
+| Support-Adresse | optional, die App zeigt sie für Hilfe und Rückmeldung |
 | Sichtbarkeit | öffentlich (die App hat eine eigene Anmeldung) |
 
-Voraussetzung ist ein veröffentlichtes Release dieses Repositorys (ein Tag wie `v0.1.0`). Der Release-Workflow baut das Archiv und trägt dessen Adresse und Prüfsumme in `manifest.toml` ein.
+Voraussetzung ist ein veröffentlichtes Release dieses Repositorys (ein Tag wie `v0.2.0`; Start unter *Actions → release → Run workflow*). Der Release-Workflow baut das Archiv und trägt dessen Adresse und Prüfsumme in `manifest.toml` ein.
 
 ## Aktualisieren
 

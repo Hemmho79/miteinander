@@ -2,9 +2,9 @@
 
 [Deutsch](README_de.md)
 
-> **Status: early skeleton, package untested.** The app itself is still a placeholder page with a health check. The YunoHost package was written from the packaging documentation and has not yet been run on a YunoHost instance. Do not use it for real data yet.
+> **Status: beta candidate 0.2.0, package untested.** The app is feature complete for the closed beta (see [CHANGELOG.md](CHANGELOG.md)). The questions are drafts until a professional review, and the YunoHost package has not yet been installed successfully. Do not use it for real data yet.
 
-*miteinander* (working title) is a fair couples app for all couples: one question a day, separate answers, then a shared reveal. It runs in the browser as a PWA (Android app and iOS later), in German and English, with privacy first: no tracking, no ads, no data sale. Planned features include a daily question, shared reveal, joint vacation planning, and a free solo mode with a simulated test partner.
+*miteinander* (working title) is a fair couples app for all couples: one question a day, separate answers, then a shared reveal. It runs in the browser as a PWA (Android app and iOS later), in German and English, with privacy first: no tracking, no ads, no data sale. It includes the daily question with shared reveal, couple setup, joint vacation planning, reminders, passkeys, and a free solo mode with a simulated test partner.
 
 This repository is the YunoHost package of the app. Install it on your own server and your data stays there.
 
@@ -28,9 +28,10 @@ Questions during the install:
 | --- | --- |
 | Domain | a dedicated (sub)domain |
 | Path | `/` (other paths are rejected) |
+| Support email | optional, shown in the app for help and feedback |
 | Visibility | public (the app has its own login) |
 
-The install needs a published release of this repository (a tag like `v0.1.0`). The release workflow builds the archive and writes its address and checksum into `manifest.toml`.
+The install needs a published release of this repository (a tag like `v0.2.0`; start it under *Actions → release → Run workflow*). The release workflow builds the archive and writes its address and checksum into `manifest.toml`.
 
 ## Update
 

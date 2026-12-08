@@ -20,7 +20,7 @@ git commit -m "chore: starter kit"
 
 Das Lastenheft (`docs/LASTENHEFT.md`) steht in `.gitignore` und kommt nie ins Repository. Es bleibt lokal, Claude Code liest es von dort. Auf einem neuen Rechner kopierst du es aus dem Startpaket zurück nach `docs/`.
 
-Repository anlegen: auf github.com ein leeres Repository `miteinander_ynh` erstellen (ohne README, ohne `.gitignore`, ohne Lizenz). Der Name muss auf `_ynh` enden, sonst lehnt YunoHost die Adresse bei der Installation ab (Fehlermeldung: die Adresse müsse wie `domain.tld/path/to/repo_ynh` aussehen). Dann:
+Repository anlegen: auf github.com ein leeres Repository `miteinander` erstellen (ohne README, ohne `.gitignore`, ohne Lizenz), dann:
 
 ```bash
 git remote add origin https://github.com/Hemmho79/miteinander_ynh.git
@@ -81,7 +81,7 @@ Das Paket ist nach der Paketdokumentation geschrieben, aber nie gelaufen. Erwart
 3. Installieren:
 
    ```bash
-   sudo yunohost app install https://github.com/Hemmho79/miteinander_ynh --debug
+   sudo yunohost app install https://github.com/<owner>/miteinander_ynh --debug
    ```
 
    Ein Paket im lokalen Ordner lässt sich ebenfalls installieren (`sudo yunohost app install /pfad/zum/ordner`). Das Archiv aus `[resources.sources.main]` wird dabei trotzdem von seiner Adresse geladen.
@@ -90,7 +90,7 @@ Das Paket ist nach der Paketdokumentation geschrieben, aber nie gelaufen. Erwart
 5. Prüfen, ob Aktualisieren, Sichern und Wiederherstellen laufen:
 
    ```bash
-   sudo yunohost app upgrade miteinander -u https://github.com/Hemmho79/miteinander_ynh --debug
+   sudo yunohost app upgrade miteinander -u https://github.com/<owner>/miteinander_ynh --debug
    sudo yunohost backup create --apps miteinander
    sudo yunohost app remove miteinander
    sudo yunohost backup restore <archivname> --apps miteinander
@@ -119,7 +119,7 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
 4. Installation auf jedem YunoHost-Server:
 
    ```bash
-   sudo yunohost app install https://github.com/Hemmho79/miteinander_ynh
+   sudo yunohost app install https://github.com/<owner>/miteinander_ynh
    ```
 
    Oder in der Verwaltungsoberfläche unter Anwendungen den Eintrag „Eigene Anwendung installieren“ nutzen und dieselbe Adresse eintragen.

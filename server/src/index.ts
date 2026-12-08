@@ -1,50 +1,67 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Fastify from "fastify";
-import fastifyStatic from "@fastify/static";
+import { buildApp, loadQuestions } from "./app.js";
+import { fakeModesInProduction, loadConfig } from "./config.js";
+import { openDb } from "./db.js";
+import { createOidc } from "./google.js";
+import { approvedShortfall, MIN_APPROVED_BASE } from "./shared/catalogue.js";
+import { createPayments } from "./payments.js";
 
-// Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA).
+// Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
+// content/ (question catalogue) and package.json two levels up. Same with tsx in development.
 const here = path.dirname(fileURLToPath(import.meta.url));
-const webRoot = path.resolve(here, "../web");
+const root = path.resolve(here, "../..");
+const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { version: string };
 
-const host = process.env["HOST"] ?? "127.0.0.1";
-const port = Number(process.env["PORT"] ?? 3100);
-// dist/server/index.js -> ../../package.json (also present in the release tarball)
-const pkg = JSON.parse(readFileSync(path.resolve(here, "../../package.json"), "utf8")) as { version: string };
-const version = pkg.version;
-
-// Privacy: never log request bodies or answers (see CLAUDE.md, rule 3).
-const app = Fastify({
-  logger: { level: process.env["LOG_LEVEL"] ?? "info" },
-  trustProxy: true, // runs behind the YunoHost nginx reverse proxy
+const cfg = loadConfig();
+const questions = loadQuestions(path.join(root, "content/questions.json"));
+// A-12 and Tor 2a: in production only reviewed questions are served, and at least 90 days of
+// reviewed base questions must exist. Otherwise refuse to start rather than run dry after a few
+// days; MT_CONTENT=all is the explicit choice for test and beta operation with drafts.
+const missing = cfg.content === "approved" ? approvedShortfall(questions) : 0;
+if (missing) {
+  console.error(
+    `Only ${MIN_APPROVED_BASE - missing} approved base questions, at least ${MIN_APPROVED_BASE} are needed. ` +
+      "Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).",
+  );
+  process.exit(1);
+}
+const fakes = fakeModesInProduction(cfg, process.env["NODE_ENV"]);
+if (fakes.length) {
+  console.error(`Development stand-ins are not allowed in production: ${fakes.join(", ")}. Remove them from secrets.env.`);
+  process.exit(1);
+}
+const db = openDb(cfg.dataDir);
+const { app } = await buildApp({
+  cfg,
+  db,
+  questions,
+  content: cfg.content,
+  version: pkg.version,
+  webRoot: path.join(root, "dist/web"),
+  payments: createPayments(cfg.payments),
+  trialDays: cfg.trialDays,
+  google: createOidc(cfg.google, Date.now),
+  publicUrl: cfg.publicUrl,
+  android: cfg.android,
+  play: cfg.play,
+  push: { mode: cfg.push, vapidPrivateKey: cfg.vapidPrivateKey, intervalMs: 60_000 },
+  supportEmail: cfg.supportEmail,
+  maxCouples: cfg.maxCouples,
+  metricsIntervalMs: 60 * 60_000,
 });
 
-// Conservative defaults. Extend the CSP when Stripe (embedded payment element) is added.
-app.addHook("onSend", async (req, reply) => {
-  reply.header("X-Content-Type-Options", "nosniff");
-  reply.header("Referrer-Policy", "no-referrer");
-  reply.header("X-Frame-Options", "DENY");
-  reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  if (req.url.startsWith("/api/")) {
-    reply.header("Cache-Control", "no-store");
-  }
-});
-
-app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version }));
-
-await app.register(fastifyStatic, { root: webRoot });
-
-// Single-page app fallback; unknown API routes stay 404.
-app.setNotFoundHandler((req, reply) => {
-  if (req.url.startsWith("/api/")) {
-    return reply.code(404).send({ error: "not_found" });
-  }
-  return reply.sendFile("index.html");
-});
+const shutdown = async () => {
+  await app.close();
+  db.close();
+  process.exit(0);
+};
+process.on("SIGTERM", () => void shutdown());
+process.on("SIGINT", () => void shutdown());
 
 try {
-  await app.listen({ host, port });
+  await app.listen({ host: cfg.host, port: cfg.port });
 } catch (err) {
   app.log.error(err);
   process.exit(1);
