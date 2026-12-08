@@ -1,0 +1,52 @@
+import { useEffect, useState } from "react";
+
+export type TabId = "today" | "review" | "question" | "plan" | "more";
+
+export const TABS: { id: TabId; path: string; icon: string }[] = [
+  { id: "today", path: "/", icon: "☀️" },
+  { id: "review", path: "/review", icon: "📖" },
+  { id: "question", path: "/question", icon: "💬" },
+  { id: "plan", path: "/plan", icon: "🗓️" },
+  { id: "more", path: "/more", icon: "✨" },
+];
+
+export function tabForPath(path: string): TabId | null {
+  const clean = path.replace(/\/+$/, "") || "/";
+  return TABS.find((t) => t.path === clean)?.id ?? null;
+}
+
+export function navigate(path: string): void {
+  if (path === location.pathname) return;
+  history.pushState(null, "", path);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+export function usePath(): string {
+  const [path, setPath] = useState(location.pathname);
+  useEffect(() => {
+    const on = () => setPath(location.pathname);
+    window.addEventListener("popstate", on);
+    return () => window.removeEventListener("popstate", on);
+  }, []);
+  return path;
+}
+
+/** Pages outside the tab bar; they belong to the "Mehr" tab. */
+export const EXTRA_PAGES = {
+  "/setup": "setup",
+  "/ritual": "ritual",
+  "/profile": "profile",
+  "/shared": "shared",
+  "/export": "export",
+  "/help": "help",
+  "/unpair": "unpair",
+  "/delete": "delete",
+  "/plus": "plus",
+  "/privacy": "privacy",
+} as const;
+export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
+
+export function extraForPath(path: string): ExtraPage | null {
+  const clean = (path.replace(/\/+$/, "") || "/") as keyof typeof EXTRA_PAGES;
+  return EXTRA_PAGES[clean] ?? null;
+}

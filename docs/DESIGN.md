@@ -1,0 +1,135 @@
+# Design (F-86, F-87)
+
+Lebendes Protokoll der Designentscheidungen und Iterationen. Jede Iteration mit Begründung (F-86).
+
+## Vorlage
+
+bahn.bet, nur das Design. Aufgenommen am 7. Dezember 2026 mit Playwright (1280 × 800, 412 × 915, hell und dunkel). Übernommen werden nur Muster, keine Marke, Figuren, Grafiken oder Texte:
+
+- Kopfzeile mit Schriftzug links und rechts einem Knopf in eigener Fläche.
+- Ein dunkler Streifen mit Kurzinfos über dem Inhalt.
+- Große Karten: Rundung 16 px, feiner Rand, weicher Schatten, Symbol-Kachel links, Überschrift sehr fett.
+- Kleine Etiketten in Großbuchstaben, Hauptknopf mit Farbverlauf und farbigem Schatten.
+- Untere Leiste mit fünf Reitern, Beschriftung klein in Großbuchstaben, mittlerer Reiter als erhöhter runder Knopf.
+
+## Grundlagen
+
+- Farben: `web/src/theme.css`, Prüfung `npm run check:contrast` (WCAG AA, 4,5:1 für Text).
+- Schrift: Inter Variable (SIL OFL 1.1), vom eigenen Server, nur lateinische Teilmengen.
+- Bewegung: `cubic-bezier(0.2, 0, 0, 1)` für Übergänge, 160 bis 280 ms. Bei `prefers-reduced-motion` aus.
+- Ladezustände: Skeleton (`Skeleton` in `web/src/components/ui.tsx`), keine Spinner.
+- Reiter: Heute ☀️ · Rückblick 📖 · Frage 💬 (Mitte) · Plan 🗓️ · Mehr ✨ (bestätigt am 7. Dezember 2026).
+- Symbol der App: zwei Sprechblasen auf Koralle-Pflaume-Verlauf (`web/public/icons/icon.svg`, PNGs mit `node tools/render-icons.mjs`).
+
+## Iterationen
+
+### M1, Iteration 1 (7. Dezember 2026)
+Erster App-Rahmen nach den Mustern oben.
+
+### M1, Iteration 2 (7. Dezember 2026)
+Befunde aus Screenshots und axe:
+- Logo-Link: Der sichtbare Text „mit·einander“ passte nicht zum zugänglichen Namen (WCAG 2.5.3). Neu: „mit“ in Koralle, ohne Punkt.
+- Ein umbrochener Streifen begann eine Zeile mit einem Trennpunkt. Neu: jeder Eintrag hat seinen eigenen Punkt davor.
+- Dunkelmodus: Der helle Streifen war zu grell. Neu: Pflaume `#3A2340` mit hellem Text.
+- Dunkelmodus: Die gewählte Option im Umschalter war kaum zu erkennen. Neu: Die gewählte Option ist in beiden Modi in Koralle gefüllt.
+- Menü auf 375 px: Die Breitenbegrenzung des Browsers verschob das Blatt. Neu: volle Breite, scrollbar. Hintergrund `surface-2`, damit sich das Blatt im Dunkelmodus abhebt.
+- Desktop: Schriftzug und Inhalt standen nicht bündig. Neu: Kopfzeile mit gleichem Innenabstand wie die Seite.
+
+### M2, Iteration 1 (7. Dezember 2026)
+Solo-Ritual: Start mit Altersbestätigung, Wahl allein oder zu zweit, Antworten (Text, Auswahl, Skala), Warten auf die Testperson mit Skeleton, Aufdecken mit gleichzeitiger Einblend-Animation, Emoji-Reaktionen, Gesprächsimpuls, Rückblick.
+
+### M2, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots:
+- Die Tagesfrage stand als kleine Kartenüberschrift da und ging unter. Neu: Die Karte heißt „Die Frage des Tages“, die Frage selbst steht groß darunter (`.question-hero`), weil die Frage das Zentrum des Rituals ist.
+- Die Startkarte wiederholte im Titel fast wörtlich den Text darunter. Neu: Titel „Bevor es losgeht“.
+- „ENTWURF“ allein war für Nutzende unklar. Neu: „Entwurf · fachlich noch nicht geprüft“, bis die Fragen geprüft sind.
+- Die feste Reiterleiste konnte fokussierte Knöpfe verdecken (WCAG 2.4.11). Neu: `scroll-padding` oben und unten.
+- Ausgewählte Optionen und Reaktionen sind in Koralle gefüllt bzw. umrandet, gleiche Sprache wie der Umschalter aus M1.
+
+### M3, Iteration 1 (7. Dezember 2026)
+Kopplung und Paar-Ritual: Wahl „Paar anlegen / Einladung annehmen / Auf neuem Gerät anmelden“ als Auswahlkarten wie in M2, Passphrasen als nummerierte Wortkacheln (gut abzuschreiben und vorzulesen), QR-Code und Link nebeneinander, die auf schmalen Geräten untereinander rutschen. Bestätigungsseite mit dem Namen der anderen Person als Seitentitel (E-10). Statuskarte „Alex hat schon geantwortet“ statt Skeleton, weil das Warten jetzt echt ist.
+
+### M3, Iteration 2 (7. Dezember 2026)
+Befunde aus Screenshots und axe:
+- Eine Serverfehlermeldung blieb stehen, wenn danach ein Eingabefehler kam; zwei Meldungen gleichzeitig. Neu: Jede neue Prüfung löscht die alte Meldung.
+- Nach „Zurück“ von einem abgelaufenen Link prüfte die App die alten Wörter erneut. Neu: Der Link wird nur einmal genutzt.
+- Unter laufender Einblend-Animation meldete axe zu wenig Kontrast beim Chip. Ursache ist der Zwischenzustand der Animation, die Farben selbst bestehen `check:contrast`. Tests laufen deshalb mit reduzierter Bewegung, wie in M2.
+- Offen: Ganzseiten-Screenshots zeigen die feste Reiterleiste in der Seitenmitte (Artefakt der Aufnahme, nicht der App).
+
+### F-11 Sprachnotiz (7. Dezember 2026)
+Eigene Karte „Sprachnotiz · Optional“ unter der Frage, damit sie die Antwort nicht verdrängt. Während der Aufnahme ein pulsierender roter Punkt mit Zeit „0:12 von 1:00“ (bei reduzierter Bewegung ohne Pulsieren) und ein großer Knopf „Aufnahme beenden“. Nach dem Aufdecken erscheint die Notiz als Knopf „Abspielen: Sprachnotiz von Alex (0:12)“ in der Antwortkachel der Person. Befund: Nach dem ▶ fehlte der Abstand, behoben.
+
+### M4, Iteration 1 (7. Dezember 2026)
+Paarprofil als Folge einzelner Karten mit Schrittpunkten oben, je Schritt „Nur über dich“ und „Gemeinsam“ getrennt. Einwilligung als hervorgehobene Box vor den Feldern; ohne sie sind die Felder gesperrt. Vorschläge der anderen Person als umrandete Karte mit „Zustimmen / Ablehnen“, geltende Werte mit Chip „Gilt für euch beide“. Ritual als Szene im Querformat mit Chip „Platzhalter“.
+
+### M4, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Vorschläge und Ritualtexte nannten die andere Person beim Namen, obwohl sie einen Spitznamen gewählt hatte; neu überall der Anzeigename, nur in Schritt 1 neben dem Spitznamen der echte Name. Offen: Die Platzhalter-Szene ist schlicht, die Schrift auf dem Schloss auf dem Telefon klein; das echte Video ersetzt sie.
+
+### M4, Design-Review (7. Dezember 2026)
+Geprüft: Screenshots der Ansichten Dialog (Name, Pronomen, Vorschlag, Rituale), Ritual und Paarprofil in allen fünf Prüfgrößen, hell und dunkel (`test-results/screens/<größe>/couple-setup-*`, `couple-ritual-*`, `couple-profile-*`), Vergleich mit bahn.bet (Startseite, Desktop und Telefon).
+- Gut: Kartenaufbau mit Symbolkachel, Titel und Chip, Kleinbuchstaben-Überschriften („Nur über dich“, „Gemeinsam“), mittiger Frage-Knopf in der Reiterleiste wie in der Vorlage. axe WCAG 2.2 AA ohne Befund, Tastatur: Fokus springt nach jedem Schritt auf die Überschrift, gesperrte Felder werden übersprungen, Pfeiltasten wählen in den Auswahlgruppen, Fokusrahmen 3 px sichtbar. Kein Bedienelement unter 24 × 24 px. `lang="de"`, alle Texte de/en vorhanden, genderneutral.
+- Offen (Geschmack, Rückfrage): Auf dem Desktop steht die Dialogkarte links mit freier Fläche rechts; die Vorlage zentriert Dialoge. Hauptknöpfe in Dialogen sind in der Vorlage auf dem Telefon volle Breite, bei uns nicht. Die Vorlage nutzt für Begrüßungen einen farbigen Kopfbereich; das würde zum Ritual passen.
+- Bekannt: Datums- und Zeitfelder zeigen im Test-Chromium US-Format („mm/dd/yyyy“), weil das Feld dem Betriebssystem folgt, nicht der Seitensprache; auf echten Geräten zu prüfen. Ganzseiten-Screenshots zeigen die feste Reiterleiste mitten in der Seite (Aufnahme-Artefakt).
+
+### M4, Iteration 3 (7. Dezember 2026)
+Umsetzung der drei Rückfragen aus dem Review (vom Auftraggeber bestätigt):
+- Dialogseiten (Paarprofil-Dialog, Ritual) stehen mittig mit höchstens 720 px Breite (`.page-dialog`), wie die Dialoge der Vorlage.
+- Auf Telefonen (unter 600 px) nimmt der Hauptknopf eines Dialogs die volle Breite ein. „Zustimmen / Ablehnen“ bleiben als gleichwertiges Paar nebeneinander.
+- Das Ritual beginnt mit einer Karte mit farbigem Kopf (Namen als Überzeile, Titel, ein Satz, Chip „Platzhalter“), die Szene füllt darunter die Kartenbreite. Farben aus den geprüften Paaren `on-primary` / `primary-grad-*`.
+
+### M5, Iteration 1 (7. Dezember 2026)
+Quick-Exit als Textknopf „🚪 Verlassen“ in der Kopfzeile, gut sichtbar, aber unauffällig neutral. Trennungshinweis (F-90) als großer, fetter Einleitungssatz in der Karte, darunter die Liste, was gelöscht wird; Bestätigung in einem rot umrandeten Kasten, Fokus springt auf „Ja, jetzt entkoppeln“. Hilfe-Seite mit Nummern als große Kacheln (`tel:`-Links), Chip „Entwurf“, bis die Inhalte geprüft sind. Sperrbildschirm als zentrierte Dialogseite. Der Hinweis nach einer Trennung erscheint auf der Seite, auf der die Person gerade ist.
+
+### M5, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Das PIN-Feld hatte eine andere Beschriftung als die übrigen Felder (dünn, grau) und war so breit wie Textfelder; neu wie alle Felder beschriftet und auf PIN-Länge verkürzt. axe meldete auf dem Sperrbildschirm zu wenig Kontrast nur während der Einblend-Animation (bekanntes Muster aus M2/M3). Offen: Auf dem Desktop stehen die Datenseiten wie das Profil links in einer Spalte; Dialoge (Sperre) mittig.
+
+### M6, Iteration 1 (7. Dezember 2026)
+Plus-Seite aus zwei Karten: „Euer Plus“ mit Status-Chip (Testzeit, Aktiv, Läuft noch) und dem Satz, wer zahlt und bis wann, darunter „Plus wählen“. Laufzeiten als große Auswahlkarten mit Preis rechts, die gewählte rot umrandet; beim Jahrespreis der Monatswert als Unterzeile. Vor dem Knopf steht ein fetter Satz, was genau gezahlt wird. Kündigen wie Entkoppeln: rot umrandeter Kasten, Fokus auf „Ja, kündigen“, daneben „Behalten“. Nach der Testzeit ersetzt auf „Frage“ eine Karte „Gemeinsam weitermachen mit Plus“ das Antwortfeld; die Frage selbst bleibt lesbar. Die Erinnerung vor dem Ende steht auf „Heute“ als erste Karte, mit ⏰.
+
+### M6, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Im Zahlschritt waren Preis und Laufzeit nicht mehr zu sehen, und es gab keinen Rückweg. Neu steht der Satz „Du zahlst … für euch beide“ auch direkt über dem Zahlungsfeld (F-51), darunter „Andere Laufzeit wählen“. Offen: das echte Stripe-Zahlungsfeld ist noch nicht gestaltet geprüft (Schlüssel fehlen); es folgt hell und dunkel nur den Stripe-Vorlagen „stripe“ und „night“; die Anpassung an die eigene Farbwelt folgt, sobald es läuft.
+
+### M7, Iteration 1 (7. Dezember 2026)
+„Plan“ zeigt die Pläne als Karten mit Status-Chip (Privat markieren, Aufgedeckt, Gemeinsamer Plan) und darunter „Neue Planung“. Im Plan: Status, eigene Angaben, privates Kontingent als vier Kacheln, dann der Kalender. Monate als 7-Spalten-Raster, so viele nebeneinander, wie Platz ist. Kennzeichnung nie nur über Farbe: Feiertag gestrichelter Ring, Schulferien Balken unten, eigener Wunsch gefüllt mit Punkt, Wunsch der anderen Person Raute, Vorschlag innerer Rahmen; alles auch im zugänglichen Namen jedes Tages und in einer Legende. Tastatur: ein Tab-Stopp, Pfeile, Pos1/Ende, Bild auf/ab. Brückentage als Liste mit „Vormerken“.
+
+### M7, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Auf dem Desktop standen Rückweg, Titel und Hinweistext in Rasterzellen, der Kalender war auf eine halbe Spalte gedrückt. Neu: Kopfzeile mit „Alle Pläne“ und Titel, kleine Karten im Raster, Kalender über die volle Breite (auf dem Desktop drei Monate nebeneinander), Brückentage und Export darunter. „Vorschlag ändern“ steht nach der Bestätigung in der Karte des gemeinsamen Plans statt allein im Raster. Das Legendenfeld „Arbeitsfrei“ war unsichtbar und hat jetzt einen Rahmen. Offen: Bei vielen Monaten auf dem Telefon wird die Seite lang; ein Sprung zum Monat fehlt noch.
+
+### M8, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat für gekoppelte Personen die Karte „Google-Anmeldung“: vor dem Verknüpfen ein Hinweis in Klartext, was Google erfährt; danach Chip „Verknüpft“, das Häkchen für den Schlüssel (Standard aus, mit Erklärung, dass der Schutz schwächer ist) und „Verknüpfung lösen“. Das Häkchen öffnet ein Feld für die persönliche Passphrase. „Auf neuem Gerät anmelden“ zeigt unter den Passphrasen eine zweite Karte „Mit Google anmelden“ mit demselben Hinweis. Die Rückkehrseite `/google` zeigt Ergebnis oder Fehler in einer Karte, ohne Tab-Leiste. Befund aus den Screenshots: Das offene Schloss als Symbol las sich wie „unsicher“; jetzt 🔗.
+
+### M9, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat die Karte „Tägliche Erinnerung“: Schalter, Uhrzeit mit Hinweis auf die eigene Zeitzone, stiller Modus, „Speichern“; darunter „Dieses Gerät“ mit Zustand (nicht möglich, abgelehnt, aus, an), Hinweis auf den Push-Dienst und dem passenden Knopf. „Heute“ zeigt nach der Erinnerungszeit ohne Antwort die Karte „Eure Frage wartet“ (Ausweichweg ohne Push). „Plus“ zeigt in der Android-App die Preise aus Google Play, kein E-Mail-Feld, „Weiter zu Google Play“; nach dem Kündigen „Im Play Store verwalten“.
+
+### M9, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Die Erinnerungs-Karte war auch ausgeschaltet lang, weil Gerätezustand und Push-Hinweis immer sichtbar waren. Jetzt erscheint „Dieses Gerät“ erst, wenn die Erinnerung gespeichert und eingeschaltet ist. Das Uhrzeitfeld ist das des Browsers; im Testsystem zeigt es „12:00 AM“, auf Geräten folgt es der Gerätesprache (auf den Prüfgeräten ansehen).
+
+### M10, Iteration 1 (7. Dezember 2026)
+„Mehr“ hat die Karte „Freiwillige Auswertung“ mit drei kurzen Punkten (was gezählt wird, was nie, beide müssen zustimmen) und einem Häkchen; Chip „An“/„Aus“. Die Tagesfrage hat am Ende der Karte den unauffälligen Textknopf „Frage melden“; er öffnet einen Kasten mit vier Gründen. „Ich erlebe Gewalt in der Beziehung“ blendet statt „Meldung senden“ die Notrufnummern und „Hilfe“ ein. Die Hilfe-Seite zeigt die Support-Adresse und die Datenschutzerklärung. Die Datenschutzerklärung ist eine Dokumentseite mit Chip „Entwurf“.
+
+### M10, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Der Entwurfshinweis der Datenschutzerklärung stand in Versalien und war lang schwer lesbar, der Fließtext war zu blass. Jetzt ein normaler Hinweiskasten mit Randlinie und volle Textfarbe. „Zurück zum Start“ bekommt Abstand zur Karte.
+
+### M11, Iteration 1 (7. Dezember 2026)
+Unter der aufgedeckten Tagesfrage die Karte „Als Karte teilen“ (Chip „Plus“): ohne bezahltes Plus nur der Hinweis und „Zu Plus“; sonst „Teilen anfragen“, dann „Wartet auf die Zustimmung von …“ mit „Anfrage zurückziehen“. Die andere Person sieht die Anfrage mit dem Hinweis, dass Geteiltes nicht zurückzuholen ist, und „Zustimmen“/„Ablehnen“. Nach beiden Zustimmungen „Vorschau ansehen“, dann Bild, „Teilen“, „Bild speichern“ und „Freigabe widerrufen“. Im Rückblick dieselbe Box je Tag, ohne Plus nur bei einer offenen Anfrage. Die Karte: helles Papier, Datum und „Wir“ oben, Frage in Pflaume, zwei weiße Antwortkacheln mit Korallen-Strich, Wortmarke unten.
+
+### M11, Iteration 2 (7. Dezember 2026)
+Befunde: Kurze Antworten ließen auf der Karte große leere Kacheln, und die Wortmarke stand doppelt. Jetzt sind die Kacheln so hoch wie ihr Text, Frage und Antworten stehen als Block in der Mitte, die Wortmarke nur unten. In der Karte unter der Tagesfrage wiederholte die Unterüberschrift „Teilen-Karte“ den Titel und entfällt dort. Im Rückblick stehen „Vorschau ansehen“ und „Freigabe widerrufen“ in einer Zeile.
+
+### M12, Iteration 1 (7. Dezember 2026)
+Im Paarprofil die Karte „Themenpakete“ (Chip „Plus“): kurzer Satz, Einwilligungskasten wie bei den übrigen Schritten, vier Pakete als breite Auswahlfelder mit Name und Beschreibung, Vorschläge mit dem Chip „Passt zu euren Angaben“, Hinweis auf ausgeschlossene Themen, darunter der bekannte Block für Vorschlag, Warten und Zustimmen. Ohne Plus ein Hinweiskasten mit „Zu Plus“; Ablehnen und Entfernen bleiben möglich. Im Solo-Modus gibt es die Karte nicht. Die Entwurfskennzeichnung steht an jeder nicht geprüften Frage.
+
+### M12, Iteration 2 (7. Dezember 2026)
+Befund aus den Screenshots: Ob ein Paket gewählt ist, zeigte nur die Füllfarbe. Jetzt steht vor jedem Namen ein Kästchen, gewählt mit Haken (WCAG 1.4.1). Geprüft in hell und dunkel in allen fünf Größen.
+
+### M13, Iteration 1 (7. Dezember 2026)
+Unter „Mehr“ die Karte „Passkey“ (🔑): zwei kurze Absätze, was gespeichert wird und was nicht, die eigenen Passkeys als Zeilen mit Datum und „Entfernen“, darunter „Passkey einrichten“. Auf dem Anmeldeweg für ein neues Gerät steht „Mit Passkey anmelden“ zwischen den Passphrasen und Google, als Zweitknopf. Die App-Sperre bekommt das Kästchen „Mit Fingerabdruck oder Gesicht entsperren“ mit Erklärung, nur wenn das Gerät es kann und die PIN-Sperre an ist. Im Paarprofil die Karte „Auf Distanz“ (🧭, Chip „Kostenlos“) mit drei Teilen: deine Zeit (Zeitzone, erreichbar von–bis), nächstes Treffen (Datum, Uhrzeit optional) und die grobe Entfernung als Auswahl, die beiden letzten mit dem bekannten Block für Vorschlag und Zustimmung. Unter „Heute“ die Karte „Auf Distanz“ nur, wenn etwas gesetzt ist: Countdown groß, beide Uhrzeiten als Liste, Zeitunterschied, gemeinsame Zeitfenster in beiden Uhrzeiten, die Entfernung klein darunter. Das Druckblatt für das PDF: A4, schwarz auf weiß, Abschnitte mit Linie, keine Farben und keine Bedienelemente.
+
+### M13, Iteration 2 (7. Dezember 2026)
+Befunde aus den Screenshots: Auf dem Sperrbildschirm hieß die Karte „Gib deine PIN ein“, obwohl Fingerabdruck oder Gesicht der erste Weg ist. Jetzt „Entsperre die App“, darunter „Oder mit deiner PIN:“ und der PIN-Knopf als Zweitknopf. In „Gemeinsam vereinbart“ (Druckblatt, „Was wird geteilt?“) stand beim Treffen nur ein Datum; jetzt „Treffen am …“ und „Entfernung: …“. Geprüft in hell und dunkel in allen fünf Größen.
+
+### M14, Iteration 1 (8. Dezember 2026)
+Beta-Vorbereitung, geprüft in allen fünf Prüfgrößen, hell und dunkel (Screenshots `m14-*`, `m12-packs-*`), axe ohne Befund:
+- Beta voll: Hinweis als ruhige Notiz über dem Formular „Paar anlegen“, nicht als Fehler. Er sagt, was weiter geht (Beitreten, allein ausprobieren). Erst der Klick auf „Einladung erstellen“ zeigt die Fehlermeldung als `alert`.
+- Rückmeldung: Textlink in der Kontaktkarte der Hilfe-Seite unter der Support-Adresse, mit kurzem Hinweis, keine Inhalte der anderen Person hineinzuschreiben. Kein Formular, kein neuer Knopf.
+- Themenpakete: fünftes Paket „Frisch zusammen“ fügt sich in die bestehende Liste ein. Befund behoben: „kennenlernen“ als Substantiv großgeschrieben.
