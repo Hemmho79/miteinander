@@ -37,6 +37,8 @@ export interface CoupleState {
   unpair: () => Promise<void>;
   /** Counts content-free "vacation" signals, so the plan page fetches again (M7). */
   vacationTick: number;
+  /** Counts content-free "preferences" signals (M16). */
+  prefTick: number;
   /** Counts content-free "share" signals, so share boxes fetch again (M11). */
   shareTick: number;
 }
@@ -57,6 +59,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [config, setConfig] = useState<ConfigView | null>(null);
   const [plus, setPlus] = useState<PlusState | null>(null);
   const [vacationTick, setVacationTick] = useState(0);
+  const [prefTick, setPrefTick] = useState(0);
   const [shareTick, setShareTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
@@ -124,6 +127,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       if (event === "unpaired") {
         if (!leaving.current) end("ended");
       } else if (event === "vacation") setVacationTick((n) => n + 1);
+      else if (event === "preferences") setPrefTick((n) => n + 1);
       else if (event === "share") setShareTick((n) => n + 1);
       else if (event !== "ping") void refresh();
     });
@@ -221,11 +225,12 @@ export function CoupleProvider(props: { children: ReactNode }) {
       renew,
       unpair,
       vacationTick,
+      prefTick,
       shareTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus, vacationTick, shareTick],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus, vacationTick, prefTick, shareTick],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

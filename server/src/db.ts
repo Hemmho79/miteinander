@@ -254,6 +254,16 @@ const MIGRATIONS: string[] = [
   `
   ALTER TABLE vacation_plan ADD COLUMN kinds_enc BLOB;
   `,
+  // M16: own preferences (F-92), only with own consent (a row exists = consent given), encrypted.
+  // Deleted with the member and the couple (F-42).
+  `
+  CREATE TABLE preference (
+    member_id TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    answers_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

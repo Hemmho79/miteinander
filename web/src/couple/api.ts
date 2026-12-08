@@ -7,6 +7,7 @@ import type {
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
 import type { DayKind, Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { PrefAnswer, PrefAnswers, PreferencesView } from "../../../server/src/shared/preferences";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
 export type ShareView = { date: string; status: "pending" | "approved" | "declined" | "revoked"; mine: boolean };
@@ -121,6 +122,8 @@ export interface ServerExport {
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
   google?: { linked: boolean; keyStored: boolean };
   reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
+  /** M16: own preferences, null without consent. */
+  preferences?: PrefAnswers | null;
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
 
@@ -230,6 +233,9 @@ export const api = {
   vacationMine: (id: string, patch: VacationPatch) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/mine`, patch),
   vacationSubmit: (id: string, submitted: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/submit`, { submitted }),
   vacationKind: (id: string, day: string, kind: DayKind | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/kind`, { day, kind }),
+  preferences: () => call<PreferencesView>("GET", "/api/preferences"),
+  preferencesUpdate: (body: { consent?: true; answers?: Record<string, PrefAnswer | null> }) => call<PreferencesView>("PUT", "/api/preferences", body),
+  preferencesWithdraw: () => call<PreferencesView>("DELETE", "/api/preferences"),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

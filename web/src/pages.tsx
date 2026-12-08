@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
 import { PasskeyCard } from "./couple/Passkey";
 import { DistanceToday } from "./config/Distance";
+import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
@@ -60,6 +61,7 @@ function CoupleToday() {
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>
         <DistanceToday />
+        {today && <PrefMiniQuestion date={today.date} revealed={today.revealed} />}
       </div>
     </>
   );
@@ -95,6 +97,7 @@ function SoloToday() {
         <Card title={t("solo.soloModeTitle")} icon="🧘">
           <p>{t("solo.soloModeBody", { name: partner })}</p>
         </Card>
+        {today && <PrefMiniQuestion date={today.date} revealed={Boolean(today.revealedAt)} />}
       </div>
     </>
   );

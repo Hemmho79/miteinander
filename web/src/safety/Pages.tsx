@@ -1,5 +1,7 @@
 // Safety and separation (M5): "Was wird geteilt?" (F-40), app lock (F-41), unpairing with the
 // separation notice (F-42, F-90), account deletion (F-43), export (F-44), help page (F-45).
+import type { PrefAnswers } from "../../../server/src/shared/preferences";
+import type { SoloPreferences } from "../prefs/usePreferences";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, LinkButton } from "../components/ui";
@@ -425,6 +427,7 @@ export function SharedPage() {
             <li>{sharedLines.length ? t("safety.shared.sharedValues", { list: sharedLines.join(" · ") }) : t("safety.shared.sharedNone")}</li>
             <li>{t("safety.shared.done")}</li>
             <li>{t("safety.shared.vacation")}</li>
+            <li>{t("safety.shared.preferences")}</li>
           </ul>
         </Card>
       )}
@@ -434,6 +437,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.hidePetName")}</li>}
           {couple.active && <li>{t("safety.shared.personal")}</li>}
           {couple.active && <li>{t("safety.shared.vacationQuota")}</li>}
+          <li>{t("safety.shared.prefRegion")}</li>
           {couple.active && <li>{t("safety.shared.google")}</li>}
           {couple.active && <li>{t("safety.shared.reminder")}</li>}
           {couple.active && <li>{t("safety.shared.metrics")}</li>}
@@ -490,6 +494,8 @@ interface ExportData {
   solo: { date: string; questionId: string; question: string; answer: AnswerValue; voice?: { mime: string; durationMs: number; base64: string } }[];
   /** Solo vacation plans: own settings, quota, wishes and the plan (not the test partner's wishes). */
   soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: string }[] }[];
+  /** M16: own preferences in the solo mode (not the test partner's). */
+  soloPreferences: PrefAnswers | null;
 }
 
 const blobToBase64 = (b: Blob) =>
@@ -509,7 +515,9 @@ function useCollect() {
     if (server && !withVoice) server.voiceNotes = [];
     const own = solo.days.filter((d) => d.mine);
     const vacation = couple.active ? null : await getRecord<SoloVacation>("vacation").catch(() => undefined);
+    const prefs = couple.active ? null : await getRecord<SoloPreferences>("preferences").catch(() => undefined);
     return {
+      soloPreferences: prefs?.consent ? prefs.mine : null,
       soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind })) })),
       app: "miteinander",
       exportedAt: new Date().toISOString(),
