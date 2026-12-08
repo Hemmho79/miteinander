@@ -261,7 +261,8 @@
     "privacy": "Privacy policy",
     "sources": "Sources and licences",
     "bridges": "Bridge day calculator",
-    "quiz": "Couple quiz"
+    "quiz": "Couple quiz",
+    "gift": "Give Plus"
   },
   "config": {
     "youFallback": "You",
@@ -1498,5 +1499,58 @@
     "appTry": "Try miteinander",
     "appOpen": "Go to the app",
     "startTitle": "How it works"
+  },
+  "gift": {
+    "plusTitle": "Give Plus as a gift",
+    "plusBody": "A gift code for another couple: one year of Plus or Plus without end. No account needed.",
+    "plusLink": "Buy a gift code",
+    "buyTitle": "Buy a gift code",
+    "buyBody": "Pay here and you see the code right away. Pass it on however you like.",
+    "planLegend": "What would you like to give?",
+    "plan": {
+      "year": "One year of Plus",
+      "lifetime": "Plus without end"
+    },
+    "planNote": {
+      "year": "Ends by itself after one year, no subscription.",
+      "lifetime": "Paid once, lasts for good."
+    },
+    "summary": {
+      "year": "One year of Plus as a gift code for {{price}}, one-time.",
+      "lifetime": "Plus without end as a gift code for {{price}}, one-time."
+    },
+    "emailHint": "Only goes to the payment service Stripe, for the receipt. This app does not store it and sends no ads.",
+    "legalNote": "Withdrawal, terms and invoice: will be added before launch.",
+    "unavailable": "Gift codes can't be bought right now. Please try again later.",
+    "tooMany": "Too many purchases from this connection. Please try again in an hour.",
+    "payTitle": "Payment",
+    "waiting": "The payment is not confirmed yet. This can take a moment.",
+    "check": "Check again",
+    "readyTitle": "Your gift code",
+    "readyBody": "Paid. This is the code for the couple you are giving it to:",
+    "codeLabel": "Gift code",
+    "validUntil": "Redeemable until {{date}}.",
+    "redeemHint": {
+      "year": "Redeem it in the app under More, Plus. Plus then lasts one year for both.",
+      "lifetime": "Redeem it in the app under More, Plus. Plus then lasts without end for both."
+    },
+    "copy": "Copy code",
+    "copied": "Copied.",
+    "print": "Print",
+    "keepNote": "Keep the code safe. This page shows it only in this browser tab, until it is redeemed.",
+    "redeemed": "This gift code has been redeemed. Thank you for giving!",
+    "another": "Buy another gift code",
+    "goneTitle": "Purchase not found",
+    "gone": "This purchase is no longer there. An unpaid purchase expires after 7 days.",
+    "androidTitle": "Redeem gift codes",
+    "androidBody": "In the Android app, gift codes can only be redeemed. Buy them in the browser on this app's website.",
+    "howTitle": "How it works",
+    "how1": "Choose a plan and pay, no account needed.",
+    "how2": "Pass the code on, printed or as a message for example.",
+    "how3": "The couple redeems it in the app. Plus then counts for both.",
+    "validNote": "A gift code can be redeemed for three years. Already have Plus? Keep it for later.",
+    "toPlus": "Go to Plus",
+    "appTry": "Try the app",
+    "waitingKeep": "If the bank confirms later, stay in this tab or bookmark this page. Only with it can the code be fetched."
   }
 }

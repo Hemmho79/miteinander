@@ -14,6 +14,7 @@ import { FakePayments, type Payments } from "./payments.js";
 import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { MetricsService } from "./metrics.js";
+import { GiftService } from "./gifts.js";
 import { ShareService } from "./share.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
@@ -399,6 +400,36 @@ export async function buildApp(
       return plus.state(a);
     }));
   }
+  // ---------- gifts (M18b, F-94): bought without an account ----------
+  const gifts = new GiftService(opts.db, { hashKey: opts.cfg.hashKey, dataKey: opts.cfg.dataKey }, payments, now);
+  const giftSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(({ invalid: 400, unavailable: 503, not_found: 404 } as Record<string, number>)[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/gift/offer", async () => ({ offer: await gifts.offer() }));
+  app.post("/api/gift/checkout", async (req, reply) => {
+    // Counts purchases started per address, like creating a couple.
+    if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
+    const b = body(req);
+    const r = await gifts.checkout(b["plan"], b["email"]);
+    if (!isFail(r)) createLimiter.fail(req.ip);
+    return giftSend(reply, r);
+  });
+  app.post("/api/gift/status", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = gifts.status(body(req)["id"], body(req)["secret"]);
+    if (isFail(r)) limiter.fail(req.ip);
+    return giftSend(reply, r);
+  });
+  if (payments instanceof FakePayments) {
+    // Development and tests only: stands in for the payment form and Stripe's webhook.
+    app.post("/api/gift/fake-pay", async (req, reply) => {
+      const ref = gifts.refFor(body(req)["id"], body(req)["secret"]);
+      if (!ref) return reply.code(404).send({ error: "not_found" });
+      const ev = payments.payGift(ref);
+      plus.webhook(ev.body, ev.signature);
+      return gifts.status(body(req)["id"], body(req)["secret"]);
+    });
+  }
+
   // Provider webhook: raw body, signature checked before anything is read.
   await app.register(async (inst) => {
     inst.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, raw, done) => done(null, raw));

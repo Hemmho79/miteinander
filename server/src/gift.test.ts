@@ -1,4 +1,5 @@
-// Plus as a gift (F-94, M18b): test codes from the server command, redeeming, removing.
+// Plus as a gift (F-94, M18b): test codes from the server command, buying without an account,
+// redeeming, removing.
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -20,6 +21,7 @@ let app: FastifyInstance;
 let clock: number;
 let log: string[];
 let hashKey: Buffer;
+let pay: FakePayments;
 
 beforeEach(async () => {
   db = openDb(":memory:");
@@ -32,7 +34,7 @@ beforeEach(async () => {
     questions,
     version: "test",
     now: () => clock,
-    payments: new FakePayments(undefined, () => clock),
+    payments: (pay = new FakePayments(undefined, () => clock)),
     trialDays: 14,
     logStream: { write: (l: string) => void log.push(l) },
   }));
@@ -128,5 +130,75 @@ describe("gift codes (F-94)", () => {
     const r = await call("DELETE", "/api/couple?account=1", a);
     expect(r.statusCode).toBe(204);
     expect(db.prepare("SELECT COUNT(*) AS n FROM license").get()).toEqual({ n: 0 });
+  });
+});
+
+describe("buying a gift without an account (F-94)", () => {
+  const anon = (url: string, payload?: unknown, ip = "203.0.113.20") =>
+    app.inject({ method: payload === undefined ? "GET" : "POST", url, payload: payload as object, remoteAddress: ip });
+  const buy = async (plan = "year", ip?: string) => {
+    const r = await anon("/api/gift/checkout", { plan, email: "giver@example.org" }, ip);
+    expect(r.statusCode).toBe(200);
+    return r.json() as { id: string; secret: string; clientSecret: string; ref: string };
+  };
+  const status = (id: string, secret: string, ip?: string) => anon("/api/gift/status", { id, secret }, ip);
+
+  it("offers year and lifetime with their prices", async () => {
+    const offer = (await anon("/api/gift/offer")).json() as { offer: { mode: string; prices: { plan: string }[] } };
+    expect(offer.offer.mode).toBe("fake");
+    expect(offer.offer.prices.map((p) => p.plan)).toEqual(["year", "lifetime"]);
+  });
+
+  it("shows the code only after payment and only with the secret; redeeming wipes the stored copy", async () => {
+    const g = await buy("lifetime");
+    expect(Object.keys(g).sort()).toEqual(["clientSecret", "id", "ref", "secret"]);
+    expect((await status(g.id, g.secret)).json()).toEqual({ status: "pending", plan: "lifetime", code: null, expiresAt: null });
+    expect((await status(g.id, "wrong")).statusCode).toBe(404);
+    // Only Stripe's signed webhook marks it paid.
+    expect((await anon("/api/payments/webhook", { kind: "gift_paid", giftId: g.id, ref: g.ref })).statusCode).toBe(400);
+    const paid = (await anon("/api/gift/fake-pay", { id: g.id, secret: g.secret })).json() as { status: string; code: string; expiresAt: number };
+    expect(paid.status).toBe("paid");
+    expect(paid.code).toBe(formatGift(normalizeGift(paid.code)!));
+    expect(paid.expiresAt).toBe(clock + 3 * 365 * DAY);
+    // The email went to the payment provider, not into the database.
+    expect(pay.emails).toContain("giver@example.org");
+    const dump = JSON.stringify(db.prepare("SELECT * FROM gift").all());
+    expect(dump).not.toContain("giver@example.org");
+    expect(dump).not.toContain(normalizeGift(paid.code)!);
+    expect(dump).not.toContain(g.secret);
+
+    const { a, b } = await pair();
+    expect((await redeem(a, paid.code)).statusCode).toBe(200);
+    expect(await state(b)).toMatchObject({ plus: true, via: "license", source: "gift", license: { plan: "lifetime" } });
+    expect((await status(g.id, g.secret)).json()).toEqual({ status: "redeemed", plan: "lifetime", code: null, expiresAt: paid.expiresAt });
+    expect(db.prepare("SELECT code_enc FROM gift WHERE id = ?").get(g.id)).toEqual({ code_enc: null });
+    expect(log.join("\n")).not.toMatch(new RegExp(`giver@example|${g.secret}|${normalizeGift(paid.code)}|${paid.code}`));
+  });
+
+  it("a second webhook for the same gift changes nothing", async () => {
+    const g = await buy();
+    const ev = pay.payGift(g.ref);
+    await anon("/api/gift/fake-pay", { id: g.id, secret: g.secret });
+    const first = (await status(g.id, g.secret)).json() as { code: string; expiresAt: number };
+    clock += DAY;
+    expect((await app.inject({ method: "POST", url: "/api/payments/webhook", payload: ev.body, headers: { "content-type": "application/json", "stripe-signature": ev.signature } })).statusCode).toBe(200);
+    expect((await status(g.id, g.secret)).json()).toMatchObject({ code: first.code, expiresAt: first.expiresAt });
+  });
+
+  it("refuses wrong input, drops unpaid purchases after a week and limits guessing", async () => {
+    expect((await anon("/api/gift/checkout", { plan: "month", email: "a@b.de" })).statusCode).toBe(400);
+    expect((await anon("/api/gift/checkout", { plan: "year", email: "no-mail" })).statusCode).toBe(400);
+    const old = await buy();
+    clock += 7 * DAY + 1;
+    await buy();
+    expect((await status(old.id, old.secret)).statusCode).toBe(404);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM gift").get()).toEqual({ n: 1 });
+    for (let i = 0; i < 10; i++) await status(old.id, "guess", "198.51.100.30");
+    expect((await status(old.id, old.secret, "198.51.100.30")).statusCode).toBe(429);
+  });
+
+  it("limits how many purchases one address starts", async () => {
+    for (let i = 0; i < 20; i++) await buy("year", "198.51.100.40");
+    expect((await anon("/api/gift/checkout", { plan: "year", email: "giver@example.org" }, "198.51.100.40")).statusCode).toBe(429);
   });
 });

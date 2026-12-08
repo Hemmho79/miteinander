@@ -83,6 +83,8 @@ sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/gift-cli.j
 
 A redeemed test code gives real Plus (it also counts as "paying" in the evaluation) until `remove-test`. Remove test codes before the beta. Untested on YunoHost.
 
+Bought gift codes (M18b part 2) are sold without an account at `/schenken` and use the same Stripe webhook (`payment_intent.succeeded`). `list` shows them by status; `remove-test` never touches them. The buyer's email goes only to Stripe (`receipt_email`). Untested against Stripe so far.
+
 ## Questions (M12)
 
 `MT_CONTENT` in `secrets.env` decides which questions the app serves (A-12):

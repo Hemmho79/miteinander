@@ -39,6 +39,7 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 
 - [ ] Testcode anlegen (`doc/ADMIN.md`, „Gift codes for testing“), in einem gekoppelten Paar unter „Plus“ einlösen: beide sehen Plus.
 - [ ] `remove-test` ausführen: der Testcode und das damit eingelöste Plus sind weg. Vor der Beta keine Testcodes übrig lassen (`list`).
+- [ ] Mit Stripe-Testschlüsseln unter `/schenken` einen Gutschein kaufen (Karte und eine Zahlart mit Bestätigung der Bank): Code erscheint, nach Neuladen im selben Tab wieder, nach dem Einlösen nicht mehr. Webhook-Ereignis `payment_intent.succeeded` ist im Stripe-Dashboard aktiviert.
 
 ## Sichern und Wiederherstellen
 

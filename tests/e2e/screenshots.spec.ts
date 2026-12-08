@@ -256,6 +256,20 @@ for (const scheme of ["light", "dark"] as const) {
     await g.a.getByRole("button", { name: "Einlösen" }).click();
     await g.a.getByText("Du hast einen Gutschein für euch beide eingelöst.").waitFor();
     await shot(g.a, "gift-active");
+
+    // M18b part 2: buying a gift without an account.
+    const buyer = await (await newDevice(browser, viewport, { baseURL: "http://127.0.0.1:3199" })).newPage();
+    await buyer.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await buyer.goto("/schenken");
+    await buyer.getByRole("heading", { name: "Gutschein kaufen" }).waitFor();
+    await shot(buyer, "gift-buy");
+    await buyer.getByLabel("E-Mail-Adresse für Belege").fill("test@example.org");
+    await buyer.getByRole("button", { name: "Weiter zur Zahlung" }).click();
+    await buyer.getByRole("button", { name: "Testzahlung ausführen" }).waitFor();
+    await shot(buyer, "gift-pay");
+    await buyer.getByRole("button", { name: "Testzahlung ausführen" }).click();
+    await buyer.locator(".gift-code").waitFor();
+    await shot(buyer, "gift-code");
   });
 }
 

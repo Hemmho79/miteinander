@@ -21,15 +21,26 @@ const PrivacyPage = lazy(() => import("./support/Privacy").then((m) => ({ defaul
 // Public pages without an account (M18a), loaded only when opened.
 const PublicBridgesPage = lazy(() => import("./vacation/PublicBridges").then((m) => ({ default: m.PublicBridgesPage })));
 const QuizPage = lazy(() => import("./quiz/QuizPage").then((m) => ({ default: m.QuizPage })));
+const GiftPage = lazy(() => import("./plus/GiftPage").then((m) => ({ default: m.GiftPage })));
 
 function Lazy(props: { children: ReactNode }) {
   const { t } = useTranslation();
   return <Suspense fallback={<Skeleton lines={6} label={t("common.loading")} />}>{props.children}</Suspense>;
 }
 
-function PublicView(props: { page: "privacy" | "bridges" | "quiz"; onboarded: boolean }) {
+function PublicView(props: { page: "privacy" | "bridges" | "quiz" | "gift"; onboarded: boolean }) {
   if (props.page === "privacy") return <Privacy />;
-  return <Lazy>{props.page === "bridges" ? <PublicBridgesPage onboarded={props.onboarded} /> : <QuizPage onboarded={props.onboarded} />}</Lazy>;
+  return (
+    <Lazy>
+      {props.page === "bridges" ? (
+        <PublicBridgesPage onboarded={props.onboarded} />
+      ) : props.page === "quiz" ? (
+        <QuizPage onboarded={props.onboarded} />
+      ) : (
+        <GiftPage onboarded={props.onboarded} />
+      )}
+    </Lazy>
+  );
 }
 
 function Privacy() {
@@ -168,6 +179,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
     case "privacy":
     case "bridges":
     case "quiz":
+    case "gift":
       return <PublicView page={props.page} onboarded />;
     case "sources":
       return <SourcesPage />;

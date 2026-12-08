@@ -196,6 +196,7 @@ function About() {
         <LinkButton href="/help" label={t("more.contact")} secondary />
         <LinkButton href="/brueckentage" label={t("pages.bridges")} secondary />
         <LinkButton href="/quiz" label={t("pages.quiz")} secondary />
+        <LinkButton href="/schenken" label={t("pages.gift")} secondary />
       </div>
     </Card>
   );

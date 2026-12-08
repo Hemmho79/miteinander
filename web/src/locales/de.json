@@ -261,7 +261,8 @@
     "privacy": "Datenschutzerklärung",
     "sources": "Quellen und Lizenzen",
     "bridges": "Brückentage-Rechner",
-    "quiz": "Paar-Quiz"
+    "quiz": "Paar-Quiz",
+    "gift": "Plus verschenken"
   },
   "config": {
     "youFallback": "Du",
@@ -1498,5 +1499,58 @@
     "appTry": "miteinander ausprobieren",
     "appOpen": "Zur App",
     "startTitle": "So geht's"
+  },
+  "gift": {
+    "plusTitle": "Plus verschenken",
+    "plusBody": "Ein Gutschein für ein anderes Paar: Ein Jahr Plus oder Plus ohne Ablauf. Kein Konto nötig.",
+    "plusLink": "Gutschein kaufen",
+    "buyTitle": "Gutschein kaufen",
+    "buyBody": "Du bezahlst hier, danach siehst du sofort den Code. Ihn gibst du weiter, wie du magst.",
+    "planLegend": "Was möchtest du verschenken?",
+    "plan": {
+      "year": "Ein Jahr Plus",
+      "lifetime": "Plus ohne Ablauf"
+    },
+    "planNote": {
+      "year": "Endet nach einem Jahr von selbst, kein Abo.",
+      "lifetime": "Einmal bezahlt, gilt dauerhaft."
+    },
+    "summary": {
+      "year": "Ein Jahr Plus als Gutschein für {{price}}, einmalig.",
+      "lifetime": "Plus ohne Ablauf als Gutschein für {{price}}, einmalig."
+    },
+    "emailHint": "Geht nur an den Zahlungsdienst Stripe, für den Beleg. Diese App speichert sie nicht und schickt keine Werbung.",
+    "legalNote": "Widerruf, AGB und Rechnung: werden vor dem Start ergänzt.",
+    "unavailable": "Gutscheine können gerade nicht gekauft werden. Versuch es später noch einmal.",
+    "tooMany": "Zu viele Käufe von dieser Verbindung. Versuch es in einer Stunde noch einmal.",
+    "payTitle": "Bezahlen",
+    "waiting": "Die Zahlung ist noch nicht bestätigt. Das kann einen Moment dauern.",
+    "check": "Erneut prüfen",
+    "readyTitle": "Dein Gutschein",
+    "readyBody": "Bezahlt. Das ist der Code für das Paar, das du beschenkst:",
+    "codeLabel": "Gutscheincode",
+    "validUntil": "Einlösbar bis {{date}}.",
+    "redeemHint": {
+      "year": "Einlösen in der App unter Mehr, Plus. Danach gilt Plus ein Jahr lang für beide.",
+      "lifetime": "Einlösen in der App unter Mehr, Plus. Danach gilt Plus ohne Ablauf für beide."
+    },
+    "copy": "Code kopieren",
+    "copied": "Kopiert.",
+    "print": "Drucken",
+    "keepNote": "Bewahre den Code gut auf. Diese Seite zeigt ihn nur in diesem Browser-Tab, bis er eingelöst ist.",
+    "redeemed": "Dieser Gutschein wurde schon eingelöst. Danke fürs Schenken!",
+    "another": "Weiteren Gutschein kaufen",
+    "goneTitle": "Kauf nicht gefunden",
+    "gone": "Dieser Kauf ist nicht mehr da. Ein nicht bezahlter Kauf verfällt nach 7 Tagen.",
+    "androidTitle": "Gutscheine einlösen",
+    "androidBody": "In der Android-App lassen sich Gutscheine nur einlösen. Kaufen geht im Browser auf der Webseite dieser App.",
+    "howTitle": "So funktioniert's",
+    "how1": "Plan wählen und bezahlen, ohne Konto.",
+    "how2": "Den Code weitergeben, zum Beispiel ausgedruckt oder als Nachricht.",
+    "how3": "Das beschenkte Paar löst ihn in der App ein. Plus gilt dann für beide.",
+    "validNote": "Ein Gutschein ist drei Jahre lang einlösbar. Ihr habt schon Plus? Dann hebt ihn für später auf.",
+    "toPlus": "Zu Plus",
+    "appTry": "App ausprobieren",
+    "waitingKeep": "Bestätigt die Bank später, bleib in diesem Tab oder setz ein Lesezeichen auf diese Seite. Nur damit lässt sich der Code abrufen."
   }
 }

@@ -148,6 +148,19 @@ export interface DayView {
   partnerVoiceMs: number | null;
 }
 
+export type GiftPlan = "year" | "lifetime";
+export interface GiftOffer {
+  mode: "stripe" | "fake";
+  publishableKey: string | null;
+  prices: { plan: GiftPlan; amount: number; currency: string }[];
+}
+export interface GiftStatus {
+  status: "pending" | "paid" | "redeemed";
+  plan: GiftPlan;
+  code: string | null;
+  expiresAt: number | null;
+}
+
 export const api = {
   create: (name: string, tz: string, personalAuth: string) =>
     call<{ token: string; passphrase: string[]; expiresAt: number }>("POST", "/api/pair/create", { name, tz, personalAuth }, false),
@@ -234,6 +247,11 @@ export const api = {
   playPurchase: (productId: string, purchaseToken: string) => call<PlusState>("POST", "/api/plus/play", { productId, purchaseToken }),
   fakePay: (ref: string) => call<PlusState>("POST", "/api/plus/fake-pay", { ref }),
   redeemGift: (code: string) => call<PlusState>("POST", "/api/plus/redeem", { code }),
+  giftOffer: () => call<{ offer: GiftOffer | null }>("GET", "/api/gift/offer", undefined, false),
+  giftCheckout: (plan: GiftPlan, email: string) =>
+    call<{ id: string; secret: string; clientSecret: string; ref: string }>("POST", "/api/gift/checkout", { plan, email }, false),
+  giftStatus: (id: string, secret: string) => call<GiftStatus>("POST", "/api/gift/status", { id, secret }, false),
+  giftFakePay: (id: string, secret: string) => call<GiftStatus>("POST", "/api/gift/fake-pay", { id, secret }, false),
   exportMine: () => call<ServerExport>("GET", "/api/export"),
   vacation: () => call<{ plans: VacationPlanView[] }>("GET", "/api/vacation"),
   vacationCreate: (from: string, to: string) => call<VacationPlanView>("POST", "/api/vacation", { from, to }),
