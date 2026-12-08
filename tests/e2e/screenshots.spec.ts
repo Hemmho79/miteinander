@@ -816,4 +816,54 @@ for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("heading", { level: 1, name: "Quellen und Lizenzen" }).waitFor();
     await shot("sources");
   });
+
+  test(`m17b screens ${scheme}`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const pack = (await import("node:fs")).readFileSync(new URL("./fixtures/places-DE-HB.json", import.meta.url), "utf8");
+    await page.route("**/places/DE-HB.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: pack }));
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m17b-${name}-${scheme}.png` });
+    };
+    await onboard(page, "/profile");
+    const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Vorlieben", exact: true }) });
+    await card.getByLabel(/Ich willige ein, dass meine Vorlieben/).check();
+    await card.getByRole("button", { name: "Vorlieben angeben" }).click();
+    await card.getByLabel("Region für Ideen (optional)").selectOption("DE-HB");
+    await card.getByLabel("Heimatort für Anreisezeiten (optional)").fill("Bremen");
+    await card.getByRole("button", { name: "Heimatort entfernen" }).waitFor();
+    await page.goto("/plan");
+    await page.getByLabel("Von (Monat)").fill("2027-07");
+    await page.getByLabel("Bis (Monat)").fill("2027-08");
+    await page.getByRole("button", { name: "Planung starten" }).click();
+    for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await page.locator(`[data-day="${d}"]`).click();
+    await page.getByRole("button", { name: "Übermitteln" }).click();
+    await page.locator("[data-day].is-planned").first().click();
+    await page.getByRole("button", { name: "Date Night" }).click();
+    await page.locator(".idea-card").first().waitFor();
+    await shot("plan-none", page.locator(".day-plan"));
+    const first = page.locator(".idea-card").first();
+    await first.getByRole("button", { name: "Merken" }).click();
+    await first.getByRole("button", { name: "Gemerkt" }).waitFor();
+    await shot("heart", first.getByRole("button", { name: "Gemerkt" }));
+    await page.getByRole("button", { name: "Eigene Idee hinzufügen" }).click();
+    await page.getByRole("button", { name: "Idee speichern" }).click();
+    await page.getByText("Bitte gib einen Titel ein.").waitFor();
+    await shot("own-form", page.locator(".own-idea-form"));
+    await page.locator(".own-idea-form").getByLabel("Titel").fill("Picknick am Fluss");
+    await page.locator(".own-idea-form").getByLabel("Beschreibung (freiwillig)").fill("Mit Decke, Lieblingsessen und einer Playlist für zwei");
+    await page.getByRole("button", { name: "Idee speichern" }).click();
+    const own = page.locator(".our-item", { hasText: "Picknick am Fluss" });
+    await own.waitFor();
+    await shot("ours", own);
+    await own.getByRole("button", { name: "Vorschlagen" }).click();
+    await page.getByText("Euer Plan: Picknick am Fluss").waitFor();
+    await shot("plan-agreed", page.locator(".day-plan"));
+    await shot("shared", page.locator(".range-list"));
+    const programme = page.getByRole("link", { name: /^Programm ansehen/ });
+    if (await programme.count()) await shot("programme", programme.first());
+  });
 }

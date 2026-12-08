@@ -5,8 +5,8 @@ Run before a release: python3 tools/update_places.py [--kinds museum,lake] [--re
 The app never calls a third party at run time (N-02): it ships the result as one JSON file per
 state or canton under web/public/places/, loaded only for the region set on the device.
 
-Only facts are kept: Wikidata id, kind, name (de, en), rounded coordinates and the distance to
-the nearest railway station. No descriptions, no images (decision of 8 December 2026).
+Only facts are kept: Wikidata id, kind, name (de, en), rounded coordinates, the distance to
+the nearest railway station and, for cinemas, theatres and planetariums, the official website. No descriptions, no images (decision of 8 December 2026).
 Places need a minimum number of Wikipedia articles (sitelinks) so small or doubtful entries
 stay out. OpenStreetMap details (parking, cycle paths, wheelchair access) follow later.
 """
@@ -146,6 +146,23 @@ def labels(ids: list[str]) -> dict[str, tuple[str | None, str | None]]:
     return out
 
 
+# Kinds with a programme of their own: the pack keeps the official website (P856) so the app can
+# offer "Programm ansehen" as a plain link (F-97). The app never fetches it.
+WEBSITE_KINDS = {"cinema", "theatre", "planetarium"}
+
+
+def websites(ids: list[str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for values in batched(ids, 300):
+        for r in sparql(f"SELECT ?item ?w WHERE {{ VALUES ?item {{ {values} }} ?item wdt:P856 ?w . }}"):
+            w = r.get("w") or ""
+            i = qid(r["item"])
+            # Only plain web addresses; the shortest one if there are several (often the home page).
+            if w.startswith(("https://", "http://")) and len(w) <= 200 and (i not in out or len(w) < len(out[i])):
+                out[i] = w
+    return out
+
+
 # Towns for the home town field (device only): municipalities and cities with enough people.
 TOWN_CLASSES = {"DE": ["Q262166", "Q42744322", "Q1549591", "Q1221156"], "AT": ["Q667509", "Q1549591", "Q261543"], "CH": ["Q70208", "Q1549591"]}
 TOWN_MIN = {"DE": 5000, "AT": 3000, "CH": 3000}
@@ -220,7 +237,18 @@ def main() -> None:
     ap.add_argument("--kinds", help="comma-separated kind ids (default: all)")
     ap.add_argument("--regions", help="comma-separated regions to write (default: all)")
     ap.add_argument("--towns", action="store_true", help="only add the towns to the existing packs")
+    ap.add_argument("--websites", action="store_true", help="only add the websites to the existing packs")
     args = ap.parse_args()
+    if args.websites:
+        files = sorted(OUT.glob("??-*.json"))
+        packs_ = {f: json.loads(f.read_text()) for f in files}
+        ids = sorted({r[0] for d in packs_.values() for r in d["places"] if r[1] in WEBSITE_KINDS})
+        sites = websites(ids)
+        for f, d in packs_.items():
+            d["websites"] = {r[0]: sites[r[0]] for r in d["places"] if r[0] in sites}
+            f.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n")
+        print(f"websites: {len(sites)} of {len(ids)}")
+        return
     if args.towns:
         by_region = towns()
         for f in sorted(OUT.glob("??-*.json")):
@@ -253,6 +281,7 @@ def main() -> None:
         print(f"{kind}: {n}")
     reg_of = regions_of({v[2] for v in found.values()})
     names = labels(sorted(found))
+    sites = websites(sorted(i for i, v in found.items() if v[0] in WEBSITE_KINDS))
     packs: dict[str, list] = {}
     for i, (kind, p, parent) in found.items():
         reg = reg_of.get(parent)
@@ -267,6 +296,7 @@ def main() -> None:
         "fetched": datetime.date.today().isoformat(),
         "fields": ["id", "kind", "nameDe", "nameEn", "lat", "lon", "stationKm"],
         "townFields": ["name", "lat", "lon"],
+        "websites": "official website (P856) of cinemas, theatres and planetariums",
     }
     town_map = towns() if not only else {}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -275,7 +305,7 @@ def main() -> None:
         if only and reg not in only:
             continue
         rows.sort(key=lambda e: (e[1], e[2]))
-        (OUT / f"{reg}.json").write_text(json.dumps({**meta, "region": reg, "places": rows, "towns": town_map.get(reg, [])}, ensure_ascii=False, separators=(",", ":")) + "\n")
+        (OUT / f"{reg}.json").write_text(json.dumps({**meta, "region": reg, "places": rows, "towns": town_map.get(reg, []), "websites": {r[0]: sites[r[0]] for r in rows if r[0] in sites}}, ensure_ascii=False, separators=(",", ":")) + "\n")
         index[reg] = len(rows)
     (OUT / "index.json").write_text(json.dumps({**meta, "regions": index}, ensure_ascii=False, indent=1) + "\n")
     print(f"{sum(index.values())} places in {len(index)} regions")

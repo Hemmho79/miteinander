@@ -113,7 +113,7 @@ test("solo: travel, region and home town on the device, a place with a travel ti
   await expect(page.locator(".idea-card").first()).toBeVisible();
   // At least one idea is concrete: a place from the pack with a rough time by train and bus.
   await expect(page.locator(".idea-place").first()).toContainText(/Minuten mit Bahn und Bus/);
-  await expect(page.locator(".idea-place a").first()).toHaveAttribute("href", /^https:\/\/www\.wikidata\.org\/wiki\/Q10\d\d$/);
+  await expect(page.getByRole("link", { name: /^Mehr über / }).first()).toHaveAttribute("href", /^https:\/\/www\.wikidata\.org\/wiki\/Q10\d\d$/);
   await axe(page);
 
   // Step-free filter on the device only.
@@ -129,4 +129,70 @@ test("solo: travel, region and home town on the device, a place with a travel ti
   await expect(page.getByText(/Wikidata, frei nutzbar unter CC0 1.0/)).toBeVisible();
   await axe(page);
   expect(outside).toEqual([]);
+});
+
+test("couple: hearts stay private until both keep an idea, the plan of a day needs both (F-97)", async ({ browser }) => {
+  const { a, b } = await pairedCouple(browser);
+  await planAndSubmit(a, true);
+  await planAndSubmit(b, false);
+  await day(a, DAYS[0]!).click();
+  await a.getByRole("button", { name: "Date Night" }).click();
+  await day(b, DAYS[0]!).click();
+  await b.getByRole("button", { name: "Zustimmen" }).click();
+  for (const p of [a, b]) await expect(p.locator(".idea-card").first()).toBeVisible();
+  await expect(a.getByText("Noch keine Idee als Plan. Schlagt unten eine vor.")).toBeVisible();
+
+  // A keeps an idea: B sees nothing of it, not even in the server response.
+  const title = (await a.locator(".idea-card .idea-title").first().textContent())!;
+  const card = (p: Page) => p.locator(".idea-card", { hasText: title });
+  await card(a).getByRole("button", { name: "Merken" }).click();
+  await expect(card(a).getByRole("button", { name: "Gemerkt" })).toHaveAttribute("aria-pressed", "true");
+  const ours = (p: Page) => p.locator(".our-ideas");
+  await expect(ours(b).getByText(/Noch keine gemeinsame Idee/)).toBeVisible();
+  const rawB = await b.evaluate(async () => (await fetch("/api/ideas", { headers: { Authorization: `Bearer ${localStorage.getItem("mt.session")}` } })).text());
+  expect(JSON.parse(rawB)).toEqual({ liked: [], matched: [], own: [], vetoed: [] });
+
+  // B keeps it too: a match on both devices, live.
+  await card(b).getByRole("button", { name: "Merken" }).click();
+  for (const p of [a, b]) await expect(ours(p).locator(".our-item", { hasText: title })).toBeVisible();
+  await axe(a);
+
+  // A proposes it for the day; it applies once B agrees.
+  await ours(a).locator(".our-item", { hasText: title }).getByRole("button", { name: "Vorschlagen" }).click();
+  await expect(a.getByText(`Du hast „${title}“ vorgeschlagen. Der Plan gilt, wenn Sam zustimmt.`)).toBeVisible();
+  await expect(b.getByText(`Alex schlägt „${title}“ vor.`)).toBeVisible();
+  await b.locator(".day-plan").getByRole("button", { name: "Zustimmen" }).click();
+  for (const p of [a, b]) await expect(p.getByText(`Euer Plan: ${title}`)).toBeVisible();
+  await expect(a.locator(".range-list")).toContainText(`Date Night: ${title}`);
+
+  // An own idea: both see it with its author; only the author can edit it.
+  await a.getByRole("button", { name: "Eigene Idee hinzufügen" }).click();
+  await a.getByRole("button", { name: "Idee speichern" }).click();
+  await expect(a.getByText("Bitte gib einen Titel ein.")).toBeVisible();
+  await a.locator(".own-idea-form").getByLabel("Titel").fill("Picknick am Fluss");
+  await a.getByLabel("Beschreibung (freiwillig)").fill("Mit Decke und Lieblingsessen");
+  await a.getByRole("button", { name: "Idee speichern" }).click();
+  const own = (p: Page) => ours(p).locator(".our-item", { hasText: "Picknick am Fluss" });
+  await expect(own(a)).toContainText("Von dir geschrieben");
+  await expect(own(b)).toContainText("Von Alex geschrieben");
+  await expect(own(b).getByRole("button", { name: "Bearbeiten" })).toHaveCount(0);
+  await axe(b);
+});
+
+test("solo: an own idea becomes the plan at once with the test partner (F-97)", async ({ page }) => {
+  await onboard(page, "/plan");
+  await page.getByLabel("Von (Monat)").fill("2027-07");
+  await page.getByLabel("Bis (Monat)").fill("2027-08");
+  await page.getByRole("button", { name: "Planung starten" }).click();
+  for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await day(page, d).click();
+  await page.getByRole("button", { name: "Übermitteln" }).click();
+  await page.locator("[data-day].is-planned").first().click();
+  await page.getByRole("button", { name: "Date Night" }).click();
+  await page.getByRole("button", { name: "Eigene Idee hinzufügen" }).click();
+  await page.locator(".own-idea-form").getByLabel("Titel").fill("Kochabend");
+  await page.getByRole("button", { name: "Idee speichern" }).click();
+  await page.locator(".our-item", { hasText: "Kochabend" }).getByRole("button", { name: "Vorschlagen" }).click();
+  await expect(page.getByText("Euer Plan: Kochabend")).toBeVisible();
+  await expect(page.locator(".range-list")).toContainText("Date Night: Kochabend");
+  await axe(page);
 });

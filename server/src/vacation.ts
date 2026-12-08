@@ -46,7 +46,8 @@ interface MemberRow {
   done_at: number | null;
 }
 
-type KindEntry = { kind: DayKind; by: string; ok: boolean };
+type IdeaEntry = { id: string; by: string; ok: boolean };
+type KindEntry = { kind: DayKind; by: string; ok: boolean; idea?: IdeaEntry };
 type Kinds = Record<string, KindEntry>;
 
 export class VacationService {
@@ -141,7 +142,13 @@ export class VacationService {
     const shared = new Set(matches);
     const kinds = Object.entries(this.kinds(p))
       .filter(([d]) => shared.has(d))
-      .map(([day, k]) => ({ day, kind: k.kind, byMe: k.by === auth.memberId, agreed: k.ok }))
+      .map(([day, k]) => ({
+        day,
+        kind: k.kind,
+        byMe: k.by === auth.memberId,
+        agreed: k.ok,
+        ...(k.ok && k.idea ? { idea: { id: k.idea.id, byMe: k.idea.by === auth.memberId, agreed: k.idea.ok } } : {}),
+      }))
       .sort((x, y) => x.day.localeCompare(y.day));
     return {
       id: p.id,
@@ -264,6 +271,44 @@ export class VacationService {
     return this.view(auth, this.plan(auth, p.id)!);
   }
 
+  /**
+   * M17b (F-97): an idea as the plan of a day whose kind both agreed. Same rule as the kind:
+   * setting the idea the other person proposed agrees to it, another idea is a new proposal,
+   * null removes it (either person). `fits` checks the idea exists for the couple and the kind.
+   */
+  setDayIdea(auth: Auth, planId: unknown, day: unknown, idea: unknown, fits: (id: string, kind: DayKind) => boolean): VacationFail | VacationPlanView {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    if (typeof day !== "string" || (idea !== null && typeof idea !== "string")) return { error: "invalid" };
+    const k = this.kinds(p);
+    const cur = k[day];
+    if (!cur || !cur.ok || !this.matches(p, this.members(p.id)).includes(day)) return { error: "locked" };
+    if (idea !== null && !fits(idea, cur.kind)) return { error: "invalid" };
+    const was = cur.idea;
+    if (idea === null) delete cur.idea;
+    else if (was && was.id === idea && (was.ok || was.by !== auth.memberId)) cur.idea = { ...was, ok: true };
+    else cur.idea = { id: idea, by: auth.memberId, ok: false };
+    this.saveKinds(p.id, k);
+    this.touch(p.id);
+    this.hub.publish(auth.groupId, "vacation");
+    return this.view(auth, this.plan(auth, p.id)!);
+  }
+
+  /** M17b: an own idea that is deleted leaves no plan behind. */
+  dropIdea(groupId: string, idea: string): void {
+    const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ?").all(groupId) as PlanRow[];
+    for (const p of rows) {
+      const k = this.kinds(p);
+      let changed = false;
+      for (const e of Object.values(k))
+        if (e.idea?.id === idea) {
+          delete e.idea;
+          changed = true;
+        }
+      if (changed) this.saveKinds(p.id, k);
+    }
+  }
+
   /** Either person may delete a plan: nobody is held to it. */
   remove(auth: Auth, planId: unknown): VacationFail | { ok: true } {
     const p = this.plan(auth, planId);
@@ -282,7 +327,7 @@ export class VacationService {
       quota: p.me.quota,
       wishes: p.me.wishes,
       confirmed: p.matches.length ? p.matches : null,
-      kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind })),
+      kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind, ...(k.idea?.agreed ? { idea: k.idea.id } : {}) })),
     }));
   }
 

@@ -7,7 +7,7 @@ import type {
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
 import type { DayKind, Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
-import type { IdeasView } from "../../../server/src/shared/ideas";
+import type { CoupleIdeasView, IdeasView, OwnIdeaData, OwnIdeaView } from "../../../server/src/shared/ideas";
 import type { PrefAnswer, PrefAnswers, PreferencesView, Travel } from "../../../server/src/shared/preferences";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
@@ -127,7 +127,7 @@ export interface ServerExport {
   preferences?: PrefAnswers | null;
   /** M17a: own travel modes, and the ideas the couple hid (no sender). */
   travel?: Travel | null;
-  ideas?: { vetoed: string[] };
+  ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
 
@@ -244,6 +244,13 @@ export const api = {
     call<IdeasView>("GET", `/api/vacation/${encodeURIComponent(id)}/ideas?day=${encodeURIComponent(day)}&round=${round}`),
   ideaVeto: (idea: string) => call<{ vetoed: string[] }>("PUT", "/api/ideas/veto", { idea }),
   ideaUnveto: (idea: string) => call<{ vetoed: string[] }>("DELETE", "/api/ideas/veto", { idea }),
+  // M17b (F-97)
+  coupleIdeas: () => call<CoupleIdeasView>("GET", "/api/ideas"),
+  ideaLike: (idea: string, on: boolean) => call<CoupleIdeasView>(on ? "PUT" : "DELETE", "/api/ideas/like", { idea }),
+  ownIdeaCreate: (data: OwnIdeaData) => call<CoupleIdeasView>("POST", "/api/ideas/own", data),
+  ownIdeaUpdate: (id: string, data: OwnIdeaData) => call<CoupleIdeasView>("PUT", `/api/ideas/own/${encodeURIComponent(id)}`, data),
+  ownIdeaDelete: (id: string) => call<CoupleIdeasView>("DELETE", `/api/ideas/own/${encodeURIComponent(id)}`),
+  vacationDayIdea: (id: string, day: string, idea: string | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/day-idea`, { day, idea }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

@@ -28,6 +28,8 @@ export interface SoloPlan {
   partnerWishes: string[] | null;
   /** M15: agreed kinds of shared days (the test partner agrees at once). */
   kinds?: Record<string, DayKind>;
+  /** M17b: an idea as the plan of a day with an agreed kind (the test partner agrees at once). */
+  ideas?: Record<string, string>;
 }
 
 export type SoloVacationAction =
@@ -35,6 +37,7 @@ export type SoloVacationAction =
   | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] } }
   | { kind: "submit"; id: string; submitted: boolean; seed: string }
   | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
+  | { kind: "dayIdea"; id: string; day: string; idea: string | null }
   | { kind: "remove"; id: string };
 
 const isSubmitted = (p: SoloPlan) => p.submitted ?? p.done ?? false;
@@ -45,11 +48,12 @@ function soloMatches(p: SoloPlan): string[] {
   return p.wishes.filter((d) => other.has(d)).sort();
 }
 
-/** Kinds only for days that are still shared. */
+/** Kinds only for days that are still shared, ideas only for days with a kind. */
 function pruned(p: SoloPlan): SoloPlan {
   const shared = new Set(soloMatches(p));
   const kinds = Object.fromEntries(Object.entries(p.kinds ?? {}).filter(([d]) => shared.has(d)));
-  return { ...p, kinds };
+  const ideas = Object.fromEntries(Object.entries(p.ideas ?? {}).filter(([d]) => d in kinds));
+  return { ...p, kinds, ideas };
 }
 
 export const EMPTY: SoloVacation = { trialStart: null, plans: [] };
@@ -135,9 +139,20 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
       return map((p) => {
         if (!soloMatches(p).includes(a.day)) return p;
         const kinds = { ...(p.kinds ?? {}) };
+        const ideas = { ...(p.ideas ?? {}) };
+        // Another kind, another kind of idea: the plan of the day goes.
+        if (kinds[a.day] !== a.dayKind) delete ideas[a.day];
         if (a.dayKind === null) delete kinds[a.day];
         else kinds[a.day] = a.dayKind;
-        return { ...p, kinds };
+        return { ...p, kinds, ideas };
+      });
+    case "dayIdea":
+      return map((p) => {
+        if (!soloMatches(p).includes(a.day) || !p.kinds?.[a.day]) return p;
+        const ideas = { ...(p.ideas ?? {}) };
+        if (a.idea === null) delete ideas[a.day];
+        else ideas[a.day] = a.idea;
+        return { ...p, ideas };
       });
     case "remove":
       return map(() => null);
@@ -159,7 +174,7 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
         partner: { submitted: partnerIn, settings: partnerIn ? p.settings : null, wishes: partnerIn ? p.partnerWishes : null },
         matches: soloMatches(p),
         kinds: Object.entries(p.kinds ?? {})
-          .map(([day, kind]) => ({ day, kind, byMe: true, agreed: true }))
+          .map(([day, kind]) => ({ day, kind, byMe: true, agreed: true, ...(p.ideas?.[day] ? { idea: { id: p.ideas[day], byMe: true, agreed: true } } : {}) }))
           .sort((x, y) => x.day.localeCompare(y.day)),
       };
     });

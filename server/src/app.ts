@@ -129,7 +129,7 @@ export async function buildApp(
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
   const preferences = new PreferencesService(opts.db, opts.cfg.dataKey, hub, now);
-  const ideas = new IdeasService(opts.db, hub, preferences, vacation, opts.ideas ?? [], opts.content ?? "all", now);
+  const ideas = new IdeasService(opts.db, opts.cfg.dataKey, hub, preferences, vacation, opts.ideas ?? [], opts.content ?? "all", now);
   const google = new GoogleService(
     opts.db,
     opts.cfg,
@@ -331,6 +331,17 @@ export async function buildApp(
   }));
   app.put("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.veto(a, body(req)["idea"]))));
   app.delete("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.unveto(a, body(req)["idea"]))));
+  // M17b (F-97): hearts (only matches leave the server), own ideas, an idea as the plan of a day.
+  app.get("/api/ideas", withPlus((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return ideas.couple(a);
+  }));
+  app.put("/api/ideas/like", withPlus((a, req, reply) => vSend(reply, ideas.like(a, body(req)["idea"], true))));
+  app.delete("/api/ideas/like", withPlus((a, req, reply) => vSend(reply, ideas.like(a, body(req)["idea"], false))));
+  app.post("/api/ideas/own", withPlus((a, req, reply) => vSend(reply, ideas.ownCreate(a, body(req)))));
+  app.put("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownUpdate(a, planId(req), body(req)))));
+  app.delete("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownDelete(a, planId(req)))));
+  app.put("/api/vacation/:id/day-idea", withPlus((a, req, reply) => vSend(reply, ideas.assign(a, planId(req), body(req)["day"], body(req)["idea"] ?? null))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {
     await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");

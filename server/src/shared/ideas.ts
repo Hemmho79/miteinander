@@ -60,6 +60,48 @@ export interface IdeasView {
   vetoed: string[];
 }
 
+/** M17b (F-97): an idea the couple wrote; both see it, only the author edits or deletes it. */
+export interface OwnIdeaData {
+  area: IdeaArea;
+  budget: Budget;
+  title: string;
+  text: string;
+}
+export interface OwnIdeaView extends OwnIdeaData {
+  id: string; // "own-…"
+  byMe: boolean;
+}
+export const OWN_TITLE_MAX = 80;
+export const OWN_TEXT_MAX = 400;
+export const OWN_MAX = 100;
+export const OWN_PREFIX = "own-";
+
+export function validOwnIdea(v: unknown): v is OwnIdeaData {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  if (Object.keys(o).some((k) => !["area", "budget", "title", "text"].includes(k))) return false;
+  return (
+    (o["area"] === "trip" || o["area"] === "outing" || o["area"] === "date") &&
+    (BUDGETS as readonly unknown[]).includes(o["budget"]) &&
+    typeof o["title"] === "string" &&
+    o["title"].trim().length > 0 &&
+    o["title"].length <= OWN_TITLE_MAX &&
+    typeof o["text"] === "string" &&
+    o["text"].length <= OWN_TEXT_MAX
+  );
+}
+
+/**
+ * What the couple keeps (F-97): own hearts and the ideas both kept. A one-sided heart of the
+ * other person is never part of it (A-02 rule).
+ */
+export interface CoupleIdeasView {
+  liked: string[];
+  matched: string[];
+  own: OwnIdeaView[];
+  vetoed: string[];
+}
+
 /** A small, fast hash (FNV-1a with a final mix, so all bits change) for stable per-day randomness. */
 export function hash(s: string): number {
   let h = 0x811c9dc5;

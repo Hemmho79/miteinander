@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DayIdeas } from "../ideas/DayIdeas";
+import { ideaTitle, useCoupleIdeas } from "../ideas/useCoupleIdeas";
 import { COUNTRIES, SUBDIVISIONS, addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
 import { DAY_KINDS, leaveCandidates, type DayKind, type DayKindView, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
 import { Card, LinkButton, Segmented, Skeleton } from "../components/ui";
@@ -367,7 +368,7 @@ function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: strin
         </div>
       </fieldset>
       <p className="muted small">{t("vacation.day.dateNote")}</p>
-      {k?.agreed && <DayIdeas plan={plan} day={day} />}
+      {k?.agreed && <DayIdeas v={v} plan={plan} day={day} partnerName={name} />}
       <div className="actions">
         {k && (k.agreed || k.byMe) && (
           <button type="button" className="button-text" onClick={() => set(null)}>
@@ -666,17 +667,27 @@ function BridgesCard(props: { settings: WorkSettingsData; from: string; to: stri
   );
 }
 
-/** Ranges of consecutive shared days with the same agreed kind. */
-function kindRanges(days: string[], kinds: DayKindView[]) {
-  const of = new Map(kinds.filter((k) => k.agreed).map((k) => [k.day, k.kind]));
-  const out: { from: string; to: string; kind: DayKind | null }[] = [];
+/** Ranges of consecutive shared days with the same agreed kind and the same agreed idea (F-97). */
+function kindRanges(days: string[], kinds: DayKindView[], titleOf: (id: string) => string | null = () => null) {
+  const of = new Map(kinds.filter((k) => k.agreed).map((k) => [k.day, k]));
+  const out: { from: string; to: string; kind: DayKind | null; idea: string | null }[] = [];
   for (const d of [...new Set(days)].sort()) {
-    const kind = of.get(d) ?? null;
+    const k = of.get(d);
+    const kind = k?.kind ?? null;
+    const idea = k?.idea?.agreed ? titleOf(k.idea.id) : null;
     const last = out[out.length - 1];
-    if (last && last.kind === kind && addDays(last.to, 1) === d) last.to = d;
-    else out.push({ from: d, to: d, kind });
+    if (last && last.kind === kind && last.idea === idea && addDays(last.to, 1) === d) last.to = d;
+    else out.push({ from: d, to: d, kind, idea });
   }
   return out;
+}
+
+/** Titles of catalogue and own ideas for the plan list and the calendar file. */
+function useIdeaTitles() {
+  const { i18n } = useTranslation();
+  const ci = useCoupleIdeas();
+  const en = i18n.language.startsWith("en");
+  return (id: string) => (ci.view ? ideaTitle(id, ci.catalogue, ci.view.own, en) : null);
 }
 
 /** The shared plan (F-91): the days both chose, with what they became. */
@@ -686,10 +697,11 @@ function SharedCard(props: { plan: VacationPlanView; partnerName: string; mine: 
   const { plan } = props;
   const leave = leaveCandidates(plan.matches, plan.kinds);
   const partnerSettings = plan.partner.settings;
+  const titleOf = useIdeaTitles();
   return (
     <Card title={t("vacation.confirmedTitle")} icon="💞" chip={t("vacation.heartsCount", { count: plan.matches.length })}>
       <ul className="range-list">
-        {kindRanges(plan.matches, plan.kinds).map((r) => (
+        {kindRanges(plan.matches, plan.kinds, titleOf).map((r) => (
           <li key={r.from}>
             {f.range(r.from, r.to)}
             {r.kind && (
@@ -697,6 +709,7 @@ function SharedCard(props: { plan: VacationPlanView; partnerName: string; mine: 
                 {" · "}
                 <span aria-hidden="true">{KIND_ICON[r.kind]} </span>
                 {t(`vacation.kind.${r.kind}`)}
+                {r.idea && `: ${r.idea}`}
               </>
             )}
           </li>
@@ -738,8 +751,11 @@ function ExportActions(props: { plan: VacationPlanView; partnerName: string }) {
   const shared = plan.matches.length > 0;
   const list = shared ? plan.matches : plan.me.wishes;
   const title = shared ? t("vacation.icsShared") : t("vacation.icsMine");
-  // The agreed kind is the event title (F-91), e.g. "Date Night".
-  const events = shared ? kindRanges(list, plan.kinds).map((r) => ({ from: r.from, to: r.to, title: r.kind ? t(`vacation.kind.${r.kind}`) : title })) : ranges(list).map((r) => ({ ...r, title }));
+  const titleOf = useIdeaTitles();
+  // The agreed kind is the event title (F-91), e.g. "Date Night", with the agreed idea (F-97).
+  const events = shared
+    ? kindRanges(list, plan.kinds, titleOf).map((r) => ({ from: r.from, to: r.to, title: r.kind ? `${t(`vacation.kind.${r.kind}`)}${r.idea ? `: ${r.idea}` : ""}` : title }))
+    : ranges(list).map((r) => ({ ...r, title }));
   const ics = () => toIcs(events);
   const fileName = `urlaub-${plan.from}-${plan.to}.ics`;
   const download = () => {

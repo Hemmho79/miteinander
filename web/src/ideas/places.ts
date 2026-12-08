@@ -15,6 +15,8 @@ export interface Place {
   lon: number;
   /** Straight-line distance to the nearest railway station; null: none within about 30 km. */
   stationKm: number | null;
+  /** M17b: the official website of cinemas, theatres and planetariums (Wikidata P856). */
+  website: string | null;
 }
 
 export interface Town {
@@ -40,11 +42,12 @@ export function loadPack(region: Region): Promise<Pack | null> {
     p = fetch(`/places/${encodeURIComponent(region)}.json`)
       .then(async (r) => {
         if (!r.ok) return null;
-        const d = (await r.json()) as { region: Region; fetched: string; places: Row[]; towns?: [string, number, number][] };
+        const d = (await r.json()) as { region: Region; fetched: string; places: Row[]; towns?: [string, number, number][]; websites?: Record<string, string> };
+        const sites = d.websites ?? {};
         return {
           region: d.region,
           fetched: d.fetched,
-          places: d.places.map(([id, kind, nameDe, nameEn, lat, lon, stationKm]) => ({ id, kind, nameDe, nameEn, lat, lon, stationKm })),
+          places: d.places.map(([id, kind, nameDe, nameEn, lat, lon, stationKm]) => ({ id, kind, nameDe, nameEn, lat, lon, stationKm, website: safeUrl(sites[id]) })),
           towns: (d.towns ?? []).map(([name, lat, lon]) => ({ name, lat, lon })),
         };
       })
@@ -55,6 +58,17 @@ export function loadPack(region: Region): Promise<Pack | null> {
     cache.set(region, p);
   }
   return p;
+}
+
+/** Only plain web addresses: the link is opened by a tap, never fetched by the app. */
+export function safeUrl(v: unknown): string | null {
+  if (typeof v !== "string" || v.length > 200) return null;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
