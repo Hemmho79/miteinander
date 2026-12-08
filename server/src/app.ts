@@ -302,9 +302,13 @@ export async function buildApp(
   }));
   app.post("/api/vacation", withPlus((a, req, reply) => vSend(reply, vacation.create(a, body(req)["from"], body(req)["to"]))));
   app.put("/api/vacation/:id/mine", withPlus((a, req, reply) => vSend(reply, vacation.setMine(a, planId(req), body(req)))));
-  app.put("/api/vacation/:id/done", withPlus((a, req, reply) => vSend(reply, vacation.setDone(a, planId(req), body(req)["done"]))));
-  app.put("/api/vacation/:id/proposal", withPlus((a, req, reply) => vSend(reply, vacation.propose(a, planId(req), body(req)["days"]))));
-  app.post("/api/vacation/:id/accept", withPlus((a, req, reply) => vSend(reply, vacation.accept(a, planId(req), body(req)["version"]))));
+  // Withdrawing is a safety function (E-02) and stays free; submitting needs Plus after the trial.
+  app.put("/api/vacation/:id/submit", withAuth((a, req, reply) => {
+    const on = body(req)["submitted"];
+    if (on !== false && !plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+    return vSend(reply, vacation.setSubmitted(a, planId(req), on));
+  }));
+  app.put("/api/vacation/:id/kind", withPlus((a, req, reply) => vSend(reply, vacation.setKind(a, planId(req), body(req)["day"], body(req)["kind"]))));
   app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {

@@ -1,19 +1,22 @@
-// Shared vacation planning (F-88.8, A-25). Each person marks wishes privately; both are revealed
-// at the same moment, like the daily question (A-02 rule). The matches become a proposal that
-// applies only when both confirmed it (F-82). The leave quota is the person's own and never
-// leaves the server to the other person.
-// Privacy: nothing here logs. Settings, quota and wishes are stored encrypted (N-04).
+// Shared vacation planning (F-88.8, F-91, A-25). Each person plans on their own first; with
+// "submit" the own days become visible to the other person, from then on live, and the person
+// can withdraw that at any time (E-02). Days both submitted are shared at once (a heart). A shared
+// day gets a kind (trip, outing, date night) that applies once the other person agreed (F-82).
+// The leave quota is the person's own and never leaves the server to the other person.
+// Privacy: nothing here logs. Settings, quota, days and kinds are stored encrypted (N-04).
 import type { Auth } from "./couples.js";
 import { decrypt, encrypt, newId } from "./crypto.js";
 import type { DB } from "./db.js";
 import type { EventHub } from "./events.js";
 import {
   MAX_PLAN_MONTHS,
+  isDayKind,
   monthsBetween,
   validDays,
   validMonth,
   validQuota,
   validSettings,
+  type DayKind,
   type Quota,
   type VacationPlanView,
   type WorkSettingsData,
@@ -29,10 +32,7 @@ interface PlanRow {
   from_month: string;
   to_month: string;
   created_by: string;
-  revealed_at: number | null;
-  proposal_enc: Buffer | null;
-  proposal_version: number;
-  confirmed_enc: Buffer | null;
+  kinds_enc: Buffer | null;
   created_at: number;
 }
 
@@ -42,9 +42,12 @@ interface MemberRow {
   settings_enc: Buffer | null;
   quota_enc: Buffer | null;
   wishes_enc: Buffer | null;
+  /** M15: the moment the person submitted; null = private. */
   done_at: number | null;
-  ack_version: number | null;
 }
+
+type KindEntry = { kind: DayKind; by: string; ok: boolean };
+type Kinds = Record<string, KindEntry>;
 
 export class VacationService {
   constructor(
@@ -98,35 +101,66 @@ export class VacationService {
     return this.db.prepare("SELECT * FROM vacation_member WHERE plan_id = ? AND member_id = ?").get(planId, memberId) as MemberRow;
   }
 
+  private wishes(p: PlanRow, r: MemberRow | undefined): string[] {
+    return (r && this.open<string[]>(r.wishes_enc, this.aad(p.id, r.member_id, "wishes"))) ?? [];
+  }
+
+  /** Days both submitted. */
+  private matches(p: PlanRow, rows: MemberRow[]): string[] {
+    if (rows.length !== 2 || !rows.every((r) => r.done_at !== null)) return [];
+    const [a, b] = rows.map((r) => this.wishes(p, r)) as [string[], string[]];
+    const other = new Set(b);
+    return a.filter((d) => other.has(d)).sort();
+  }
+
+  private kinds(p: PlanRow): Kinds {
+    return this.open<Kinds>(p.kinds_enc, this.aad(p.id, "plan", "kinds")) ?? {};
+  }
+
+  private saveKinds(planId: string, k: Kinds): void {
+    const empty = Object.keys(k).length === 0;
+    this.db.prepare("UPDATE vacation_plan SET kinds_enc = ? WHERE id = ?").run(empty ? null : this.seal(k, this.aad(planId, "plan", "kinds")), planId);
+  }
+
+  /** A kind lives only as long as its day is shared: nothing is kept for a day that is not. */
+  private prune(p: PlanRow): void {
+    const k = this.kinds(p);
+    if (Object.keys(k).length === 0) return;
+    const shared = new Set(this.matches(p, this.members(p.id)));
+    const kept = Object.fromEntries(Object.entries(k).filter(([d]) => shared.has(d)));
+    if (Object.keys(kept).length !== Object.keys(k).length) this.saveKinds(p.id, kept);
+  }
+
   private view(auth: Auth, p: PlanRow): VacationPlanView {
     const rows = this.members(p.id);
     const mine = rows.find((r) => r.member_id === auth.memberId);
     const other = rows.find((r) => r.member_id !== auth.memberId);
-    const revealed = p.revealed_at !== null;
-    const acked = (r: MemberRow | undefined) => Boolean(r && p.proposal_version > 0 && r.ack_version === p.proposal_version);
+    // The other person's days and settings only once they submitted (A-02 rule); never the quota.
+    const visible = Boolean(other?.done_at);
+    const matches = this.matches(p, rows);
+    const shared = new Set(matches);
+    const kinds = Object.entries(this.kinds(p))
+      .filter(([d]) => shared.has(d))
+      .map(([day, k]) => ({ day, kind: k.kind, byMe: k.by === auth.memberId, agreed: k.ok }))
+      .sort((x, y) => x.day.localeCompare(y.day));
     return {
       id: p.id,
       from: p.from_month,
       to: p.to_month,
       createdByMe: p.created_by === auth.memberId,
-      phase: revealed ? "revealed" : "marking",
       me: {
         settings: mine ? this.open<WorkSettingsData>(mine.settings_enc, this.aad(p.id, auth.memberId, "settings")) : null,
         quota: mine ? this.open<Quota>(mine.quota_enc, this.aad(p.id, auth.memberId, "quota")) : null,
-        wishes: (mine && this.open<string[]>(mine.wishes_enc, this.aad(p.id, auth.memberId, "wishes"))) ?? [],
-        done: Boolean(mine?.done_at),
-        acked: acked(mine),
+        wishes: this.wishes(p, mine),
+        submitted: Boolean(mine?.done_at),
       },
-      // A-02 rule: before the reveal only "done or not" about the other person.
       partner: {
-        done: Boolean(other?.done_at),
-        settings: revealed && other ? this.open<WorkSettingsData>(other.settings_enc, this.aad(p.id, other.member_id, "settings")) : null,
-        wishes: revealed ? ((other && this.open<string[]>(other.wishes_enc, this.aad(p.id, other.member_id, "wishes"))) ?? []) : null,
-        acked: acked(other),
+        submitted: visible,
+        settings: visible && other ? this.open<WorkSettingsData>(other.settings_enc, this.aad(p.id, other.member_id, "settings")) : null,
+        wishes: visible ? this.wishes(p, other) : null,
       },
-      proposal: revealed ? (this.open<string[]>(p.proposal_enc, this.aad(p.id, "plan", "proposal")) ?? []) : null,
-      proposalVersion: p.proposal_version,
-      confirmed: this.open<string[]>(p.confirmed_enc, this.aad(p.id, "plan", "confirmed")),
+      matches,
+      kinds,
     };
   }
 
@@ -152,7 +186,7 @@ export class VacationService {
     return this.view(auth, this.plan(auth, id)!);
   }
 
-  /** Own settings, quota and wishes. Wishes are fixed once revealed, like answers. */
+  /** Own settings, quota and days. After "submit" changes to days and settings show live. */
   setMine(auth: Auth, planId: unknown, patch: unknown): VacationFail | VacationPlanView {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
@@ -161,80 +195,54 @@ export class VacationService {
     if (Object.keys(b).some((k) => !["settings", "quota", "wishes"].includes(k))) return { error: "invalid" };
     if ("settings" in b && b["settings"] !== null && !validSettings(b["settings"])) return { error: "invalid" };
     if ("quota" in b && b["quota"] !== null && !validQuota(b["quota"])) return { error: "invalid" };
-    if ("wishes" in b) {
-      if (p.revealed_at !== null) return { error: "locked" };
-      if (!validDays(b["wishes"], p.from_month, p.to_month)) return { error: "invalid" };
-    }
-    this.memberRow(p.id, auth.memberId);
+    if ("wishes" in b && !validDays(b["wishes"], p.from_month, p.to_month)) return { error: "invalid" };
+    const me = this.memberRow(p.id, auth.memberId);
     const set = (col: string, field: string, v: unknown) =>
       this.db
         .prepare(`UPDATE vacation_member SET ${col} = ? WHERE plan_id = ? AND member_id = ?`)
         .run(v === null ? null : this.seal(field === "wishes" ? [...(v as string[])].sort() : v, this.aad(p.id, auth.memberId, field)), p.id, auth.memberId);
-    if ("settings" in b) set("settings_enc", "settings", b["settings"]);
-    if ("quota" in b) set("quota_enc", "quota", b["quota"]);
-    if ("wishes" in b) set("wishes_enc", "wishes", b["wishes"]);
+    this.db.transaction(() => {
+      if ("settings" in b) set("settings_enc", "settings", b["settings"]);
+      if ("quota" in b) set("quota_enc", "quota", b["quota"]);
+      if ("wishes" in b) set("wishes_enc", "wishes", b["wishes"]);
+      if ("wishes" in b) this.prune(p);
+    })();
     this.touch(p.id);
-    // Only settings matter to the other person (after the reveal); quota and wishes do not signal.
-    if ("settings" in b && p.revealed_at !== null) this.hub.publish(auth.groupId, "vacation");
+    // Live only once submitted, and never for the quota: a private plan sends no signal at all.
+    if (me.done_at !== null && ("settings" in b || "wishes" in b)) this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
   }
 
-  /** "Done marking". When both are done, everything is revealed at the same moment. */
-  setDone(auth: Auth, planId: unknown, done: unknown): VacationFail | VacationPlanView {
+  /** "Submit" shows the own days to the other person; withdrawing hides them again (E-02). */
+  setSubmitted(auth: Auth, planId: unknown, submitted: unknown): VacationFail | VacationPlanView {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
-    if (typeof done !== "boolean") return { error: "invalid" };
-    if (p.revealed_at !== null) return { error: "locked" };
+    if (typeof submitted !== "boolean") return { error: "invalid" };
     this.memberRow(p.id, auth.memberId);
-    this.db.prepare("UPDATE vacation_member SET done_at = ? WHERE plan_id = ? AND member_id = ?").run(done ? this.now() : null, p.id, auth.memberId);
-    const rows = this.members(p.id);
-    const both = rows.length === 2 && rows.every((r) => r.done_at !== null);
-    if (both) {
-      const [a, b] = rows.map((r) => new Set(this.open<string[]>(r.wishes_enc, this.aad(p.id, r.member_id, "wishes")) ?? [])) as [Set<string>, Set<string>];
-      const matches = [...a].filter((d) => b.has(d)).sort();
-      this.db
-        .prepare("UPDATE vacation_plan SET revealed_at = ?, proposal_enc = ?, proposal_version = 1 WHERE id = ?")
-        .run(this.now(), this.seal(matches, this.aad(p.id, "plan", "proposal")), p.id);
-      this.db.prepare("UPDATE vacation_member SET ack_version = NULL WHERE plan_id = ?").run(p.id);
-    }
+    this.db.transaction(() => {
+      this.db.prepare("UPDATE vacation_member SET done_at = ? WHERE plan_id = ? AND member_id = ?").run(submitted ? this.now() : null, p.id, auth.memberId);
+      this.prune(p);
+    })();
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
   }
 
-  /** After the reveal either person may change the proposal; that resets the other's consent. */
-  propose(auth: Auth, planId: unknown, days: unknown): VacationFail | VacationPlanView {
+  /**
+   * The kind of a shared day (F-91). Setting the kind the other person proposed agrees to it;
+   * any other kind becomes a new proposal; null removes it. Either person may change or decline.
+   */
+  setKind(auth: Auth, planId: unknown, day: unknown, kind: unknown): VacationFail | VacationPlanView {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
-    if (p.revealed_at === null) return { error: "locked" };
-    if (!validDays(days, p.from_month, p.to_month)) return { error: "invalid" };
-    const v = p.proposal_version + 1;
-    this.db.prepare("UPDATE vacation_plan SET proposal_enc = ?, proposal_version = ? WHERE id = ?").run(this.seal([...days].sort(), this.aad(p.id, "plan", "proposal")), v, p.id);
-    this.memberRow(p.id, auth.memberId);
-    // Proposing is agreeing to it.
-    this.db.prepare("UPDATE vacation_member SET ack_version = CASE WHEN member_id = ? THEN ? ELSE NULL END WHERE plan_id = ?").run(auth.memberId, v, p.id);
-    this.touch(p.id);
-    this.hub.publish(auth.groupId, "vacation");
-    return this.view(auth, this.plan(auth, p.id)!);
-  }
-
-  /** Confirms the current proposal; with both confirmations it becomes the shared plan. */
-  accept(auth: Auth, planId: unknown, version: unknown): VacationFail | VacationPlanView {
-    const p = this.plan(auth, planId);
-    if (!p) return { error: "not_found" };
-    if (p.revealed_at === null) return { error: "locked" };
-    // The version guards against confirming a proposal that changed in the meantime.
-    if (version !== p.proposal_version) return { error: "invalid" };
-    this.memberRow(p.id, auth.memberId);
-    this.db.prepare("UPDATE vacation_member SET ack_version = ? WHERE plan_id = ? AND member_id = ?").run(p.proposal_version, p.id, auth.memberId);
-    const rows = this.members(p.id);
-    if (rows.length === 2 && rows.every((r) => r.ack_version === p.proposal_version)) {
-      this.db.prepare("UPDATE vacation_plan SET confirmed_enc = ?, confirmed_at = ? WHERE id = ?").run(
-        this.seal(this.open<string[]>(p.proposal_enc, this.aad(p.id, "plan", "proposal")) ?? [], this.aad(p.id, "plan", "confirmed")),
-        this.now(),
-        p.id,
-      );
-    }
+    if (typeof day !== "string" || (kind !== null && !isDayKind(kind))) return { error: "invalid" };
+    if (!this.matches(p, this.members(p.id)).includes(day)) return { error: "locked" };
+    const k = this.kinds(p);
+    const cur = k[day];
+    if (kind === null) delete k[day];
+    else if (cur && cur.kind === kind && (cur.ok || cur.by !== auth.memberId)) k[day] = { ...cur, ok: true };
+    else k[day] = { kind, by: auth.memberId, ok: false };
+    this.saveKinds(p.id, k);
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
@@ -249,9 +257,17 @@ export class VacationService {
     return { ok: true };
   }
 
-  /** Own data for the export (F-44): never the other person's wishes or settings. */
+  /** Own data for the export (F-44): never the other person's days or settings. */
   exportMine(auth: Auth) {
-    return this.list(auth).plans.map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.confirmed }));
+    return this.list(auth).plans.map((p) => ({
+      from: p.from,
+      to: p.to,
+      settings: p.me.settings,
+      quota: p.me.quota,
+      wishes: p.me.wishes,
+      confirmed: p.matches.length ? p.matches : null,
+      kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind })),
+    }));
   }
 
   private touch(planId: string): void {

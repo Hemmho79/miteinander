@@ -1,5 +1,5 @@
-// M7: vacation planning (F-88.8, A-25). Solo with the test partner, a couple on two devices,
-// and the lock after the trial (server with MT_TRIAL_DAYS=0, see playwright.config.ts).
+// M7/M15: vacation planning (F-88.8, F-91, A-25). Solo with the test partner, a couple on two
+// devices live (submit, hearts, kinds, withdraw), and the lock after the trial (server with MT_TRIAL_DAYS=0, see playwright.config.ts).
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { newDevice, onboard, pairedCouple } from "./helpers";
@@ -28,7 +28,7 @@ async function saveSettings(p: Page, region: string, total: string) {
   await expect(p.getByRole("button", { name: "Ändern" })).toBeVisible();
 }
 
-test("solo: plan with holidays, bridge days and quota, reveal with the test partner, confirm; no export without Plus (F-03, F-88.8, M11)", async ({ page }) => {
+test("solo: plan with holidays, bridge days and quota, submit, hearts with the test partner, kind of a day; no export without Plus (F-03, F-88.8, F-91, M11)", async ({ page }) => {
   await onboard(page, "/plan");
   await expect(page.getByText(/14 Tage lang testen/)).toBeVisible();
   await axe(page);
@@ -56,18 +56,27 @@ test("solo: plan with holidays, bridge days and quota, reveal with the test part
   await page.keyboard.press("ArrowDown");
   await expect(day(page, "2027-08-11")).toBeFocused();
 
-  await page.getByRole("button", { name: "Fertig markiert" }).click();
-  await expect(page.getByRole("heading", { name: "Euer Vorschlag" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Aufgedeckt" })).toBeVisible();
-  // Wishes are fixed after the reveal.
-  await expect(day(page, "2027-08-03")).not.toHaveAttribute("aria-pressed", /.*/);
+  // Submit: the test partner submits too; shared days are hearts at once (F-91).
+  await page.getByRole("button", { name: "Übermitteln" }).click();
+  await expect(page.getByRole("heading", { name: "Übermittelt" })).toBeVisible();
+  await expect(page.getByText("Testperson hat übermittelt")).toBeVisible();
+  const heart = page.locator("[data-day].is-planned").first();
+  await expect(heart).toBeVisible();
+  await expect(heart).toHaveAttribute("aria-label", /gemeinsam geplant/);
   await axe(page);
-  await page.getByRole("button", { name: "Vorschlag ändern" }).click();
+
+  // A heart opens its card: what the day becomes. The test partner agrees at once.
+  await heart.click();
+  await expect(page.getByText("Noch offen: Was macht ihr aus diesem Tag?")).toBeVisible();
+  await page.getByRole("button", { name: "Date Night" }).click();
+  await expect(page.getByText("Ihr habt euch geeinigt: Date Night.")).toBeVisible();
+  await expect(heart).toHaveAttribute("aria-label", /Date Night/);
+  await expect(page.locator(".range-list")).toContainText("Date Night");
+  await axe(page);
+  await page.getByRole("button", { name: "Schließen" }).click();
+  // Own days still change after submitting (live).
   await day(page, "2027-08-09").click();
-  await page.getByRole("button", { name: "Vorschlag speichern" }).click();
-  await page.getByRole("button", { name: "Bestätigen" }).click();
-  await expect(page.getByRole("heading", { name: "Euer gemeinsamer Plan" })).toBeVisible();
-  await expect(page.getByText(/Du brauchst dafür \d+ Urlaubstage/)).toBeVisible();
+  await expect(day(page, "2027-08-09")).toHaveAttribute("aria-pressed", "true");
 
   // Export, printing and sharing need paid Plus as a couple (M11); the solo mode has none.
   await expect(page.getByText(/Im Solo-Modus planst du ohne Export/)).toBeVisible();
@@ -75,45 +84,73 @@ test("solo: plan with holidays, bridge days and quota, reveal with the test part
 
   // Back to the list: the plan is there with its state.
   await page.getByRole("button", { name: "Alle Pläne" }).click();
-  await expect(page.getByText("Gemeinsamer Plan", { exact: true })).toBeVisible();
+  await expect(page.getByText("Gemeinsam geplant", { exact: true })).toBeVisible();
 });
 
-test("couple: marking stays private until both are done, then both see everything at once (A-02 rule, A-25)", async ({ browser }) => {
+test("couple: private until submitted, then live; hearts, kind by agreement, withdraw (F-91, F-82, E-02, A-25)", async ({ browser }) => {
   const { a, b } = await pairedCouple(browser);
   await startPlan(a, "2027-07", "2027-08");
   await saveSettings(a, "DE-BY", "30");
   for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05"]) await day(a, d).click();
-  await a.getByRole("button", { name: "Fertig markiert" }).click();
-  await expect(a.getByText(/Du bist fertig/)).toBeVisible();
+  await expect(day(a, "2027-08-05")).toHaveAttribute("aria-pressed", "true");
 
-  // B is invited live and sees only that Alex is done.
+  // B is invited live and sees nothing of Alex's days before Alex submits.
   await b.goto("/plan");
-  await expect(b.getByText("Privat markieren", { exact: true })).toBeVisible();
+  await expect(b.getByText("Für dich planen", { exact: true })).toBeVisible();
   await b.getByRole("button", { name: "Öffnen", exact: true }).click();
-  await expect(b.getByText("Alex ist fertig")).toBeVisible();
-  await expect(b.locator('[aria-label*="Wunsch von Alex"]')).toHaveCount(0);
+  await expect(b.getByText("Alex plant noch")).toBeVisible();
   await expect(b.locator(".is-partner")).toHaveCount(0);
+  const rawBefore = await b.evaluate(async () => (await fetch("/api/vacation", { headers: { Authorization: `Bearer ${localStorage.getItem("mt.session")}` } })).text());
+  expect(rawBefore).not.toContain("2027-08-02");
+
+  // Alex submits: B sees the days live.
+  await a.getByRole("button", { name: "Übermitteln" }).click();
+  await expect(b.getByText("Alex hat übermittelt")).toBeVisible();
+  await expect(day(b, "2027-08-02")).toHaveAttribute("aria-label", /Wunsch von Alex/);
   await saveSettings(b, "DE-BE", "28");
   for (const d of ["2027-08-04", "2027-08-05", "2027-08-06"]) await day(b, d).click();
+  await expect(day(b, "2027-08-06")).toHaveAttribute("aria-pressed", "true");
+  // B has not submitted: Alex sees nothing of B.
+  await expect(a.locator(".is-partner")).toHaveCount(0);
   await axe(b);
-  await b.getByRole("button", { name: "Fertig markiert" }).click();
+  await b.getByRole("button", { name: "Übermitteln" }).click();
 
-  // Revealed on both devices at once; Berlin and Bavaria holidays both apply.
-  for (const p of [a, b]) await expect(p.getByRole("heading", { name: "Euer Vorschlag" })).toBeVisible();
+  // Both submitted: hearts on both devices at once, no confirmation.
+  for (const p of [a, b]) {
+    await expect(day(p, "2027-08-04")).toHaveClass(/is-planned/);
+    await expect(day(p, "2027-08-05")).toHaveClass(/is-planned/);
+    await expect(day(p, "2027-08-02")).not.toHaveClass(/has-heart/);
+  }
   await expect(day(a, "2027-08-06")).toHaveAttribute("aria-label", /Wunsch von Sam/);
   await expect(day(b, "2027-08-15")).toHaveAttribute("aria-label", /Mariä Himmelfahrt \(nur bei Alex\)/);
+  // Live: Alex adds a day, B gets a new heart.
+  await day(a, "2027-08-06").click();
+  await expect(day(b, "2027-08-06")).toHaveClass(/is-planned/);
+
+  // The kind applies only after the other agreed (F-82).
+  await day(a, "2027-08-04").click();
+  await a.getByRole("button", { name: "Ausflug" }).click();
+  await expect(a.getByText("Du schlägst Ausflug vor. Das gilt, wenn Sam zustimmt.")).toBeVisible();
+  await expect(day(b, "2027-08-04")).toHaveAttribute("aria-label", /Ausflug vorgeschlagen/);
+  await day(b, "2027-08-04").click();
+  await expect(b.getByText("Alex schlägt Ausflug vor.")).toBeVisible();
+  await axe(b);
+  await b.getByRole("button", { name: "Zustimmen" }).click();
+  await expect(a.getByText("Ihr habt euch geeinigt: Ausflug.")).toBeVisible();
+  await expect(b.locator(".range-list")).toContainText("Ausflug");
+  await expect(a.getByText(/Sam braucht \d/)).toBeVisible();
   // The other person's quota never shows.
   await expect(a.locator(".quota")).toContainText("30");
   const raw = await a.evaluate(async () => (await fetch("/api/vacation", { headers: { Authorization: `Bearer ${localStorage.getItem("mt.session")}` } })).text());
   expect(raw).not.toContain('"total":28');
-
-  await a.getByRole("button", { name: "Bestätigen" }).click();
-  await expect(a.getByText("Wartet auf Sam")).toBeVisible();
-  await expect(b.getByText("Alex hat bestätigt.")).toBeVisible();
-  await b.getByRole("button", { name: "Bestätigen" }).click();
-  for (const p of [a, b]) await expect(p.getByRole("heading", { name: "Euer gemeinsamer Plan" })).toBeVisible();
-  await expect(a.getByText(/Sam braucht 2\./)).toBeVisible();
   await axe(a);
+
+  // Withdrawing is one-sided: B no longer sees Alex's days, the hearts and the kind are gone.
+  await a.getByRole("button", { name: "Übermittlung zurückziehen" }).click();
+  await expect(b.getByText("Alex plant noch")).toBeVisible();
+  await expect(b.locator(".is-partner")).toHaveCount(0);
+  await expect(b.locator(".has-heart")).toHaveCount(0);
+  await expect(b.locator(".range-list")).toHaveCount(0);
 
   // Either person deletes, for both, without the other's agreement.
   await b.getByRole("button", { name: "Plan löschen" }).click();

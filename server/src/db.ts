@@ -247,6 +247,13 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX passkey_member ON passkey (member_id);
   `,
+  // M15: live vacation planning (F-91). done_at now means "submitted": from then on the own days
+  // are visible to the other person. Matches apply at once; kinds_enc holds the kind of each
+  // shared day with who proposed it and whether the other agreed. The proposal and confirmation
+  // columns of migration 5 are no longer used.
+  `
+  ALTER TABLE vacation_plan ADD COLUMN kinds_enc BLOB;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

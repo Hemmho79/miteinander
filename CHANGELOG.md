@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (M15, 8. Dezember 2026)
+
+- Urlaubsplanung live (F-91): Jede Person plant zuerst für sich und übermittelt dann. Ab da sieht die andere Person die Tage und jede Änderung sofort. Übermitteln lässt sich jederzeit zurückziehen, auch ohne Plus.
+- Tage, die beide gewählt haben, sind sofort gemeinsam geplant und erscheinen als Herz statt als Quadrat. Das Aufdecken und das Bestätigen eines Vorschlags entfallen.
+- Ein gemeinsamer Tag wird Urlaub, Ausflug oder Date Night: eine Person schlägt vor, es gilt, wenn die andere zustimmt. Eine Date Night zählt nicht als Urlaubstag. Die Kalenderdatei nutzt die Art als Titel.
+- Bestehende Pläne: „fertig markiert“ gilt als übermittelt; ein nachträglich geänderter Vorschlag entfällt, es zählen die gemeinsamen Tage.
+
 ## 0.2.1 (8. Dezember 2026)
 
 - Paket: Die Sicherheits-Header der App (Content-Security-Policy, X-Frame-Options, Permissions-Policy) kommen jetzt durch; YunoHost hatte sie mit schwächeren Standardwerten überschrieben (Befund S4 auf der Testinstanz).

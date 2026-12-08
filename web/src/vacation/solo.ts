@@ -1,8 +1,8 @@
-// Solo vacation planning with the test partner (F-03, F-88.8): everything stays on the device.
-// The test partner marks wishes when the person is done (some overlap, some not), so the reveal
-// can be tried out, and agrees to every proposal at once.
+// Solo vacation planning with the test partner (F-03, F-88.8, F-91): everything stays on the
+// device. The test partner submits days the first time the person submits (some overlap, some
+// not), so the hearts can be tried out, and agrees to every kind at once.
 import { addDays, weekday } from "../../../server/src/shared/holidays";
-import { MAX_PLAN_MONTHS, monthsBetween, validDays, validMonth, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
+import { MAX_PLAN_MONTHS, monthsBetween, validDays, validMonth, type DayKind, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
 
 export const SOLO_TRIAL_DAYS = 14;
 const DAY = 86_400_000;
@@ -21,20 +21,36 @@ export interface SoloPlan {
   settings: WorkSettingsData | null;
   quota: Quota | null;
   wishes: string[];
-  done: boolean;
+  /** Plans stored before M15 call it "done". */
+  submitted?: boolean;
+  done?: boolean;
+  /** The test partner's days, set on the first submit. */
   partnerWishes: string[] | null;
-  proposal: string[] | null;
-  proposalVersion: number;
-  confirmed: string[] | null;
+  /** M15: agreed kinds of shared days (the test partner agrees at once). */
+  kinds?: Record<string, DayKind>;
 }
 
 export type SoloVacationAction =
   | { kind: "create"; from: string; to: string; id: string; seed: string }
   | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] } }
-  | { kind: "done"; id: string; done: boolean; seed: string }
-  | { kind: "propose"; id: string; days: string[] }
-  | { kind: "accept"; id: string }
+  | { kind: "submit"; id: string; submitted: boolean; seed: string }
+  | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
   | { kind: "remove"; id: string };
+
+const isSubmitted = (p: SoloPlan) => p.submitted ?? p.done ?? false;
+
+function soloMatches(p: SoloPlan): string[] {
+  if (!isSubmitted(p) || !p.partnerWishes) return [];
+  const other = new Set(p.partnerWishes);
+  return p.wishes.filter((d) => other.has(d)).sort();
+}
+
+/** Kinds only for days that are still shared. */
+function pruned(p: SoloPlan): SoloPlan {
+  const shared = new Set(soloMatches(p));
+  const kinds = Object.fromEntries(Object.entries(p.kinds ?? {}).filter(([d]) => shared.has(d)));
+  return { ...p, kinds };
+}
 
 export const EMPTY: SoloVacation = { trialStart: null, plans: [] };
 
@@ -62,7 +78,7 @@ function rng(seed: string): () => number {
 export function partnerWishes(mine: string[], from: string, to: string, seed: string): string[] {
   const r = rng(seed);
   const kept = mine.filter(() => r() < 0.6);
-  // Always some overlap, so the solo reveal has a proposal to confirm.
+  // Always some overlap, so the solo plan shows at least one heart.
   if (kept.length === 0 && mine.length > 0) kept.push(mine[Math.floor(r() * mine.length)]!);
   const out = new Set(kept);
   const start = `${from}-01`;
@@ -93,38 +109,36 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         settings: last?.settings ?? null,
         quota: null,
         wishes: [],
-        done: false,
+        submitted: false,
         partnerWishes: null,
-        proposal: null,
-        proposalVersion: 0,
-        confirmed: null,
+        kinds: {},
       };
       return { trialStart: v.trialStart ?? now, plans: [...v.plans, plan] };
     }
     case "mine":
       return map((p) => {
-        if (a.patch.wishes && (p.partnerWishes !== null || !validDays(a.patch.wishes, p.from, p.to))) return p;
-        return {
+        if (a.patch.wishes && !validDays(a.patch.wishes, p.from, p.to)) return p;
+        return pruned({
           ...p,
           ...("settings" in a.patch ? { settings: a.patch.settings ?? null } : {}),
           ...("quota" in a.patch ? { quota: a.patch.quota ?? null } : {}),
           ...(a.patch.wishes ? { wishes: [...a.patch.wishes].sort() } : {}),
-        };
+        });
       });
-    case "done":
+    case "submit":
       return map((p) => {
-        if (p.partnerWishes !== null) return p;
-        if (!a.done) return { ...p, done: false };
-        // The test partner is always done: reveal at once.
-        const partner = partnerWishes(p.wishes, p.from, p.to, `${a.seed}:${p.id}`);
-        const proposal = p.wishes.filter((d) => partner.includes(d));
-        return { ...p, done: true, partnerWishes: partner, proposal, proposalVersion: 1 };
+        // The test partner submits once, with days that overlap the own ones.
+        const partner = a.submitted && p.partnerWishes === null ? partnerWishes(p.wishes, p.from, p.to, `${a.seed}:${p.id}`) : p.partnerWishes;
+        return pruned({ ...p, submitted: a.submitted, done: undefined, partnerWishes: partner });
       });
-    case "propose":
-      return map((p) => (p.partnerWishes === null || !validDays(a.days, p.from, p.to) ? p : { ...p, proposal: [...a.days].sort(), proposalVersion: p.proposalVersion + 1 }));
-    case "accept":
-      // The test partner agrees to everything (F-03), so the own confirmation completes it.
-      return map((p) => (p.proposal === null ? p : { ...p, confirmed: p.proposal }));
+    case "dayKind":
+      return map((p) => {
+        if (!soloMatches(p).includes(a.day)) return p;
+        const kinds = { ...(p.kinds ?? {}) };
+        if (a.dayKind === null) delete kinds[a.day];
+        else kinds[a.day] = a.dayKind;
+        return { ...p, kinds };
+      });
     case "remove":
       return map(() => null);
   }
@@ -133,20 +147,20 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
 export function soloViews(v: SoloVacation): VacationPlanView[] {
   return [...v.plans]
     .sort((a, b) => a.from.localeCompare(b.from) || a.createdAt - b.createdAt)
-    .map((p) => {
-      const revealed = p.partnerWishes !== null;
-      const confirmedCurrent = p.confirmed !== null && p.proposal !== null && p.confirmed.join() === p.proposal.join();
+    .map((raw) => {
+      const p = pruned(raw);
+      const partnerIn = p.partnerWishes !== null;
       return {
         id: p.id,
         from: p.from,
         to: p.to,
         createdByMe: true,
-        phase: revealed ? "revealed" : "marking",
-        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, done: p.done, acked: confirmedCurrent },
-        partner: { done: true, settings: revealed ? p.settings : null, wishes: p.partnerWishes, acked: revealed },
-        proposal: p.proposal,
-        proposalVersion: p.proposalVersion,
-        confirmed: p.confirmed,
+        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, submitted: isSubmitted(p) },
+        partner: { submitted: partnerIn, settings: partnerIn ? p.settings : null, wishes: partnerIn ? p.partnerWishes : null },
+        matches: soloMatches(p),
+        kinds: Object.entries(p.kinds ?? {})
+          .map(([day, kind]) => ({ day, kind, byMe: true, agreed: true }))
+          .sort((x, y) => x.day.localeCompare(y.day)),
       };
     });
 }
