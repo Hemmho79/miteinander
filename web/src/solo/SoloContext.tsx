@@ -12,6 +12,8 @@ interface SoloState {
   days: DayEntry[];
   today: DayEntry | undefined;
   updateSettings: (patch: Partial<SoloSettings>) => Promise<void>;
+  /** The settings as last written, also before React re-renders (two updates in one handler). */
+  latestSettings: () => SoloSettings;
   submitAnswer: (value: AnswerValue) => Promise<void>;
   revealToday: () => Promise<void>;
   reactToday: (emoji: string | undefined) => Promise<void>;
@@ -45,6 +47,9 @@ export function SoloProvider(props: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [settings, setSettings] = useState<SoloSettings>(() => R.defaultSettings(newSeed()));
+  // Updates build on the last written settings, not on the ones of the last render: a consent and
+  // the details it allows are saved one after the other in the same handler (bug of 8 Dec 2026).
+  const settingsRef = useRef(settings);
   const [days, setDays] = useState<DayEntry[]>([]);
   const daysRef = useRef<DayEntry[]>([]);
   daysRef.current = days;
@@ -70,6 +75,7 @@ export function SoloProvider(props: { children: ReactNode }) {
       .then(async ({ settings: s, days: d }) => {
         const effective = s ?? R.defaultSettings(newSeed());
         if (!s) await saveSettings(effective);
+        settingsRef.current = effective;
         setSettings(effective);
         daysRef.current = d;
         setDays(d);
@@ -97,12 +103,14 @@ export function SoloProvider(props: { children: ReactNode }) {
 
   const updateSettings = useCallback(
     async (patch: Partial<SoloSettings>) => {
-      const next = { ...settings, ...patch };
+      const next = { ...settingsRef.current, ...patch };
+      settingsRef.current = next;
       await saveSettings(next);
       setSettings(next);
     },
-    [settings],
+    [],
   );
+  const latestSettings = useCallback(() => settingsRef.current, []);
 
   const submitAnswer = useCallback(
     async (value: AnswerValue) => {
@@ -148,14 +156,15 @@ export function SoloProvider(props: { children: ReactNode }) {
     await deleteAll();
     const fresh = R.defaultSettings(newSeed());
     await saveSettings(fresh);
+    settingsRef.current = fresh;
     daysRef.current = [];
     setDays([]);
     setSettings(fresh);
   }, []);
 
   const value = useMemo<SoloState>(
-    () => ({ loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll }),
-    [loading, error, settings, days, today, updateSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll],
+    () => ({ loading, error, settings, days, today, updateSettings, latestSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll }),
+    [loading, error, settings, days, today, updateSettings, latestSettings, submitAnswer, revealToday, reactToday, setVoiceToday, resetAll],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }
