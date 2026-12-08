@@ -22,6 +22,10 @@ Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Prioritä
 | M12 | Inhalte | F-13, F-20, F-60, F-61 | Redaktionsablauf mit Freigabestatus, Themenpakete, Fragen für mindestens 90 Tage; fachliche Prüfung beim Auftraggeber. |
 | M13 | Restliche Muss-Anforderungen | F-01, F-21, F-41, F-44 | Passkey, Distanz-Modus, Biometrie-Sperre, PDF-Export. |
 | M14 | Beta-Vorbereitung | A-08, A-09, A-12, F-04, F-61, F-62, N-01 | Sicherheits-Selbstprüfung mit `doc/SECURITY.md`, DSFA-Entwurf und Prüfmappe (zu prüfen), Beta-Obergrenze und Rückmeldeweg, fünftes Themenpaket, Prüfpaket mit 120 Fragen und Startsperre ab 90 geprüften Fragen, Release-Notizen und Checkliste für die YunoHost-Testinstanz. |
+| M15 | Urlaubsplanung in Runden | F-91, F-88.8, A-02, F-82 | Nach einem bestätigten Plan weitere Tage privat markieren, gleichzeitig aufdecken, neuen Vorschlag gemeinsam bestätigen; bestätigte Tage bleiben; Übereinstimmungen als Herz mit Textalternative; Tests für A-02 und F-82. |
+| M16 | Vorlieben im Paarprofil | F-92, N-01, F-81, F-82 | Neuer überspringbarer Schritt mit Einwilligung; jede Person legt nur die eigenen Vorlieben fest; die andere Person sieht nur Schnittmengen; keine Art.-9-Angaben. |
+| M17 | Dates | F-93, A-02, F-82, F-30 | Date Night, Paar-Treffen und Paarurlaub; Vorschläge aus geprüftem Katalog nach gemeinsamen Vorlieben; privat wählen, gleichzeitig aufdecken, Treffer mit Herz, Termin nach Zustimmung beider; Plus, in der Testzeit nutzbar. |
+| M18 | Wachstum | F-94, F-64 | Einladung per QR-Code oder Link, Date-Match-Karte (nur Plus, Zustimmung beider), Valentinstag-Paket, neue Ereignisse nur aggregiert. |
 
 Danach: Tor 2a (Beta-bereit), Beta, Tor 2b (Markt-Entscheidung), siehe Lastenheft Abschnitt 10. Erst dann iOS und die Funktionen für Phase 2.
 
