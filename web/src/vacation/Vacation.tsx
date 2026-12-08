@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DayIdeas } from "../ideas/DayIdeas";
+import { DayReview, localToday } from "../ideas/DayReview";
+import { BudgetCard } from "./Budget";
 import { ideaTitle, useCoupleIdeas } from "../ideas/useCoupleIdeas";
 import { COUNTRIES, SUBDIVISIONS, addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
 import { DAY_KINDS, leaveCandidates, type DayKind, type DayKindView, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
@@ -248,6 +250,7 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
         <SettingsCard v={v} plan={plan} />
         <QuotaCard plan={plan} settings={mine} />
         {plan.matches.length > 0 && <SharedCard plan={plan} partnerName={partnerName} mine={mine} />}
+        {plan.matches.length > 0 && <BudgetCard v={v} plan={plan} partnerName={partnerName} fmtDay={f.weekdayDate} />}
       </div>
 
       <Card title={t("vacation.calTitle")} icon="📅">
@@ -368,6 +371,7 @@ function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: strin
         </div>
       </fieldset>
       <p className="muted small">{t("vacation.day.dateNote")}</p>
+      {k?.agreed && day < localToday() && <DayReview v={v} plan={plan} day={day} partnerName={name} />}
       {k?.agreed && <DayIdeas v={v} plan={plan} day={day} partnerName={name} />}
       <div className="actions">
         {k && (k.agreed || k.byMe) && (

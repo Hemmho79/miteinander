@@ -536,7 +536,10 @@
       "preferences": "Vorlieben (nur mit deiner Einwilligung): nur, was ihr beide mögt, und die Verkehrsmittel, die ihr beide nutzt; nie deine einzelnen Antworten",
       "prefRegion": "Region und Heimatort für Ideen: bleiben auf diesem Gerät",
       "ideas": "Ideen, die eine Person von euch ausgeblendet hat, ohne zu zeigen, wer; Ideen, die ihr beide gemerkt habt; eure eigenen Ideen mit Autor; Vorschläge für den Plan eines Tages",
-      "ideaLikes": "Ideen, die nur du gemerkt hast"
+      "ideaLikes": "Ideen, die nur du gemerkt hast",
+      "budget": "Budget: dein Betrag erst, wenn ihr beide „gemeinsames Budget“ angekreuzt habt; vorher nur der niedrigere Betrag, der für die Vorschläge gilt",
+      "reviews": "„Wie war's?“: dass du geantwortet hast; deine Antwort erst, wenn ihr beide geantwortet habt",
+      "budgetPrivate": "Dein Budget, solange ihr nicht beide „gemeinsames Budget“ angekreuzt habt, und ob du es angekreuzt hast"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -1376,5 +1379,54 @@
       "title": "Ideen",
       "body": "Die Ideen hat das miteinander-Team geschrieben. Sie sind Entwürfe, bis sie geprüft sind."
     }
+  },
+  "budget": {
+    "title": "Budget für diesen Plan",
+    "chip": "ungefähr",
+    "intro": "Wie viel darf dieser Plan insgesamt kosten? Nur ungefähr, damit die Ideen passen.",
+    "none": "Noch kein Budget von dir.",
+    "mine": "Dein Betrag: {{amount}}. Er gilt für die Vorschläge.",
+    "lower": "Für die Vorschläge gilt: bis {{amount}}, der niedrigere Betrag von euch beiden.",
+    "pot": "Euer gemeinsamer Topf: {{total}} (du {{mine}}, {{name}} {{partner}}).",
+    "amountLabel": "Dein Betrag für den ganzen Plan",
+    "lowerNote": "Ohne gemeinsames Budget gilt für die Vorschläge der niedrigere Betrag von euch beiden. Ist deiner höher, könnt ihr daraus auf den anderen schließen.",
+    "invalid": "Bitte gib einen ganzen Betrag zwischen 0 und 100.000 € ein.",
+    "sharedLabel": "Gemeinsames Budget",
+    "sharedNote": "Erst wenn auch {{name}} ankreuzt, werden eure Beträge zusammengerechnet und ihr seht beide, wer wie viel beiträgt. Vorher sieht niemand den Betrag der anderen Person. Du kannst das jederzeit allein zurücknehmen.",
+    "save": "Budget speichern",
+    "unshare": "Nicht mehr gemeinsam",
+    "remove": "Budget entfernen",
+    "overview": "Übersicht",
+    "open": "noch offen",
+    "free": "kostenlos",
+    "range": "ca. {{lo}}–{{hi}}",
+    "estimate": "Geschätzt: {{range}}",
+    "over": "Die Schätzung liegt über dem Budget. Die Vorschläge zeigen jetzt nur noch kostenlose Ideen.",
+    "rest_one": "Übrig für den offenen Tag: etwa {{rest}}.",
+    "rest_other": "Übrig für {{count}} offene Tage: etwa {{rest}} je Tag.",
+    "fits": "Die Schätzung passt ins Budget.",
+    "note": "Nur Schätzungen für zwei Personen je Tag. Die App erfasst keine Ausgaben und rechnet nicht ab.",
+    "upTo": "bis {{hi}}"
+  },
+  "dayReview": {
+    "title": "Wie war's?",
+    "question": "Wie war der Tag für dich?",
+    "rating": {
+      "good": "Schön",
+      "ok": "Okay",
+      "notAgain": "Lieber nicht wieder"
+    },
+    "noteLabel": "Ein Satz dazu (freiwillig)",
+    "noteHint": "{{name}} sieht deine Antwort erst, wenn ihr beide geantwortet habt.",
+    "save": "Antwort speichern",
+    "cancel": "Abbrechen",
+    "change": "Antwort ändern",
+    "remove": "Antwort entfernen",
+    "waiting": "Du hast geantwortet. Aufgedeckt wird, wenn {{name}} auch geantwortet hat.",
+    "partnerAnswered": "{{name}} hat schon geantwortet. Du siehst die Antwort, sobald du auch geantwortet hast.",
+    "you": "Du",
+    "hidden": "Weil „Lieber nicht wieder“ dabei ist, ist die Idee für euch beide ausgeblendet.",
+    "ourDays": "Eure Tage",
+    "who": "{{name}}:"
   }
 }

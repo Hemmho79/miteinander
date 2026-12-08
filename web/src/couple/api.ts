@@ -6,7 +6,8 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
-import type { DayKind, Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { DayKind, Quota, ReviewData, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { BudgetData } from "../../../server/src/shared/budget";
 import type { CoupleIdeasView, IdeasView, OwnIdeaData, OwnIdeaView } from "../../../server/src/shared/ideas";
 import type { PrefAnswer, PrefAnswers, PreferencesView, Travel } from "../../../server/src/shared/preferences";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
@@ -250,6 +251,8 @@ export const api = {
   ownIdeaCreate: (data: OwnIdeaData) => call<CoupleIdeasView>("POST", "/api/ideas/own", data),
   ownIdeaUpdate: (id: string, data: OwnIdeaData) => call<CoupleIdeasView>("PUT", `/api/ideas/own/${encodeURIComponent(id)}`, data),
   ownIdeaDelete: (id: string) => call<CoupleIdeasView>("DELETE", `/api/ideas/own/${encodeURIComponent(id)}`),
+  vacationBudget: (id: string, budget: BudgetData | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/budget`, { budget }),
+  vacationReview: (id: string, day: string, review: ReviewData | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/review`, { day, review }),
   vacationDayIdea: (id: string, day: string, idea: string | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/day-idea`, { day, idea }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),

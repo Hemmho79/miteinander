@@ -2244,6 +2244,88 @@ button.cal-day {
   border-radius: var(--radius-ctrl);
   border: 1px solid var(--color-border);
 }
+/* M17c: budget per plan, "Wie war's?", your days */
+.budget-status {
+  font-weight: 700;
+}
+.budget-form {
+  display: grid;
+  gap: 10px;
+}
+.budget-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 16rem;
+}
+.budget-amount .input {
+  flex: 1;
+}
+.budget-overview {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.budget-overview .sub-title {
+  margin: 0;
+}
+.budget-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.budget-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.budget-cost {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.budget-sum {
+  font-weight: 700;
+}
+.day-review {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.day-review .sub-title {
+  margin: 0;
+}
+.review-form {
+  display: grid;
+  gap: 10px;
+}
+.review-both,
+.our-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.our-days > li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.review-both q {
+  display: block;
+  margin-top: 2px;
+  font-style: italic;
+}
+.review-who {
+  font-weight: 700;
+}
+.our-day-what {
+  font-weight: 650;
+}
 .idea-hidden {
   padding: 8px 12px;
   border-radius: var(--radius-ctrl);

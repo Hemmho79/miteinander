@@ -209,3 +209,97 @@ describe("ideas planning (M17b)", () => {
     expect(db.prepare("SELECT (SELECT COUNT(*) FROM idea_like) + (SELECT COUNT(*) FROM own_idea) AS n").get()).toEqual({ n: 0 });
   });
 });
+
+describe("budget and reviews (M17c)", () => {
+  const budget = (t: string, id: string, b: { amount: number; shared: boolean } | null) => call("PUT", `/api/vacation/${id}/budget`, t, { budget: b });
+  const review = (t: string, id: string, day: string, r: { rating: string; note: string } | null) => call("PUT", `/api/vacation/${id}/review`, t, { day, review: r });
+
+  it("private: the lower amount applies; nobody sees the other amount; a pot only when both tick (F-99)", async () => {
+    const { a, b, id } = await heartDays("date");
+    const events: string[] = [];
+    hub.subscribe(groupOf(id), (e) => events.push(e));
+    // Only A: A sees the own amount; B sees nothing, not even a signal.
+    expect(((await budget(a, id, { amount: 300, shared: true })).json() as VacationPlanView).budget).toEqual({ mine: { amount: 300, shared: true }, mode: "mine", applies: 300, pot: null });
+    expect(events).not.toContain("vacation");
+    let vb = (await plan(b, id)).budget;
+    expect(vb).toEqual({ mine: null, mode: "none", applies: null, pot: null });
+    expect((await call("GET", "/api/vacation", b)).body).not.toContain("300");
+    // B names an amount without ticking: the lower one applies for both, shares stay hidden.
+    vb = ((await budget(b, id, { amount: 500, shared: false })).json() as VacationPlanView).budget;
+    expect(vb).toEqual({ mine: { amount: 500, shared: false }, mode: "lower", applies: 300, pot: null });
+    expect((await plan(a, id)).budget).toEqual({ mine: { amount: 300, shared: true }, mode: "lower", applies: 300, pot: null });
+    expect((await call("GET", "/api/vacation", a)).body).not.toContain("500");
+    // Both tick: one pot with both shares.
+    await budget(b, id, { amount: 500, shared: true });
+    expect((await plan(a, id)).budget).toEqual({ mine: { amount: 300, shared: true }, mode: "pot", applies: 800, pot: { total: 800, mine: 300, partner: 500 } });
+    // Unticking is one-sided and immediate.
+    await budget(a, id, { amount: 300, shared: false });
+    expect((await plan(b, id)).budget.mode).toBe("lower");
+    expect((await call("GET", "/api/vacation", b)).body).not.toMatch(/"partner":300|800/);
+    // Stored encrypted, never in logs; validation.
+    expect(JSON.stringify(db.prepare("SELECT budget_enc FROM vacation_member").all())).not.toContain("300");
+    expect(log.join("\n")).not.toMatch(/"amount"|\D500\D/);
+    for (const bad of [{ amount: -1, shared: false }, { amount: 1.5, shared: false }, { amount: 100_001, shared: false }, { amount: 5, shared: "yes" }])
+      expect((await budget(a, id, bad as never)).statusCode).toBe(400);
+  });
+
+  it("the budget filters ideas on the server, also when only the other person named it (F-99)", async () => {
+    const { a, b, id } = await heartDays("date");
+    const levels = async (t: string) => (await ideasOf(t, id)).map((i) => byId.get(i)!.budget);
+    expect(Math.max(...(await levels(b)))).toBeGreaterThan(0);
+    await budget(a, id, { amount: 0, shared: false });
+    expect(Math.max(...(await levels(b)))).toBe(0);
+    expect((await plan(b, id)).budget.applies).toBeNull();
+    await budget(a, id, null);
+    expect(Math.max(...(await levels(b)))).toBeGreaterThan(0);
+  });
+
+  it("removing the budget or unticking stays free after the trial (E-02)", async () => {
+    const { a, id } = await heartDays("date");
+    await budget(a, id, { amount: 200, shared: true });
+    clock += 15 * DAY;
+    expect((await budget(a, id, { amount: 300, shared: true })).statusCode).toBe(402);
+    expect((await budget(a, id, { amount: 200, shared: false })).statusCode).toBe(200);
+    expect((await budget(a, id, null)).statusCode).toBe(200);
+    expect((await call("PUT", `/api/vacation/${id}/review`, a, { day: DAYS[0], review: { rating: "good", note: "" } })).statusCode).toBe(402);
+  });
+
+  it("Wie war's: only after the day; the other answer only once both answered; not again hides the idea (F-99, A-02)", async () => {
+    const { a, b, id } = await heartDays("date");
+    const [x] = await ideasOf(a, id);
+    await call("PUT", `/api/vacation/${id}/day-idea`, a, { day: DAYS[0], idea: x });
+    await call("PUT", `/api/vacation/${id}/day-idea`, b, { day: DAYS[0], idea: x });
+    expect((await review(a, id, DAYS[0]!, { rating: "good", note: "" })).statusCode).toBe(409);
+    // Plus for the couple (the trial is long over by August), then the day after.
+    await call("POST", "/api/plus/claim", a, { claim: randomBytes(24).toString("base64url") });
+    const { claim_hash } = db.prepare("SELECT claim_hash FROM member WHERE claim_hash IS NOT NULL").get() as { claim_hash: string };
+    db.prepare("INSERT INTO license (id, owner_claim, source, plan, status, period_end, created_at, updated_at) VALUES ('l1', ?, 'fake', 'year', 'active', ?, ?, ?)").run(claim_hash, clock + 400 * DAY, clock, clock);
+    clock = Date.UTC(2027, 7, 4, 22, 30); // after midnight in Berlin
+    expect((await review(a, id, DAYS[1]!, { rating: "good", note: "" })).statusCode).toBe(409);
+    await review(a, id, DAYS[0]!, { rating: "notAgain", note: "Zu laut für uns" });
+    // B sees that A answered, not what; the idea is not hidden yet (that would tell).
+    const rb = (await plan(b, id)).reviews;
+    expect(rb).toEqual([{ day: DAYS[0], mine: null, partnerAnswered: true, partner: null }]);
+    const raw = (await call("GET", "/api/vacation", b)).body + (await call("GET", "/api/ideas", b)).body + (await call("GET", "/api/export", b)).body;
+    expect(raw).not.toMatch(/notAgain|Zu laut/);
+    expect((await mine(b)).vetoed).toEqual([]);
+    // B answers: both see both; a "not again" of one person hides the idea for both.
+    await review(b, id, DAYS[0]!, { rating: "good", note: " Schön war's " });
+    expect((await plan(a, id)).reviews).toEqual([{ day: DAYS[0], mine: { rating: "notAgain", note: "Zu laut für uns" }, partnerAnswered: true, partner: { rating: "good", note: "Schön war's" } }]);
+    expect((await mine(b)).vetoed).toEqual([x]);
+    // Encrypted, never in logs; the export holds only the own answer.
+    expect(Buffer.concat((db.prepare("SELECT data_enc FROM day_review").all() as { data_enc: Buffer }[]).map((r) => r.data_enc)).toString("latin1")).not.toContain("laut");
+    expect(log.join("\n")).not.toMatch(/laut|Schön war/);
+    const exp = (await call("GET", "/api/export", b)).json() as { vacation: { reviews: unknown[] }[] };
+    expect(exp.vacation[0]!.reviews).toEqual([{ day: DAYS[0], mine: { rating: "good", note: "Schön war's" } }]);
+    expect((await review(a, id, DAYS[0]!, { rating: "great", note: "" })).statusCode).toBe(400);
+    expect((await review(a, id, DAYS[0]!, { rating: "ok", note: "x".repeat(281) })).statusCode).toBe(400);
+    // A new kind for the day removes the reviews; unpairing deletes everything.
+    await call("PUT", `/api/vacation/${id}/kind`, a, { day: DAYS[0], kind: "outing" });
+    await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: [DAYS[1]] });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM day_review").get()).toEqual({ n: 0 });
+    await review(a, id, DAYS[1]!, { rating: "ok", note: "" });
+    await call("DELETE", "/api/couple", a);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM day_review").get()).toEqual({ n: 0 });
+  });
+});

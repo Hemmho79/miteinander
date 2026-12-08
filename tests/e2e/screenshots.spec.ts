@@ -866,4 +866,55 @@ for (const scheme of ["light", "dark"] as const) {
     const programme = page.getByRole("link", { name: /^Programm ansehen/ });
     if (await programme.count()) await shot("programme", programme.first());
   });
+
+  test(`m17c screens ${scheme}`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (name: string, target?: ReturnType<Page["locator"]>) => {
+      if (target) await target.scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m17c-${name}-${scheme}.png` });
+    };
+    const now = new Date();
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const past = (n: number) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
+    await onboard(page, "/plan");
+    await page.getByLabel("Von (Monat)").fill(past(6).slice(0, 7));
+    await page.getByLabel("Bis (Monat)").fill(past(1).slice(0, 7));
+    await page.getByRole("button", { name: "Planung starten" }).click();
+    for (const n of [6, 5, 4, 3, 2]) await page.locator(`[data-day="${past(n)}"]`).click();
+    await page.getByRole("button", { name: "Übermitteln" }).click();
+    const hearts = page.locator("[data-day].is-planned");
+    await hearts.first().click();
+    await page.getByRole("button", { name: "Date Night" }).click();
+    await page.getByRole("button", { name: "Eigene Idee hinzufügen" }).click();
+    await page.locator(".own-idea-form").getByLabel("Titel").fill("Kochabend mit neuem Rezept");
+    await page.locator(".own-idea-form").getByLabel("Kosten").selectOption("1");
+    await page.getByRole("button", { name: "Idee speichern" }).click();
+    await page.locator(".our-item", { hasText: "Kochabend" }).getByRole("button", { name: "Vorschlagen" }).click();
+    await page.getByText("Euer Plan: Kochabend mit neuem Rezept").waitFor();
+    const review = page.locator(".day-review");
+    await review.getByLabel("Schön").check();
+    await shot("review-form", review);
+    await review.getByLabel("Ein Satz dazu (freiwillig)").fill("Das Rezept machen wir wieder!");
+    await review.getByRole("button", { name: "Antwort speichern" }).click();
+    await review.locator(".review-both").waitFor();
+    await shot("review-both", review);
+    // The test partner's days overlap by chance; a second heart shows an open day in the overview.
+    if ((await hearts.count()) > 1) {
+      await hearts.nth(1).click();
+      await page.getByRole("button", { name: "Ausflug" }).click();
+    }
+    const card = page.locator("section.card").filter({ has: page.getByRole("heading", { name: "Budget für diesen Plan" }) });
+    await card.getByLabel("Dein Betrag für den ganzen Plan").fill("250");
+    await card.getByLabel("Gemeinsames Budget").check();
+    await card.getByRole("button", { name: "Budget speichern" }).click();
+    await card.getByText(/Euer gemeinsamer Topf/).waitFor();
+    await shot("budget", card.getByRole("heading", { name: "Budget für diesen Plan" }));
+    await shot("budget-overview", card.locator(".budget-overview"));
+    await page.goto("/review");
+    await page.getByRole("heading", { name: "Eure Tage" }).waitFor();
+    await shot("our-days");
+  });
 }

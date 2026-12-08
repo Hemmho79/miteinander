@@ -341,6 +341,16 @@ export async function buildApp(
   app.post("/api/ideas/own", withPlus((a, req, reply) => vSend(reply, ideas.ownCreate(a, body(req)))));
   app.put("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownUpdate(a, planId(req), body(req)))));
   app.delete("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownDelete(a, planId(req)))));
+  // M17c (F-99): budget per plan and "Wie war's?"; withdrawing the budget stays free (E-02).
+  app.put("/api/vacation/:id/budget", withAuth((a, req, reply) => {
+    const data = body(req)["budget"] ?? null;
+    const cur = vacation.ownBudget(a, planId(req));
+    const d = data as { amount?: unknown; shared?: unknown } | null;
+    const withdrawing = data === null || (cur !== null && d?.shared === false && d.amount === cur.amount);
+    if (!withdrawing && !plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+    return vSend(reply, vacation.setBudget(a, planId(req), data));
+  }));
+  app.put("/api/vacation/:id/review", withPlus((a, req, reply) => vSend(reply, ideas.review(a, planId(req), body(req)["day"], body(req)["review"] ?? null))));
   app.put("/api/vacation/:id/day-idea", withPlus((a, req, reply) => vSend(reply, ideas.assign(a, planId(req), body(req)["day"], body(req)["idea"] ?? null))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {

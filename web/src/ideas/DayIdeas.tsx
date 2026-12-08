@@ -64,12 +64,16 @@ export function DayIdeas(props: { v: VacationBackend; plan: VacationPlanView; da
 
   const shown = useMemo(() => {
     if (!ideas.ideas) return null;
-    const ranked = rank(ideas.catalogue, ideas.ideas.map((i) => i.id), together, null);
+    // M17c: tags of ideas both found "schön" weigh a little more.
+    const loved = props.plan.reviews
+      .filter((r) => r.mine?.rating === "good" && r.partner?.rating === "good")
+      .flatMap((r) => ideas.catalogue.find((i) => i.id === props.plan.kinds.find((k) => k.day === r.day)?.idea?.id)?.tags ?? []);
+    const ranked = rank(ideas.catalogue, ideas.ideas.map((i) => i.id), together, null, loved);
     return ranked
       .filter((i) => !stepFree || i.stepFree)
       .filter((i) => feasible(i, pack, home, travel, props.day))
       .slice(0, SHOWN);
-  }, [ideas.ideas, ideas.catalogue, together, stepFree, pack, home, travel, props.day]);
+  }, [ideas.ideas, ideas.catalogue, together, stepFree, pack, home, travel, props.day, props.plan]);
 
   const toggleStepFree = (on: boolean) => {
     setStepFree(on);

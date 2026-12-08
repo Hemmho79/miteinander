@@ -1,6 +1,7 @@
 // One interface for the vacation UI, backed by the server (couple) or the device (solo).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DayKind, VacationPlanView } from "../../../server/src/shared/vacation";
+import type { BudgetData } from "../../../server/src/shared/budget";
+import type { DayKind, ReviewData, VacationPlanView } from "../../../server/src/shared/vacation";
 import { api, ApiFailure, type VacationPatch } from "../couple/api";
 import { useCouple } from "../couple/CoupleContext";
 import { getRecord, putRecord } from "../solo/db";
@@ -26,6 +27,10 @@ export interface VacationBackend {
   setKind: (id: string, day: string, kind: DayKind | null) => Promise<void>;
   /** F-97: propose, agree to (same idea as proposed) or remove (null) the idea of a day. */
   setDayIdea: (id: string, day: string, idea: string | null) => Promise<void>;
+  /** F-99: own budget for the plan; null removes it. */
+  setBudget: (id: string, budget: BudgetData | null) => Promise<void>;
+  /** F-99: "Wie war's?" for a past day; null removes the own answer. */
+  setReview: (id: string, day: string, review: ReviewData | null) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -107,6 +112,8 @@ export function useVacation(): VacationBackend {
         setSubmitted: (id, submitted) => run(api.vacationSubmit(id, submitted)),
         setKind: (id, day, kind) => run(api.vacationKind(id, day, kind)),
         setDayIdea: (id, day, idea) => run(api.vacationDayIdea(id, day, idea)),
+        setBudget: (id, budget) => run(api.vacationBudget(id, budget)),
+        setReview: (id, day, review) => run(api.vacationReview(id, day, review)),
         remove: (id) => run(api.vacationRemove(id)),
       };
     const v = local;
@@ -125,6 +132,17 @@ export function useVacation(): VacationBackend {
       setSubmitted: (id, submitted) => soloDo({ kind: "submit", id, submitted, seed }),
       setKind: (id, day, dayKind) => soloDo({ kind: "dayKind", id, day, dayKind }),
       setDayIdea: (id, day, idea) => soloDo({ kind: "dayIdea", id, day, idea }),
+      setBudget: (id, budget) => soloDo({ kind: "budget", id, budget }),
+      setReview: async (id, day, review) => {
+        await soloDo({ kind: "review", id, day, review });
+        // As on the server: "not again" hides the idea of the day (the test partner answered already).
+        const idea = v?.plans.find((p) => p.id === id)?.ideas?.[day];
+        if (review?.rating === "notAgain" && idea) {
+          const vetoes = (await getRecord<string[]>("ideaVetoes")) ?? [];
+          if (!vetoes.includes(idea)) await putRecord("ideaVetoes", [...vetoes, idea]);
+          window.dispatchEvent(new Event("mt:ideas-changed"));
+        }
+      },
       remove: (id) => soloDo({ kind: "remove", id }),
     };
   }, [mode, plans, couple.plus, error, load, run, local, soloDo, seed]);

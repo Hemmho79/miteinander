@@ -103,8 +103,22 @@ function SoloToday() {
   );
 }
 
+// M17c: rated heart days; the planning code loads only when there is something to show.
+const OurDays = lazy(() => import("./ideas/OurDays").then((m) => ({ default: m.OurDays })));
+
 function Review() {
-  return useCouple().active ? <CoupleReview /> : <SoloReview />;
+  const couple = useCouple();
+  const { t } = useTranslation();
+  const partner = usePartnerName();
+  const couplePartner = useCouplePartnerName();
+  return (
+    <>
+      <Suspense fallback={null}>
+        <OurDays partnerName={(couple.active ? couplePartner : partner) || t("solo.partnerDefault")} />
+      </Suspense>
+      {couple.active ? <CoupleReview /> : <SoloReview />}
+    </>
+  );
 }
 
 export function SoloReview() {

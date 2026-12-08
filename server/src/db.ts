@@ -296,6 +296,19 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX own_idea_grp ON own_idea (grp_id);
   `,
+  // M17c (F-99): own budget per plan (amount, "shared"), encrypted. Reviews of a day ("Wie
+  // war's?"), encrypted, shown to the other person only once both answered. Both go with the plan.
+  `
+  ALTER TABLE vacation_member ADD COLUMN budget_enc BLOB;
+  CREATE TABLE day_review (
+    plan_id TEXT NOT NULL REFERENCES vacation_plan(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    data_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (plan_id, day, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {
