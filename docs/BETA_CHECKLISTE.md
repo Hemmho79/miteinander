@@ -10,10 +10,10 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 
 ## Installation
 
-- [ ] `sudo yunohost app install https://github.com/Hemmho79/miteinander --debug` läuft ohne Fehler.
+- [ ] `sudo yunohost app install https://github.com/Hemmho79/miteinander --debug` läuft ohne Fehler. Bei der Frage nach der Support-Adresse die Support-Adresse eintragen.
 - [ ] `sudo systemctl status miteinander` ist „active“.
 - [ ] `https://<domain>/api/health` antwortet mit `"status":"ok"`, `"content":"all"` und `"full":false`.
-- [ ] `$data_dir/secrets.env` existiert, Rechte 600, enthält `MT_DATA_KEY`, `MT_CONTENT=all`, `MT_MAX_COUPLES=100`. Nichts davon liegt im Programmordner.
+- [ ] `$data_dir/secrets.env` existiert, Rechte 600, enthält `MT_DATA_KEY`, `MT_CONTENT=all`, `MT_MAX_COUPLES=100` und `MT_SUPPORT_EMAIL=…`. Nichts davon liegt im Programmordner.
 - [ ] Startseite lädt, Sprache Deutsch und Englisch, helles und dunkles Design.
 - [ ] Im Browser (Entwicklerwerkzeuge, Netzwerk): keine Aufrufe an fremde Adressen außer Stripe, falls Zahlung an ist.
 
@@ -22,7 +22,7 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 - [ ] Zwei Geräte koppeln (Passphrase), Tagesfrage beantworten, Aufdecken erscheint erst nach beiden Antworten.
 - [ ] Passkey anlegen und damit auf einem zweiten Browser anmelden.
 - [ ] Erinnerung per Push einschalten und eine Testerinnerung erhalten (Android-Chrome, Desktop).
-- [ ] Rückmeldung unter „Hilfe“: E-Mail-Link öffnet sich mit Betreff, sobald `MT_SUPPORT_EMAIL` gesetzt ist.
+- [ ] Hilfe-Seite zeigt die Support-Adresse; „Rückmeldung zur App schreiben“ öffnet eine E-Mail mit Betreff.
 - [ ] Beta-Grenze: `MT_MAX_COUPLES=1` setzen, Dienst neu starten, zweites Paar anlegen: der Hinweis „Die Beta ist gerade voll“ erscheint. Danach wieder auf 100.
 - [ ] Platzhalter-Sperre: `MT_PAYMENTS=fake` in `secrets.env`, neu starten: der Dienst startet nicht, das Log nennt den Grund. Zeile wieder entfernen.
 - [ ] Inhalte: `MT_CONTENT=approved` setzen, neu starten: der Dienst startet nicht (noch keine 90 geprüften Grundfragen). Zurück auf `all`.

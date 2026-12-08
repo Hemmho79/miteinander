@@ -41,6 +41,13 @@ ram.runtime = "150M"
     # A PWA (and the later Android TWA) needs its own origin: use a dedicated (sub)domain and path "/".
     default = "/"
 
+    [install.support_email]
+    # Support and feedback contact shown in the app (F-62). Written once into $data_dir/secrets.env.
+    ask.en = "Support email address shown in the app (optional)"
+    ask.de = "Support-Adresse, die die App anzeigt (optional)"
+    type = "email"
+    optional = true
+
     [install.init_main_permission]
     type = "group"
     default = "visitors"  # public: the app has its own passphrase / Google login (F-07, F-08)

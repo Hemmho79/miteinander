@@ -55,7 +55,7 @@ The log must never contain answers, names or configuration texts (privacy rule 3
 
 ## Support contact and evaluation (M10)
 
-Support address (F-62): put `MT_SUPPORT_EMAIL=…` into `secrets.env` and restart. The app shows it on the help page and in the solo report. Without a valid address no contact is shown.
+Support address (F-62): the install asks for it (optional) and writes `MT_SUPPORT_EMAIL=…` into `secrets.env` once. To set or change it later, edit that line in `secrets.env` and restart. The app shows it on the help page and in the solo report. Without a valid address no contact is shown.
 
 Evaluation (F-64): people opt in under "Mehr"; a couple counts only when both agreed. The service stores daily totals only. To read them on the server (as the app user, with the app's data folder):
 

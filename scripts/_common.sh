@@ -57,6 +57,11 @@ EOF
     if ! grep -q "^MT_MAX_COUPLES=" "$data_dir/secrets.env"; then
         printf '%s\n' "# Beta: at most this many couples (paired or invited). 0 means no limit." "MT_MAX_COUPLES=100" >> "$data_dir/secrets.env"
     fi
+    # Support contact (M14, F-62): from the install question, written once. A value set by hand in
+    # secrets.env wins; change it there later, not in the app settings.
+    if [ -n "${support_email:-}" ] && ! grep -q "^MT_SUPPORT_EMAIL=" "$data_dir/secrets.env"; then
+        printf '%s\n' "MT_SUPPORT_EMAIL=$support_email" >> "$data_dir/secrets.env"
+    fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.
     # Generated once; losing MT_DATA_KEY makes stored answers unreadable, so it is part of the backup.
     local key
