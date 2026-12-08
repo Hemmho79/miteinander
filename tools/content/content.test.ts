@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { checkCatalogue } from "../../server/src/shared/catalogue.js";
 import type { Question } from "../../server/src/shared/logic.js";
 import { formatCatalogue, readCatalogue } from "./io.js";
-import { applyReview, parseCsv, toCsv } from "./review.js";
+import { applyReview, betaSelection, parseCsv, toCsv } from "./review.js";
+import { approvedShortfall } from "../../server/src/shared/catalogue.js";
 
 const base = (id: string, extra: Partial<Question> = {}): Question =>
   ({
@@ -78,5 +79,29 @@ describe("review round trip (F-61)", () => {
     const text = formatCatalogue({ _comment: "c", questions: [base("q0001"), base("q0002")] });
     expect(text.split("\n")).toHaveLength(8); // 2 questions on 2 lines, frame, final newline
     expect(JSON.parse(text).questions).toHaveLength(2);
+  });
+});
+
+describe("beta review package and start guard (M14)", () => {
+  const cat = readCatalogue();
+  it("picks 120 base questions over all tags and types, deterministically", () => {
+    const pick = betaSelection(cat.questions);
+    expect(pick).toHaveLength(120);
+    expect(new Set(pick.map((q) => q.id)).size).toBe(120);
+    expect(pick.every((q) => !q.pack && q.status !== "retired")).toBe(true);
+    const tags = new Set(cat.questions.filter((q) => !q.pack).map((q) => q.tags[0]));
+    expect(new Set(pick.map((q) => q.tags[0]))).toEqual(tags);
+    expect(new Set(pick.map((q) => q.type))).toEqual(new Set(["text", "choice", "scale"]));
+    expect(betaSelection(cat.questions).map((q) => q.id)).toEqual(pick.map((q) => q.id));
+  });
+  it("production needs 90 approved base questions; pack questions do not count", () => {
+    const qs = cat.questions.map((q) => ({ ...q }));
+    expect(approvedShortfall(qs)).toBe(90);
+    for (const q of qs.filter((x) => x.pack).slice(0, 100)) q.status = "approved";
+    expect(approvedShortfall(qs)).toBe(90);
+    for (const q of betaSelection(qs).slice(0, 89)) q.status = "approved";
+    expect(approvedShortfall(qs)).toBe(1);
+    betaSelection(qs).find((q) => q.status !== "approved")!.status = "approved";
+    expect(approvedShortfall(qs)).toBe(0);
   });
 });

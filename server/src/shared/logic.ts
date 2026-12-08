@@ -16,7 +16,7 @@ export const QUESTION_STATUS = ["draft", "review", "approved", "retired"] as con
 export type QuestionStatus = (typeof QUESTION_STATUS)[number];
 
 /** Topic packs (F-20). Questions without a pack belong to the base pool. */
-export const PACKS = ["distance", "queer", "patchwork", "longterm"] as const;
+export const PACKS = ["distance", "queer", "patchwork", "longterm", "fresh"] as const;
 export type Pack = (typeof PACKS)[number];
 
 /** "approved": production (A-12). "all": test and beta, drafts shown with their label. */

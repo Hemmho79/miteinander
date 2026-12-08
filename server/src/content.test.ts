@@ -201,11 +201,14 @@ describe("wording variants (F-60)", () => {
 });
 
 describe("pack suggestions (F-20)", () => {
-  it("come only from agreed values: queer from the relationship form, long-term from ten years on", async () => {
+  it("come only from agreed values: queer from the relationship form, long-term from ten years on, fresh in the first year", async () => {
     const { suggestPacks } = await import("./shared/config.js");
     expect(suggestPacks({}, "2026-12-07")).toEqual([]);
     expect(suggestPacks({ relationship: { form: "queerCouple" } }, "2026-12-07")).toEqual(["queer"]);
     expect(suggestPacks({ relationship: { form: "heteroCouple" }, rituals: { since: "2016-12-07" } }, "2026-12-07")).toEqual(["longterm"]);
     expect(suggestPacks({ rituals: { since: "2016-12-08" } }, "2026-12-07")).toEqual([]);
+    expect(suggestPacks({ rituals: { since: "2026-03-01" } }, "2026-12-07")).toEqual(["fresh"]);
+    expect(suggestPacks({ rituals: { since: "2025-12-07" } }, "2026-12-07")).toEqual([]);
+    expect(suggestPacks({ rituals: { since: "2027-01-01" } }, "2026-12-07")).toEqual([]);
   });
 });

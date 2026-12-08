@@ -5,6 +5,7 @@ import { buildApp, loadQuestions } from "./app.js";
 import { fakeModesInProduction, loadConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { createOidc } from "./google.js";
+import { approvedShortfall, MIN_APPROVED_BASE } from "./shared/catalogue.js";
 import { createPayments } from "./payments.js";
 
 // Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
@@ -15,10 +16,15 @@ const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as
 
 const cfg = loadConfig();
 const questions = loadQuestions(path.join(root, "content/questions.json"));
-// A-12: in production only reviewed questions are served. Without any, refuse to start rather than
-// serve drafts silently; MT_CONTENT=all is the explicit choice for test and beta operation.
-if (cfg.content === "approved" && !questions.some((q) => q.status === "approved")) {
-  console.error("No approved questions yet. Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).");
+// A-12 and Tor 2a: in production only reviewed questions are served, and at least 90 days of
+// reviewed base questions must exist. Otherwise refuse to start rather than run dry after a few
+// days; MT_CONTENT=all is the explicit choice for test and beta operation with drafts.
+const missing = cfg.content === "approved" ? approvedShortfall(questions) : 0;
+if (missing) {
+  console.error(
+    `Only ${MIN_APPROVED_BASE - missing} approved base questions, at least ${MIN_APPROVED_BASE} are needed. ` +
+      "Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).",
+  );
   process.exit(1);
 }
 const fakes = fakeModesInProduction(cfg, process.env["NODE_ENV"]);

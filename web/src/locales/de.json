@@ -1051,13 +1051,15 @@
       "distance": "Auf Distanz",
       "queer": "Queer",
       "patchwork": "Patchwork",
-      "longterm": "Lange zusammen"
+      "longterm": "Lange zusammen",
+      "fresh": "Frisch zusammen"
     },
     "desc": {
       "distance": "Für Paare, die oft oder dauerhaft getrennt wohnen.",
       "queer": "Fragen zu Identität, Coming-out und eurem Umfeld.",
       "patchwork": "Für Familien mit Kindern aus früheren Beziehungen. Fragen nur an euch, nie über die Kinder im Einzelnen.",
-      "longterm": "Für Paare, die schon viele Jahre zusammen sind."
+      "longterm": "Für Paare, die schon viele Jahre zusammen sind.",
+      "fresh": "Für Paare im ersten Jahr: Kennenlernen, Erwartungen, das eigene Tempo."
     }
   },
   "passkey": {

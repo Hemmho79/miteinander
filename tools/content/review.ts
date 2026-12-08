@@ -1,5 +1,6 @@
 // Professional review (M12, F-61, Lastenheft 11 item 6).
 //   npm run content:review [-- file.csv] [-- --status draft]  writes a CSV for the reviewer
+//   npm run content:review -- beta.csv --beta                 120 base questions for the beta (M14)
 //   npm run content:import -- file.csv                        takes the reviewer's statuses back
 // The CSV uses ";" and a byte order mark, so spreadsheet programs open it directly. The reviewer
 // fills in "new_status" (draft, review, approved, retired) and may leave a note. Only the status
@@ -22,6 +23,33 @@ function choices(q: Question, lang: "de" | "en"): string {
   if (q.type === "choice") return (l.options ?? []).join(" | ");
   if (q.type === "scale") return `1 = ${l.minLabel ?? ""} | 5 = ${l.maxLabel ?? ""}`;
   return "";
+}
+
+/**
+ * Review package for the beta (M14, Tor 2a): 120 base questions, enough for more than 90 days of
+ * one question a day. Picked round robin over the tags and then by type, so the reviewer sees the
+ * whole range and not the first 120 lines. Retired questions are left out. Deterministic.
+ */
+export function betaSelection(questions: Question[], n = 120): Question[] {
+  const base = questions.filter((q) => !q.pack && q.status !== "retired");
+  const byTag = new Map<string, Question[]>();
+  for (const q of base) {
+    const tag = q.tags[0] ?? "";
+    byTag.set(tag, [...(byTag.get(tag) ?? []), q]);
+  }
+  // Within a tag interleave the types, so choices and scales are not all at the end.
+  const queues = [...byTag.keys()].sort().map((tag) => {
+    const list = byTag.get(tag)!;
+    const types = [...new Set(list.map((q) => q.type))].sort();
+    const per = types.map((t) => list.filter((q) => q.type === t));
+    const out: Question[] = [];
+    for (let i = 0; out.length < list.length; i++) for (const p of per) if (p[i]) out.push(p[i]!);
+    return out;
+  });
+  const picked: Question[] = [];
+  for (let i = 0; picked.length < Math.min(n, base.length); i++)
+    for (const q of queues) if (q[i] && picked.length < n) picked.push(q[i]!);
+  return picked.sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function toCsv(questions: Question[]): string {
@@ -91,8 +119,9 @@ function main() {
   if (cmd === "export") {
     const si = args.indexOf("--status");
     const only = si >= 0 ? args[si + 1] : undefined;
-    const file = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--status") ?? "review.csv";
-    const list = only ? cat.questions.filter((q) => q.status === only) : cat.questions;
+    const file = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--status") ?? (args.includes("--beta") ? "beta-review.csv" : "review.csv");
+    const beta = args.includes("--beta");
+    const list = beta ? betaSelection(cat.questions) : only ? cat.questions.filter((q) => q.status === only) : cat.questions;
     writeFileSync(file, toCsv(list));
     console.log(`${list.length} questions written to ${file}. Fill in "new_status" (${QUESTION_STATUS.join(", ")}).`);
   } else if (cmd === "import") {
@@ -108,7 +137,7 @@ function main() {
     writeCatalogue(cat);
     console.log(`${r.changed} statuses changed. Check with npm run check:content, then commit.`);
   } else {
-    console.error("usage: review.ts export [file.csv] [--status draft] | import file.csv");
+    console.error("usage: review.ts export [file.csv] [--status draft | --beta] | import file.csv");
     process.exit(1);
   }
 }

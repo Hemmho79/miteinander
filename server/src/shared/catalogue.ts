@@ -6,10 +6,10 @@ import { TOPICS } from "./config.js";
 import { PACKS, QUESTION_STATUS, type Pack, type Question } from "./logic.js";
 
 /** Planned size per pool (Entscheidung M12-B): 400 base questions, 150 per pack. */
-export const TARGETS: Record<"base" | Pack, number> = { base: 400, distance: 150, queer: 150, patchwork: 150, longterm: 150 };
+export const TARGETS: Record<"base" | Pack, number> = { base: 400, distance: 150, queer: 150, patchwork: 150, longterm: 150, fresh: 150 };
 
 /** Id prefix per pool, so an id tells where a question belongs: q0001, dist0001, … */
-export const ID_PREFIX: Record<"base" | Pack, string> = { base: "q", distance: "dist", queer: "queer", patchwork: "patch", longterm: "long" };
+export const ID_PREFIX: Record<"base" | Pack, string> = { base: "q", distance: "dist", queer: "queer", patchwork: "patch", longterm: "long", fresh: "fresh" };
 
 export const LIMITS = { text: [12, 160], impulse: [8, 200], option: [1, 60], label: [1, 40], options: [2, 5] } as const;
 
@@ -106,4 +106,12 @@ export function checkCatalogue(questions: Question[]): CatalogueReport {
     for (const t of Array.isArray(q.tags) ? q.tags : []) bump("tag", t);
   }
   return { errors, warnings, counts };
+}
+
+/** Tor 2a (M14): at least 90 days of reviewed base questions before production serves anything. */
+export const MIN_APPROVED_BASE = 90;
+
+/** How many reviewed base questions are still missing for production; 0 when there are enough. */
+export function approvedShortfall(questions: Question[], min = MIN_APPROVED_BASE): number {
+  return Math.max(0, min - questions.filter((q) => !q.pack && q.status === "approved").length);
 }

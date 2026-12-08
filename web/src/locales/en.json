@@ -1051,13 +1051,15 @@
       "distance": "Long distance",
       "queer": "Queer",
       "patchwork": "Blended family",
-      "longterm": "Together for years"
+      "longterm": "Together for years",
+      "fresh": "New together"
     },
     "desc": {
       "distance": "For couples who often or always live apart.",
       "queer": "Questions on identity, coming out and the people around you.",
       "patchwork": "For families with children from earlier relationships. Questions for the two of you only, never about the children in detail.",
-      "longterm": "For couples who have been together for many years."
+      "longterm": "For couples who have been together for many years.",
+      "fresh": "For couples in their first year: getting to know each other, expectations, your own pace."
     }
   },
   "passkey": {
