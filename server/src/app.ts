@@ -45,6 +45,8 @@ export interface AppOptions {
   supportEmail?: string | null;
   /** M10: how often the daily aggregates are refreshed (F-64); missing means only on demand. */
   metricsIntervalMs?: number;
+  /** M14: beta limit of couples; missing or null means no limit. */
+  maxCouples?: number | null;
   /** M12: which questions are served (A-12); default "all" (tests, development). */
   content?: ContentMode;
   /** Tests capture the log here to prove it holds no personal data. */
@@ -227,10 +229,13 @@ export async function buildApp(
     ];
   });
 
-  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all" }));
+  const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
+  app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));
 
   app.post("/api/pair/create", async (req, reply) => {
     if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
+    // M14: the beta takes a limited number of couples; the solo mode stays open to everyone.
+    if (full()) return reply.code(409).send({ error: "beta_full" });
     const b = body(req);
     const result = couples.create({ name: b["name"], tz: b["tz"], personalAuth: b["personalAuth"] });
     if (!isFail(result)) createLimiter.fail(req.ip); // counts creations, not failures

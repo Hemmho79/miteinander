@@ -82,3 +82,11 @@ The professional review (Lastenheft 11, item 6) runs in the repository, not on t
 
 Passkeys (sign-in on a new device) and unlocking the app lock with fingerprint or face use WebAuthn. They need the app on a real domain with HTTPS, which YunoHost provides; the relying party is the host of `PUBLIC_URL`. If `PUBLIC_URL` is an IP address, both are hidden. Moving the app to another domain makes existing passkeys unusable: people then sign in with their passphrases and set up a new passkey. No secret or configuration is needed; verification runs on this server only. Untested on a YunoHost instance so far.
 
+## Beta limit and feedback (M14)
+
+`MT_MAX_COUPLES` in `secrets.env` caps how many couples the server takes: paired couples plus invitations that are still valid. Install and upgrade add `MT_MAX_COUPLES=100` once; change the number or set `0` for no limit, then restart the app. When the limit is reached, creating a couple answers "the beta is full" and the app says so before the form; joining an existing invitation and the solo mode keep working. An invitation that expires (24 hours) frees its seat.
+
+Feedback goes to `MT_SUPPORT_EMAIL`: the help page links a prepared email with the subject "Rückmeldung zu miteinander" and asks people not to include answers or names. Nothing is stored in the app.
+
+Production refuses to start with any development stand-in (`MT_PAYMENTS=fake`, `MT_GOOGLE=fake`, `MT_PLAY=fake`, `MT_PUSH=fake`). For a test instance with payments use Stripe test keys. See `doc/SECURITY.md`.
+

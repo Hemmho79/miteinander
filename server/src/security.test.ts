@@ -73,3 +73,40 @@ describe("security self-review (M14, A-09)", () => {
     for (const s of live) s.ctl.abort();
   });
 });
+
+describe("beta limit (M14)", () => {
+  it("takes at most MT_MAX_COUPLES couples; expired invitations free their seat", async () => {
+    db = openDb(":memory:");
+    let clock = Date.UTC(2026, 11, 8, 10);
+    ({ app } = await buildApp({ cfg: { hashKey: randomBytes(32), dataKey: randomBytes(32), logLevel: "info" }, db, questions: QUESTIONS, version: "test", logger: false, maxCouples: 2, now: () => clock }));
+    const create = (ip: string) =>
+      app!.inject({ method: "POST", url: "/api/pair/create", remoteAddress: ip, payload: { name: "Alex", tz: "Europe/Berlin", personalAuth: randomBytes(32).toString("base64url") } });
+    const health = async () => (await app!.inject({ method: "GET", url: "/api/health" })).json() as { full: boolean };
+    expect((await create("198.51.100.1")).statusCode).toBe(200);
+    expect((await health()).full).toBe(false);
+    const second = await create("198.51.100.2");
+    expect(second.statusCode).toBe(200);
+    expect((await health()).full).toBe(true);
+    const third = await create("198.51.100.3");
+    expect(third.statusCode).toBe(409);
+    expect(third.json()).toEqual({ error: "beta_full" });
+    // Joining an existing invitation still works: the couple already holds its seat.
+    const { passphrase } = second.json() as { passphrase: string[] };
+    const join = await app!.inject({ method: "POST", url: "/api/pair/join", payload: { passphrase: passphrase.join(" "), name: "Sam", personalAuth: randomBytes(32).toString("base64url") } });
+    expect(join.statusCode).toBe(200);
+    // The first invitation was never accepted; once it expires, a new couple fits again.
+    clock += 8 * 86_400_000;
+    expect((await health()).full).toBe(false);
+    expect((await create("198.51.100.4")).statusCode).toBe(200);
+  });
+
+  it("reads MT_MAX_COUPLES strictly", async () => {
+    const { maxCouples } = await import("./config.js");
+    expect(maxCouples("100")).toBe(100);
+    expect(maxCouples("0")).toBeNull();
+    expect(maxCouples("")).toBeNull();
+    expect(maxCouples("ten")).toBeNull();
+    expect(maxCouples("2.5")).toBeNull();
+    expect(maxCouples(undefined)).toBeNull();
+  });
+});

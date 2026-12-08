@@ -215,8 +215,10 @@
       "unauthorized": "You are no longer signed in on this device.",
       "network": "No connection to the server. Check your connection.",
       "server": "Something went wrong on the server. Please try again later.",
-      "too_large": "The file is too large."
-    }
+      "too_large": "The file is too large.",
+      "beta_full": "The beta is full right now. Try the app on your own until a place opens up."
+    },
+    "betaFull": "The beta is full right now: new couples can be created again once a place opens up. Anyone already invited can join. Trying the app on your own always works."
   },
   "voice": {
     "title": "Voice note",
@@ -613,7 +615,10 @@
       "dataTitle": "Your data",
       "supportTitle": "Contact",
       "supportBody": "A contact for questions about the app will follow.",
-      "supportMail": "Questions, feedback or problems? Write to us:"
+      "supportMail": "Questions, feedback or problems? Write to us:",
+      "feedback": "Send feedback about the app",
+      "feedbackSubject": "Feedback on miteinander",
+      "feedbackNote": "Opens your email app. Please don't include answers or names of the other person."
     }
   },
   "plus": {

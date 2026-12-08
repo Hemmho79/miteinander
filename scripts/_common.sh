@@ -53,6 +53,10 @@ EOF
     if ! grep -q "^MT_CONTENT=" "$data_dir/secrets.env"; then
         printf '%s\n' "# Questions: all = drafts too (test, beta), approved = reviewed questions only (doc/ADMIN.md)." "MT_CONTENT=all" >> "$data_dir/secrets.env"
     fi
+    # Beta (M14): at most 100 couples by default; added once, 0 means no limit (doc/ADMIN.md).
+    if ! grep -q "^MT_MAX_COUPLES=" "$data_dir/secrets.env"; then
+        printf '%s\n' "# Beta: at most this many couples (paired or invited). 0 means no limit." "MT_MAX_COUPLES=100" >> "$data_dir/secrets.env"
+    fi
     # App keys (M3): passphrase/token hashing and encryption of answers and names at rest.
     # Generated once; losing MT_DATA_KEY makes stored answers unreadable, so it is part of the backup.
     local key

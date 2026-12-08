@@ -31,10 +31,16 @@ export function SupportCard() {
   return (
     <Card title={t("safety.help.supportTitle")} icon="✉️">
       {email ? (
-        <p>
-          {t("safety.help.supportMail")}{" "}
-          <a href={`mailto:${email}`}>{email}</a>
-        </p>
+        <>
+          <p>
+            {t("safety.help.supportMail")}{" "}
+            <a href={`mailto:${email}`}>{email}</a>
+          </p>
+          <p>
+            <a href={`mailto:${email}?subject=${encodeURIComponent(t("safety.help.feedbackSubject"))}`}>{t("safety.help.feedback")}</a>
+          </p>
+          <p className="muted">{t("safety.help.feedbackNote")}</p>
+        </>
       ) : (
         <p>{t("safety.help.supportBody")}</p>
       )}

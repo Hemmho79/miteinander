@@ -39,6 +39,8 @@ export interface Config {
   supportEmail: string | null;
   /** M12: "approved" serves only reviewed questions (A-12); "all" for test and beta operation. */
   content: ContentMode;
+  /** M14: at most this many couples (paired or with an open invitation); null means no limit. */
+  maxCouples: number | null;
 }
 
 const SECRET_NAMES = ["MT_HASH_KEY", "MT_DATA_KEY"] as const;
@@ -92,6 +94,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     play: playConfig({ ...fromFile, ...env }),
     content: contentMode(env["MT_CONTENT"] ?? fromFile["MT_CONTENT"], env["NODE_ENV"]),
     supportEmail: supportEmail(env["MT_SUPPORT_EMAIL"] ?? fromFile["MT_SUPPORT_EMAIL"]),
+    maxCouples: maxCouples(env["MT_MAX_COUPLES"] ?? fromFile["MT_MAX_COUPLES"]),
     publicUrl: (env["PUBLIC_URL"] ?? `http://127.0.0.1:${env["PORT"] ?? 3100}`).replace(/\/+$/, ""),
   };
 }
@@ -114,6 +117,12 @@ export function fakeModesInProduction(cfg: Pick<Config, "payments" | "google" | 
   if (cfg.play.mode === "fake") out.push("MT_PLAY");
   if (cfg.push === "fake") out.push("MT_PUSH");
   return out;
+}
+
+/** MT_MAX_COUPLES: a positive whole number; 0, empty or anything else means no limit. */
+export function maxCouples(v: string | undefined): number | null {
+  const n = Number(v?.trim());
+  return v && Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /** A plain address only; anything else is ignored rather than shown. */

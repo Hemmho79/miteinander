@@ -215,8 +215,10 @@
       "unauthorized": "Du bist auf diesem Gerät nicht mehr angemeldet.",
       "network": "Keine Verbindung zum Server. Prüfe deine Verbindung.",
       "server": "Auf dem Server ist etwas schiefgegangen. Versuch es später noch einmal.",
-      "too_large": "Die Datei ist zu groß."
-    }
+      "too_large": "Die Datei ist zu groß.",
+      "beta_full": "Die Beta ist gerade voll. Probier die App allein aus, bis ein Platz frei wird."
+    },
+    "betaFull": "Die Beta ist gerade voll: Neue Paare können erst wieder angelegt werden, wenn ein Platz frei wird. Wer schon eingeladen ist, kann beitreten. Allein ausprobieren geht immer."
   },
   "voice": {
     "title": "Sprachnotiz",
@@ -613,7 +615,10 @@
       "dataTitle": "Deine Daten",
       "supportTitle": "Kontakt",
       "supportBody": "Ein Kontakt für Fragen zur App folgt.",
-      "supportMail": "Fragen, Hinweise oder Probleme? Schreib uns:"
+      "supportMail": "Fragen, Hinweise oder Probleme? Schreib uns:",
+      "feedback": "Rückmeldung zur App schreiben",
+      "feedbackSubject": "Rückmeldung zu miteinander",
+      "feedbackNote": "Öffnet dein E-Mail-Programm. Schreib bitte keine Antworten oder Namen der anderen Person hinein."
     }
   },
   "plus": {

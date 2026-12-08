@@ -33,7 +33,7 @@ export function setToken(token: string | null): void {
   }
 }
 
-export type ApiError = "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
+export type ApiError = "beta_full" | "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
 
 export class ApiFailure extends Error {
   constructor(public code: ApiError) {

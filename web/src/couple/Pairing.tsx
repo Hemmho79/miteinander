@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { useTranslation } from "react-i18next";
 import { GoogleSignInCard } from "./Google";
 import { PasskeySignInCard } from "./Passkey";
+import { useBetaFull } from "../support/support";
 import { Card } from "../components/ui";
 import { ApiFailure, api, type ApiError } from "./api";
 import { useCouple } from "./CoupleContext";
@@ -183,6 +184,7 @@ function CreateFlow(props: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ token: string; personal: string[]; invite: { passphrase: string[]; expiresAt: number } } | null>(null);
+  const full = useBetaFull();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -210,6 +212,11 @@ function CreateFlow(props: { onBack: () => void }) {
   }
   return (
     <Frame title={t("couple.createTitle")}>
+      {full && (
+        <div className="notice-box" role="status">
+          <p>{t("couple.betaFull")}</p>
+        </div>
+      )}
       <Card title={t("couple.nameTitle")} icon="🙂">
         <p>{t("couple.createBody")}</p>
         <form className="answer-form" noValidate onSubmit={submit}>

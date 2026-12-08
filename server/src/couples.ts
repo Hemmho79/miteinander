@@ -137,6 +137,12 @@ export class Couples {
     return decrypt(this.cfg.dataKey, m.name_enc, `name:${m.id}`);
   }
 
+  /** Couples that take a seat (M14 beta limit): paired, or with an invitation that is still valid. */
+  activeCount(): number {
+    const r = this.db.prepare("SELECT COUNT(*) AS n FROM grp WHERE status = 'paired' OR invite_expires_at > ?").get(this.now()) as { n: number };
+    return r.n;
+  }
+
   /** New device token for a person (also used by the Google sign-in, M8). */
   addDevice(memberId: string): string {
     const token = newToken();

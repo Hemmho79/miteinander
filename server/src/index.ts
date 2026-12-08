@@ -42,6 +42,7 @@ const { app } = await buildApp({
   play: cfg.play,
   push: { mode: cfg.push, vapidPrivateKey: cfg.vapidPrivateKey, intervalMs: 60_000 },
   supportEmail: cfg.supportEmail,
+  maxCouples: cfg.maxCouples,
   metricsIntervalMs: 60 * 60_000,
 });
 
