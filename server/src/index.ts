@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildApp, loadQuestions } from "./app.js";
-import { loadConfig } from "./config.js";
+import { fakeModesInProduction, loadConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { createOidc } from "./google.js";
 import { createPayments } from "./payments.js";
@@ -19,6 +19,11 @@ const questions = loadQuestions(path.join(root, "content/questions.json"));
 // serve drafts silently; MT_CONTENT=all is the explicit choice for test and beta operation.
 if (cfg.content === "approved" && !questions.some((q) => q.status === "approved")) {
   console.error("No approved questions yet. Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).");
+  process.exit(1);
+}
+const fakes = fakeModesInProduction(cfg, process.env["NODE_ENV"]);
+if (fakes.length) {
+  console.error(`Development stand-ins are not allowed in production: ${fakes.join(", ")}. Remove them from secrets.env.`);
   process.exit(1);
 }
 const db = openDb(cfg.dataDir);

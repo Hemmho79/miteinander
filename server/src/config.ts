@@ -102,6 +102,20 @@ export function contentMode(v: string | undefined, nodeEnv: string | undefined):
   return nodeEnv === "production" ? "approved" : "all";
 }
 
+/**
+ * M14 (A-09): the development stand-ins must never run in production. A fake payment would hand out
+ * Plus for free, a fake Google sign-in would let anyone in. Returns the names of offending settings.
+ */
+export function fakeModesInProduction(cfg: Pick<Config, "payments" | "google" | "play" | "push">, nodeEnv: string | undefined): string[] {
+  if (nodeEnv !== "production") return [];
+  const out: string[] = [];
+  if (cfg.payments.mode === "fake") out.push("MT_PAYMENTS");
+  if (cfg.google.mode === "fake") out.push("MT_GOOGLE");
+  if (cfg.play.mode === "fake") out.push("MT_PLAY");
+  if (cfg.push === "fake") out.push("MT_PUSH");
+  return out;
+}
+
 /** A plain address only; anything else is ignored rather than shown. */
 export function supportEmail(v: string | undefined): string | null {
   const s = v?.trim() ?? "";

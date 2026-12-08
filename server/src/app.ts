@@ -144,6 +144,11 @@ export async function buildApp(
   // N-06: 10 wrong passphrases per IP in 15 minutes, 300 in total, then 429 until the window passes.
   const limiter = new FailureLimiter({ perKey: 10, global: 300, windowMs: 15 * 60 * 1000, now });
   const createLimiter = new FailureLimiter({ perKey: 20, global: 1000, windowMs: 60 * 60 * 1000, now });
+  // M14: passkey challenges handed out without sign-in, so a flood cannot push out real ones.
+  const challengeLimiter = new FailureLimiter({ perKey: 60, global: 2000, windowMs: 15 * 60 * 1000, now });
+  // M14: live streams per person; a few devices are normal, hundreds are not.
+  const MAX_STREAMS = 8;
+  const streams = new Map<string, number>();
 
   const app = Fastify({
     // Privacy: the request log has method, path and status only. The query string is cut off,
@@ -356,7 +361,8 @@ export async function buildApp(
   app.delete("/api/passkeys/:id", withAuth((a, req, reply) => pSend(reply, passkeys.remove(a, (req.params as Record<string, unknown>)["id"]))));
   // Sign-in on a new device: counted like wrong passphrases (N-06).
   app.post("/api/passkeys/login/options", async (req, reply) => {
-    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    if (limiter.blocked(req.ip) || challengeLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    challengeLimiter.fail(req.ip); // counts requests, not failures
     return pSend(reply, await passkeys.loginOptions());
   });
   app.post("/api/passkeys/login/verify", async (req, reply) => {
@@ -467,6 +473,9 @@ export async function buildApp(
 
   // Live signals (server-sent events). Content-free: clients re-fetch /api/today.
   app.get("/api/events", withAuth((a, req, reply) => {
+    const open = streams.get(a.memberId) ?? 0;
+    if (open >= MAX_STREAMS) return reply.code(429).header("Retry-After", "60").send({ error: "rate_limited" });
+    streams.set(a.memberId, open + 1);
     reply.hijack();
     const res = reply.raw;
     res.writeHead(200, {
@@ -485,6 +494,9 @@ export async function buildApp(
     req.raw.on("close", () => {
       clearInterval(ping);
       unsubscribe();
+      const left = (streams.get(a.memberId) ?? 1) - 1;
+      if (left > 0) streams.set(a.memberId, left);
+      else streams.delete(a.memberId);
     });
   }));
 
