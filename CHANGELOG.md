@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (8. Dezember 2026)
+
+- Paket: Die Sicherheits-Header der App (Content-Security-Policy, X-Frame-Options, Permissions-Policy) kommen jetzt durch; YunoHost hatte sie mit schwächeren Standardwerten überschrieben (Befund S4 auf der Testinstanz).
+
 ## 0.2.0 (Beta-Kandidat, Stand 8. Dezember 2026)
 
 Erste Version für die geschlossene Beta (Tor 2a). Ab hier liegt die App im Paket-Repository `miteinander_ynh`, denn YunoHost installiert nur Adressen, die auf `_ynh` enden. Das YunoHost-Paket ist noch auf keiner Instanz gelaufen; vor der Weitergabe die Checkliste `docs/BETA_CHECKLISTE.md` durchgehen.

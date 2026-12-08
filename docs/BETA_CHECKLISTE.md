@@ -16,6 +16,7 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 - [ ] `$data_dir/secrets.env` existiert, Rechte 600, enthält `MT_DATA_KEY`, `MT_CONTENT=all`, `MT_MAX_COUPLES=100` und `MT_SUPPORT_EMAIL=…`. Nichts davon liegt im Programmordner.
 - [ ] Startseite lädt, Sprache Deutsch und Englisch, helles und dunkles Design.
 - [ ] Im Browser (Entwicklerwerkzeuge, Netzwerk): keine Aufrufe an fremde Adressen außer Stripe, falls Zahlung an ist.
+- [ ] `curl -sI https://<domain>/` zeigt die Header der App: `content-security-policy: default-src 'self'; …`, `x-frame-options: DENY`, `permissions-policy: camera=(), …` (nicht die YunoHost-Werte `upgrade-insecure-requests`, `SAMEORIGIN`).
 
 ## Funktion auf der Instanz
 
