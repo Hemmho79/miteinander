@@ -286,18 +286,14 @@ for (const scheme of ["light", "dark"] as const) {
     await settings(s, "DE-BY", "30");
     for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await s.locator(`[data-day="${d}"]`).click();
     await shot(s, "marking");
-    await s.getByRole("button", { name: "Fertig markiert" }).click();
-    await s.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
-    await shot(s, "revealed");
-    await s.getByRole("button", { name: "Bestätigen" }).click();
-    await s.getByRole("heading", { name: "Euer gemeinsamer Plan" }).waitFor();
-    await shot(s, "confirmed");
-    // F-91: plan more days; the new matches are outlined hearts next to the filled ones.
-    await s.getByRole("button", { name: "Weitere Tage planen" }).click();
-    for (const d of ["2027-07-12", "2027-07-13", "2027-07-14"]) await s.locator(`[data-day="${d}"]`).click();
-    await s.getByRole("button", { name: "Fertig markiert" }).click();
-    await s.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
-    await shot(s, "round2");
+    await s.getByRole("button", { name: "Übermitteln" }).click();
+    await s.locator("[data-day].is-planned").first().waitFor();
+    await shot(s, "hearts");
+    await s.locator("[data-day].is-planned").first().click();
+    await s.getByRole("button", { name: "Urlaub" }).click();
+    await s.getByText("Ihr habt euch geeinigt: Urlaub.").waitFor();
+    await s.locator(".day-card").scrollIntoViewIfNeeded();
+    await shot(s, "day-card", false);
 
     const a = await device();
     const b = await device();
@@ -308,16 +304,21 @@ for (const scheme of ["light", "dark"] as const) {
     await start(a, "2027-08", "2027-08");
     await settings(a, "DE-BY", "30");
     for (const d of ["2027-08-02", "2027-08-03", "2027-08-04"]) await a.locator(`[data-day="${d}"]`).click();
-    await a.getByRole("button", { name: "Fertig markiert" }).click();
+    await a.getByRole("button", { name: "Übermitteln" }).click();
     await b.goto("/plan");
     await b.getByRole("button", { name: "Öffnen", exact: true }).click();
-    await b.getByText("Alex ist fertig").waitFor();
-    await shot(b, "couple-waiting");
+    await b.getByText("Alex hat übermittelt").waitFor();
+    await shot(b, "couple-partner-days");
     await settings(b, "DE-BE", "28");
     for (const d of ["2027-08-03", "2027-08-04", "2027-08-05"]) await b.locator(`[data-day="${d}"]`).click();
-    await b.getByRole("button", { name: "Fertig markiert" }).click();
-    await a.getByRole("heading", { name: "Euer Vorschlag" }).waitFor();
-    await shot(a, "couple-revealed");
+    await b.getByRole("button", { name: "Übermitteln" }).click();
+    await a.locator('[data-day="2027-08-04"].is-planned').waitFor();
+    await a.locator('[data-day="2027-08-04"]').click();
+    await a.getByRole("button", { name: "Date Night" }).click();
+    await b.locator('[data-day="2027-08-04"]').click();
+    await b.getByText("Alex schlägt Date Night vor.").waitFor();
+    await b.locator(".day-card").scrollIntoViewIfNeeded();
+    await shot(b, "couple-kind-proposed", false);
   });
 }
 

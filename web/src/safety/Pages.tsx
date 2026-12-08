@@ -20,7 +20,7 @@ import { wipeDevice } from "./wipe";
 import { PrintSheet, profileLines } from "./PrintSheet";
 import { useSupportEmail } from "../support/support";
 import { getRecord } from "../solo/db";
-import type { SoloVacation } from "../vacation/solo";
+import { soloViews, type SoloVacation } from "../vacation/solo";
 
 // ---------- support contact (F-62) ----------
 
@@ -489,7 +489,7 @@ interface ExportData {
   couple: ServerExport | null;
   solo: { date: string; questionId: string; question: string; answer: AnswerValue; voice?: { mime: string; durationMs: number; base64: string } }[];
   /** Solo vacation plans: own settings, quota, wishes and the plan (not the test partner's wishes). */
-  soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null }[];
+  soloVacation: { from: string; to: string; settings: unknown; quota: unknown; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: string }[] }[];
 }
 
 const blobToBase64 = (b: Blob) =>
@@ -510,7 +510,7 @@ function useCollect() {
     const own = solo.days.filter((d) => d.mine);
     const vacation = couple.active ? null : await getRecord<SoloVacation>("vacation").catch(() => undefined);
     return {
-      soloVacation: (vacation?.plans ?? []).map((p) => ({ from: p.from, to: p.to, settings: p.settings, quota: p.quota, wishes: p.wishes, confirmed: p.confirmed })),
+      soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind })) })),
       app: "miteinander",
       exportedAt: new Date().toISOString(),
       couple: server,

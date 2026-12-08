@@ -20,7 +20,7 @@
 2. **Profil:** dein Name und, wenn du willst, Spitzname, Kosename, Anrede, Pronomen. Die andere Person sieht diese Angaben. Rechtsgrundlage: Vertrag.
 3. **Besondere Angaben:** nur wenn du in jedem einzelnen Schritt einwilligst: Beziehungsform, Orientierung, Dynamik und Rollen, Rituale, Themen, die ausgeschlossen werden sollen. Rechtsgrundlage: Einwilligung (Art. 9 Abs. 2 lit. a DSGVO). Du kannst sie jederzeit in der App widerrufen.
 4. **Tägliche Frage:** deine Antworten, Reaktionen und Sprachnotizen. Rechtsgrundlage: Vertrag; soweit eine Antwort besondere Kategorien berührt, deine Einwilligung.
-5. **Urlaubsplanung:** Region, Arbeitstage, Wunschtage, der gemeinsame Plan. Dein Urlaubskontingent sieht nur du. Rechtsgrundlage: Vertrag.
+5. **Urlaubsplanung:** Region, Arbeitstage, Wunschtage (für die andere Person erst nach „Übermitteln“, jederzeit zurückziehbar), die gemeinsamen Tage und ihre Art (Urlaub, Ausflug, Date Night). Dein Urlaubskontingent sieht nur du. Rechtsgrundlage: Vertrag.
 6. **Persönlicher Tresor:** Daten, die dein Gerät mit deiner persönlichen Passphrase verschlüsselt. Wir können sie nicht lesen.
 7. **Plus:** Tarif, Laufzeit und eine zufällige Kennung deines Geräts als Prüfwert. Rechtsgrundlage: Vertrag.
 8. **Server-Protokoll:** Zeitpunkt, Art und Pfad einer Anfrage und das Ergebnis. Keine IP-Adresse, keine Inhalte. Zweck: Betrieb und Fehlersuche. Rechtsgrundlage: berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO). Speicherdauer: 8 Wochen.

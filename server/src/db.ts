@@ -247,12 +247,12 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX passkey_member ON passkey (member_id);
   `,
-  // M15: vacation planning in rounds (F-91). After a confirmed plan both may plan more days; the
-  // round counts up, wishes, "done" and the reveal start over, confirmed days stay. base_enc holds
-  // the days confirmed in earlier rounds: a round adds to them and can change only its own days.
+  // M15: live vacation planning (F-91). done_at now means "submitted": from then on the own days
+  // are visible to the other person. Matches apply at once; kinds_enc holds the kind of each
+  // shared day with who proposed it and whether the other agreed. The proposal and confirmation
+  // columns of migration 5 are no longer used.
   `
-  ALTER TABLE vacation_plan ADD COLUMN round INTEGER NOT NULL DEFAULT 1;
-  ALTER TABLE vacation_plan ADD COLUMN base_enc BLOB;
+  ALTER TABLE vacation_plan ADD COLUMN kinds_enc BLOB;
   `,
 ];
 

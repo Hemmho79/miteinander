@@ -1953,3 +1953,89 @@ button.cal-day {
   display: grid;
   gap: 0.25rem;
 }
+
+/* M15 (F-91): what a heart becomes. A small mark in the corner, faint while only proposed. */
+.cal-kind {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  font-size: 0.65rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.cal-kind {
+  border-radius: 50%;
+}
+.cal-kind.is-pending {
+  padding: 1px;
+  background: var(--color-surface);
+  outline: 1.5px dashed var(--color-plum);
+}
+.legend-kinds {
+  position: relative;
+  background: transparent;
+}
+.legend-kinds .cal-kind {
+  position: static;
+  font-size: 0.95rem;
+}
+.day-card {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-ctrl);
+  border: 2px solid var(--color-primary);
+  background: var(--color-surface);
+  display: grid;
+  gap: 10px;
+}
+.day-card:focus {
+  outline: none;
+}
+.day-card:focus-visible {
+  outline: 3px solid var(--color-focus, var(--color-primary));
+  outline-offset: 2px;
+}
+.day-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: var(--color-plum);
+}
+.day-card p {
+  margin: 0;
+}
+.kind-choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.kind-choice legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.kind-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kind-option {
+  flex: 1 1 120px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.kind-option[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.cal-day.has-heart > .cal-kind {
+  position: absolute;
+}

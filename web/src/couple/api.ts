@@ -6,7 +6,7 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
-import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { DayKind, Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { ConfigView, ConsentStep, OwnProfile, SharedField, SharedValues } from "../../../server/src/shared/config";
 
 export type ShareView = { date: string; status: "pending" | "approved" | "declined" | "revoked"; mine: boolean };
@@ -121,7 +121,7 @@ export interface ServerExport {
   voiceNotes: { date: string; mime: string; durationMs: number; base64: string }[];
   google?: { linked: boolean; keyStored: boolean };
   reminder?: { enabled: boolean; time: string; timeZone: string; quiet: boolean };
-  vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null }[];
+  vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
 
 export interface DayView {
@@ -228,10 +228,8 @@ export const api = {
   vacation: () => call<{ plans: VacationPlanView[] }>("GET", "/api/vacation"),
   vacationCreate: (from: string, to: string) => call<VacationPlanView>("POST", "/api/vacation", { from, to }),
   vacationMine: (id: string, patch: VacationPatch) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/mine`, patch),
-  vacationDone: (id: string, done: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/done`, { done }),
-  vacationPropose: (id: string, days: string[]) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/proposal`, { days }),
-  vacationAccept: (id: string, version: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/accept`, { version }),
-  vacationRound: (id: string, round: number) => call<VacationPlanView>("POST", `/api/vacation/${encodeURIComponent(id)}/round`, { round }),
+  vacationSubmit: (id: string, submitted: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/submit`, { submitted }),
+  vacationKind: (id: string, day: string, kind: DayKind | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/kind`, { day, kind }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
   vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),

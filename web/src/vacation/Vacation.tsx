@@ -1,15 +1,16 @@
-// Shared vacation planning under "Plan" (F-88.8, A-25). Each person marks wishes privately,
-// both are revealed at the same time, the matches become a proposal that applies only after
-// both confirmed it. The own leave quota stays private.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+// Shared vacation planning under "Plan" (F-88.8, F-91, A-25). Each person plans on their own,
+// then submits: from then on the other person sees the days live, until withdrawn. Days both
+// chose are hearts and shared at once; what a heart becomes (vacation, day trip, date night)
+// applies after both agreed (F-82). The own leave quota stays private.
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { COUNTRIES, SUBDIVISIONS, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
-import type { Quota, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import { COUNTRIES, SUBDIVISIONS, addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
+import { DAY_KINDS, leaveCandidates, type DayKind, type DayKindView, type Quota, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
 import { Card, LinkButton, Segmented, Skeleton } from "../components/ui";
 import { useNames } from "../config/useConfig";
 import { useCouple } from "../couple/CoupleContext";
 import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, ranges, type Bridge } from "./calc";
-import { Calendar, Legend, type DayInfo, type Heart } from "./Calendar";
+import { Calendar, KIND_ICON, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
 import { usePaid } from "../plus/paid";
 import { schoolDays, type SchoolDays } from "./school";
@@ -80,24 +81,22 @@ function Intro(props: { v: VacationBackend }) {
   );
 }
 
-/** Both confirmed the current proposal: the round is settled (F-82, F-91). */
-function settled(p: VacationPlanView): boolean {
-  return p.phase === "revealed" && p.proposalVersion > 0 && p.me.acked && p.partner.acked;
-}
+type PlanState = "planning" | "submitted" | "shared";
 
-function phaseOf(p: VacationPlanView): "marking" | "revealed" | "confirmed" {
-  return settled(p) ? "confirmed" : p.phase;
+function stateOf(p: VacationPlanView): PlanState {
+  if (!p.me.submitted) return "planning";
+  return p.partner.submitted ? "shared" : "submitted";
 }
 
 function PlanCard(props: { plan: VacationPlanView; onOpen: () => void }) {
   const { t } = useTranslation();
   const f = useFmt();
   const p = props.plan;
-  const phase = phaseOf(p);
+  const state = stateOf(p);
   return (
-    <Card title={t("vacation.planTitle", { range: f.monthRange(p.from, p.to) })} icon="🗓️" chip={t(`vacation.phase.${phase}`)}>
-      <p>{t(`vacation.phaseBody.${phase}`)}</p>
-      {p.round > 1 && <p className="muted">{t("vacation.round", { n: p.round })}</p>}
+    <Card title={t("vacation.planTitle", { range: f.monthRange(p.from, p.to) })} icon="🗓️" chip={t(`vacation.state.${state}`)}>
+      <p>{t(`vacation.stateBody.${state}`)}</p>
+      {p.matches.length > 0 && <p className="muted">{t("vacation.heartsCount", { count: p.matches.length })}</p>}
       <div className="actions">
         <button type="button" className="button-primary" onClick={props.onOpen}>
           {t("vacation.open")}
@@ -180,11 +179,9 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
   const partnerName = names.partner || t("solo.partnerDefault");
   const mine = plan.me.settings ?? DEFAULT_SETTINGS;
   const partner = plan.partner.settings;
-  const revealed = plan.phase === "revealed";
-  const phase = phaseOf(plan);
   const from = monthStart(plan.from);
   const to = monthEnd(plan.to);
-  const [editProposal, setEditProposal] = useState<Set<string> | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const readOnly = v.locked;
 
   const ownHol = useMemo(() => holidaysBetween([mine.region], from, to), [mine.region, from, to]);
@@ -200,26 +197,23 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
 
   const wishes = useMemo(() => new Set(plan.me.wishes), [plan.me.wishes]);
   const partnerWishes = useMemo(() => new Set(plan.partner.wishes ?? []), [plan.partner.wishes]);
-  const proposed = useMemo(() => new Set(editProposal ?? plan.proposal ?? []), [editProposal, plan.proposal]);
-  const planned = useMemo(() => new Set(plan.confirmed ?? []), [plan.confirmed]);
-  const earlier = useMemo(() => new Set(plan.earlier), [plan.earlier]);
-  // F-91: hearts, not squares. While the proposal is edited only earlier rounds are fixed.
-  const heart = (d: string): Heart => {
-    if (editProposal) return earlier.has(d) ? "planned" : proposed.has(d) ? "proposed" : null;
-    if (planned.has(d)) return "planned";
-    return revealed && proposed.has(d) ? "proposed" : null;
-  };
+  const matches = useMemo(() => new Set(plan.matches), [plan.matches]);
+  const kinds = useMemo(() => new Map(plan.kinds.map((k) => [k.day, k])), [plan.kinds]);
   const holidayName = (id: string) => t(`vacation.holiday.${id}`);
+  // A day that is no longer shared closes its card.
+  const open = selected && matches.has(selected) ? selected : null;
 
   const info = (d: string): DayInfo => {
     const own = (ownHol.get(d) ?? []).map((h) => holidayName(h.id));
-    const other = revealed ? (otherHol.get(d) ?? []).map((h: { id: string }) => holidayName(h.id)).filter((n: string) => !own.includes(n)) : [];
+    const other = (otherHol.get(d) ?? []).map((h: { id: string }) => holidayName(h.id)).filter((n: string) => !own.includes(n));
+    const k = kinds.get(d);
     return {
       holidays: [...own, ...other.map((n: string) => t("vacation.cal.onlyPartner", { name: n, partner: partnerName }))],
       school: Boolean(school?.days.has(d)),
       mine: wishes.has(d),
-      partner: revealed && partnerWishes.has(d),
-      heart: heart(d),
+      partner: partnerWishes.has(d),
+      heart: matches.has(d) ? "planned" : null,
+      kind: k ? { kind: k.kind, agreed: k.agreed } : null,
       workday: mine.workdays.includes(weekday(d)) && !ownHol.has(d),
     };
   };
@@ -230,13 +224,9 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
     else next.add(d);
     void v.setMine(plan.id, { wishes: [...next] });
   };
-  const toggleShared = (d: string) => {
-    const next = new Set(editProposal ?? []);
-    if (next.has(d)) next.delete(d);
-    else next.add(d);
-    setEditProposal(next);
-  };
-  const marking = !revealed && !readOnly;
+  // A heart opens its card (what the day becomes); other days toggle the own wish.
+  const onDay = (d: string) => (matches.has(d) ? setSelected(d) : toggleWish(d));
+  const live = plan.me.submitted;
 
   return (
     <div className="plan-view">
@@ -252,45 +242,43 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
         </p>
       )}
       <div className="grid">
-        <StatusCard v={v} plan={plan} partnerName={partnerName} phase={phase} />
+        <StatusCard v={v} plan={plan} partnerName={partnerName} />
         <SettingsCard v={v} plan={plan} />
         <QuotaCard plan={plan} settings={mine} />
-        {!revealed && plan.confirmed && <ConfirmedCard plan={plan} partnerName={partnerName} mine={plan.me.settings ?? DEFAULT_SETTINGS} />}
-        {revealed && (
-          <ProposalCard
-            v={v}
-            plan={plan}
-            partnerName={partnerName}
-            mine={mine}
-            editing={editProposal}
-            onEdit={() => setEditProposal(new Set(plan.proposal ?? []))}
-            onCancel={() => setEditProposal(null)}
-            onSave={async () => {
-              if (editProposal) await v.propose(plan.id, [...editProposal]);
-              setEditProposal(null);
-            }}
-          />
-        )}
+        {plan.matches.length > 0 && <SharedCard plan={plan} partnerName={partnerName} mine={mine} />}
       </div>
 
-      <Card title={revealed ? (editProposal ? t("vacation.calEditTitle") : t("vacation.calSharedTitle")) : t("vacation.calTitle")} icon="📅">
-        <p>{marking ? (plan.round > 1 ? t("vacation.calBodyRound") : t("vacation.calBodyMarking", { name: partnerName })) : editProposal ? t("vacation.calBodyEdit") : revealed ? t("vacation.calBodyRevealed") : ""}</p>
+      <Card title={t("vacation.calTitle")} icon="📅">
+        <p>{readOnly ? "" : live ? t("vacation.calBodyLive", { name: partnerName }) : t("vacation.calBodyPrivate")}</p>
         {school && school.missingYears.length > 0 && <p className="muted">{t("vacation.schoolMissing", { years: school.missingYears.join(", ") })}</p>}
-        <Legend partnerName={partnerName} revealed={revealed} proposed={revealed} planned={planned.size > 0 || earlier.size > 0} />
+        <Legend partnerName={partnerName} revealed={plan.partner.submitted} proposed={false} planned={plan.matches.length > 0} kinds={plan.kinds.length > 0} />
         <Calendar
           from={plan.from}
           to={plan.to}
           info={info}
-          onToggle={marking ? toggleWish : editProposal && !readOnly ? toggleShared : null}
-          pressed={(d) => (editProposal ? editProposal.has(d) : wishes.has(d))}
+          onToggle={readOnly ? null : onDay}
+          pressed={(d) => wishes.has(d)}
           partnerName={partnerName}
           label={t("vacation.calLabel")}
         />
-        {marking && <RangeAdder plan={plan} onAdd={(days, add) => v.setMine(plan.id, { wishes: add ? [...new Set([...wishes, ...days])] : [...wishes].filter((d) => !days.includes(d)) })} />}
+        {open && !readOnly && (
+          <DayCard
+            v={v}
+            plan={plan}
+            day={open}
+            partnerName={partnerName}
+            onRemoveWish={() => {
+              toggleWish(open);
+              setSelected(null);
+            }}
+            onClose={() => setSelected(null)}
+          />
+        )}
+        {!readOnly && <RangeAdder plan={plan} onAdd={(days, add) => v.setMine(plan.id, { wishes: add ? [...new Set([...wishes, ...days])] : [...wishes].filter((d) => !days.includes(d)) })} />}
       </Card>
 
       <div className="grid">
-        {marking && <BridgesCard settings={mine} from={from} to={to} wishes={wishes} onTake={(b) => v.setMine(plan.id, { wishes: [...new Set([...wishes, ...b.leave])] })} />}
+        {!readOnly && <BridgesCard settings={mine} from={from} to={to} wishes={wishes} onTake={(b) => v.setMine(plan.id, { wishes: [...new Set([...wishes, ...b.leave])] })} />}
         <ExportCard plan={plan} partnerName={partnerName} />
       </div>
       <DeleteCard v={v} plan={plan} back={props.back} />
@@ -299,33 +287,99 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
   );
 }
 
-function StatusCard(props: { v: VacationBackend; plan: VacationPlanView; partnerName: string; phase: "marking" | "revealed" | "confirmed" }) {
+function StatusCard(props: { v: VacationBackend; plan: VacationPlanView; partnerName: string }) {
   const { t } = useTranslation();
   const { plan, v } = props;
   const name = props.partnerName;
-  if (props.phase !== "marking")
+  const chip = plan.partner.submitted ? t("vacation.partnerSubmitted", { name }) : t("vacation.partnerPlanning", { name });
+  if (!plan.me.submitted)
     return (
-      <Card title={t(`vacation.phase.${props.phase}`)} icon={props.phase === "confirmed" ? "💞" : "🎉"} chip={plan.round > 1 ? t("vacation.round", { n: plan.round }) : undefined}>
-        <p>{t(`vacation.phaseBody.${props.phase}`)}</p>
+      <Card title={t("vacation.statusTitlePrivate")} icon="🤫" chip={chip}>
+        <p>{t("vacation.statusBodyPrivate", { name })}</p>
+        {!v.locked && (
+          <div className="actions">
+            <button type="button" className="button-primary" onClick={() => void v.setSubmitted(plan.id, true)}>
+              {t("vacation.submit")}
+            </button>
+          </div>
+        )}
       </Card>
     );
+  // Withdrawing is always possible, also without Plus (E-02).
   return (
-    <Card title={plan.round > 1 ? t("vacation.statusTitleRound") : t("vacation.statusTitle")} icon="🤫" chip={plan.partner.done ? t("vacation.partnerDone", { name }) : t("vacation.partnerMarking", { name })}>
-      <p>{plan.me.done ? t("vacation.youDone", { name }) : t("vacation.statusBody", { name })}</p>
-      {!v.locked && (
+    <Card title={t("vacation.statusTitleSubmitted")} icon="📨" chip={chip}>
+      <p>{t("vacation.statusBodySubmitted", { name })}</p>
+      {!plan.partner.submitted && <p>{t("vacation.statusWaiting", { name })}</p>}
+      <p className="muted">{t("vacation.withdrawHint", { name })}</p>
+      <div className="actions">
+        <button type="button" className="button-secondary" onClick={() => void v.setSubmitted(plan.id, false)}>
+          {t("vacation.withdraw")}
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+/** What a heart becomes (F-91): proposed by one person, applies once the other agreed (F-82). */
+function DayCard(props: { v: VacationBackend; plan: VacationPlanView; day: string; partnerName: string; onRemoveWish: () => void; onClose: () => void }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const { v, plan, day } = props;
+  const name = props.partnerName;
+  const k = plan.kinds.find((x) => x.day === day) ?? null;
+  const label = (kind: DayKind) => t(`vacation.kind.${kind}`);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+  }, [day]);
+  const set = (kind: DayKind | null) => void v.setKind(plan.id, day, kind);
+  let status: string;
+  if (!k) status = t("vacation.day.none");
+  else if (k.agreed) status = t("vacation.day.agreed", { kind: label(k.kind) });
+  else if (k.byMe) status = t("vacation.day.pendingMine", { kind: label(k.kind), name });
+  else status = t("vacation.day.pendingPartner", { kind: label(k.kind), name });
+  return (
+    <section className="day-card" ref={ref} tabIndex={-1} aria-labelledby="day-card-title">
+      <h3 id="day-card-title" className="day-card-title">
+        <span aria-hidden="true">💞 </span>
+        {f.weekdayDate(day)}
+      </h3>
+      <p role="status">{status}</p>
+      {k && !k.agreed && !k.byMe && (
         <div className="actions">
-          {plan.me.done ? (
-            <button type="button" className="button-secondary" onClick={() => void v.setDone(plan.id, false)}>
-              {t("vacation.undoDone")}
-            </button>
-          ) : (
-            <button type="button" className="button-primary" onClick={() => void v.setDone(plan.id, true)}>
-              {t("vacation.done")}
-            </button>
-          )}
+          <button type="button" className="button-primary" onClick={() => set(k.kind)}>
+            {t("vacation.day.agree")}
+          </button>
+          <button type="button" className="button-secondary" onClick={() => set(null)}>
+            {t("vacation.day.decline")}
+          </button>
         </div>
       )}
-    </Card>
+      <fieldset className="kind-choice">
+        <legend>{k ? t("vacation.day.change") : t("vacation.day.choose")}</legend>
+        <div className="kind-options">
+          {DAY_KINDS.map((kind) => (
+            <button key={kind} type="button" className="kind-option" aria-pressed={k?.kind === kind} onClick={() => set(kind)}>
+              <span aria-hidden="true">{KIND_ICON[kind]}</span> {label(kind)}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <p className="muted small">{t("vacation.day.dateNote")}</p>
+      <div className="actions">
+        {k && (k.agreed || k.byMe) && (
+          <button type="button" className="button-text" onClick={() => set(null)}>
+            {k.agreed ? t("vacation.day.remove") : t("vacation.day.withdrawKind")}
+          </button>
+        )}
+        <button type="button" className="button-text" onClick={props.onRemoveWish}>
+          {t("vacation.day.removeWish")}
+        </button>
+        <button type="button" className="button-text" onClick={props.onClose}>
+          {t("vacation.day.close")}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -484,7 +538,8 @@ function QuotaCard(props: { plan: VacationPlanView; settings: WorkSettingsData }
   const { t } = useTranslation();
   const f = useFmt();
   const q = props.plan.me.quota;
-  const planned = leaveDays(props.plan.confirmed ?? props.plan.me.wishes, props.settings);
+  // An agreed date night is an evening: it costs no leave (F-91).
+  const planned = leaveDays(leaveCandidates(props.plan.me.wishes, props.plan.kinds), props.settings);
   if (!q)
     return (
       <Card title={t("vacation.quotaTitle")} icon="🧮">
@@ -504,7 +559,7 @@ function QuotaCard(props: { plan: VacationPlanView; settings: WorkSettingsData }
           <dd>{f.num(q.used)}</dd>
         </div>
         <div>
-          <dt>{props.plan.confirmed ? t("vacation.plannedShared") : t("vacation.planned")}</dt>
+          <dt>{t("vacation.planned")}</dt>
           <dd>{f.num(planned)}</dd>
         </div>
         <div className={left < 0 ? "quota-over" : ""}>
@@ -609,114 +664,48 @@ function BridgesCard(props: { settings: WorkSettingsData; from: string; to: stri
   );
 }
 
-function DayList(props: { days: string[] }) {
-  const { t } = useTranslation();
-  const f = useFmt();
-  return props.days.length === 0 ? (
-    <p>{t("vacation.noDays")}</p>
-  ) : (
-    <ul className="range-list">
-      {ranges(props.days).map((r) => (
-        <li key={r.from}>{f.range(r.from, r.to)}</li>
-      ))}
-    </ul>
-  );
+/** Ranges of consecutive shared days with the same agreed kind. */
+function kindRanges(days: string[], kinds: DayKindView[]) {
+  const of = new Map(kinds.filter((k) => k.agreed).map((k) => [k.day, k.kind]));
+  const out: { from: string; to: string; kind: DayKind | null }[] = [];
+  for (const d of [...new Set(days)].sort()) {
+    const kind = of.get(d) ?? null;
+    const last = out[out.length - 1];
+    if (last && last.kind === kind && addDays(last.to, 1) === d) last.to = d;
+    else out.push({ from: d, to: d, kind });
+  }
+  return out;
 }
 
-/** The shared plan over all rounds (F-82, F-91); actions only when the current round is settled. */
-function ConfirmedCard(props: { plan: VacationPlanView; partnerName: string; mine: WorkSettingsData; children?: ReactNode }) {
+/** The shared plan (F-91): the days both chose, with what they became. */
+function SharedCard(props: { plan: VacationPlanView; partnerName: string; mine: WorkSettingsData }) {
   const { t } = useTranslation();
   const f = useFmt();
   const { plan } = props;
-  const confirmed = plan.confirmed ?? [];
+  const leave = leaveCandidates(plan.matches, plan.kinds);
   const partnerSettings = plan.partner.settings;
   return (
-    <Card title={t("vacation.confirmedTitle")} icon="💞" chip={t("vacation.phase.confirmed")}>
-      <DayList days={confirmed} />
+    <Card title={t("vacation.confirmedTitle")} icon="💞" chip={t("vacation.heartsCount", { count: plan.matches.length })}>
+      <ul className="range-list">
+        {kindRanges(plan.matches, plan.kinds).map((r) => (
+          <li key={r.from}>
+            {f.range(r.from, r.to)}
+            {r.kind && (
+              <>
+                {" · "}
+                <span aria-hidden="true">{KIND_ICON[r.kind]} </span>
+                {t(`vacation.kind.${r.kind}`)}
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
       <p>
-        {t("vacation.youNeed", { n: f.num(leaveDays(confirmed, props.mine)) })}
-        {partnerSettings ? ` ${t("vacation.partnerNeeds", { name: props.partnerName, n: f.num(leaveDays(confirmed, partnerSettings)) })}` : ""}
+        {t("vacation.youNeed", { n: f.num(leaveDays(leave, props.mine)) })}
+        {partnerSettings ? ` ${t("vacation.partnerNeeds", { name: props.partnerName, n: f.num(leaveDays(leave, partnerSettings)) })}` : ""}
       </p>
-      {props.children}
+      <p className="muted">{t("vacation.sharedHint")}</p>
     </Card>
-  );
-}
-
-function ProposalCard(props: {
-  v: VacationBackend;
-  plan: VacationPlanView;
-  partnerName: string;
-  mine: WorkSettingsData;
-  editing: Set<string> | null;
-  onEdit: () => void;
-  onCancel: () => void;
-  onSave: () => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const { plan, v } = props;
-  const name = props.partnerName;
-  const proposal = plan.proposal ?? [];
-  const current = settled(plan);
-  const later = plan.round > 1;
-  return (
-    <>
-      {plan.confirmed && (
-        <ConfirmedCard plan={plan} partnerName={name} mine={props.mine}>
-          {current && !v.locked && !props.editing && (
-            <>
-              <p className="muted">{t("vacation.moreDaysBody")}</p>
-              <div className="actions">
-                <button type="button" className="button-primary" onClick={() => void v.nextRound(plan.id, plan.round)}>
-                  {t("vacation.moreDays")}
-                </button>
-                <button type="button" className="button-secondary" onClick={props.onEdit}>
-                  {t("vacation.proposalChange")}
-                </button>
-              </div>
-            </>
-          )}
-        </ConfirmedCard>
-      )}
-      {(!current || props.editing) && (
-        <Card
-          title={t("vacation.proposalTitle")}
-          icon="🤝"
-          chip={plan.me.acked ? t("vacation.waitingFor", { name }) : later ? t("vacation.round", { n: plan.round }) : undefined}
-        >
-          <p>{proposal.length ? t(later ? "vacation.proposalBodyRound" : "vacation.proposalBody") : t(later ? "vacation.proposalEmptyRound" : "vacation.proposalEmpty")}</p>
-          {props.editing ? (
-            <>
-              <DayList days={[...props.editing].sort()} />
-              <div className="actions">
-                <button type="button" className="button-primary" onClick={() => void props.onSave()}>
-                  {t("vacation.proposalSave")}
-                </button>
-                <button type="button" className="button-text" onClick={props.onCancel}>
-                  {t("plus.keep")}
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <DayList days={proposal} />
-              {plan.partner.acked && !plan.me.acked && <p>{t("vacation.partnerAgreed", { name })}</p>}
-              {!v.locked && (
-                <div className="actions">
-                  {!plan.me.acked && proposal.length > 0 && (
-                    <button type="button" className="button-primary" onClick={() => void v.accept(plan.id, plan.proposalVersion)}>
-                      {t("vacation.accept")}
-                    </button>
-                  )}
-                  <button type="button" className="button-secondary" onClick={props.onEdit}>
-                    {t("vacation.proposalChange")}
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-        </Card>
-      )}
-    </>
   );
 }
 
@@ -744,9 +733,12 @@ function ExportActions(props: { plan: VacationPlanView; partnerName: string }) {
   const { t } = useTranslation();
   const f = useFmt();
   const { plan } = props;
-  const list = plan.confirmed ?? plan.me.wishes;
-  const title = plan.confirmed ? t("vacation.icsShared") : t("vacation.icsMine");
-  const ics = () => toIcs(ranges(list).map((r) => ({ ...r, title })));
+  const shared = plan.matches.length > 0;
+  const list = shared ? plan.matches : plan.me.wishes;
+  const title = shared ? t("vacation.icsShared") : t("vacation.icsMine");
+  // The agreed kind is the event title (F-91), e.g. "Date Night".
+  const events = shared ? kindRanges(list, plan.kinds).map((r) => ({ from: r.from, to: r.to, title: r.kind ? t(`vacation.kind.${r.kind}`) : title })) : ranges(list).map((r) => ({ ...r, title }));
+  const ics = () => toIcs(events);
   const fileName = `urlaub-${plan.from}-${plan.to}.ics`;
   const download = () => {
     const url = URL.createObjectURL(new Blob([ics()], { type: "text/calendar" }));
@@ -760,12 +752,14 @@ function ExportActions(props: { plan: VacationPlanView; partnerName: string }) {
   const canShare = typeof navigator.canShare === "function" && list.length > 0 && navigator.canShare({ files: [file()] });
   return (
     <Card title={t("vacation.exportTitle")} icon="📤">
-      <p>{plan.confirmed ? t("vacation.exportShared") : t("vacation.exportMine")}</p>
+      <p>{shared ? t("vacation.exportShared") : t("vacation.exportMine")}</p>
       <div className="print-only">
         <h3>{t("vacation.planTitle", { range: f.monthRange(plan.from, plan.to) })}</h3>
         <ul>
-          {ranges(list).map((r) => (
-            <li key={r.from}>{f.range(r.from, r.to)}</li>
+          {events.map((r) => (
+            <li key={r.from}>
+              {f.range(r.from, r.to)} · {r.title}
+            </li>
           ))}
         </ul>
       </div>

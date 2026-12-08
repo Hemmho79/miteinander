@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { addDays, parse, weekday } from "../../../server/src/shared/holidays";
 import { days, monthEnd, monthStart } from "./calc";
+import type { DayKind } from "../../../server/src/shared/vacation";
 
 export interface DayInfo {
   /** Holiday names for this day (own region and, after the reveal, the other person's). */
@@ -17,8 +18,13 @@ export interface DayInfo {
    * "proposed": in the current proposal (outlined).
    */
   heart: Heart;
+  /** F-91: what a shared day becomes; "agreed" once both agreed. */
+  kind: { kind: DayKind; agreed: boolean } | null;
   workday: boolean;
 }
+
+/** Decorative marks for the kinds; the accessible name says the kind in words. */
+export const KIND_ICON: Record<DayKind, string> = { trip: "🏖️", outing: "🥾", date: "🌙" };
 
 export type Heart = "planned" | "proposed" | null;
 
@@ -87,6 +93,10 @@ export function Calendar(props: {
     if (info.partner) parts.push(t("vacation.cal.partner", { name: props.partnerName }));
     if (info.heart === "planned") parts.push(t("vacation.cal.planned"));
     else if (info.heart === "proposed") parts.push(t("vacation.cal.shared"));
+    if (info.kind) {
+      const kind = t(`vacation.kind.${info.kind.kind}`);
+      parts.push(info.kind.agreed ? kind : t("vacation.cal.kindPending", { kind }));
+    }
     return parts.join(", ");
   };
 
@@ -156,6 +166,11 @@ function DayInner(props: { d: string; info: DayInfo }) {
   return (
     <>
       {props.info.heart && <HeartShape />}
+      {props.info.kind && (
+        <span className={`cal-kind${props.info.kind.agreed ? "" : " is-pending"}`} aria-hidden="true">
+          {KIND_ICON[props.info.kind.kind]}
+        </span>
+      )}
       <span className="cal-num">{Number(props.d.slice(8))}</span>
       <span className="cal-marks" aria-hidden="true">
         {props.info.mine && <span className="mark mark-mine" />}
@@ -175,7 +190,7 @@ function HeartShape() {
 }
 
 /** The legend explains every mark in words. */
-export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean }) {
+export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="cal-legend">
@@ -211,6 +226,14 @@ export function Legend(props: { partnerName: string; revealed: boolean; proposed
             <HeartShape />
           </span>
           {t("vacation.legend.planned")}
+        </li>
+      )}
+      {props.kinds && (
+        <li>
+          <span className="cal-day legend-swatch legend-kinds" aria-hidden="true">
+            <span className="cal-kind">{KIND_ICON.trip}</span>
+          </span>
+          {t("vacation.legend.kinds")}
         </li>
       )}
       <li>

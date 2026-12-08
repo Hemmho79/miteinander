@@ -20,7 +20,7 @@
 2. **Profile:** your name and, if you like, nickname, pet name, form of address, pronouns. The other person sees these. Legal basis: contract.
 3. **Special details:** only with your consent at each single step: relationship form, orientation, dynamics and roles, rituals, topics to exclude. Legal basis: consent (Art. 9(2)(a) GDPR). You can withdraw it in the app at any time.
 4. **Daily question:** your answers, reactions and voice notes. Legal basis: contract; where an answer touches special categories, your consent.
-5. **Vacation planning:** region, working days, wish days, the shared plan. Only you see your vacation allowance. Legal basis: contract.
+5. **Vacation planning:** region, working days, wish days (visible to the other person only after “Submit”, can be withdrawn at any time), the shared days and their kind (vacation, day trip, date night). Only you see your vacation allowance. Legal basis: contract.
 6. **Personal vault:** data your device encrypts with your personal passphrase. We cannot read it.
 7. **Plus:** plan, term and a random identifier of your device as a check value. Legal basis: contract.
 8. **Server log:** time, kind and path of a request and the result. No IP address, no content. Purpose: operation and troubleshooting. Legal basis: legitimate interest (Art. 6(1)(f) GDPR). Kept for 8 weeks.

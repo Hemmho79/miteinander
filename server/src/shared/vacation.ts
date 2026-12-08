@@ -15,27 +15,41 @@ export interface Quota {
   used: number;
 }
 
-export type VacationPhase = "marking" | "revealed";
+/** F-91: what a shared day becomes. "date" is an evening and costs no leave. */
+export type DayKind = "trip" | "outing" | "date";
+export const DAY_KINDS: readonly DayKind[] = ["trip", "outing", "date"];
+
+export function isDayKind(v: unknown): v is DayKind {
+  return typeof v === "string" && (DAY_KINDS as readonly string[]).includes(v);
+}
+
+/** The kind of one shared day: proposed by one person, applies once the other agreed (F-82). */
+export interface DayKindView {
+  day: string;
+  kind: DayKind;
+  byMe: boolean;
+  agreed: boolean;
+}
 
 export interface VacationPlanView {
   id: string;
   from: string; // YYYY-MM
   to: string; // YYYY-MM
   createdByMe: boolean;
-  phase: VacationPhase;
-  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; done: boolean; acked: boolean };
-  /** Settings and wishes of the other person only after the reveal (A-02 rule). */
-  partner: { done: boolean; settings: WorkSettingsData | null; wishes: string[] | null; acked: boolean };
-  /** After the reveal: the matches, or what one person changed them to. */
-  proposal: string[] | null;
-  /** Sent back with a confirmation, so a changed proposal is never confirmed by mistake. */
-  proposalVersion: number;
-  /** The shared plan: only what both confirmed (F-82), over all rounds. */
-  confirmed: string[] | null;
-  /** M15 (F-91): round of marking; after a confirmed plan both may plan more days. */
-  round: number;
-  /** F-91: days confirmed in earlier rounds; a round may change only its own days. */
-  earlier: string[];
+  /** F-91: the own days are visible to the other person from "submit" on, then live. */
+  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; submitted: boolean };
+  /** Settings and days of the other person only once they submitted (never the quota). */
+  partner: { submitted: boolean; settings: WorkSettingsData | null; wishes: string[] | null };
+  /** Days both submitted: the shared plan, without a further confirmation. */
+  matches: string[];
+  /** Kinds of shared days, only for current matches. */
+  kinds: DayKindView[];
+}
+
+/** Shared days that cost leave: an agreed date night is an evening (F-91). */
+export function leaveCandidates(matches: string[], kinds: DayKindView[]): string[] {
+  const evenings = new Set(kinds.filter((k) => k.agreed && k.kind === "date").map((k) => k.day));
+  return matches.filter((d) => !evenings.has(d));
 }
 
 export const MAX_PLAN_MONTHS = 24;
