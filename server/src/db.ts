@@ -275,6 +275,27 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (grp_id, idea_id)
   );
   `,
+  // M17b (F-97): ideas each person keeps (a heart). Only ideas both kept leave the server as a
+  // match; a one-sided heart never does. Own ideas of the couple, encrypted (N-04).
+  // Both go with the member or the couple (F-42).
+  `
+  CREATE TABLE idea_like (
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    idea_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (member_id, idea_id)
+  );
+  CREATE INDEX idea_like_grp ON idea_like (grp_id);
+  CREATE TABLE own_idea (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    created_by TEXT NOT NULL,
+    data_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX own_idea_grp ON own_idea (grp_id);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -24,6 +24,8 @@ export interface VacationBackend {
   setSubmitted: (id: string, submitted: boolean) => Promise<void>;
   /** F-91: propose, agree to (same kind as proposed) or remove (null) the kind of a shared day. */
   setKind: (id: string, day: string, kind: DayKind | null) => Promise<void>;
+  /** F-97: propose, agree to (same idea as proposed) or remove (null) the idea of a day. */
+  setDayIdea: (id: string, day: string, idea: string | null) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -104,6 +106,7 @@ export function useVacation(): VacationBackend {
         setMine: (id, patch) => run(api.vacationMine(id, patch)),
         setSubmitted: (id, submitted) => run(api.vacationSubmit(id, submitted)),
         setKind: (id, day, kind) => run(api.vacationKind(id, day, kind)),
+        setDayIdea: (id, day, idea) => run(api.vacationDayIdea(id, day, idea)),
         remove: (id) => run(api.vacationRemove(id)),
       };
     const v = local;
@@ -121,6 +124,7 @@ export function useVacation(): VacationBackend {
       setMine: (id, patch) => soloDo({ kind: "mine", id, patch }),
       setSubmitted: (id, submitted) => soloDo({ kind: "submit", id, submitted, seed }),
       setKind: (id, day, dayKind) => soloDo({ kind: "dayKind", id, day, dayKind }),
+      setDayIdea: (id, day, idea) => soloDo({ kind: "dayIdea", id, day, idea }),
       remove: (id) => soloDo({ kind: "remove", id }),
     };
   }, [mode, plans, couple.plus, error, load, run, local, soloDo, seed]);

@@ -108,6 +108,7 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
 ```bash
 python3 -u tools/update_places.py          # Orte je Ortsart, schreibt alle Pakete neu
 python3 -u tools/update_places.py --towns  # Orte für die Heimatauswahl ergänzen
+python3 -u tools/update_places.py --websites  # nur Webseiten von Kinos, Theatern, Planetarien neu holen
 ```
 
 Danach Größe und Stichproben prüfen und die Dateien mit committen.

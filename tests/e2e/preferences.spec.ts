@@ -77,11 +77,27 @@ test("solo: test partner, region only on the device, mini question after the rev
   await pick(page, "Natur und Landschaft", "Mag ich");
   await expect(page.getByText(/Testperson hat noch keine/)).toHaveCount(0);
   await page.getByLabel("Region für Ideen (optional)").selectOption("DE-BY");
-  // The device record is written asynchronously: reload until it is there.
-  await expect(async () => {
-    await page.reload();
-    await expect(page.getByLabel("Region für Ideen (optional)")).toHaveValue("DE-BY", { timeout: 1_000 });
-  }).toPass();
+  // The device record is written asynchronously: wait until it is stored, then reload (a reload
+  // during the write would cancel it).
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const req = indexedDB.open("miteinander-solo");
+            req.onsuccess = () => {
+              const get = req.result.transaction("settings").objectStore("settings").get("prefRegion");
+              get.onsuccess = () => {
+                req.result.close();
+                resolve(get.result ?? null);
+              };
+            };
+          }),
+      ),
+    )
+    .toBe("DE-BY");
+  await page.reload();
+  await expect(page.getByLabel("Region für Ideen (optional)")).toHaveValue("DE-BY");
   await expect(page.getByRole("group", { name: "Natur und Landschaft" }).getByLabel("Mag ich")).toBeChecked();
   // The solo mode sends nothing; the region never leaves the device.
   expect(requests.filter((u) => u.includes("/api/") && !u.endsWith("/api/health"))).toEqual([]);

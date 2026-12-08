@@ -2201,6 +2201,49 @@ button.cal-day {
   min-height: 24px;
   padding: 2px 0;
 }
+/* M17b: plan of the day, hearts, the couple's own ideas */
+.day-plan,
+.our-ideas {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.day-plan .sub-title,
+.our-ideas .sub-title {
+  margin: 0;
+}
+.day-plan-idea {
+  font-weight: 700;
+}
+.idea-actions {
+  align-items: center;
+}
+.idea-heart[aria-pressed="true"] {
+  color: var(--color-plum);
+}
+.our-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.our-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.own-idea-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+}
 .idea-hidden {
   padding: 8px 12px;
   border-radius: var(--radius-ctrl);

@@ -29,6 +29,15 @@ export interface DayKindView {
   kind: DayKind;
   byMe: boolean;
   agreed: boolean;
+  /** M17b (F-97): an idea as the plan of the day, once the kind is agreed; same rule (F-82). */
+  idea?: DayIdeaView;
+}
+
+export interface DayIdeaView {
+  /** A catalogue idea id or an own idea id ("own-…"). */
+  id: string;
+  byMe: boolean;
+  agreed: boolean;
 }
 
 export interface VacationPlanView {

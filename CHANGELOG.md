@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 (M17b, 8. Dezember 2026)
+
+- Ideen merken (F-97): Mit dem Herz merkt sich jede Person Ideen. Die andere Person sieht eine Idee erst, wenn ihr sie beide gemerkt habt, dann steht sie unter „Eure Ideen“.
+- Idee wird Plan: Eine Person schlägt eine Idee für einen gemeinsamen Tag vor, sie gilt, wenn die andere zustimmt. Plan-Liste und Kalenderdatei zeigen sie, zum Beispiel „Date Night: Picknick am Fluss“.
+- Eigene Ideen: Titel, Beschreibung, Art und Kosten, verschlüsselt, für beide sichtbar; ändern und löschen kann nur, wer sie geschrieben hat.
+- „Programm ansehen“ bei Kinos, Theatern und Planetarien öffnet deren Webseite; die App lädt dabei nichts.
+- Plus, in der Testzeit nutzbar. Beim Entkoppeln wird alles gelöscht, der Datenexport enthält es.
+
 ## 0.5.0 (M17a, 8. Dezember 2026)
 
 - Ideen für gemeinsame Tage (F-93): Sobald ihr euch auf Urlaub, Ausflug oder Date Night geeinigt habt, schlägt die Tageskarte drei Ideen vor, mit Grund, Ort in der Nähe, grober Anfahrt und Plan B bei schlechtem Wetter.

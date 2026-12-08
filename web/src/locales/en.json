@@ -535,7 +535,8 @@
       "reachable": "When you can be reached: {{from}} to {{to}}",
       "preferences": "Preferences (only with your consent): only what you both like and the ways of travel you both use; never your single answers",
       "prefRegion": "Region and home town for ideas: stay on this device",
-      "ideas": "Ideas one of you hid, without showing who"
+      "ideas": "Ideas one of you hid, without showing who; ideas you both kept; your own ideas with their author; proposals for the plan of a day",
+      "ideaLikes": "Ideas only you kept"
     },
     "export": {
       "title": "Take your content with you",
@@ -1316,7 +1317,46 @@
     },
     "aboutPlace": "More about {{name}}",
     "report": "Report a wrong place",
-    "reported": "Thank you, we will check the place."
+    "reported": "Thank you, we will check the place.",
+    "like": "Keep",
+    "liked": "Kept",
+    "programme": "See programme",
+    "programmeNote": "(opens the website of {{name}})",
+    "plan": {
+      "title": "Your plan for this day",
+      "none": "No idea as the plan yet. Propose one below.",
+      "agreed": "Your plan: {{title}}",
+      "remove": "Remove plan",
+      "pendingMine": "You proposed “{{title}}”. It becomes the plan once {{name}} agrees.",
+      "withdraw": "Withdraw proposal",
+      "pendingPartner": "{{name}} proposes “{{title}}”.",
+      "agree": "Agree",
+      "decline": "Decline",
+      "chip": "Your plan",
+      "propose": "Propose"
+    },
+    "ours": {
+      "title": "Your ideas",
+      "hint": "Here is what you both kept and your own ideas. What only one person keeps stays hidden from the other.",
+      "none": "No shared idea for this kind of day yet. Keep ideas with the heart or write your own."
+    },
+    "own": {
+      "byMe": "Written by you",
+      "byPartner": "Written by {{name}}",
+      "edit": "Edit",
+      "add": "Add your own idea",
+      "addTitle": "Your own idea",
+      "editTitle": "Edit your own idea",
+      "note": "You both see it. Only the person who wrote it can change or delete it; either of you can hide it.",
+      "titleLabel": "Title",
+      "titleMissing": "Please enter a title.",
+      "textLabel": "Description (optional)",
+      "areaLabel": "Fits",
+      "budgetLabel": "Cost",
+      "save": "Save idea",
+      "cancel": "Cancel",
+      "delete": "Delete"
+    }
   },
   "sources": {
     "places": {

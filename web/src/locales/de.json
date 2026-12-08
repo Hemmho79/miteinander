@@ -535,7 +535,8 @@
       "reachable": "Wann du erreichbar bist: {{from}} bis {{to}} Uhr",
       "preferences": "Vorlieben (nur mit deiner Einwilligung): nur, was ihr beide mögt, und die Verkehrsmittel, die ihr beide nutzt; nie deine einzelnen Antworten",
       "prefRegion": "Region und Heimatort für Ideen: bleiben auf diesem Gerät",
-      "ideas": "Ideen, die eine Person von euch ausgeblendet hat, ohne zu zeigen, wer"
+      "ideas": "Ideen, die eine Person von euch ausgeblendet hat, ohne zu zeigen, wer; Ideen, die ihr beide gemerkt habt; eure eigenen Ideen mit Autor; Vorschläge für den Plan eines Tages",
+      "ideaLikes": "Ideen, die nur du gemerkt hast"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -1316,7 +1317,46 @@
     },
     "aboutPlace": "Mehr über {{name}}",
     "report": "Ort fehlerhaft melden",
-    "reported": "Danke, wir prüfen den Ort."
+    "reported": "Danke, wir prüfen den Ort.",
+    "like": "Merken",
+    "liked": "Gemerkt",
+    "programme": "Programm ansehen",
+    "programmeNote": "(öffnet die Webseite von {{name}})",
+    "plan": {
+      "title": "Euer Plan für diesen Tag",
+      "none": "Noch keine Idee als Plan. Schlagt unten eine vor.",
+      "agreed": "Euer Plan: {{title}}",
+      "remove": "Plan entfernen",
+      "pendingMine": "Du hast „{{title}}“ vorgeschlagen. Der Plan gilt, wenn {{name}} zustimmt.",
+      "withdraw": "Vorschlag zurückziehen",
+      "pendingPartner": "{{name}} schlägt „{{title}}“ vor.",
+      "agree": "Zustimmen",
+      "decline": "Ablehnen",
+      "chip": "Euer Plan",
+      "propose": "Vorschlagen"
+    },
+    "ours": {
+      "title": "Eure Ideen",
+      "hint": "Hier steht, was ihr beide gemerkt habt, und eure eigenen Ideen. Was nur eine Person merkt, sieht die andere nicht.",
+      "none": "Noch keine gemeinsame Idee für diese Art von Tag. Merkt Ideen mit dem Herz oder schreibt eine eigene."
+    },
+    "own": {
+      "byMe": "Von dir geschrieben",
+      "byPartner": "Von {{name}} geschrieben",
+      "edit": "Bearbeiten",
+      "add": "Eigene Idee hinzufügen",
+      "addTitle": "Eigene Idee",
+      "editTitle": "Eigene Idee bearbeiten",
+      "note": "Ihr seht sie beide. Ändern oder löschen kann sie nur, wer sie geschrieben hat; ausblenden könnt ihr sie beide.",
+      "titleLabel": "Titel",
+      "titleMissing": "Bitte gib einen Titel ein.",
+      "textLabel": "Beschreibung (freiwillig)",
+      "areaLabel": "Passt zu",
+      "budgetLabel": "Kosten",
+      "save": "Idee speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen"
+    }
   },
   "sources": {
     "places": {
