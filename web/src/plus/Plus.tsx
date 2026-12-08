@@ -9,7 +9,7 @@ import { useCouplePartnerName } from "../couple/ui";
 import { PRODUCT as PRODUCT_IDS, playBuy, playPrices, playService } from "./play";
 import { normalizeGift } from "../../../server/src/shared/gift";
 
-function useFormat() {
+export function useFormat() {
   const { i18n } = useTranslation();
   const date = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric" });
   return {
@@ -139,6 +139,14 @@ export function PlusPage() {
       </Card>
       {s.via !== "license" && (play === undefined ? null : play ? <PlayOffer service={play} /> : <Offer state={s} />)}
       {s.via !== "license" && <RedeemCard />}
+      {!play && (
+        <Card title={t("gift.plusTitle")} icon="💝">
+          <p>{t("gift.plusBody")}</p>
+          <div className="actions">
+            <LinkButton href="/schenken" label={t("gift.plusLink")} secondary />
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
@@ -459,6 +467,26 @@ function FakePayment(props: { refId: string; onPaid: (p: PlusState) => void }) {
  * Stripe itself, as Stripe requires. Not yet run against Stripe (keys follow later).
  */
 function StripePayment(props: { publishableKey: string; clientSecret: string; onPaid: (p: PlusState) => void }) {
+  return (
+    <StripeBox
+      publishableKey={props.publishableKey}
+      clientSecret={props.clientSecret}
+      returnPath="/plus"
+      check={async () => {
+        const p = await api.plus();
+        if (p.via !== "license") return false;
+        props.onPaid(p);
+        return true;
+      }}
+    />
+  );
+}
+
+/**
+ * The embedded payment form, shared by Plus and gifts (M18b). `check` asks the server whether the
+ * webhook arrived and returns true once it did.
+ */
+export function StripeBox(props: { publishableKey: string; clientSecret: string; returnPath: string; check: () => Promise<boolean> }) {
   const { t, i18n } = useTranslation();
   const mount = useRef<HTMLDivElement>(null);
   const ctx = useRef<{ stripe: import("@stripe/stripe-js").Stripe; elements: import("@stripe/stripe-js").StripeElements } | null>(null);
@@ -488,7 +516,7 @@ function StripePayment(props: { publishableKey: string; clientSecret: string; on
     setError(null);
     const { stripe, elements } = ctx.current;
     // Payment methods that need the bank or provider return to this page (3-D Secure, PayPal).
-    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${location.origin}/plus` }, redirect: "if_required" });
+    const result = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${location.origin}${props.returnPath}` }, redirect: "if_required" });
     if (result.error) {
       setBusy(false);
       setError(result.error.message ?? t("plus.error"));
@@ -496,8 +524,7 @@ function StripePayment(props: { publishableKey: string; clientSecret: string; on
     }
     // The license switches on with Stripe's webhook; ask a few times.
     for (let i = 0; i < 10; i++) {
-      const p = await api.plus();
-      if (p.via === "license") return props.onPaid(p);
+      if (await props.check().catch(() => false)) return;
       await new Promise((r) => setTimeout(r, 1500));
     }
     setBusy(false);

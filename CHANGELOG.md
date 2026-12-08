@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (M18b Teil 2, 8. Dezember 2026)
+
+- Plus verschenken (F-94): Unter /schenken kauft jede Person ohne Konto einen Gutschein, ein Jahr Plus oder Plus ohne Ablauf. Bezahlt wird im eingebetteten Formular; danach steht der Code sofort da, zum Kopieren oder Drucken, mit dem Datum, bis wann er einlösbar ist.
+- Die E-Mail-Adresse geht nur an Stripe für den Beleg. Der Code bleibt bis zum Einlösen nur in diesem Browser-Tab abrufbar.
+- In der Android-App lassen sich Gutscheine nur einlösen.
+- Links unter „Mehr“ und auf der Plus-Seite.
+
 ## 0.8.1 (M18b Teil 1, 8. Dezember 2026)
 
 - Gutschein einlösen (F-94): Unter „Plus“ gibt eine Person einen Code mit 16 Zeichen ein, dann gilt Plus für euch beide, ein Jahr oder dauerhaft. Ein Code gilt einmal; Fehlversuche sind begrenzt.

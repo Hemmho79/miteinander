@@ -345,6 +345,13 @@ export const MIGRATIONS: string[] = [
     license_id TEXT
   );
   `,
+  // M18b part 2: bought gifts. The server makes the code and keeps it encrypted until it is
+  // redeemed, so the buyer can open it again with the secret from the purchase link; only the
+  // hash of that secret is stored. Unpaid purchases are removed after a day.
+  `
+  ALTER TABLE gift ADD COLUMN code_enc BLOB;
+  ALTER TABLE gift ADD COLUMN secret_hash TEXT;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

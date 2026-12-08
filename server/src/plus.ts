@@ -9,7 +9,7 @@ import type { EventHub } from "./events.js";
 import { PLANS, type Payments, type Plan, type Price } from "./payments.js";
 import { PLAY_PRODUCTS, type PlayVerifier } from "./play.js";
 import { giftHash } from "./gifts.js";
-import { normalizeGift } from "./shared/gift.js";
+import { GIFT_VALID_DAYS, normalizeGift } from "./shared/gift.js";
 
 const PRODUCT_OF: Record<Plan, string> = { month: "plus_month", year: "plus_year", lifetime: "plus_lifetime" };
 
@@ -243,7 +243,10 @@ export class PlusService {
     if (s.license) return { error: "already" };
     const licenseId = newId();
     const ok = this.db.transaction(() => {
-      const taken = this.db.prepare("UPDATE gift SET status = 'redeemed', redeemed_at = ?, license_id = ? WHERE id = ? AND status = 'paid'").run(t, licenseId, gift.id);
+      // The encrypted copy for the buyer is not needed any more.
+      const taken = this.db
+        .prepare("UPDATE gift SET status = 'redeemed', redeemed_at = ?, license_id = ?, code_enc = NULL WHERE id = ? AND status = 'paid'")
+        .run(t, licenseId, gift.id);
       if (taken.changes !== 1) return false;
       this.db
         .prepare(
@@ -339,6 +342,13 @@ export class PlusService {
       return "bad_signature";
     }
     const t = this.now();
+    if (event.kind === "gift_paid") {
+      // M18b: the gift becomes redeemable; the buyer's page picks up the code.
+      this.db
+        .prepare("UPDATE gift SET status = 'paid', paid_at = ?, expires_at = ?, ref = ? WHERE id = ? AND status = 'pending'")
+        .run(t, t + GIFT_VALID_DAYS * DAY, event.ref, event.giftId);
+      return "ok";
+    }
     let row: LicenseRow | undefined;
     if (event.kind === "paid") {
       row = (this.db.prepare("SELECT * FROM license WHERE id = ?").get(event.licenseId) ??
