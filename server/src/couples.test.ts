@@ -64,7 +64,9 @@ describe("pairing (F-02, F-07, E-10)", () => {
     const { passphrase } = res.json() as { passphrase: string[] };
     expect(passphrase).toHaveLength(6);
     const dump = JSON.stringify(db.prepare("SELECT * FROM grp").all());
-    for (const w of passphrase) expect(dump).not.toContain(w);
+    // The phrase in any joined form; single short words can turn up by chance inside random ids.
+    for (const sep of [" ", "-", ""]) expect(dump.toLowerCase()).not.toContain(passphrase.join(sep).toLowerCase());
+    for (const w of passphrase) expect(dump).not.toMatch(new RegExp(`(^|[^A-Za-z0-9])${w}([^A-Za-z0-9]|$)`, "i"));
   });
 
   it("preview shows the creator's name before joining, then nothing once full", async () => {

@@ -21,6 +21,7 @@ Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Prioritä
 | M11 | Teilen-Karte | F-30, F-31 | Karte aus einem aufgedeckten Moment, nur mit Zustimmung beider, ohne Antworttext der anderen Person vor deren Zustimmung, Teilen über das System-Teilen-Menü ohne Dritt-SDK. |
 | M12 | Inhalte | F-13, F-20, F-60, F-61 | Redaktionsablauf mit Freigabestatus, Themenpakete, Fragen für mindestens 90 Tage; fachliche Prüfung beim Auftraggeber. |
 | M13 | Restliche Muss-Anforderungen | F-01, F-21, F-41, F-44 | Passkey, Distanz-Modus, Biometrie-Sperre, PDF-Export. |
+| M14 | Beta-Vorbereitung | A-08, A-09, A-12, F-04, F-61, F-62, N-01 | Sicherheits-Selbstprüfung mit `doc/SECURITY.md`, DSFA-Entwurf und Prüfmappe (zu prüfen), Beta-Obergrenze und Rückmeldeweg, fünftes Themenpaket, Prüfpaket mit 120 Fragen und Startsperre ab 90 geprüften Fragen, Release-Notizen und Checkliste für die YunoHost-Testinstanz. |
 
 Danach: Tor 2a (Beta-bereit), Beta, Tor 2b (Markt-Entscheidung), siehe Lastenheft Abschnitt 10. Erst dann iOS und die Funktionen für Phase 2.
 

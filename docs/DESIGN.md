@@ -127,3 +127,9 @@ Unter „Mehr“ die Karte „Passkey“ (🔑): zwei kurze Absätze, was gespei
 
 ### M13, Iteration 2 (7. Dezember 2026)
 Befunde aus den Screenshots: Auf dem Sperrbildschirm hieß die Karte „Gib deine PIN ein“, obwohl Fingerabdruck oder Gesicht der erste Weg ist. Jetzt „Entsperre die App“, darunter „Oder mit deiner PIN:“ und der PIN-Knopf als Zweitknopf. In „Gemeinsam vereinbart“ (Druckblatt, „Was wird geteilt?“) stand beim Treffen nur ein Datum; jetzt „Treffen am …“ und „Entfernung: …“. Geprüft in hell und dunkel in allen fünf Größen.
+
+### M14, Iteration 1 (8. Dezember 2026)
+Beta-Vorbereitung, geprüft in allen fünf Prüfgrößen, hell und dunkel (Screenshots `m14-*`, `m12-packs-*`), axe ohne Befund:
+- Beta voll: Hinweis als ruhige Notiz über dem Formular „Paar anlegen“, nicht als Fehler. Er sagt, was weiter geht (Beitreten, allein ausprobieren). Erst der Klick auf „Einladung erstellen“ zeigt die Fehlermeldung als `alert`.
+- Rückmeldung: Textlink in der Kontaktkarte der Hilfe-Seite unter der Support-Adresse, mit kurzem Hinweis, keine Inhalte der anderen Person hineinzuschreiben. Kein Formular, kein neuer Knopf.
+- Themenpakete: fünftes Paket „Frisch zusammen“ fügt sich in die bestehende Liste ein. Befund behoben: „kennenlernen“ als Substantiv großgeschrieben.

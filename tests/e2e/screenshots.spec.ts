@@ -686,4 +686,25 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(a, "print-sheet");
     if (scheme === "light" && info.project.name === "desktop") await a.pdf({ path: `${dir}/m13-export.pdf`, format: "A4" });
   });
+
+  test(`m14 screens ${scheme}`, async ({ page, browser }, info) => {
+    const dir = `test-results/screens/${info.project.name}`;
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.route("**/api/health", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, json: { ...(await res.json()), full: true } });
+    });
+    await page.goto("/");
+    await confirmAge(page);
+    await page.getByRole("button", { name: /Zu zweit beginnen/ }).click();
+    await page.getByRole("button", { name: /Paar anlegen/ }).click();
+    await page.getByText(/Die Beta ist gerade voll: Neue Paare/).waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${dir}/m14-beta-full-${scheme}.png` });
+    const help = await (await browser.newContext({ viewport: info.project.use.viewport!, locale: "de-DE" })).newPage();
+    await help.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await onboard(help, "/help");
+    await help.getByRole("link", { name: "Rückmeldung zur App schreiben" }).scrollIntoViewIfNeeded();
+    await help.screenshot({ path: `${dir}/m14-feedback-${scheme}.png` });
+  });
 }
