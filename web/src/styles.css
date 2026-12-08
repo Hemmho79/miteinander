@@ -2421,3 +2421,37 @@ button.cal-day {
     color: #000;
   }
 }
+
+/* M18c: cards to share */
+.image-share {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.day-share {
+  margin-top: 16px;
+}
+.year-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+.year-figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ctrl);
+}
+.year-figure dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+.year-figure dt {
+  color: var(--color-text-muted);
+}

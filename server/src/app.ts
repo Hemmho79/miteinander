@@ -15,7 +15,8 @@ import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { MetricsService } from "./metrics.js";
 import { GiftService } from "./gifts.js";
-import { ShareService } from "./share.js";
+import { CardShareService, ShareService } from "./share.js";
+import { YearService } from "./year.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
 import { PreferencesService } from "./preferences.js";
@@ -129,6 +130,13 @@ export async function buildApp(
   const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now, (opts.ideas ?? []).map((i) => i.id));
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
+  const year = new YearService(opts.db, vacation, now);
+  // M18c: a heart day can be shared while its kind is agreed; a year while it has numbers.
+  const cards = new CardShareService(opts.db, hub, now, (a, subject) => {
+    const [kind, x, day] = subject.split(":");
+    if (kind === "year") return year.get(a, Number(x)) !== null;
+    return !("error" in vacation.dayInfo(a, x, day));
+  });
   const preferences = new PreferencesService(opts.db, opts.cfg.dataKey, hub, now);
   const ideas = new IdeasService(opts.db, opts.cfg.dataKey, hub, preferences, vacation, opts.ideas ?? [], opts.content ?? "all", now);
   const google = new GoogleService(
@@ -537,6 +545,18 @@ export async function buildApp(
   }));
   app.post("/api/share/:date/revoke", withAuth((a, req, reply) => send(reply, share.revoke(a, date(req)))));
   app.post("/api/share/:date/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.exported(a, date(req)))));
+
+  // ---------- date-match card and "Euer Jahr in Herzen" (M18c, F-94, F-30, F-31) ----------
+  const subject = (req: FastifyRequest) => body(req)["subject"];
+  app.get("/api/year", withAuth((a) => ({ years: year.list(a) })));
+  app.get("/api/cards", withAuth((a) => cards.list(a)));
+  app.post("/api/cards/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.request(a, subject(req)))));
+  app.post("/api/cards/decide", withAuth((a, req, reply) => {
+    const approve = body(req)["approve"];
+    return (approve === true && paid(a, reply)) || send(reply, cards.decide(a, subject(req), approve));
+  }));
+  app.post("/api/cards/revoke", withAuth((a, req, reply) => send(reply, cards.revoke(a, subject(req)))));
+  app.post("/api/cards/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.exported(a, subject(req)))));
 
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   app.get("/api/metrics", withAuth((a) => metrics.view(a)));

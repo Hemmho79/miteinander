@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 (M18c, 8. Dezember 2026)
+
+- Brückentage als Bild (F-94): Im Brückentage-Rechner und in der Urlaubsplanung macht „Als Bild teilen“ eine Karte mit euren Vorschlägen, frei für alle, ohne Namen und ohne Kontingent.
+- Ideen als Link: Jede vorgeschlagene Idee lässt sich als Link teilen; der Link öffnet eine Seite nur mit der Idee.
+- Date-Match-Karte: Für einen gemeinsamen Tag mit Herz und vereinbarter Art gibt es ein Bild mit Datum, Art und Idee. Mit Plus und nur, wenn ihr beide zustimmt; ein Widerruf sperrt weitere Exporte.
+- Euer Jahr in Herzen: Ab dem 1. Dezember zeigt der Rückblick, wie viele Fragen ihr gemeinsam aufgedeckt habt und wie viele Tage mit Herz ihr hattet. Als Bild mit Plus und der Zustimmung beider.
+- Saisonale Pakete folgen in M18d.
+
 ## 0.9.0 (M18b Teil 2, 8. Dezember 2026)
 
 - Plus verschenken (F-94): Unter /schenken kauft jede Person ohne Konto einen Gutschein, ein Jahr Plus oder Plus ohne Ablauf. Bezahlt wird im eingebetteten Formular; danach steht der Code sofort da, zum Kopieren oder Drucken, mit dem Datum, bis wann er einlösbar ist.

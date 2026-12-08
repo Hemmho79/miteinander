@@ -262,7 +262,8 @@
     "sources": "Sources and licences",
     "bridges": "Bridge day calculator",
     "quiz": "Couple quiz",
-    "gift": "Give Plus"
+    "gift": "Give Plus",
+    "idea": "Idea"
   },
   "config": {
     "youFallback": "You",
@@ -1086,7 +1087,9 @@
     "doneSaved": "Picture saved.",
     "revoke": "Revoke consent",
     "declined": "This moment will not be shared.",
-    "revoked": "Consent is revoked. This moment can no longer be shared."
+    "revoked": "Consent is revoked. This moment can no longer be shared.",
+    "drawError": "The picture could not be made. Please try again.",
+    "closePreview": "Close preview"
   },
   "packs": {
     "title": "Topic packs",
@@ -1552,5 +1555,42 @@
     "toPlus": "Go to Plus",
     "appTry": "Try the app",
     "waitingKeep": "If the bank confirms later, stay in this tab or bookmark this page. Only with it can the code be fetched."
+  },
+  "cards": {
+    "byline": "Us · miteinander",
+    "askNote": "{{name}} has to agree before either of you can share the picture. The picture shows no names.",
+    "bridgesShare": "Share as picture",
+    "bridgesByline": "Bridge day calculator",
+    "bridgesAlt": "Picture “{{title}}” with {{count}} suggestions",
+    "more_one": "and {{count}} more suggestion",
+    "more_other": "and {{count}} more suggestions",
+    "bridgesNote": "Holidays without guarantee. Worked out on the device, without an account.",
+    "bridgesPlanTitle": "Bridge days {{range}} · {{region}}",
+    "matchTitle": "Share as a card",
+    "matchIntro": "A picture with the date, the kind of day and your idea, without names. Sharing works only once {{name}} agrees.",
+    "matchAlt": "Card: {{date}}, {{kind}}",
+    "yearTitle": "Your {{year}} in hearts",
+    "yearPick": "Year",
+    "yearQuestions_one": "question revealed together",
+    "yearQuestions_other": "questions revealed together",
+    "yearHearts_one": "shared day with a heart",
+    "yearHearts_other": "shared days with a heart",
+    "yearTop": "Most often: {{kind}}",
+    "yearIntro": "Only this year's numbers as a picture, no answers and no names. Sharing works only once {{name}} agrees.",
+    "yearAlt": "Card: your {{year}}, {{questions}} questions, {{hearts}} days with a heart",
+    "bridgeMain_one": "{{leave}} day of leave, {{free}} days off",
+    "bridgeMain_other": "{{leave}} days of leave, {{free}} days off"
+  },
+  "ideaPage": {
+    "missingTitle": "Idea not found",
+    "missing": "This idea does not exist or no longer exists.",
+    "draft": "Draft · not reviewed yet",
+    "appTitle": "Plan days together",
+    "appBody": "In the app you plan holidays, outings and date nights as a couple, with ideas that suit you.",
+    "appOpen": "Go to planning",
+    "appTry": "Try the app",
+    "share": "Share link",
+    "copied": "Link copied.",
+    "copyFailed": "Copying failed. The link: {{url}}"
   }
 }

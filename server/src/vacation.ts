@@ -136,9 +136,20 @@ export class VacationService {
     this.db.prepare("UPDATE vacation_plan SET kinds_enc = ? WHERE id = ?").run(empty ? null : this.seal(k, this.aad(planId, "plan", "kinds")), planId);
   }
 
+  /** The consent for a date-match card lives only as long as its heart day keeps its agreed kind (M18c). */
+  private pruneCards(p: PlanRow, k: Kinds): void {
+    const shared = new Set(this.matches(p, this.members(p.id)));
+    const cards = this.db.prepare("SELECT subject FROM card_share WHERE grp_id = ? AND subject LIKE ?").all(p.grp_id, `match:${p.id}:%`) as { subject: string }[];
+    for (const { subject } of cards) {
+      const day = subject.slice(-10);
+      if (!shared.has(day) || !k[day]?.ok) this.db.prepare("DELETE FROM card_share WHERE grp_id = ? AND subject = ?").run(p.grp_id, subject);
+    }
+  }
+
   /** A kind lives only as long as its day is shared: nothing is kept for a day that is not. */
   private prune(p: PlanRow): void {
     const k = this.kinds(p);
+    this.pruneCards(p, k);
     if (Object.keys(k).length === 0) return;
     const shared = new Set(this.matches(p, this.members(p.id)));
     const kept = Object.fromEntries(Object.entries(k).filter(([d]) => shared.has(d)));
@@ -224,6 +235,17 @@ export class VacationService {
     return { kind: k.kind, blockDays };
   }
 
+  /** M18c: all heart days of the couple with their agreed kind, for "Euer Jahr in Herzen". */
+  hearts(auth: Auth): { day: string; kind: DayKind | null }[] {
+    const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ?").all(auth.groupId) as PlanRow[];
+    const out = new Map<string, DayKind | null>();
+    for (const p of rows) {
+      const v = this.view(auth, p);
+      for (const d of v.matches) if (!out.get(d)) out.set(d, v.kinds.find((k) => k.day === d && k.agreed)?.kind ?? null);
+    }
+    return [...out].map(([day, kind]) => ({ day, kind }));
+  }
+
   list(auth: Auth): { plans: VacationPlanView[] } {
     const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? ORDER BY from_month, created_at").all(auth.groupId) as PlanRow[];
     // Joining a plan just means opening it; the own row starts with the last settings.
@@ -303,6 +325,7 @@ export class VacationService {
     else if (cur && cur.kind === kind && (cur.ok || cur.by !== auth.memberId)) k[day] = { ...cur, ok: true };
     else k[day] = { kind, by: auth.memberId, ok: false };
     this.saveKinds(p.id, k);
+    this.pruneCards(p, k);
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
@@ -326,6 +349,9 @@ export class VacationService {
     else if (was && was.id === idea && (was.ok || was.by !== auth.memberId)) cur.idea = { ...was, ok: true };
     else cur.idea = { id: idea, by: auth.memberId, ok: false };
     this.saveKinds(p.id, k);
+    // The date-match card shows the agreed idea: a consent given for another one does not carry over.
+    const agreed = (x: typeof was) => (x?.ok ? x.id : null);
+    if (agreed(was) !== agreed(cur.idea)) this.db.prepare("DELETE FROM card_share WHERE grp_id = ? AND subject = ?").run(auth.groupId, `match:${p.id}:${day}`);
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
@@ -427,6 +453,7 @@ export class VacationService {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
     this.db.prepare("DELETE FROM vacation_plan WHERE id = ?").run(p.id);
+    this.db.prepare("DELETE FROM card_share WHERE grp_id = ? AND subject LIKE ?").run(auth.groupId, `match:${p.id}:%`);
     this.hub.publish(auth.groupId, "vacation");
     return { ok: true };
   }

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { COUNTRIES, SUBDIVISIONS, holidaysBetween, type Region } from "../../../server/src/shared/holidays";
 import { Card, LinkButton, Segmented } from "../components/ui";
 import { FIVE_DAYS, SIX_DAYS, bridges, type WorkSettings } from "./calc";
+import { BridgesShare } from "./BridgesShare";
 import { regionLabel, useFmt } from "./format";
 
 export function PublicBridgesPage(props: { onboarded: boolean }) {
@@ -94,6 +95,7 @@ export function PublicBridgesPage(props: { onboarded: boolean }) {
           </ul>
         )}
         <p className="muted small">{t("bridgesPublic.note")}</p>
+        <BridgesShare list={list} title={t("bridgesPublic.resultTitle", { year, region: regionLabel(t, region) })} fileName={`brueckentage-${year}-${region}.png`} />
       </Card>
 
       <Card title={t("bridgesPublic.appTitle")} icon="💞">

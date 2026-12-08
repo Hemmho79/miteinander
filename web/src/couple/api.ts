@@ -1,4 +1,5 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
+import type { YearStats } from "../../../server/src/shared/year";
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,
@@ -148,6 +149,13 @@ export interface DayView {
   partnerVoiceMs: number | null;
 }
 
+export interface CardShareView {
+  subject: string;
+  status: "pending" | "approved" | "declined" | "revoked";
+  mine: boolean;
+}
+export type { YearStats };
+
 export type GiftPlan = "year" | "lifetime";
 export interface GiftOffer {
   mode: "stripe" | "fake";
@@ -230,6 +238,12 @@ export const api = {
   shareDecide: (date: string, approve: boolean) => call<ShareView>("POST", `/api/share/${date}/decide`, { approve }),
   shareRevoke: (date: string) => call<ShareView>("POST", `/api/share/${date}/revoke`),
   shareExport: (date: string) => call<ShareView>("POST", `/api/share/${date}/export`),
+  cardShares: () => call<CardShareView[]>("GET", "/api/cards"),
+  cardRequest: (subject: string) => call<CardShareView>("POST", "/api/cards/request", { subject }),
+  cardDecide: (subject: string, approve: boolean) => call<CardShareView>("POST", "/api/cards/decide", { subject, approve }),
+  cardRevoke: (subject: string) => call<CardShareView>("POST", "/api/cards/revoke", { subject }),
+  cardExport: (subject: string) => call<CardShareView>("POST", "/api/cards/export", { subject }),
+  years: () => call<{ years: YearStats[] }>("GET", "/api/year"),
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
   setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),

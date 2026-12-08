@@ -262,7 +262,8 @@
     "sources": "Quellen und Lizenzen",
     "bridges": "Brückentage-Rechner",
     "quiz": "Paar-Quiz",
-    "gift": "Plus verschenken"
+    "gift": "Plus verschenken",
+    "idea": "Idee"
   },
   "config": {
     "youFallback": "Du",
@@ -1086,7 +1087,9 @@
     "doneSaved": "Bild gespeichert.",
     "revoke": "Freigabe widerrufen",
     "declined": "Dieser Moment wird nicht geteilt.",
-    "revoked": "Die Freigabe ist widerrufen. Dieser Moment lässt sich nicht mehr teilen."
+    "revoked": "Die Freigabe ist widerrufen. Dieser Moment lässt sich nicht mehr teilen.",
+    "drawError": "Das Bild ließ sich nicht erzeugen. Versuch es noch einmal.",
+    "closePreview": "Vorschau schließen"
   },
   "packs": {
     "title": "Themenpakete",
@@ -1552,5 +1555,42 @@
     "toPlus": "Zu Plus",
     "appTry": "App ausprobieren",
     "waitingKeep": "Bestätigt die Bank später, bleib in diesem Tab oder setz ein Lesezeichen auf diese Seite. Nur damit lässt sich der Code abrufen."
+  },
+  "cards": {
+    "byline": "Wir · miteinander",
+    "askNote": "{{name}} muss zustimmen, bevor jemand von euch das Bild teilen kann. Auf dem Bild stehen keine Namen.",
+    "bridgesShare": "Als Bild teilen",
+    "bridgesByline": "Brückentage-Rechner",
+    "bridgesAlt": "Bild „{{title}}“ mit {{count}} Vorschlägen",
+    "more_one": "und {{count}} weiterer Vorschlag",
+    "more_other": "und {{count}} weitere Vorschläge",
+    "bridgesNote": "Feiertage ohne Gewähr. Ausgerechnet auf dem Gerät, ohne Konto.",
+    "bridgesPlanTitle": "Brückentage {{range}} · {{region}}",
+    "matchTitle": "Als Karte teilen",
+    "matchIntro": "Ein Bild mit Datum, Art des Tages und eurer Idee, ohne Namen. Teilen geht erst, wenn {{name}} zustimmt.",
+    "matchAlt": "Karte: {{date}}, {{kind}}",
+    "yearTitle": "Euer Jahr {{year}} in Herzen",
+    "yearPick": "Jahr",
+    "yearQuestions_one": "Frage gemeinsam aufgedeckt",
+    "yearQuestions_other": "Fragen gemeinsam aufgedeckt",
+    "yearHearts_one": "gemeinsamer Tag mit Herz",
+    "yearHearts_other": "gemeinsame Tage mit Herz",
+    "yearTop": "Am häufigsten: {{kind}}",
+    "yearIntro": "Nur die Zahlen dieses Jahres als Bild, keine Antworten und keine Namen. Teilen geht erst, wenn {{name}} zustimmt.",
+    "yearAlt": "Karte: Euer Jahr {{year}}, {{questions}} Fragen, {{hearts}} Tage mit Herz",
+    "bridgeMain_one": "{{leave}} Urlaubstag, {{free}} Tage frei",
+    "bridgeMain_other": "{{leave}} Urlaubstage, {{free}} Tage frei"
+  },
+  "ideaPage": {
+    "missingTitle": "Idee nicht gefunden",
+    "missing": "Diese Idee gibt es nicht oder nicht mehr.",
+    "draft": "Entwurf · noch nicht geprüft",
+    "appTitle": "Gemeinsame Tage planen",
+    "appBody": "In der App plant ihr Urlaub, Ausflüge und Date Nights zu zweit, mit Ideen, die zu euch passen.",
+    "appOpen": "Zur Planung",
+    "appTry": "App ausprobieren",
+    "share": "Link teilen",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren ging nicht. Der Link: {{url}}"
   }
 }
