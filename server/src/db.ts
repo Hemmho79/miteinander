@@ -5,7 +5,7 @@ import path from "node:path";
 export type DB = Database.Database;
 
 // Append only. Each entry runs once, in order, inside a transaction.
-const MIGRATIONS: string[] = [
+export const MIGRATIONS: string[] = [
   `
   CREATE TABLE grp (
     id TEXT PRIMARY KEY,
@@ -307,6 +307,42 @@ const MIGRATIONS: string[] = [
     data_enc BLOB NOT NULL,
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (plan_id, day, member_id)
+  );
+  `,
+  // M18b (F-94): Plus as a gift. Only the keyed hash of the code is stored; no buyer, no email,
+  // no name. A redeemed gift becomes a license of the person who redeemed it (source 'gift').
+  // Test codes (source 'test') come from the server command and can be removed with their licenses.
+  // SQLite cannot change a CHECK, so the license table is rebuilt with 'gift' as a source.
+  `
+  CREATE TABLE license_new (
+    id TEXT PRIMARY KEY,
+    owner_claim TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('stripe', 'fake', 'play', 'gift')),
+    plan TEXT NOT NULL CHECK (plan IN ('month', 'year', 'lifetime')),
+    status TEXT NOT NULL CHECK (status IN ('incomplete', 'active', 'ended')),
+    customer TEXT,
+    ref TEXT UNIQUE,
+    period_end INTEGER,
+    cancel_at_period_end INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  INSERT INTO license_new SELECT id, owner_claim, source, plan, status, customer, ref, period_end, cancel_at_period_end, created_at, updated_at FROM license;
+  DROP TABLE license;
+  ALTER TABLE license_new RENAME TO license;
+  CREATE INDEX license_owner ON license(owner_claim);
+  CREATE TABLE gift (
+    id TEXT PRIMARY KEY,
+    code_hash TEXT NOT NULL UNIQUE,
+    plan TEXT NOT NULL CHECK (plan IN ('year', 'lifetime')),
+    source TEXT NOT NULL CHECK (source IN ('stripe', 'fake', 'test')),
+    status TEXT NOT NULL CHECK (status IN ('pending', 'paid', 'redeemed')),
+    ref TEXT UNIQUE,
+    created_at INTEGER NOT NULL,
+    paid_at INTEGER,
+    expires_at INTEGER,
+    redeemed_at INTEGER,
+    license_id TEXT
   );
   `,
 ];

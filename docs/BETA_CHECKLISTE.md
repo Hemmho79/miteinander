@@ -35,6 +35,11 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 - [ ] Gekoppelte Geräte bleiben angemeldet, Antworten und Einstellungen sind noch da.
 - [ ] `secrets.env` ist unverändert; vorhandene Zeilen werden nicht doppelt angehängt.
 
+## Gutschein-Testcode (M18b)
+
+- [ ] Testcode anlegen (`doc/ADMIN.md`, „Gift codes for testing“), in einem gekoppelten Paar unter „Plus“ einlösen: beide sehen Plus.
+- [ ] `remove-test` ausführen: der Testcode und das damit eingelöste Plus sind weg. Vor der Beta keine Testcodes übrig lassen (`list`).
+
 ## Sichern und Wiederherstellen
 
 - [ ] `sudo yunohost backup create --apps miteinander` läuft durch.

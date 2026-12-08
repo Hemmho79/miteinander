@@ -365,6 +365,14 @@ export async function buildApp(
   app.get("/api/plus", withAuth((a) => plus.state(a)));
   app.post("/api/plus/claim", withAuth((a, req, reply) => plusSend(reply, plus.registerClaim(a, body(req)["claim"]))));
   app.post("/api/plus/checkout", withAuth(async (a, req, reply) => plusSend(reply, await plus.checkout(a, body(req)["plan"], body(req)["email"]))));
+  // M18b: redeem a gift code. Wrong codes count like wrong passphrases (per address, limited).
+  app.post("/api/plus/redeem", withAuth(async (a, req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = plus.redeemGift(a, body(req)["code"]);
+    if ("error" in r && r.error === "invalid") limiter.fail(req.ip);
+    if ("error" in r) return plusSend(reply, r);
+    return plus.state(a);
+  }));
   app.post("/api/plus/cancel", withAuth(async (a, req, reply) => plusSend(reply, await plus.setCancel(a, body(req)["cancel"] !== false))));
   app.post("/api/plus/play", withAuth(async (a, req, reply) => plusSend(reply, await plus.playPurchase(a, body(req)["productId"], body(req)["purchaseToken"]))));
   if (play instanceof FakePlay) {

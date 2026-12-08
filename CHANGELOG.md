@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 (M18b Teil 1, 8. Dezember 2026)
+
+- Gutschein einlösen (F-94): Unter „Plus“ gibt eine Person einen Code mit 16 Zeichen ein, dann gilt Plus für euch beide, ein Jahr oder dauerhaft. Ein Code gilt einmal; Fehlversuche sind begrenzt.
+- Für Tests legt der Betrieb Testcodes auf dem Server an und entfernt sie mit dem damit eingelösten Plus wieder (`doc/ADMIN.md`).
+- Der Kauf eines Gutscheins folgt in Teil 2.
+
 ## 0.8.0 (M18a, 8. Dezember 2026)
 
 - Erste Frage als Einladung (F-94): Wer eine Einladung öffnet, sieht die Frage von heute und kann schon vor der Kopplung antworten. Die Antwort bleibt bis zur Kopplung auf dem Gerät; aufgedeckt wird erst, wenn ihr beide geantwortet habt.
