@@ -1,6 +1,6 @@
 // Couple configuration (F-81 to F-86): shared definitions and validation for server and app.
 // Own data is set by each person alone (F-82); shared data counts only after both agreed.
-import { PACKS, type Pack } from "./logic.js";
+import { PACKS, SEASONS, type Pack, type Season } from "./logic.js";
 import { DISTANCE_RANGES, validDate, validTime, validTimeZone } from "./distance.js";
 
 export const TOPICS = ["everyday", "memories", "appreciation", "future", "fun", "values", "communication"] as const;
@@ -52,13 +52,15 @@ export interface SharedValues {
   /** Topic packs (F-20, M12). A pack can say something about the relationship (e.g. queer), so it
    *  needs the "relationship" consent of both, like the relationship form. Plus only. */
   packs: { list: Pack[] };
+  /** Seasonal packs (F-94, M18d): Advent, Valentine's week. Free; says nothing about the relationship. */
+  seasons: { list: Season[] };
   /** Distance mode (F-21, M13): the next meeting, in the proposer's time zone. */
   meeting: { date: string; time?: string; tz: string };
   /** Distance mode: only a rough range, only if both want it. No location (F-21). */
   distance: { range: (typeof DISTANCE_RANGES)[number] };
 }
 export type SharedField = keyof SharedValues;
-export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs", "meeting", "distance"];
+export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs", "seasons", "meeting", "distance"];
 
 export interface Proposal {
   value: SharedValues[SharedField];
@@ -103,6 +105,7 @@ export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   rituals: "rituals",
   lock: null,
   packs: "relationship",
+  seasons: null,
   meeting: null,
   distance: null,
 };
@@ -247,6 +250,13 @@ export function validateShared(field: unknown, value: unknown): { field: SharedF
         if (list.length === 0 || list.length > PACKS.length || new Set(list).size !== list.length) return null;
         if (!list.every((x) => typeof x === "string" && (PACKS as readonly string[]).includes(x))) return null;
         return { field: "packs", value: { list: [...(list as Pack[])].sort() } };
+      }
+      case "seasons": {
+        if (keys.some((k) => k !== "list") || !Array.isArray(v["list"])) return null;
+        const list = v["list"] as unknown[];
+        if (list.length === 0 || list.length > SEASONS.length || new Set(list).size !== list.length) return null;
+        if (!list.every((x) => typeof x === "string" && (SEASONS as readonly string[]).includes(x))) return null;
+        return { field: "seasons", value: { list: [...(list as Season[])].sort() } };
       }
       case "meeting": {
         if (keys.some((k) => k !== "date" && k !== "time" && k !== "tz")) return null;

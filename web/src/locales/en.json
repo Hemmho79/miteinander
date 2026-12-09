@@ -1611,5 +1611,46 @@
     "hide": "Hide these hints",
     "groupTitle": "Play together",
     "groupBody": "Couple quiz: 10 questions, taking turns on one device. Then you see where you chose the same. Nothing is saved."
+  },
+  "seasons": {
+    "title": "Seasonal packs",
+    "chip": "Free",
+    "intro": "At special times, a fitting question each day instead of the usual one. They apply once you have both agreed, and either of you can end them at any time.",
+    "legend": "Which packs do you want?",
+    "propose": "Propose",
+    "catchUpNote_one": "No pressure: if one of you misses a day, the question stays open for that person for {{count}} more day. There are no streaks and no counters.",
+    "catchUpNote_other": "No pressure: if one of you misses a day, the question stays open for that person for {{count}} more days. There are no streaks and no counters.",
+    "name": {
+      "advent": "Advent calendar",
+      "valentine": "Valentine's week"
+    },
+    "desc": {
+      "advent": "From 1 to 24 December a door each day: warmth, looking back and wishes, no shopping.",
+      "valentine": "From 8 to 14 February seven questions about the two of you, no obligatory kitsch."
+    },
+    "line": {
+      "advent": "Advent calendar, door {{day}}",
+      "valentine": "Valentine's week, day {{day}} of 7"
+    },
+    "open": {
+      "advent": "Still open: door {{day}}",
+      "valentine": "Still open: day {{day}} of Valentine's week"
+    },
+    "openBody": "No rush: this question stays open for you until {{date}}. After that the day is revealed as usual.",
+    "doneTitle": "Caught up",
+    "doneBody": "Saved. Once you have both answered, the day appears revealed in your look back.",
+    "offerTitle": {
+      "advent": "An Advent calendar for the two of you?",
+      "valentine": "A Valentine's week for the two of you?"
+    },
+    "offerBody": {
+      "advent": "From 1 to 24 December a door with a question each day, instead of the usual one. Applies once you both agree; a missed day can still be caught up.",
+      "valentine": "From 8 to 14 February seven questions about the two of you, instead of the usual ones. Applies once you both agree; a missed day can still be caught up."
+    },
+    "offerPropose": {
+      "advent": "Propose the Advent calendar",
+      "valentine": "Propose Valentine's week"
+    },
+    "offerHide": "Don't show again"
   }
 }

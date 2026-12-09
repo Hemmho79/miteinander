@@ -2479,3 +2479,10 @@ button.cal-day {
 .quiz-fact p + p {
   margin-top: 4px;
 }
+
+/* Seasonal packs (M18d): a quiet line above the question. */
+.season-line {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
