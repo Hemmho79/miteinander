@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 (M18f, 9. Dezember 2026)
+
+- Prüf-Werkzeug für den Betrieb (A-12, F-61): Unter `/pruefen` gehst du Fragen, Quizfragen und Ideen einzeln durch, Deutsch und Englisch nebeneinander, und wählst „Freigeben“, „Ändern“ oder „Verwerfen“, mit optionaler Notiz. Filter nach Bereich (Grundfragen, Pakete, Saison, Quiz-Art, Ideen-Bereich), „Nur offene zeigen“, Zurück und Überspringen.
+- Anmeldung nur über einen Link, den `npm run review -- link` auf dem Server erzeugt: einmal gültig, 15 Minuten; danach bleibt das Gerät 30 Tage angemeldet. Gespeichert werden nur Prüfsummen. Für Paare gibt es keinen Weg dorthin.
+- Die Entscheidungen bleiben auf dem Server, bis du sie herunterlädst. `npm run content:import -- review-JJJJ-MM-TT.json` übernimmt sie in die drei Kataloge; das nächste Release liefert sie aus.
+- Verworfene Ideen und Quizfragen erscheinen nie, auch nicht als Entwurf.
+
 ## 0.12.0 (M18d, 9. Dezember 2026)
 
 - Saisonale Pakete (F-94): Adventskalender vom 1. bis 24. Dezember und Valentinswoche vom 8. bis 14. Februar, je Tag eine passende Frage statt der üblichen. Sie gelten, sobald ihr beide zugestimmt habt; jede Person kann sie jederzeit beenden. Kostenlos.

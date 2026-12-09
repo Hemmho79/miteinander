@@ -1156,3 +1156,34 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "calendar-today");
   });
 }
+
+// M18f: the review tool. Only looks, decides nothing (the desktop test in review.spec.ts decides).
+for (const scheme of ["light", "dark"] as const) {
+  test(`m18f screens ${scheme}`, async ({ page }, info) => {
+    test.setTimeout(90_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (name: string) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/m18f-${name}-${scheme}.png`, fullPage: true });
+    };
+    await page.goto("/pruefen");
+    await page.getByRole("heading", { name: "Anmeldung" }).waitFor();
+    await shot("signin");
+    const out = execFileSync("node", ["dist/server/review-cli.js", "link"], {
+      env: { ...process.env, DATA_DIR: ".e2e-data", PUBLIC_URL: "http://127.0.0.1:3198" },
+      encoding: "utf8",
+    });
+    await page.goto(`/pruefen#code=${/#code=([A-Za-z0-9_-]+)/.exec(out)![1]}`);
+    const item = page.locator(".card", { has: page.getByRole("button", { name: "Freigeben" }) });
+    await item.waitFor();
+    await shot("question");
+    await page.getByRole("radio", { name: "Quiz" }).click();
+    await page.getByLabel("Bereich").selectOption({ label: "Fakt" });
+    await item.getByText("Quelle").waitFor();
+    await shot("quiz-fact");
+    await item.getByRole("button", { name: "Ändern" }).click();
+    await item.getByRole("button", { name: "Geändert freigeben" }).waitFor();
+    await shot("edit");
+  });
+}

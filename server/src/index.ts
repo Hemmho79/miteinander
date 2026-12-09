@@ -8,6 +8,7 @@ import { openDb } from "./db.js";
 import { createOidc } from "./google.js";
 import { approvedShortfall, MIN_APPROVED_BASE } from "./shared/catalogue.js";
 import { createPayments } from "./payments.js";
+import type { Entry } from "./review.js";
 
 // Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
 // content/ (question catalogue) and package.json two levels up. Same with tsx in development.
@@ -39,6 +40,7 @@ const { app } = await buildApp({
   db,
   questions,
   ideas: loadIdeas(path.join(root, "content/ideas.json")),
+  quiz: (JSON.parse(readFileSync(path.join(root, "content/quiz.json"), "utf8")) as { questions: Entry[] }).questions,
   content: cfg.content,
   version: pkg.version,
   webRoot: path.join(root, "dist/web"),

@@ -37,9 +37,88 @@
     "dailyTitle": "Question of the day"
   },
   "review": {
-    "title": "Look back",
-    "emptyTitle": "Nothing revealed yet",
-    "emptyBody": "Once you have revealed questions together, you will find them here. In solo mode too."
+    "pageTitle": "Review content",
+    "signInTitle": "Sign in",
+    "signInBody": "This page is only for running the service. Sign in with a link you create on the server:",
+    "signInNote": "The link works once and for 15 minutes. After that this device stays signed in for 30 days.",
+    "linkInvalid": "The link has expired or was already used. Please create a new one.",
+    "title": "Review questions, quiz and ideas",
+    "intro": "One at a time: approve, change or discard. Your decisions stay on the server until you download them.",
+    "catalogueLabel": "Catalogue",
+    "catalogue": {
+      "questions": "Questions",
+      "quiz": "Quiz",
+      "ideas": "Ideas"
+    },
+    "groupLabel": "Area",
+    "group": {
+      "all": "All",
+      "base": "Base questions"
+    },
+    "onlyOpen": "Show only open ones",
+    "progress": "{{decided}} of {{total}} decided, {{open}} still open.",
+    "position": "{{n}} of {{total}}",
+    "failed": "That did not work. Please try again.",
+    "emptyTitle": "Nothing left open",
+    "emptyBody": "There is nothing left to review in this selection.",
+    "endBody": "You have reached the end of this selection.",
+    "restart": "Start over",
+    "exportTitle": "Take over decisions",
+    "exportBody_one": "{{count}} decision is on the server. Download the file and give it to Claude Code: npm run content:import takes it into the catalogue, the next release ships it.",
+    "exportBody_other": "{{count}} decisions are on the server. Download the file and give it to Claude Code: npm run content:import takes them into the catalogue, the next release ships them.",
+    "export": "Download file",
+    "signOut": "Sign out",
+    "kind": {
+      "pick": "Choice",
+      "who": "Who of you is more likely",
+      "fact": "Fact"
+    },
+    "type": {
+      "text": "Free text",
+      "choice": "Choice",
+      "scale": "Scale"
+    },
+    "day": "Day {{day}}",
+    "inCatalogue": "in the catalogue: {{status}}",
+    "status": {
+      "draft": "draft",
+      "review": "in review",
+      "approved": "approved",
+      "retired": "discarded"
+    },
+    "decided": {
+      "approved": "Approved by you",
+      "edited": "Changed and approved by you",
+      "retired": "Discarded by you"
+    },
+    "done": "already in the catalogue",
+    "undo": "Undo",
+    "lang": {
+      "de": "German",
+      "en": "English"
+    },
+    "field": {
+      "text": "Text",
+      "impulse": "Prompt",
+      "options": "Answer",
+      "minLabel": "Scale left",
+      "maxLabel": "Scale right",
+      "note": "Explanation",
+      "title": "Title",
+      "ab": "Second wording (A/B)"
+    },
+    "rightAnswer": "right",
+    "source": "Source",
+    "note": "Note (optional, only for you)",
+    "approve": "Approve",
+    "edit": "Change",
+    "retire": "Discard",
+    "saveEdit": "Approve with changes",
+    "cancelEdit": "Cancel",
+    "back": "Back",
+    "skip": "Skip",
+    "command": "npm run review -- link",
+    "exportNone": "No new decisions yet. Once you have decided something, you can download the file here."
   },
   "question": {
     "title": "Question"
