@@ -10,6 +10,8 @@ import type { DayKind } from "../../../server/src/shared/vacation";
 export interface DayInfo {
   /** Holiday names for this day (own region and, after the reveal, the other person's). */
   holidays: string[];
+  /** F-95: feast days of further traditions this person shows; only on this device. */
+  traditions?: string[];
   school: boolean;
   mine: boolean;
   partner: boolean;
@@ -87,6 +89,7 @@ export function Calendar(props: {
   const label = (d: string, info: DayInfo) => {
     const parts = [fmtDay.format(parse(d))];
     for (const h of info.holidays) parts.push(t("vacation.cal.holiday", { name: h }));
+    for (const h of info.traditions ?? []) parts.push(t("vacation.cal.tradition", { name: h }));
     if (info.school) parts.push(t("vacation.cal.school"));
     if (!info.workday && info.holidays.length === 0) parts.push(t("vacation.cal.dayOff"));
     if (info.mine) parts.push(t("vacation.cal.mine"));
@@ -171,6 +174,11 @@ function DayInner(props: { d: string; info: DayInfo }) {
           {KIND_ICON[props.info.kind.kind]}
         </span>
       )}
+      {props.info.traditions?.length ? (
+        <span className="cal-feast" aria-hidden="true">
+          ✦
+        </span>
+      ) : null}
       <span className="cal-num">{Number(props.d.slice(8))}</span>
       <span className="cal-marks" aria-hidden="true">
         {props.info.mine && <span className="mark mark-mine" />}
@@ -190,7 +198,7 @@ function HeartShape() {
 }
 
 /** The legend explains every mark in words. */
-export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean }) {
+export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean; traditions?: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="cal-legend">
@@ -240,6 +248,14 @@ export function Legend(props: { partnerName: string; revealed: boolean; proposed
         <span className="cal-day is-holiday legend-swatch" aria-hidden="true" />
         {t("vacation.legend.holiday")}
       </li>
+      {props.traditions && (
+        <li>
+          <span className="cal-day legend-swatch" aria-hidden="true">
+            <span className="cal-feast">✦</span>
+          </span>
+          {t("vacation.legend.tradition")}
+        </li>
+      )}
       <li>
         <span className="cal-day is-school legend-swatch" aria-hidden="true" />
         {t("vacation.legend.school")}

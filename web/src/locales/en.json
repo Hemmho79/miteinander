@@ -552,7 +552,8 @@
       "ideaLikes": "Ideas only you kept",
       "budget": "Budget: your amount only once you both ticked “shared budget”; before that only the lower amount that applies to suggestions",
       "reviews": "“How was it?”: that you answered; your answer only once you both answered",
-      "budgetPrivate": "Your budget, as long as you have not both ticked “shared budget”, and whether you ticked it"
+      "budgetPrivate": "Your budget, as long as you have not both ticked “shared budget”, and whether you ticked it",
+      "traditions": "Which feast days of further traditions your calendar shows (only on this device)"
     },
     "export": {
       "title": "Take your content with you",
@@ -792,7 +793,8 @@
       "partner": "wish of {{name}}",
       "shared": "in the shared proposal",
       "planned": "planned together",
-      "kindPending": "{{kind}} proposed"
+      "kindPending": "{{kind}} proposed",
+      "tradition": "Feast day: {{name}}"
     },
     "legend": {
       "mine": "Your wish",
@@ -802,7 +804,8 @@
       "school": "School holidays",
       "off": "Day off",
       "planned": "Heart: shared day",
-      "kinds": "🏖️ vacation, 🥾 day trip, 🌙 date night (dashed: proposed)"
+      "kinds": "🏖️ vacation, 🥾 day trip, 🌙 date night (dashed: proposed)",
+      "tradition": "✦ Feast day of further traditions"
     },
     "rangeTitle": "Mark a period at once",
     "rangeFrom": "First day",
@@ -971,6 +974,22 @@
       "withdrawKind": "Take back proposal",
       "removeWish": "Remove day from my wishes",
       "close": "Close"
+    },
+    "traditionsTitle": "Feast days of further traditions",
+    "traditionsChip": "only on this device",
+    "traditionsBody": "Show movable feast days that matter to you in the calendar. Your choice stays on this device: it is not sent to the server, and {{name}} does not see it.",
+    "traditionsNote": "Calculated, without guarantee. Islamic feast days follow the Umm al-Qura calendar and are often a day earlier or later locally. Jewish and Islamic feast days begin the evening before. Diwali as in New Delhi. Feast days do not count as public holidays.",
+    "tradition": {
+      "ramadan": "Start of Ramadan",
+      "eidFitr": "Eid al-Fitr",
+      "eidAdha": "Eid al-Adha",
+      "roshHashana": "Rosh Hashanah",
+      "yomKippur": "Yom Kippur",
+      "pesach": "Passover",
+      "hanukkah": "Hanukkah",
+      "diwali": "Diwali",
+      "lunarNewYear": "Lunar New Year",
+      "orthodoxEaster": "Orthodox Easter"
     }
   },
   "google": {

@@ -552,7 +552,8 @@
       "ideaLikes": "Ideen, die nur du gemerkt hast",
       "budget": "Budget: dein Betrag erst, wenn ihr beide „gemeinsames Budget“ angekreuzt habt; vorher nur der niedrigere Betrag, der für die Vorschläge gilt",
       "reviews": "„Wie war's?“: dass du geantwortet hast; deine Antwort erst, wenn ihr beide geantwortet habt",
-      "budgetPrivate": "Dein Budget, solange ihr nicht beide „gemeinsames Budget“ angekreuzt habt, und ob du es angekreuzt hast"
+      "budgetPrivate": "Dein Budget, solange ihr nicht beide „gemeinsames Budget“ angekreuzt habt, und ob du es angekreuzt hast",
+      "traditions": "Welche Festtage weiterer Traditionen dein Kalender zeigt (nur auf diesem Gerät)"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -792,7 +793,8 @@
       "partner": "Wunsch von {{name}}",
       "shared": "im gemeinsamen Vorschlag",
       "planned": "gemeinsam geplant",
-      "kindPending": "{{kind}} vorgeschlagen"
+      "kindPending": "{{kind}} vorgeschlagen",
+      "tradition": "Festtag: {{name}}"
     },
     "legend": {
       "mine": "Dein Wunsch",
@@ -802,7 +804,8 @@
       "school": "Schulferien",
       "off": "Arbeitsfrei",
       "planned": "Herz: gemeinsamer Tag",
-      "kinds": "🏖️ Urlaub, 🥾 Ausflug, 🌙 Date Night (gestrichelt: vorgeschlagen)"
+      "kinds": "🏖️ Urlaub, 🥾 Ausflug, 🌙 Date Night (gestrichelt: vorgeschlagen)",
+      "tradition": "✦ Festtag weiterer Traditionen"
     },
     "rangeTitle": "Zeitraum auf einmal markieren",
     "rangeFrom": "Erster Tag",
@@ -971,6 +974,22 @@
       "withdrawKind": "Vorschlag zurücknehmen",
       "removeWish": "Tag aus meinen Wünschen nehmen",
       "close": "Schließen"
+    },
+    "traditionsTitle": "Festtage weiterer Traditionen",
+    "traditionsChip": "nur auf diesem Gerät",
+    "traditionsBody": "Zeig bewegliche Festtage im Kalender, die dir wichtig sind. Deine Auswahl bleibt auf diesem Gerät: Sie geht nicht an den Server, und {{name}} sieht sie nicht.",
+    "traditionsNote": "Berechnet, ohne Gewähr. Islamische Festtage nach dem Umm-al-Qura-Kalender, vor Ort oft einen Tag früher oder später. Jüdische und islamische Festtage beginnen am Vorabend. Diwali nach Neu-Delhi. Festtage zählen nicht als Feiertage.",
+    "tradition": {
+      "ramadan": "Beginn des Ramadan",
+      "eidFitr": "Ramadan-Fest (Eid al-Fitr)",
+      "eidAdha": "Opferfest (Eid al-Adha)",
+      "roshHashana": "Rosch ha-Schana",
+      "yomKippur": "Jom Kippur",
+      "pesach": "Pessach",
+      "hanukkah": "Chanukka",
+      "diwali": "Diwali",
+      "lunarNewYear": "Chinesisches Neujahr",
+      "orthodoxEaster": "Orthodoxes Ostern"
     }
   },
   "google": {
