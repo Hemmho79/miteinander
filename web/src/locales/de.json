@@ -1611,5 +1611,58 @@
     "hide": "Diese Hinweise ausblenden",
     "groupTitle": "Gemeinsam spielen",
     "groupBody": "Paar-Quiz: 10 Fragen, abwechselnd an einem Gerät. Danach seht ihr, wo ihr gleich gewählt habt. Nichts wird gespeichert."
+  },
+  "seasons": {
+    "title": "Saisonale Pakete",
+    "chip": "Kostenlos",
+    "intro": "Zu besonderen Zeiten eine passende Frage am Tag, statt der üblichen. Sie gelten, sobald ihr beide zugestimmt habt, und jede Person kann sie jederzeit beenden.",
+    "legend": "Welche Pakete wollt ihr?",
+    "propose": "Vorschlagen",
+    "catchUpNote_one": "Ohne Druck: Verpasst eine Person einen Tag, bleibt die Frage für sie noch {{count}} Tag offen. Es gibt keine Serien und keine Zähler.",
+    "catchUpNote_other": "Ohne Druck: Verpasst eine Person einen Tag, bleibt die Frage für sie noch {{count}} Tage offen. Es gibt keine Serien und keine Zähler.",
+    "name": {
+      "advent": "Adventskalender",
+      "valentine": "Valentinswoche"
+    },
+    "desc": {
+      "advent": "Vom 1. bis 24. Dezember jeden Tag ein Türchen: Wärme, Rückblick und Wünsche, ohne Konsumdruck.",
+      "valentine": "Vom 8. bis 14. Februar sieben Fragen über euch zwei, ganz ohne Kitsch-Pflicht."
+    },
+    "line": {
+      "advent": "Adventskalender, Türchen {{day}}",
+      "valentine": "Valentinswoche, Tag {{day}} von 7"
+    },
+    "open": {
+      "advent": "Noch offen: Türchen {{day}}",
+      "valentine": "Noch offen: Tag {{day}} der Valentinswoche"
+    },
+    "openBody": "Kein Stress: Diese Frage bleibt für dich bis {{date}} offen. Danach wird der Tag ganz normal aufgedeckt.",
+    "doneTitle": "Nachgeholt",
+    "doneBody": "Gespeichert. Sobald ihr beide geantwortet habt, steht der Tag aufgedeckt im Rückblick.",
+    "offerTitle": {
+      "advent": "Ein Adventskalender für euch zwei?",
+      "valentine": "Eine Valentinswoche für euch zwei?"
+    },
+    "offerBody": {
+      "advent": "Vom 1. bis 24. Dezember jeden Tag ein Türchen mit einer Frage, statt der üblichen. Gilt, wenn ihr beide zustimmt; ein verpasster Tag lässt sich noch nachholen.",
+      "valentine": "Vom 8. bis 14. Februar sieben Fragen über euch zwei, statt der üblichen. Gilt, wenn ihr beide zustimmt; ein verpasster Tag lässt sich noch nachholen."
+    },
+    "offerPropose": {
+      "advent": "Adventskalender vorschlagen",
+      "valentine": "Valentinswoche vorschlagen"
+    },
+    "offerHide": "Nicht mehr anzeigen",
+    "calendarTitle": {
+      "advent": "Euer Adventskalender",
+      "valentine": "Eure Valentinswoche"
+    },
+    "door": {
+      "today": "Türchen {{day}}, heute: zur Frage",
+      "open": "Türchen {{day}}, kannst du noch nachholen",
+      "opened": "Türchen {{day}}, geöffnet: anzeigen",
+      "closed": "Türchen {{day}}, noch zu",
+      "missed": "Türchen {{day}}, nicht geöffnet"
+    },
+    "doorLegend": "Geöffnete Türchen zeigen euren Tag. Künftige und verpasste bleiben zu, ein Punkt heißt: kannst du noch nachholen."
   }
 }

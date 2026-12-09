@@ -77,6 +77,11 @@ export class CoupleConfig {
     return (this.db.prepare("SELECT status FROM grp WHERE id = ?").get(groupId) as { status: string }).status;
   }
 
+  /** Seasonal packs both agreed on (M18d); [] if none. */
+  seasons(groupId: string): string[] {
+    return this.sharedValues(groupId).seasons?.list ?? [];
+  }
+
   /** Topic packs both agreed on (F-20); [] if none. */
   packs(groupId: string): string[] {
     return this.sharedValues(groupId).packs?.list ?? [];

@@ -270,6 +270,8 @@ export async function buildApp(
 
   app.get("/api/today", withAuth((a) => couples.todayView(a)));
   app.put("/api/today/answer", withPlus((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
+  // M18d: a seasonal day that stays open for the person who has not answered it yet.
+  app.put("/api/catchup/answer", withPlus((a, req, reply) => send(reply, couples.answerCatchUp(a, body(req)["date"], body(req)["value"]))));
   app.put("/api/today/reaction", withPlus((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
   app.get("/api/history", withAuth((a) => couples.history(a)));
 

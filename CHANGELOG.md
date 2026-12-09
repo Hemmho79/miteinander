@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 (M18d, 9. Dezember 2026)
+
+- Saisonale Pakete (F-94): Adventskalender vom 1. bis 24. Dezember und Valentinswoche vom 8. bis 14. Februar, je Tag eine passende Frage statt der üblichen. Sie gelten, sobald ihr beide zugestimmt habt; jede Person kann sie jederzeit beenden. Kostenlos.
+- „Heute“ bietet das Paket eine Woche vor und während der Saison an, mit „Vorschlagen“, „Zustimmen“ und „Nicht mehr anzeigen“. An der Frage steht dann zum Beispiel „Adventskalender, Türchen 9“.
+- Nachholen ohne Druck: Verpasst eine Person einen Saisontag, bleibt die Frage für sie noch 3 Tage offen; die Antwort der anderen Person bleibt so lange verborgen. Es gibt nie mehr als einen offenen Tag und keine Zähler.
+- Adventskalender auf „Heute“: 24 Türchen (Valentinswoche: 7). Geöffnete Türchen zeigen Frage und eure Antworten, das heutige führt zur Frage, ein nachholbares trägt einen Punkt, künftige bleiben zu. Verpasste bleiben einfach zu, ohne Zähler.
+- 31 neue Fragen als Entwürfe (fachliche Prüfung offen).
+
 ## 0.11.0 (9. Dezember 2026)
 
 - Paar-Quiz leichter zu finden (F-94): Nach der eigenen Antwort, nach dem Aufdecken und auf „Heute“, wenn die Tagesfrage erledigt ist, erscheint ein Hinweis mit „Paar-Quiz spielen“. Die Hinweise lassen sich auf dem Gerät ausblenden.

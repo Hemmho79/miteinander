@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, skipDialog } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog } from "./helpers";
 
 // Screenshots for the design review (A-24), saved under test-results/screens/<project>/.
 test.use({ locale: "de-DE" });
@@ -1082,5 +1082,77 @@ for (const scheme of ["light", "dark"] as const) {
     await shot("quizhint-today-full", true);
     await page.goto("/more");
     await shot("quizhint-more");
+  });
+}
+
+// M18d: seasonal packs. The offer and the door line only in Advent (no test clock on the server);
+// the catch-up card with the server's answer given; the settings card any day.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m18d screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(120_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const { a, b } = await pairedCouple(browser, info.project.use.viewport!);
+    for (const p of [a, b]) await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (p: Page, name: string, target?: ReturnType<Page["locator"]>) => {
+      await p.evaluate(() => document.fonts.ready);
+      if (target) await target.screenshot({ path: `${dir}/m18d-${name}-${scheme}.png` });
+      else await p.screenshot({ path: `${dir}/m18d-${name}-${scheme}.png`, fullPage: true });
+    };
+    const card = (p: Page, title: string | RegExp) => p.locator(".card", { has: p.getByRole("heading", { name: title }) });
+
+    await a.goto("/profile");
+    const settings = card(a, "Saisonale Pakete");
+    await settings.getByLabel(/Adventskalender/).check();
+    await settings.scrollIntoViewIfNeeded();
+    await shot(a, "settings", settings);
+
+    const d = new Date();
+    if (d.getMonth() === 11 && d.getDate() <= 24) {
+      await a.goto("/");
+      await card(a, "Ein Adventskalender für euch zwei?").waitFor();
+      await shot(a, "offer-today");
+      await card(a, "Ein Adventskalender für euch zwei?").getByRole("button", { name: "Adventskalender vorschlagen" }).click();
+      await b.goto("/");
+      await card(b, "Ein Adventskalender für euch zwei?").getByText(/schlägt vor/).waitFor();
+      await shot(b, "offer-proposed", card(b, "Ein Adventskalender für euch zwei?"));
+      await card(b, "Ein Adventskalender für euch zwei?").getByRole("button", { name: "Zustimmen" }).click();
+      await b.getByText(/Adventskalender, Türchen/).first().waitFor();
+      await shot(b, "today-door");
+      await b.goto("/question");
+      await b.getByText(/Adventskalender, Türchen/).waitFor();
+      await shot(b, "question-door");
+    }
+
+    const open = { date: "2026-12-04", questionId: "adv0004", variant: "a", season: { name: "advent", day: 4 } };
+    await a.route("**/api/today", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, json: { ...((await res.json()) as object), catchUp: open } });
+    });
+    await a.goto("/");
+    await card(a, "Noch offen: Türchen 4").waitFor();
+    await shot(a, "catchup-today");
+    await shot(a, "catchup-card", card(a, "Noch offen: Türchen 4"));
+
+    // The calendar, with given days so it is shot any day of the year.
+    const dv = (date: string, n: number, extra: object = {}) => ({
+      date, questionId: `adv${String(n).padStart(4, "0")}`, variant: "a", mine: null, myReaction: null, partnerAnswered: false,
+      revealed: false, revealedBy: null, partner: null, partnerReaction: null, myVoiceMs: null, partnerVoiceMs: null,
+      season: { name: "advent", day: n }, ...extra,
+    });
+    const done = { mine: { kind: "choice", index: 0 }, partner: { kind: "choice", index: 3 }, partnerAnswered: true, revealed: true, revealedBy: "both" };
+    await b.route("**/api/today", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, json: { ...((await res.json()) as object), ...dv("2026-12-09", 9), catchUp: { date: "2026-12-07", questionId: "adv0007", variant: "a", season: { name: "advent", day: 7 } } } });
+    });
+    await b.route("**/api/history", (route) => route.fulfill({ status: 200, json: [1, 2, 4, 5, 8].map((n) => dv(`2026-12-0${n}`, n, done)) }));
+    await b.goto("/");
+    const cal = card(b, "Euer Adventskalender");
+    await cal.waitFor();
+    await cal.scrollIntoViewIfNeeded();
+    await shot(b, "calendar", cal);
+    await cal.getByRole("button", { name: /Türchen 5,/ }).click();
+    await cal.getByText("Was wärmt dich an kalten Tagen am meisten?").waitFor();
+    await shot(b, "calendar-opened", cal);
+    await shot(b, "calendar-today");
   });
 }

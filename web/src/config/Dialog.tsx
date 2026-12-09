@@ -8,6 +8,7 @@ import { navigate } from "../router";
 import { useBusy } from "./fields";
 import { LockHistory } from "./Ritual";
 import { PacksCard } from "./Packs";
+import { SeasonsCard } from "../couple/Seasons";
 import { DistanceCard } from "./Distance";
 import { STEP_COMPONENTS, STEP_KEYS, type StepMode } from "./Steps";
 import { useConfig, useNames } from "./useConfig";
@@ -155,6 +156,7 @@ export function ProfilePage() {
         return <Step key={k} mode={{ kind: "settings" }} />;
       })}
       <PacksCard />
+      <SeasonsCard />
       <DistanceCard />
       <PreferencesCard />
       <LockHistory />

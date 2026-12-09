@@ -21,6 +21,7 @@ import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./c
 import { CoupleSettings } from "./couple/CoupleSettings";
 import { MetricsCard } from "./support/Metrics";
 import { PlayTogether, QuizHint } from "./quiz/QuizHint";
+import { CatchUpCard, SeasonCalendar, SeasonLine, SeasonOffer } from "./couple/Seasons";
 
 
 function Strip() {
@@ -50,6 +51,7 @@ function CoupleToday() {
         <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
           {today && q ? (
             <>
+              <SeasonLine season={today.season} />
               <p className="question-preview">{questionText(q, lang, today.variant)}</p>
               <div className="actions">
                 <LinkButton href="/question" label={today.mine ? t("solo.view") : t("solo.answerNow")} />
@@ -59,6 +61,9 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <CatchUpCard />
+        <SeasonCalendar />
+        <SeasonOffer />
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>

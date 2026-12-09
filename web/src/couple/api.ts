@@ -147,6 +147,22 @@ export interface DayView {
   partnerReaction: string | null;
   myVoiceMs: number | null;
   partnerVoiceMs: number | null;
+  /** A day of a seasonal pack (M18d). */
+  season?: SeasonDay | null;
+  /** Today only, only for the person who has not answered it: an open seasonal day (M18d). */
+  catchUp?: CatchUp | null;
+}
+
+export interface SeasonDay {
+  name: "advent" | "valentine";
+  day: number;
+}
+
+export interface CatchUp {
+  date: string;
+  questionId: string;
+  variant: Variant;
+  season: SeasonDay;
 }
 
 export interface CardShareView {
@@ -182,6 +198,7 @@ export const api = {
   logout: () => call<void>("DELETE", "/api/device"),
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
+  answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
   react: (emoji: string | null) => call<DayView>("PUT", "/api/today/reaction", { emoji }),
   history: () => call<DayView[]>("GET", "/api/history"),
   voicePut: async (blob: Blob, mime: string, durationMs: number): Promise<DayView> => {

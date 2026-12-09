@@ -27,6 +27,8 @@ export interface CoupleState {
   refresh: () => Promise<void>;
   loadHistory: () => Promise<void>;
   answer: (value: AnswerValue) => Promise<void>;
+  /** Answers the open seasonal day (M18d). */
+  answerCatchUp: (date: string, value: AnswerValue) => Promise<void>;
   react: (emoji: string | null) => Promise<void>;
   setVoice: (voice: { blob: Blob; mime: string; durationMs: number } | null) => Promise<void>;
   renew: () => Promise<void>;
@@ -174,6 +176,12 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setToday(await api.answer(value));
   }, []);
 
+  const answerCatchUp = useCallback(async (date: string, value: AnswerValue) => {
+    setToday(await api.answerCatchUp(date, value));
+    // The day may be revealed now: the look back shows it.
+    if (historyWanted.current) setHistory(await api.history());
+  }, []);
+
   const react = useCallback(async (emoji: string | null) => {
     setToday(await api.react(emoji));
   }, []);
@@ -224,6 +232,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       refresh,
       loadHistory,
       answer,
+      answerCatchUp,
       react,
       setVoice,
       renew,
@@ -235,7 +244,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }
