@@ -805,7 +805,7 @@
       "off": "Day off",
       "planned": "Heart: shared day",
       "kinds": "🏖️ vacation, 🥾 day trip, 🌙 date night (dashed: proposed)",
-      "tradition": "✦ Feast day of further traditions"
+      "tradition": "Feast day of further traditions"
     },
     "rangeTitle": "Mark a period at once",
     "rangeFrom": "First day",
@@ -976,7 +976,6 @@
       "close": "Close"
     },
     "traditionsTitle": "Feast days of further traditions",
-    "traditionsChip": "only on this device",
     "traditionsBody": "Show movable feast days that matter to you in the calendar. Your choice stays on this device: it is not sent to the server, and {{name}} does not see it.",
     "traditionsNote": "Calculated, without guarantee. Islamic feast days follow the Umm al-Qura calendar and are often a day earlier or later locally. Jewish and Islamic feast days begin the evening before. Diwali as in New Delhi. Feast days do not count as public holidays.",
     "tradition": {

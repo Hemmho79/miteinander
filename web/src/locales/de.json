@@ -805,7 +805,7 @@
       "off": "Arbeitsfrei",
       "planned": "Herz: gemeinsamer Tag",
       "kinds": "🏖️ Urlaub, 🥾 Ausflug, 🌙 Date Night (gestrichelt: vorgeschlagen)",
-      "tradition": "✦ Festtag weiterer Traditionen"
+      "tradition": "Festtag weiterer Traditionen"
     },
     "rangeTitle": "Zeitraum auf einmal markieren",
     "rangeFrom": "Erster Tag",
@@ -976,7 +976,6 @@
       "close": "Schließen"
     },
     "traditionsTitle": "Festtage weiterer Traditionen",
-    "traditionsChip": "nur auf diesem Gerät",
     "traditionsBody": "Zeig bewegliche Festtage im Kalender, die dir wichtig sind. Deine Auswahl bleibt auf diesem Gerät: Sie geht nicht an den Server, und {{name}} sieht sie nicht.",
     "traditionsNote": "Berechnet, ohne Gewähr. Islamische Festtage nach dem Umm-al-Qura-Kalender, vor Ort oft einen Tag früher oder später. Jüdische und islamische Festtage beginnen am Vorabend. Diwali nach Neu-Delhi. Festtage zählen nicht als Feiertage.",
     "tradition": {

@@ -294,7 +294,7 @@ function TraditionsCard(props: { value: Tradition[]; onChange: (v: Tradition[]) 
   const { t } = useTranslation();
   const available = TRADITIONS.filter(supported);
   return (
-    <Card title={t("vacation.traditionsTitle")} icon="✨" chip={t("vacation.traditionsChip")}>
+    <Card title={t("vacation.traditionsTitle")} icon="✨" chip={t("vacation.private")}>
       <p>{t("vacation.traditionsBody", { name: props.partnerName })}</p>
       <fieldset className="tradition-list">
         <legend className="visually-hidden">{t("vacation.traditionsTitle")}</legend>

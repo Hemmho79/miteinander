@@ -33,7 +33,7 @@ test("feast days show in the calendar, stay on the device and are named in words
   await expect(day(page, "2027-05-16")).toHaveAttribute("aria-label", /Festtag: Opferfest/);
   // A feast day is no public holiday: the day stays a workday and no holiday is named.
   await expect(day(page, "2027-10-29")).not.toHaveAttribute("aria-label", /Feiertag|arbeitsfrei/);
-  await expect(page.getByText("✦ Festtag weiterer Traditionen")).toBeVisible();
+  await expect(page.locator(".cal-legend").getByText("Festtag weiterer Traditionen")).toBeVisible();
   expect(sent).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem("mt.traditions"))).toBe(JSON.stringify(["eidAdha", "pesach", "diwali"]));
 
