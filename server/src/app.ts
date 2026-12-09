@@ -544,6 +544,7 @@ export async function buildApp(
   app.get("/api/passkeys", withAuth((a) => passkeys.list(a)));
   app.post("/api/passkeys/register/options", withAuth(async (a, _req, reply) => pSend(reply, await passkeys.registerOptions(a))));
   app.post("/api/passkeys/register/verify", withAuth(async (a, req, reply) => pSend(reply, await passkeys.registerVerify(a, body(req)["response"]))));
+  app.put("/api/passkeys/:id/wrap", withAuth((a, req, reply) => pSend(reply, passkeys.setWrap(a, (req.params as Record<string, unknown>)["id"], body(req)["wrap"]))));
   app.delete("/api/passkeys/:id", withAuth((a, req, reply) => pSend(reply, passkeys.remove(a, (req.params as Record<string, unknown>)["id"]))));
   // Sign-in on a new device: counted like wrong passphrases (N-06).
   app.post("/api/passkeys/login/options", async (req, reply) => {
@@ -668,6 +669,7 @@ export async function buildApp(
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
+  app.put("/api/vault/wrap", withAuth((a, req, reply) => send(reply, couples.vaultWrapPut(a, body(req)["wrap"]))));
 
   // Live signals (server-sent events). Content-free: clients re-fetch /api/today.
   app.get("/api/events", withAuth((a, req, reply) => {

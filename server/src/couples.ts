@@ -672,9 +672,19 @@ export class Couples {
 
   // ---------- personal vault (client-side encrypted, F-07) ----------
 
-  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null } {
-    const m = this.db.prepare("SELECT vault, vault_updated_at FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at">;
-    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at };
+  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null; wrap: string | null } {
+    const m = this.db.prepare("SELECT vault, vault_updated_at, vault_wrap FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at"> & {
+      vault_wrap: Buffer | null;
+    };
+    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at, wrap: m.vault_wrap ? m.vault_wrap.toString("base64") : null };
+  }
+
+  /** M21: the vault key wrapped with the key from the personal passphrase, done on the device. */
+  vaultWrapPut(auth: Auth, wrap: unknown): Fail | { ok: true } {
+    const bytes = wrapBytes(wrap);
+    if (!bytes) return { error: "invalid" };
+    this.db.prepare("UPDATE member SET vault_wrap = ? WHERE id = ?").run(bytes, auth.memberId);
+    return { ok: true };
   }
 
   vaultPut(auth: Auth, data: unknown): Fail | { updatedAt: number } {
@@ -685,4 +695,11 @@ export class Couples {
     this.db.prepare("UPDATE member SET vault = ?, vault_updated_at = ? WHERE id = ?").run(bytes, t, auth.memberId);
     return { updatedAt: t };
   }
+}
+
+/** A wrapped vault key: base64 of iv (12) + 32-byte key + tag (16) = 60 bytes. */
+export function wrapBytes(wrap: unknown): Buffer | null {
+  if (typeof wrap !== "string" || wrap.length > 200 || !/^[A-Za-z0-9+/]+={0,2}$/.test(wrap)) return null;
+  const b = Buffer.from(wrap, "base64");
+  return b.length === 60 ? b : null;
 }

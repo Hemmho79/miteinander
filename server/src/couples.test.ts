@@ -266,6 +266,16 @@ describe("personal vault (F-07)", () => {
     expect(((await get("/api/vault", a)).json() as { data: string }).data).toBe(data);
     expect(((await get("/api/vault", b)).json() as { data: string | null }).data).toBeNull();
   });
+
+  it("keeps the vault key only as wrapped by the device, per member (M21)", async () => {
+    const { a, b } = await pair();
+    const wrap = randomBytes(60).toString("base64");
+    expect((await put("/api/vault/wrap", { wrap: randomBytes(20).toString("base64") }, a)).statusCode).toBe(400);
+    expect((await put("/api/vault/wrap", { wrap: "not base64!" }, a)).statusCode).toBe(400);
+    expect((await put("/api/vault/wrap", { wrap }, a)).statusCode).toBe(200);
+    expect(((await get("/api/vault", a)).json() as { wrap: string }).wrap).toBe(wrap);
+    expect(((await get("/api/vault", b)).json() as { wrap: string | null }).wrap).toBeNull();
+  });
 });
 
 describe("voice note (F-11)", () => {

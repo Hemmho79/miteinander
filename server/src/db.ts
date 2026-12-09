@@ -422,6 +422,12 @@ export const MIGRATIONS: string[] = [
   `
   CREATE INDEX IF NOT EXISTS member_personal_hash ON member (personal_hash);
   `,
+  // M21: the vault key, wrapped on the device (never readable here): once with the key from the
+  // personal passphrase, and once per passkey with its PRF output.
+  `
+  ALTER TABLE member ADD COLUMN vault_wrap BLOB;
+  ALTER TABLE passkey ADD COLUMN vault_wrap BLOB;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {
