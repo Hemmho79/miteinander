@@ -177,3 +177,90 @@ export function PasskeyCard() {
     </Card>
   );
 }
+
+const OFFER_KEY = "mt.passkeyOffer";
+
+function offerHidden(): boolean {
+  try {
+    return localStorage.getItem(OFFER_KEY) === "off";
+  } catch {
+    return false;
+  }
+}
+
+/** M21: right after pairing, both people are offered a passkey on the start page, so a new phone or
+ *  cleared browser data never needs a passphrase. Shown until set up or put off on this device. */
+export function PasskeyOffer() {
+  const { t } = useTranslation();
+  const failText = useFailText();
+  const on = usePasskeyAvailable();
+  const [hidden, setHidden] = useState(offerHidden);
+  const [needed, setNeeded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!on || hidden) return;
+    let alive = true;
+    void api.passkeys().then(
+      (r) => alive && setNeeded(r.passkeys.length === 0),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [on, hidden]);
+
+  if (!on || hidden || (!needed && !done)) return null;
+
+  const later = () => {
+    try {
+      localStorage.setItem(OFFER_KEY, "off");
+    } catch {
+      /* storage unavailable: hide for this view only */
+    }
+    setHidden(true);
+  };
+
+  async function add() {
+    setBusy(true);
+    setError(null);
+    try {
+      const optionsJSON = await api.passkeyRegisterOptions();
+      const response = await startRegistration({ optionsJSON });
+      await api.passkeyRegisterVerify(response);
+      setDone(true);
+    } catch (e) {
+      setError(failText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done)
+    return (
+      <Card title={t("passkey.offerTitle")} icon="🔑">
+        <p role="status">{t("passkey.offerDone")}</p>
+      </Card>
+    );
+
+  return (
+    <Card title={t("passkey.offerTitle")} icon="🔑">
+      <p>{t("passkey.offerBody")}</p>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" disabled={busy} aria-busy={busy || undefined} onClick={() => void add()}>
+          {t("passkey.add")}
+        </button>
+        <button type="button" className="button-text" onClick={later}>
+          {t("passkey.offerLater")}
+        </button>
+      </div>
+    </Card>
+  );
+}

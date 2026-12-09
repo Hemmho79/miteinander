@@ -8,6 +8,8 @@
 - Frei machen geht auch ohne Urlaubstag, etwa über Überstunden oder Gleitzeit: Häkchen „Ohne Urlaubstag frei“. Der Tag gilt als frei, dein Kontingent bleibt, wie es ist. Ob du überhaupt frei nimmst, bleibt freiwillig („Nicht frei“).
 - Absagen geht jederzeit, für beide; deine Urlaubstage dafür bekommst du zurück.
 - Pläne mit verdeckten Wunschtagen, Übermitteln und Herzen gibt es weiter, unter „Zeitraum mit verdeckten Wunschtagen planen“. Bestehende Pläne bleiben; der neueste wird euer Kalender.
+- Neues Handy oder Browserdaten gelöscht: Zum Anmelden reicht jetzt deine persönliche Passphrase, die gemeinsame brauchst du nicht mehr. Noch einfacher geht es mit einem Passkey (Fingerabdruck, Gesicht oder Geräte-PIN), den dir die Startseite nach dem Koppeln anbietet.
+- 166 neue Fragen als Entwurf: Herkunft und Prägung, Wertschätzung, Zuhören, Beruhigen nach Ärger, Gefühle und Unterschiede zwischen euch. Sie erscheinen erst, wenn sie im Prüf-Werkzeug freigegeben sind.
 
 ## 0.15.0 (M19, 9. Dezember 2026)
 

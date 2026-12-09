@@ -81,6 +81,19 @@ test("set up a passkey, sign in on a new device without passphrases, remove it (
   await m.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
   await m.getByRole("button", { name: "Mit Passkey anmelden" }).click();
   await expect(m.getByRole("alert")).toHaveText(/Das hat nicht geklappt/);
+
+  // M21: the start page offers B a passkey until one is set up or the offer is put off.
+  const offer = b.locator(".card", { has: b.getByRole("heading", { name: "Neues Handy? Kein Problem" }) });
+  await authenticator(b);
+  await b.goto("/");
+  await skipDialog(b);
+  await expect(offer).toBeVisible();
+  await axe(b);
+  await offer.getByRole("button", { name: "Passkey einrichten" }).click();
+  await expect(offer.getByRole("status")).toHaveText(/Der Passkey ist eingerichtet/);
+  await b.reload();
+  await expect(b.getByText("Du und Alex bekommt")).toBeVisible();
+  await expect(offer).toHaveCount(0);
 });
 
 test("without a domain the passkey parts stay hidden", async ({ browser }) => {
@@ -89,7 +102,7 @@ test("without a domain the passkey parts stay hidden", async ({ browser }) => {
   await confirmAge(p);
   await p.getByRole("button", { name: /Zu zweit beginnen/ }).click();
   await p.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
-  await expect(p.getByRole("heading", { name: "Gemeinsame Passphrase" }).or(p.getByRole("heading", { name: "Beide Passphrasen" }))).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Mit deiner persönlichen Passphrase" })).toBeVisible();
   await expect(p.getByRole("button", { name: "Mit Passkey anmelden" })).toHaveCount(0);
 });
 

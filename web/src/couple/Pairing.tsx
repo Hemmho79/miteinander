@@ -444,25 +444,21 @@ function RecoverFlow(props: { onBack: () => void }) {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const { signIn } = useCouple();
-  const [shared, setShared] = useState("");
   const [personal, setPersonal] = useState("");
-  const [errors, setErrors] = useState<{ shared?: string; personal?: string }>({});
+  const [fieldError, setFieldError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const next = {
-      shared: wordCount(shared) === 6 ? undefined : t("couple.phraseError"),
-      personal: wordCount(personal) === 6 ? undefined : t("couple.phraseError"),
-    };
-    setErrors(next);
+    const invalid = wordCount(personal) === 6 ? undefined : t("couple.phraseError");
+    setFieldError(invalid);
     setError(null);
-    if (next.shared || next.personal) return;
+    if (invalid) return;
     setBusy(true);
-    setError(null);
     try {
-      const r = await api.recover(normalize(shared), await personalAuth(personal));
+      // M21: the personal passphrase alone is enough; the shared one is not needed any more.
+      const r = await api.recover(await personalAuth(personal));
       await signIn(r.token);
     } catch (err) {
       setError(errorText(err));
@@ -472,11 +468,11 @@ function RecoverFlow(props: { onBack: () => void }) {
 
   return (
     <Frame title={t("couple.recoverTitle")}>
+      <PasskeySignInCard />
       <Card title={t("couple.recoverCardTitle")} icon="📱">
         <p>{t("couple.recoverBody")}</p>
         <form className="answer-form" noValidate onSubmit={submit}>
-          <Field label={t("couple.phraseLabel")} value={shared} multiline error={errors.shared} onChange={setShared} />
-          <Field label={t("couple.personalLabel")} value={personal} multiline error={errors.personal} onChange={setPersonal} />
+          <Field label={t("couple.personalLabel")} value={personal} multiline error={fieldError} onChange={setPersonal} />
           {error && (
             <p className="field-error" role="alert">
               {error}
@@ -485,7 +481,6 @@ function RecoverFlow(props: { onBack: () => void }) {
           <SubmitRow busy={busy} label={t("couple.recoverSubmit")} onBack={props.onBack} />
         </form>
       </Card>
-      <PasskeySignInCard />
       <GoogleSignInCard />
     </Frame>
   );

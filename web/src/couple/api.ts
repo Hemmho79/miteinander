@@ -204,7 +204,7 @@ export const api = {
     call<{ creatorName: string; expiresAt: number; today?: { date: string; questionId: string; variant: Variant } }>("POST", "/api/pair/preview", { passphrase }, false),
   join: (passphrase: string, name: string, personalAuth: string, first?: { date: string; questionId: string; value: AnswerValue }) =>
     call<{ token: string; first?: "saved" | "stale" }>("POST", "/api/pair/join", { passphrase, name, personalAuth, ...(first ? { first } : {}) }, false),
-  recover: (passphrase: string, personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { passphrase, personalAuth }, false),
+  recover: (personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { personalAuth }, false),
   renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
   me: () => call<Me>("GET", "/api/me"),
   logout: () => call<void>("DELETE", "/api/device"),

@@ -418,6 +418,10 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE vacation_member ADD COLUMN comp_enc BLOB;
   `,
+  // M21: sign in on a new device with the personal passphrase alone, found by its keyed hash.
+  `
+  CREATE INDEX IF NOT EXISTS member_personal_hash ON member (personal_hash);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

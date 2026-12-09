@@ -298,15 +298,22 @@ export class Couples {
     return Boolean(m && sameHash(m.personal_hash, this.personalHash(personalAuth)));
   }
 
-  /** New device: shared passphrase plus own personal passphrase (F-07, Prüfpunkt 11). */
-  recover(input: { passphrase: unknown; personalAuth: unknown }): Fail | { token: string } {
+  /** New device with the own personal passphrase (F-07, M21). The shared passphrase is no longer
+   *  needed: the invited person never saw it, and only the person themselves knows the personal one.
+   *  A shared passphrase that is still sent must match, as before. */
+  recover(input: { passphrase?: unknown; personalAuth: unknown }): Fail | { token: string } {
     if (!validPersonalAuth(input.personalAuth)) return { error: "invalid" };
-    const g = this.findByPassphrase(input.passphrase);
-    if (!g) return { error: "invalid" };
     const hash = this.personalHash(input.personalAuth);
-    const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
-    if (!member) return { error: "invalid" };
-    return { token: this.addDevice(member.id) };
+    if (input.passphrase !== undefined && input.passphrase !== "") {
+      const g = this.findByPassphrase(input.passphrase);
+      if (!g) return { error: "invalid" };
+      const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
+      return member ? { token: this.addDevice(member.id) } : { error: "invalid" };
+    }
+    const rows = this.db.prepare("SELECT id FROM member WHERE personal_hash = ? LIMIT 2").all(hash) as { id: string }[];
+    // Two people with the same six random words is all but impossible; if it happens, ask for more.
+    if (rows.length !== 1) return { error: "invalid" };
+    return { token: this.addDevice(rows[0]!.id) };
   }
 
   /** New invitation while the second seat is still free (old passphrase stops working). */
