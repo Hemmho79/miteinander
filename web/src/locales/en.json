@@ -1592,5 +1592,17 @@
     "share": "Share link",
     "copied": "Link copied.",
     "copyFailed": "Copying failed. The link: {{url}}"
+  },
+  "quizHint": {
+    "waitingTitle": "Are you together right now?",
+    "waitingBody": "Until the reveal, you can play a round of the couple quiz: 10 questions, taking turns on one device, no points.",
+    "revealedTitle": "Up for more?",
+    "revealedBody": "Play a round of the couple quiz: 10 questions, taking turns on one device. Then you see where you chose the same.",
+    "todayTitle": "Time for two?",
+    "todayBody": "If you are together and feel like it: a round of the couple quiz takes a few minutes and is not saved.",
+    "play": "Play the couple quiz",
+    "hide": "Hide these hints",
+    "groupTitle": "Play together",
+    "groupBody": "Couple quiz: 10 questions, taking turns on one device. Then you see where you chose the same. Nothing is saved."
   }
 }

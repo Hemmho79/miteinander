@@ -1,3 +1,4 @@
+import { QuizHint } from "../quiz/QuizHint";
 import { ReportQuestion } from "../support/Report";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -326,6 +327,7 @@ export function DailyRitual() {
           )}
         </Card>
       )}
+      {today.mine && !editing && <QuizHint moment={today.revealedAt ? "revealed" : "waiting"} />}
     </div>
   );
 }

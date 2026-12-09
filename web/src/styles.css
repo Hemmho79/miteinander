@@ -2455,3 +2455,9 @@ button.cal-day {
 .year-figure dt {
   color: var(--color-text-muted);
 }
+
+/* Quiz hints: an offer, not a task; hiding them stays quiet. */
+.quiz-hint-hide {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}

@@ -1048,3 +1048,32 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "year", year);
   });
 }
+
+// Couple quiz entry points: hints after answering, after the reveal, on Today; group in More.
+for (const scheme of ["light", "dark"] as const) {
+  test(`quiz hint screens ${scheme}`, async ({ page }, info) => {
+    await page.clock.install({ time: new Date("2026-12-09T10:00:00") });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const dir = `test-results/screens/${info.project.name}`;
+    const shot = async (name: string, full = false) => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${dir}/${name}-${scheme}.png`, fullPage: full });
+    };
+    const hint = (title: string) => page.locator(".card", { has: page.getByRole("heading", { name: title }) });
+    await onboard(page, "/question");
+    await answerToday(page);
+    await hint("Seid ihr gerade zusammen?").scrollIntoViewIfNeeded();
+    await shot("quizhint-waiting");
+    await hint("Seid ihr gerade zusammen?").screenshot({ path: `${dir}/quizhint-card-${scheme}.png` });
+    await page.clock.runFor(2000);
+    await page.getByRole("button", { name: "Gemeinsam aufdecken" }).click();
+    await hint("Noch Lust auf mehr?").scrollIntoViewIfNeeded();
+    await shot("quizhint-revealed");
+    await shot("quizhint-revealed-full", true);
+    await page.goto("/");
+    await hint("Zeit zu zweit?").waitFor();
+    await shot("quizhint-today-full", true);
+    await page.goto("/more");
+    await shot("quizhint-more");
+  });
+}

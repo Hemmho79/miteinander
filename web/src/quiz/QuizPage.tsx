@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Card, LinkButton } from "../components/ui";
 import { contentMode } from "../solo/questions";
 import { useSolo } from "../solo/SoloContext";
+import { useCouple } from "../couple/CoupleContext";
+import { useCouplePartnerName } from "../couple/ui";
 import { QUIZ_ROUND, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
 
 type Step = { at: "start" } | { at: "answer"; person: 0 | 1; index: number } | { at: "handover" } | { at: "result" };
@@ -16,6 +18,15 @@ export function QuizPage(props: { onboarded: boolean }) {
   const id = useId();
   const [round, setRound] = useState<QuizQuestion[]>(() => pickRound(quizPool(contentMode())));
   const [names, setNames] = useState(["", ""]);
+  // Paired on this device: start with both names; they stay in this page's state only.
+  const couple = useCouple();
+  const partnerName = useCouplePartnerName();
+  const myName = couple.active ? couple.config?.me.name : undefined;
+  const prefill = couple.active && couple.config?.partner ? partnerName : undefined;
+  useEffect(() => {
+    if (!myName || !prefill) return;
+    setNames((n) => (n[0] || n[1] ? n : [myName.slice(0, 30), prefill.slice(0, 30)]));
+  }, [myName, prefill]);
   const [age, setAge] = useState(false);
   const [ageError, setAgeError] = useState(false);
   const [answers, setAnswers] = useState<[number[], number[]]>([[], []]);
