@@ -21,7 +21,7 @@ import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./c
 import { CoupleSettings } from "./couple/CoupleSettings";
 import { MetricsCard } from "./support/Metrics";
 import { PlayTogether, QuizHint } from "./quiz/QuizHint";
-import { CatchUpCard, SeasonLine, SeasonOffer } from "./couple/Seasons";
+import { CatchUpCard, SeasonCalendar, SeasonLine, SeasonOffer } from "./couple/Seasons";
 
 
 function Strip() {
@@ -62,6 +62,7 @@ function CoupleToday() {
           )}
         </Card>
         <CatchUpCard />
+        <SeasonCalendar />
         <SeasonOffer />
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>

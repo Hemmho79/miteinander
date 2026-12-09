@@ -3,17 +3,19 @@
 // either can end it at once. Free, and it says nothing about the relationship, so no consent step.
 // A seasonal day stays open for a few days for the person who has not answered it: no streaks, no
 // counters, nobody is reminded of the other person's missing answer.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "../components/ui";
 import { useCouple } from "./CoupleContext";
 import { ApiFailure, type SeasonDay } from "./api";
-import { SEASONS, CATCH_UP_DAYS, addDays, questionText, seasonDay, type Season } from "../../../server/src/shared/logic";
+import { SEASONS, SEASON_DAYS, CATCH_UP_DAYS, addDays, questionText, seasonDay, type Season } from "../../../server/src/shared/logic";
 import { questionById } from "../solo/questions";
-import { AnswerForm, useLang } from "../solo/ui";
+import { AnswerForm, RevealedAnswers, useLang } from "../solo/ui";
+import { toEntry, useCouplePartnerName, voices } from "./ui";
 import { useBusy } from "../config/fields";
 import { proposeIfChanged, Shared } from "../config/Steps";
 import { useConfig } from "../config/useConfig";
+import { navigate as navigateTo } from "../router";
 
 const ICON: Record<Season, string> = { advent: "🕯️", valentine: "💝" };
 
@@ -50,7 +52,7 @@ export function CatchUpCard() {
     new Date(`${addDays(open.date, CATCH_UP_DAYS)}T12:00:00`),
   );
   return (
-    <Card title={t(`seasons.open.${open.season.name}`, { day: open.season.day })} icon={ICON[open.season.name]}>
+    <Card title={t(`seasons.open.${open.season.name}`, { day: open.season.day })} icon={ICON[open.season.name]} id="catchup">
       <p className="muted">{t("seasons.openBody", { date: until })}</p>
       <p className="question-preview">{questionText(q, lang, open.variant)}</p>
       {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
@@ -200,6 +202,85 @@ export function SeasonOffer() {
             </button>
           </div>
         </>
+      )}
+    </Card>
+  );
+}
+
+/** The date of a season's day in a year (day 1 = first day of the season). */
+function seasonDate(season: Season, year: string, day: number): string {
+  return season === "advent" ? `${year}-12-${String(day).padStart(2, "0")}` : addDays(`${year}-02-08`, day - 1);
+}
+
+type Door = "today" | "open" | "opened" | "closed" | "missed";
+
+/**
+ * The season as a calendar (M18d): Advent with 24 doors, Valentine's week with 7. Past doors you
+ * both answered are opened and show the day; today's door leads to the question; a door you can
+ * still catch up is marked; future doors stay shut (no peeking). Missed doors are simply shut:
+ * no counters, no streaks.
+ */
+export function SeasonCalendar() {
+  const { t, i18n } = useTranslation();
+  const lang = useLang();
+  const { today, history, loadHistory } = useCouple();
+  const partner = useCouplePartnerName();
+  const [picked, setPicked] = useState<number | null>(null);
+  const season = today?.season?.name ?? null;
+  useEffect(() => {
+    if (season) void loadHistory();
+  }, [season, loadHistory]);
+  if (!today || !season) return null;
+  const year = today.date.slice(0, 4);
+  const days = Array.from({ length: SEASON_DAYS[season] }, (_, i) => i + 1);
+  const byDate = new Map((history ?? []).map((d) => [d.date, d]));
+  const state = (n: number): Door => {
+    const date = seasonDate(season, year, n);
+    if (date === today.date) return "today";
+    if (date > today.date) return "closed";
+    if (today.catchUp?.date === date) return "open";
+    const d = byDate.get(date);
+    return d?.season?.name === season && d.revealed && (d.mine || d.partner) ? "opened" : "missed";
+  };
+  const chosen = picked !== null ? byDate.get(seasonDate(season, year, picked)) : undefined;
+  const q = chosen ? questionById(chosen.questionId) : undefined;
+  const fmt = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long" });
+
+  return (
+    <Card title={t(`seasons.calendarTitle.${season}`)} icon={ICON[season]}>
+      <ol className={`season-doors season-doors-${season}`}>
+        {days.map((n) => {
+          const st = state(n);
+          const label = t(`seasons.door.${st}`, { day: n });
+          const pressed = st === "opened" ? picked === n : undefined;
+          const go = () => {
+            if (st === "today") return void navigateTo("/question");
+            if (st === "open") return document.getElementById("catchup")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            if (st === "opened") setPicked(picked === n ? null : n);
+          };
+          return (
+            <li key={n}>
+              <button
+                type="button"
+                className={`season-door is-${st}`}
+                aria-label={label}
+                aria-pressed={pressed}
+                aria-disabled={st === "closed" || st === "missed" || undefined}
+                onClick={st === "closed" || st === "missed" ? undefined : go}
+              >
+                <span aria-hidden="true">{n}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="muted season-legend">{t("seasons.doorLegend")}</p>
+      {chosen && q && (
+        <div className="season-detail" aria-live="polite">
+          <p className="date-line">{fmt.format(new Date(`${chosen.date}T12:00:00`))}</p>
+          <p className="question-preview">{questionText(q, lang, chosen.variant)}</p>
+          <RevealedAnswers day={toEntry(chosen)} q={q} partnerName={partner} voices={voices(chosen)} />
+        </div>
       )}
     </Card>
   );

@@ -1132,5 +1132,27 @@ for (const scheme of ["light", "dark"] as const) {
     await card(a, "Noch offen: Türchen 4").waitFor();
     await shot(a, "catchup-today");
     await shot(a, "catchup-card", card(a, "Noch offen: Türchen 4"));
+
+    // The calendar, with given days so it is shot any day of the year.
+    const dv = (date: string, n: number, extra: object = {}) => ({
+      date, questionId: `adv${String(n).padStart(4, "0")}`, variant: "a", mine: null, myReaction: null, partnerAnswered: false,
+      revealed: false, revealedBy: null, partner: null, partnerReaction: null, myVoiceMs: null, partnerVoiceMs: null,
+      season: { name: "advent", day: n }, ...extra,
+    });
+    const done = { mine: { kind: "choice", index: 0 }, partner: { kind: "choice", index: 3 }, partnerAnswered: true, revealed: true, revealedBy: "both" };
+    await b.route("**/api/today", async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, json: { ...((await res.json()) as object), ...dv("2026-12-09", 9), catchUp: { date: "2026-12-07", questionId: "adv0007", variant: "a", season: { name: "advent", day: 7 } } } });
+    });
+    await b.route("**/api/history", (route) => route.fulfill({ status: 200, json: [1, 2, 4, 5, 8].map((n) => dv(`2026-12-0${n}`, n, done)) }));
+    await b.goto("/");
+    const cal = card(b, "Euer Adventskalender");
+    await cal.waitFor();
+    await cal.scrollIntoViewIfNeeded();
+    await shot(b, "calendar", cal);
+    await cal.getByRole("button", { name: /Türchen 5,/ }).click();
+    await cal.getByText("Was wärmt dich an kalten Tagen am meisten?").waitFor();
+    await shot(b, "calendar-opened", cal);
+    await shot(b, "calendar-today");
   });
 }

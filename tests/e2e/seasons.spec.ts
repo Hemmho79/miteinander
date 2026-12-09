@@ -88,3 +88,39 @@ test("the catch-up card answers the open day and then says where it goes", async
   await expect(card(b, "Nachgeholt")).toBeVisible();
   expect(sent).toMatchObject({ date: "2026-12-04" });
 });
+
+test("the Advent calendar: today's door leads to the question, opened doors show the day, future doors stay shut", async ({ browser }) => {
+  const { b } = await pairedCouple(browser);
+  // The days are given, so the calendar is tested any day of the year.
+  const day = (date: string, n: number, extra: object = {}) => ({
+    date, questionId: `adv000${n}`, variant: "a", mine: null, myReaction: null, partnerAnswered: false, revealed: false,
+    revealedBy: null, partner: null, partnerReaction: null, myVoiceMs: null, partnerVoiceMs: null,
+    season: { name: "advent", day: n }, ...extra,
+  });
+  const opened = day("2026-12-05", 5, {
+    mine: { kind: "choice", index: 0 }, partner: { kind: "choice", index: 3 }, partnerAnswered: true, revealed: true, revealedBy: "both",
+  });
+  const open = { date: "2026-12-07", questionId: "adv0007", variant: "a", season: { name: "advent", day: 7 } };
+  await b.route("**/api/today", async (route) => {
+    const res = await route.fetch();
+    const json = (await res.json()) as Record<string, unknown>;
+    await route.fulfill({ response: res, json: { ...json, ...day("2026-12-09", 9), catchUp: open } });
+  });
+  await b.route("**/api/history", (route) => route.fulfill({ status: 200, json: [opened] }));
+  await b.goto("/");
+  const cal = card(b, "Euer Adventskalender");
+  await expect(cal.getByRole("button")).toHaveCount(24);
+  await expect(cal.getByRole("button", { name: "Türchen 10, noch zu" })).toHaveAttribute("aria-disabled", "true");
+  await expect(cal.getByRole("button", { name: "Türchen 3, nicht geöffnet" })).toHaveAttribute("aria-disabled", "true");
+  await expect(cal.getByRole("button", { name: "Türchen 7, kannst du noch nachholen" })).toBeVisible();
+  const five = cal.getByRole("button", { name: "Türchen 5, geöffnet: anzeigen" });
+  await five.click();
+  await expect(five).toHaveAttribute("aria-pressed", "true");
+  await expect(cal.getByText("Was wärmt dich an kalten Tagen am meisten?")).toBeVisible();
+  await expect(cal.getByText("Nähe")).toBeVisible();
+  await axe(b);
+  await five.click();
+  await expect(cal.getByText("Was wärmt dich an kalten Tagen am meisten?")).toHaveCount(0);
+  await cal.getByRole("button", { name: "Türchen 9, heute: zur Frage" }).click();
+  await expect(b).toHaveURL(/\/question$/);
+});

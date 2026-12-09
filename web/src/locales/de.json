@@ -1651,6 +1651,18 @@
       "advent": "Adventskalender vorschlagen",
       "valentine": "Valentinswoche vorschlagen"
     },
-    "offerHide": "Nicht mehr anzeigen"
+    "offerHide": "Nicht mehr anzeigen",
+    "calendarTitle": {
+      "advent": "Euer Adventskalender",
+      "valentine": "Eure Valentinswoche"
+    },
+    "door": {
+      "today": "Türchen {{day}}, heute: zur Frage",
+      "open": "Türchen {{day}}, kannst du noch nachholen",
+      "opened": "Türchen {{day}}, geöffnet: anzeigen",
+      "closed": "Türchen {{day}}, noch zu",
+      "missed": "Türchen {{day}}, nicht geöffnet"
+    },
+    "doorLegend": "Geöffnete Türchen zeigen euren Tag. Künftige und verpasste bleiben zu, ein Punkt heißt: kannst du noch nachholen."
   }
 }

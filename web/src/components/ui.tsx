@@ -1,10 +1,10 @@
 import { navigate } from "../router";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
-export function Card(props: { title: string; icon?: string; chip?: string; children: ReactNode; headingLevel?: 2 | 3 }) {
+export function Card(props: { title: string; icon?: string; chip?: string; children: ReactNode; headingLevel?: 2 | 3; id?: string }) {
   const H = props.headingLevel === 3 ? "h3" : "h2";
   return (
-    <section className="card">
+    <section className="card" id={props.id}>
       <div className="card-head">
         {props.icon && (
           <span className="card-icon" aria-hidden="true">

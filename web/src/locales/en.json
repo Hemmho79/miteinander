@@ -1651,6 +1651,18 @@
       "advent": "Propose the Advent calendar",
       "valentine": "Propose Valentine's week"
     },
-    "offerHide": "Don't show again"
+    "offerHide": "Don't show again",
+    "calendarTitle": {
+      "advent": "Your Advent calendar",
+      "valentine": "Your Valentine's week"
+    },
+    "door": {
+      "today": "Door {{day}}, today: go to the question",
+      "open": "Door {{day}}, you can still catch up",
+      "opened": "Door {{day}}, opened: show",
+      "closed": "Door {{day}}, still shut",
+      "missed": "Door {{day}}, not opened"
+    },
+    "doorLegend": "Opened doors show your day. Future and missed doors stay shut; a dot means you can still catch up."
   }
 }

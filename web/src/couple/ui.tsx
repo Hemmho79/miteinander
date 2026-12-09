@@ -31,7 +31,7 @@ export function toEntry(d: DayView): DayEntry {
   };
 }
 
-function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | null } {
+export function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | null } {
   return {
     mine: d.myVoiceMs ? { durationMs: d.myVoiceMs, load: () => api.voiceGet(d.date, "mine") } : null,
     partner: d.partnerVoiceMs ? { durationMs: d.partnerVoiceMs, load: () => api.voiceGet(d.date, "partner") } : null,
