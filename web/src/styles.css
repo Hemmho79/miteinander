@@ -2554,3 +2554,93 @@ button.cal-day {
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
 }
+
+/* M18f: the review tool (operator only). Both languages side by side where there is room. */
+.page-wide {
+  max-width: 1120px;
+}
+.review.grid-single {
+  max-width: none;
+}
+.review-field + .review-field {
+  margin-top: 12px;
+}
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: end;
+  margin: 14px 0 6px;
+}
+.review-filters .field {
+  margin: 0;
+  min-width: 220px;
+}
+.review-command {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-plum-soft);
+  color: var(--color-text);
+  overflow-x: auto;
+}
+.review-meta {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.review-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.review-decided {
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
+.review-langs {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 14px;
+}
+@media (min-width: 900px) {
+  .review-langs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.review-lang {
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+}
+.review-lang-title {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+.review-row {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.review-row-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.review-row-text {
+  color: var(--color-text);
+}
+.review-row-text.is-main {
+  font-weight: 750;
+  font-size: 1.1rem;
+}
+.review-source {
+  overflow-wrap: anywhere;
+}
+.review-nav {
+  margin-top: 4px;
+}

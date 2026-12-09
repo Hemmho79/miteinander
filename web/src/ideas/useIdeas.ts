@@ -18,7 +18,7 @@ let catalogue: Promise<Idea[]> | null = null;
 /** The catalogue (A-12): approved ideas in production, drafts while none is approved yet. */
 export function loadCatalogue(): Promise<Idea[]> {
   catalogue ??= import("../../../content/ideas.json").then((m) => {
-    const all = (m.default as unknown as { ideas: Idea[] }).ideas;
+    const all = (m.default as unknown as { ideas: Idea[] }).ideas.filter((i) => i.status !== "retired");
     const approved = all.filter((i) => i.status === "approved");
     return contentMode() === "approved" && approved.length ? approved : all;
   });

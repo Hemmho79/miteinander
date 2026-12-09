@@ -23,6 +23,7 @@ import { PreferencesService } from "./preferences.js";
 import { IdeasService } from "./ideas.js";
 import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
+import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
 export interface AppOptions {
   cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
@@ -56,6 +57,8 @@ export interface AppOptions {
   content?: ContentMode;
   /** M17a: idea catalogue (F-93); same content rule as the questions. */
   ideas?: Idea[];
+  /** M18f: quiz catalogue, only for the review tool (the quiz itself runs on the device). */
+  quiz?: Entry[];
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -244,6 +247,70 @@ export async function buildApp(
       },
     ];
   });
+
+  // M18f (A-12, F-61): the operator's review tool. Session in an HttpOnly cookie limited to
+  // /api/review; SameSite=Strict and JSON bodies keep other sites out. Sign-in codes are counted
+  // like passphrases (N-06). Texts, edits and notes are never logged.
+  const review = new ReviewService(
+    opts.db,
+    opts.cfg.hashKey,
+    { questions: opts.questions as unknown as Entry[], quiz: opts.quiz ?? [], ideas: (opts.ideas ?? []) as unknown as Entry[] },
+    now,
+  );
+  const reviewLimiter = new FailureLimiter({ perKey: 10, global: 100, windowMs: 15 * 60 * 1000, now });
+  const secureCookie = (opts.publicUrl ?? "").startsWith("https://") ? "; Secure" : "";
+  const withReview =
+    (handler: (req: FastifyRequest, reply: FastifyReply) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+      if (!review.valid(reviewToken(req.headers.cookie))) return reply.code(401).send({ error: "unauthorized" });
+      return handler(req, reply);
+    };
+  app.post("/api/review/login", async (req, reply) => {
+    if (reviewLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const token = review.signIn(body(req)["code"]);
+    if (!token) {
+      reviewLimiter.fail(req.ip);
+      return reply.code(401).send({ error: "invalid" });
+    }
+    reply.header("Set-Cookie", `${REVIEW_COOKIE}=${token}; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86_400}${secureCookie}`);
+    return { ok: true };
+  });
+  app.post("/api/review/logout", async (req, reply) => {
+    review.signOut(reviewToken(req.headers.cookie));
+    reply.header("Set-Cookie", `${REVIEW_COOKIE}=; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=0${secureCookie}`);
+    return { ok: true };
+  });
+  app.get("/api/review/session", async (req) => ({ signedIn: review.valid(reviewToken(req.headers.cookie)) }));
+  app.get("/api/review/counts", withReview(() => review.counts()));
+  app.get(
+    "/api/review/items/:catalogue",
+    withReview((req, reply) => {
+      const c = (req.params as { catalogue: string }).catalogue;
+      if (c !== "questions" && c !== "quiz" && c !== "ideas") return reply.code(404).send({ error: "not_found" });
+      return review.items(c);
+    }),
+  );
+  app.put(
+    "/api/review/decision",
+    withReview((req, reply) => {
+      const b = body(req);
+      return send(reply, review.decide(b["catalogue"], b["id"], b["decision"], b["edit"], b["note"]));
+    }),
+  );
+  app.delete(
+    "/api/review/decision",
+    withReview((req, reply) => {
+      const b = body(req);
+      return send(reply, review.undo(b["catalogue"], b["id"]));
+    }),
+  );
+  app.get(
+    "/api/review/export",
+    withReview((_req, reply) => {
+      const day = new Date(now()).toISOString().slice(0, 10);
+      reply.header("Content-Disposition", `attachment; filename="review-${day}.json"`);
+      return review.export();
+    }),
+  );
 
   const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));

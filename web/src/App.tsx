@@ -22,6 +22,7 @@ const PrivacyPage = lazy(() => import("./support/Privacy").then((m) => ({ defaul
 const PublicBridgesPage = lazy(() => import("./vacation/PublicBridges").then((m) => ({ default: m.PublicBridgesPage })));
 const QuizPage = lazy(() => import("./quiz/QuizPage").then((m) => ({ default: m.QuizPage })));
 const IdeaPage = lazy(() => import("./ideas/IdeaPage").then((m) => ({ default: m.IdeaPage })));
+const ReviewPage = lazy(() => import("./review/ReviewPage").then((m) => ({ default: m.ReviewPage })));
 const GiftPage = lazy(() => import("./plus/GiftPage").then((m) => ({ default: m.GiftPage })));
 
 function Lazy(props: { children: ReactNode }) {
@@ -61,7 +62,17 @@ export function App() {
   const tab = tabForPath(path);
   const extra = extraForPath(path);
   const googleReturn = path.replace(/\/+$/, "") === "/google";
-  const title = tab ? t(`${tab}.title`) : extra ? t(`pages.${extra}`) : googleReturn ? t("google.returnTitle") : t("notFound.title");
+  // M18f: the operator's review tool; not part of the app for couples.
+  const reviewTool = path.replace(/\/+$/, "") === "/pruefen";
+  const title = tab
+    ? t(`${tab}.title`)
+    : extra
+      ? t(`pages.${extra}`)
+      : googleReturn
+        ? t("google.returnTitle")
+        : reviewTool
+          ? t("contentReview.pageTitle")
+          : t("notFound.title");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const solo = useSolo();
@@ -127,6 +138,15 @@ export function App() {
               <p>{t("solo.loadError")}</p>
             </Card>
           </div>
+        ) : reviewTool ? (
+          <div className="page page-wide" key={path}>
+            <h1 className="page-title" ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+            <Lazy>
+              <ReviewPage />
+            </Lazy>
+          </div>
         ) : googleReturn ? (
           // Back from Google's page (M8): also before onboarding, for a new device.
           <GoogleReturnPage />
@@ -156,7 +176,7 @@ export function App() {
           </div>
         )}
       </main>
-      {onboarded && !needsDialog && extra !== "setup" && !googleReturn && <TabBar active={tab ?? (extra ? "more" : null)} />}
+      {onboarded && !needsDialog && extra !== "setup" && !googleReturn && !reviewTool && <TabBar active={tab ?? (extra ? "more" : null)} />}
     </>
   );
 }

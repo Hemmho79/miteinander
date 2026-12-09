@@ -94,6 +94,19 @@ Bought gift codes (M18b part 2) are sold without an account at `/schenken` and u
 
 The professional review (Lastenheft 11, item 6) runs in the repository, not on the server: `npm run content:review -- review.csv` writes a CSV with all questions in both languages; the reviewer fills in `new_status`; `npm run content:import -- review.csv` takes the statuses back; `npm run check:content` checks the catalogue; then commit and release a new version. For the beta (Tor 2a) there is a smaller package: `npm run content:review -- --beta` writes `beta-review.csv` with 120 base questions spread over all topics and question types, enough for more than 90 days; the current file is `content/review/beta-review.csv`. With `MT_CONTENT=approved` the service refuses to start until at least 90 base questions are approved (questions of the topic packs do not count); the log says how many there are. Once enough questions are approved, set `MT_CONTENT=approved` and restart the service.
 
+## Review tool (M18f)
+
+The content review (A-12) runs in the browser at `/pruefen`. Only the operator gets there: create a one-time sign-in link on the server (valid once, for 15 minutes; the device then stays signed in for 30 days):
+
+```bash
+NODE=$(grep -oP '^ExecStart=\K\S+' /etc/systemd/system/miteinander.service)
+cd "$(sudo yunohost app setting miteinander install_dir)"
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/review-cli.js link"     # prints the link
+sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/review-cli.js logout"   # ends every review session
+```
+
+Decisions (approve, change, discard, note) are stored in the data folder and do not change the running catalogue. "Datei herunterladen" saves `review-YYYY-MM-DD.json`; in the repository `npm run content:import -- review-YYYY-MM-DD.json` writes them into `content/`, then `npm run check:content`, commit and release. Untested on YunoHost.
+
 ## Passkeys and biometric unlock (M13)
 
 Passkeys (sign-in on a new device) and unlocking the app lock with fingerprint or face use WebAuthn. They need the app on a real domain with HTTPS, which YunoHost provides; the relying party is the host of `PUBLIC_URL`. If `PUBLIC_URL` is an IP address, both are hidden. Moving the app to another domain makes existing passkeys unusable: people then sign in with their passphrases and set up a new passkey. No secret or configuration is needed; verification runs on this server only. Untested on a YunoHost instance so far.

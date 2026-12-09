@@ -47,7 +47,8 @@ export interface Idea {
   remote?: true;
   /** Step-free access is usual (device-only filter, no health data is stored). */
   stepFree?: true;
-  status: "draft" | "approved";
+  /** "retired": discarded in the review (M18f), never shown. */
+  status: "draft" | "approved" | "retired";
   de: IdeaText;
   en: IdeaText;
 }

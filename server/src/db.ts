@@ -367,6 +367,28 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (grp_id, subject)
   );
   `,
+  // M18f (A-12, F-61): the operator's review of the catalogues. Sign-in links and sessions are
+  // stored as keyed hashes only. Decisions hold catalogue texts, never anything of a couple.
+  `
+  CREATE TABLE review_login (
+    code_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE TABLE review_session (
+    token_hash TEXT PRIMARY KEY,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE TABLE review_decision (
+    catalogue TEXT NOT NULL CHECK (catalogue IN ('questions', 'quiz', 'ideas')),
+    item_id TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('approved', 'edited', 'retired')),
+    edit TEXT,
+    note TEXT,
+    decided_at INTEGER NOT NULL,
+    PRIMARY KEY (catalogue, item_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

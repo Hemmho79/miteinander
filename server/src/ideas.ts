@@ -57,7 +57,7 @@ export class IdeasService {
     private now: () => number,
   ) {
     // Same rule as for questions (A-12): in production only approved content.
-    this.ideas = content === "approved" ? ideas.filter((i) => i.status === "approved") : ideas;
+    this.ideas = content === "approved" ? ideas.filter((i) => i.status === "approved") : ideas.filter((i) => i.status !== "retired");
     this.ids = new Set(this.ideas.map((i) => i.id));
   }
 

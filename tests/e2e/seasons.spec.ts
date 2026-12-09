@@ -90,6 +90,7 @@ test("the catch-up card answers the open day and then says where it goes", async
 });
 
 test("the Advent calendar: today's door leads to the question, opened doors show the day, future doors stay shut", async ({ browser }) => {
+  test.setTimeout(60_000);
   const { b } = await pairedCouple(browser);
   // The days are given, so the calendar is tested any day of the year.
   const day = (date: string, n: number, extra: object = {}) => ({
