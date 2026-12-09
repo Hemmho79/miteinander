@@ -303,7 +303,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     const s = await device();
     await onboard(s, "/plan");
-    await s.getByRole("button", { name: "Überspringen" }).waitFor();
+    await s.getByRole("button", { name: "Einrichten" }).waitFor();
     await shot(s, "start");
     await start(s, "2027-05", "2027-08");
     await shot(s, "settings");
