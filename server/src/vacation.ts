@@ -59,6 +59,8 @@ interface MemberRow {
   budget_enc: Buffer | null;
   /** M20: own half days off. */
   halves_enc: Buffer | null;
+  /** M20: own days off (whole or half) that cost no leave, e.g. overtime. */
+  comp_enc: Buffer | null;
 }
 
 interface ReviewRow {
@@ -129,6 +131,10 @@ export class VacationService {
 
   private halves(p: PlanRow, r: MemberRow | undefined): string[] {
     return (r && this.open<string[]>(r.halves_enc, this.aad(p.id, r.member_id, "halves"))) ?? [];
+  }
+
+  private comp(p: PlanRow, r: MemberRow | undefined): string[] {
+    return (r && this.open<string[]>(r.comp_enc, this.aad(p.id, r.member_id, "comp"))) ?? [];
   }
 
   /**
@@ -232,6 +238,7 @@ export class VacationService {
         quota: mine ? this.open<Quota>(mine.quota_enc, this.aad(p.id, auth.memberId, "quota")) : null,
         wishes: this.wishes(p, mine),
         halves: this.halves(p, mine),
+        comp: this.comp(p, mine),
         submitted: Boolean(mine?.done_at),
       },
       partner: {
@@ -354,12 +361,18 @@ export class VacationService {
     const set = (col: string, field: string, v: unknown) =>
       this.db
         .prepare(`UPDATE vacation_member SET ${col} = ? WHERE plan_id = ? AND member_id = ?`)
-        .run(v === null ? null : this.seal(field === "wishes" || field === "halves" ? [...(v as string[])].sort() : v, this.aad(p.id, auth.memberId, field)), p.id, auth.memberId);
+        .run(v === null ? null : this.seal(field === "wishes" || field === "halves" || field === "comp" ? [...(v as string[])].sort() : v, this.aad(p.id, auth.memberId, field)), p.id, auth.memberId);
     this.db.transaction(() => {
       if ("settings" in b) set("settings_enc", "settings", b["settings"]);
       if ("quota" in b) set("quota_enc", "quota", b["quota"]);
       if ("wishes" in b) set("wishes_enc", "wishes", b["wishes"]);
       if ("halves" in b) set("halves_enc", "halves", b["halves"]);
+      // Days off without leave stay only on days that are still off.
+      if ("wishes" in b || "halves" in b) {
+        const row = this.memberRow(p.id, auth.memberId);
+        const off = new Set([...this.wishes(p, row), ...this.halves(p, row)]);
+        set("comp_enc", "comp", this.comp(p, row).filter((d) => off.has(d)));
+      }
       if ("wishes" in b) this.prune(p);
     })();
     this.touch(p.id);
@@ -410,17 +423,20 @@ export class VacationService {
    * M20 (F-101): an event over one or more days, proposed in the calendar. For each day: the kind
    * the other person proposed agrees to it, another kind is a new proposal, null removes it
    * (either person, F-82). `leave` sets the own days off for these days: whole, half or none;
-   * null leaves them as they are. The quota stays the person's own.
+   * null leaves them as they are. `comp` marks these days off as costing no leave (overtime,
+   * flexitime). The quota stays the person's own.
    */
   event(auth: Auth, planId: unknown, data: unknown): VacationFail | VacationPlanView {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
     if (typeof data !== "object" || data === null) return { error: "invalid" };
     const b = data as Record<string, unknown>;
-    if (Object.keys(b).some((x) => !["from", "to", "kind", "leave"].includes(x))) return { error: "invalid" };
+    if (Object.keys(b).some((x) => !["from", "to", "kind", "leave", "comp"].includes(x))) return { error: "invalid" };
     const days = eventDays(b["from"], b["to"], p.from_month, p.to_month);
     const kind = b["kind"] ?? null;
     const leave = b["leave"] ?? null;
+    const comp = b["comp"] ?? false;
+    if (typeof comp !== "boolean") return { error: "invalid" };
     if (!days || (kind !== null && !isDayKind(kind)) || (leave !== null && !(LEAVE_CHOICES as readonly unknown[]).includes(leave))) return { error: "invalid" };
     const me = this.memberRow(p.id, auth.memberId);
     this.db.transaction(() => {
@@ -442,10 +458,12 @@ export class VacationService {
         let half = this.halves(p, me).filter((d) => !set.has(d));
         if (leave === "full") whole = [...whole, ...days];
         if (leave === "half") half = [...half, ...days];
+        let free = this.comp(p, me).filter((d) => !set.has(d));
+        if (comp && leave !== "none") free = [...free, ...days];
         const seal = (list: string[], field: string) => (list.length ? this.seal([...list].sort(), this.aad(p.id, auth.memberId, field)) : null);
         this.db
-          .prepare("UPDATE vacation_member SET wishes_enc = ?, halves_enc = ? WHERE plan_id = ? AND member_id = ?")
-          .run(seal(whole, "wishes"), seal(half, "halves"), p.id, auth.memberId);
+          .prepare("UPDATE vacation_member SET wishes_enc = ?, halves_enc = ?, comp_enc = ? WHERE plan_id = ? AND member_id = ?")
+          .run(seal(whole, "wishes"), seal(half, "halves"), seal(free, "comp"), p.id, auth.memberId);
       }
       this.prune(p);
       this.pruneCards(p, this.kinds(p));
@@ -591,6 +609,7 @@ export class VacationService {
       quota: p.me.quota,
       wishes: p.me.wishes,
       halves: p.me.halves,
+      comp: p.me.comp,
       confirmed: p.matches.length ? p.matches : null,
       kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind, ...(k.idea?.agreed ? { idea: k.idea.id } : {}) })),
       budget: p.budget.mine,

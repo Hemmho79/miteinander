@@ -1016,11 +1016,14 @@
       "workday": "A work day for you",
       "free": "A day off for you",
       "span": "Period: {{range}}.",
-      "leaveLabel": "Your day of leave",
+      "comp": "Off without a day of leave (e.g. overtime or flexitime)",
+      "costComp": "Costs you no leave.",
+      "offComp": "You have this day off, without a day of leave.",
+      "leaveLabel": "Time off",
       "leave": {
         "full": "Whole day",
         "half": "Half day",
-        "none": "No leave"
+        "none": "Not off"
       },
       "offFull": "You have this day off (a whole day of leave).",
       "offHalf": "You have half a day off.",

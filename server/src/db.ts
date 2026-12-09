@@ -414,6 +414,10 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE vacation_plan ADD COLUMN main INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE vacation_member ADD COLUMN halves_enc BLOB;
   `,
+  // M20 (F-101): days off that cost no leave (overtime, flexitime), a private list of their own.
+  `
+  ALTER TABLE vacation_member ADD COLUMN comp_enc BLOB;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

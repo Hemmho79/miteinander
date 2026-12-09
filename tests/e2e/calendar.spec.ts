@@ -53,6 +53,15 @@ test("solo: set up once, then plan in the calendar with the test partner (F-101,
   await expect(day(page, "2026-12-18")).toHaveAttribute("aria-label", /halben Tag frei.*Date Night/);
   await expect(page.getByText("verplant 2,5")).toBeVisible();
 
+  // A day off without leave (overtime): off in the calendar, nothing counted.
+  await day(page, "2026-12-21").click();
+  await sheet(page).getByRole("radio", { name: /Ausflug/ }).click();
+  await sheet(page).getByLabel(/Ohne Urlaubstag frei/).check();
+  await expect(sheet(page)).toContainText("Kostet dich keinen Urlaubstag.");
+  await sheet(page).getByRole("button", { name: "Vorschlagen" }).click();
+  await expect(day(page, "2026-12-21")).toHaveAttribute("aria-label", /du hast frei.*Ausflug/);
+  await expect(page.getByText("verplant 2,5")).toBeVisible();
+
   // Calling off gives the days back.
   await day(page, "2026-12-16").click();
   await expect(sheet(page)).toContainText("Zeitraum:");

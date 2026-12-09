@@ -56,6 +56,8 @@ export interface SoloPlan {
   main?: boolean;
   /** M20: own half days off. */
   halves?: string[];
+  /** M20: own days off that cost no leave (overtime, flexitime). */
+  comp?: string[];
   /** M20: days of events proposed in the calendar (the test partner agrees at once). */
   direct?: string[];
 }
@@ -64,7 +66,7 @@ export type SoloVacationAction =
   | { kind: "create"; from: string; to: string; id: string; seed: string }
   | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[]; halves?: string[] } }
   | { kind: "main"; id: string; seed: string; month: string }
-  | { kind: "event"; id: string; from: string; to: string; dayKind: DayKind | null; leave: LeaveChoice | null }
+  | { kind: "event"; id: string; from: string; to: string; dayKind: DayKind | null; leave: LeaveChoice | null; comp?: boolean }
   | { kind: "submit"; id: string; submitted: boolean; seed: string }
   | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
   | { kind: "dayIdea"; id: string; day: string; idea: string | null }
@@ -198,12 +200,15 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         if (a.patch.halves && !validDays(a.patch.halves, p.from, p.to)) return p;
         const wishes = a.patch.wishes ? [...a.patch.wishes].sort() : p.wishes;
         const whole = new Set(wishes);
+        const halves = (a.patch.halves ?? p.halves ?? []).filter((d) => !whole.has(d)).sort();
+        const off = new Set([...wishes, ...halves]);
         return pruned({
           ...p,
           ...("settings" in a.patch ? { settings: a.patch.settings ?? null } : {}),
           ...("quota" in a.patch ? { quota: a.patch.quota ?? null } : {}),
           wishes,
-          halves: (a.patch.halves ?? p.halves ?? []).filter((d) => !whole.has(d)).sort(),
+          halves,
+          comp: (p.comp ?? []).filter((d) => off.has(d)),
         });
       });
     case "event":
@@ -230,14 +235,17 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         }
         let wishes = p.wishes;
         let halves = p.halves ?? [];
+        let comp = p.comp ?? [];
         if (a.leave !== null) {
           const set = new Set(days);
           wishes = wishes.filter((d) => !set.has(d));
           halves = halves.filter((d) => !set.has(d));
           if (a.leave === "full") wishes = [...wishes, ...days];
           if (a.leave === "half") halves = [...halves, ...days];
+          comp = comp.filter((d) => !set.has(d));
+          if (a.comp && a.leave !== "none") comp = [...comp, ...days];
         }
-        return pruned({ ...p, kinds, ideas, reviews, direct: [...direct].sort(), wishes: wishes.sort(), halves: halves.sort() });
+        return pruned({ ...p, kinds, ideas, reviews, direct: [...direct].sort(), wishes: wishes.sort(), halves: halves.sort(), comp: comp.sort() });
       });
     case "submit":
       return map((p) => {
@@ -295,7 +303,7 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
         to: p.to,
         createdByMe: true,
         main: Boolean(p.main),
-        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, halves: p.halves ?? [], submitted: isSubmitted(p) },
+        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, halves: p.halves ?? [], comp: p.comp ?? [], submitted: isSubmitted(p) },
         partner: {
           submitted: partnerIn,
           settings: partnerIn ? p.settings : null,

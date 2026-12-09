@@ -680,7 +680,7 @@ function QuotaCard(props: { plan: VacationPlanView; settings: WorkSettingsData }
   const f = useFmt();
   const q = props.plan.me.quota;
   // An agreed date night is an evening: it costs no leave (F-91).
-  const planned = plannedLeave(props.plan.me.wishes, props.plan.me.halves, props.plan.kinds, props.settings);
+  const planned = plannedLeave(props.plan.me.wishes, props.plan.me.halves, props.plan.kinds, props.settings, props.plan.me.comp);
   if (!q)
     return (
       <Card title={t("vacation.quotaTitle")} icon="🧮">

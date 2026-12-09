@@ -1016,11 +1016,14 @@
       "workday": "Für dich ein Arbeitstag",
       "free": "Für dich arbeitsfrei",
       "span": "Zeitraum: {{range}}.",
-      "leaveLabel": "Dein Urlaubstag",
+      "comp": "Ohne Urlaubstag frei (z. B. Überstunden oder Gleitzeit)",
+      "costComp": "Kostet dich keinen Urlaubstag.",
+      "offComp": "Du hast an diesem Tag frei, ohne Urlaubstag.",
+      "leaveLabel": "Frei nehmen",
       "leave": {
         "full": "Ganzer Tag",
         "half": "Halber Tag",
-        "none": "Kein Urlaubstag"
+        "none": "Nicht frei"
       },
       "offFull": "Du hast an diesem Tag frei (ganzer Urlaubstag).",
       "offHalf": "Du hast einen halben Tag frei.",
