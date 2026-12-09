@@ -7,7 +7,7 @@ import type {
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
 import type { AnswerValue, Variant } from "../solo/logic";
-import type { DayKind, Quota, ReviewData, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
+import type { DayKind, LeaveChoice, Quota, ReviewData, VacationPlanView, WorkSettingsData } from "../../../server/src/shared/vacation";
 import type { BudgetData } from "../../../server/src/shared/budget";
 import type { CoupleIdeasView, IdeasView, OwnIdeaData, OwnIdeaView } from "../../../server/src/shared/ideas";
 import type { PrefAnswer, PrefAnswers, PreferencesView, Travel } from "../../../server/src/shared/preferences";
@@ -17,7 +17,9 @@ export type ShareView = { date: string; status: "pending" | "approved" | "declin
 
 export type ReportReason = "unsuitable" | "hurtful" | "mistake";
 
-export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] };
+export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[]; halves?: string[] };
+/** M20 (F-101): an event over days from … to; kind null removes it, leave null keeps the days off. */
+export type VacationEvent = { from: string; to: string; kind: DayKind | null; leave: LeaveChoice | null };
 
 const SESSION_KEY = "mt.session";
 
@@ -303,6 +305,8 @@ export const api = {
   vacationCreate: (from: string, to: string) => call<VacationPlanView>("POST", "/api/vacation", { from, to }),
   vacationMine: (id: string, patch: VacationPatch) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/mine`, patch),
   vacationSubmit: (id: string, submitted: boolean) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/submit`, { submitted }),
+  vacationMain: () => call<VacationPlanView>("POST", "/api/vacation/main", {}),
+  vacationEvent: (id: string, e: VacationEvent) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/event`, e),
   vacationKind: (id: string, day: string, kind: DayKind | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/kind`, { day, kind }),
   preferences: () => call<PreferencesView>("GET", "/api/preferences"),
   preferencesUpdate: (body: { consent?: true; answers?: Record<string, PrefAnswer | null>; travel?: Travel | null }) => call<PreferencesView>("PUT", "/api/preferences", body),

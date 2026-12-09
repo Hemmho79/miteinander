@@ -745,7 +745,7 @@
     "soloTrialUntil": "Vacation planning test until {{date}}.",
     "planTitle": "Vacation {{range}}",
     "open": "Open",
-    "back": "All plans",
+    "back": "Back",
     "newTitle": "New plan",
     "newBodyCouple": "Choose the period. The other person is invited to plan with you.",
     "newBodySolo": "Choose the period. The test partner plans along.",
@@ -794,7 +794,10 @@
       "shared": "in the shared proposal",
       "planned": "planned together",
       "kindPending": "{{kind}} proposed",
-      "tradition": "Feast day: {{name}}"
+      "tradition": "Feast day: {{name}}",
+      "offFull": "you have the day off",
+      "offHalf": "you have half a day off",
+      "partnerFree": "{{name}} has the day off"
     },
     "legend": {
       "mine": "Your wish",
@@ -805,7 +808,10 @@
       "off": "Day off",
       "planned": "Heart: shared day",
       "kinds": "🏖️ vacation, 🥾 day trip, 🌙 date night (dashed: proposed)",
-      "tradition": "Feast day of further traditions"
+      "tradition": "Feast day of further traditions",
+      "mineOff": "You are off",
+      "half": "Half a day off",
+      "partnerFree": "{{name}} is off"
     },
     "rangeTitle": "Mark a period at once",
     "rangeFrom": "First day",
@@ -989,7 +995,57 @@
       "diwali": "Diwali",
       "lunarNewYear": "Lunar New Year",
       "orthodoxEaster": "Orthodox Easter"
-    }
+    },
+    "home": {
+      "title": "Your calendar",
+      "body": "Tap a day to propose a date night, an outing or a vacation. It applies once you both agreed.",
+      "bodyLocked": "You can view your calendar. Planning works again with Plus.",
+      "quota": "Leave: {{total}} days, planned {{planned}}, left {{left}}",
+      "quotaNone": "Enter your leave quota under “Bridge days & quota”, and the calendar counts along.",
+      "tool": "Bridge days & quota",
+      "prev": "Previous month",
+      "next": "Next month",
+      "today": "Today",
+      "calLabel": "Calendar, tap a day to plan"
+    },
+    "sheet": {
+      "cost_one": "Costs you {{n}} day of leave, then left: {{left}}. Only you see this.",
+      "cost_other": "Costs you {{n}} days of leave, then left: {{left}}. Only you see this.",
+      "costNoQuota_one": "Costs you {{n}} day of leave.",
+      "costNoQuota_other": "Costs you {{n}} days of leave.",
+      "workday": "A work day for you",
+      "free": "A day off for you",
+      "span": "Period: {{range}}.",
+      "leaveLabel": "Your day of leave",
+      "leave": {
+        "full": "Whole day",
+        "half": "Half day",
+        "none": "No leave"
+      },
+      "offFull": "You have this day off (a whole day of leave).",
+      "offHalf": "You have half a day off.",
+      "giveBack": "Give the day back",
+      "what": "What are you up to?",
+      "until": "Until",
+      "untilInvalid": "The last day must be on or after the first, at most 31 days.",
+      "propose": "Propose",
+      "cancel": "Call off",
+      "cancelNote": "“Call off” gives your days of leave for it back."
+    },
+    "setup": {
+      "title": "Set up the calendar",
+      "body": "Once, briefly: region, work days and leave quota. Then the calendar suggests bridge days. You can change everything later under “Bridge days & quota”.",
+      "start": "Set up",
+      "step1": "Step 1 of 2",
+      "step2": "Step 2 of 2",
+      "settingsBody": "Your region, your work days and your leave quota. Everything is optional, only you see the quota.",
+      "bridgesBody": "Bridge days for your region. Take what you like: they stay your wish days until you submit them.",
+      "done": "On to the calendar",
+      "skip": "Skip"
+    },
+    "othersTitle": "More plans",
+    "othersBody": "Plans for a period, with hidden wish days.",
+    "newPeriod": "Plan a period with hidden wish days"
   },
   "google": {
     "title": "Google sign-in",

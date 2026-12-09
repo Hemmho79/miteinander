@@ -2,7 +2,7 @@
 // devices live (submit, hearts, kinds, withdraw), and the lock after the trial (server with MT_TRIAL_DAYS=0, see playwright.config.ts).
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { newDevice, onboard, pairedCouple } from "./helpers";
+import { newDevice, onboard, pairedCouple, periodPlan } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -14,10 +14,7 @@ const axe = async (page: Page) => {
 const day = (p: Page, d: string) => p.locator(`[data-day="${d}"]`);
 
 async function startPlan(p: Page, from = "2027-01", to = "2027-12") {
-  await p.goto("/plan");
-  await p.getByLabel("Von (Monat)").fill(from);
-  await p.getByLabel("Bis (Monat)").fill(to);
-  await p.getByRole("button", { name: "Planung starten" }).click();
+  await periodPlan(p, from, to);
   await expect(p.getByRole("heading", { name: "Deine Wunschtage" })).toBeVisible();
 }
 
@@ -83,7 +80,7 @@ test("solo: plan with holidays, bridge days and quota, submit, hearts with the t
   await expect(page.getByRole("button", { name: "Kalenderdatei (ICS)" })).toHaveCount(0);
 
   // Back to the list: the plan is there with its state.
-  await page.getByRole("button", { name: "Alle Pläne" }).click();
+  await page.getByRole("button", { name: "Zurück", exact: true }).click();
   await expect(page.getByText("Gemeinsam geplant", { exact: true })).toBeVisible();
 });
 
@@ -95,9 +92,7 @@ test("couple: private until submitted, then live; hearts, kind by agreement, wit
   await expect(day(a, "2027-08-05")).toHaveAttribute("aria-pressed", "true");
 
   // B is invited live and sees nothing of Alex's days before Alex submits.
-  await b.goto("/plan");
-  await expect(b.getByText("Für dich planen", { exact: true })).toBeVisible();
-  await b.getByRole("button", { name: "Öffnen", exact: true }).click();
+  await periodPlan(b, null);
   await expect(b.getByText("Alex plant noch")).toBeVisible();
   await expect(b.locator(".is-partner")).toHaveCount(0);
   const rawBefore = await b.evaluate(async () => (await fetch("/api/vacation", { headers: { Authorization: `Bearer ${localStorage.getItem("mt.session")}` } })).text());
@@ -155,7 +150,9 @@ test("couple: private until submitted, then live; hearts, kind by agreement, wit
   // Either person deletes, for both, without the other's agreement.
   await b.getByRole("button", { name: "Plan löschen" }).click();
   await b.getByRole("button", { name: "Ja, löschen" }).click();
-  await expect(a.getByRole("heading", { name: "Neue Planung" })).toBeVisible();
+  // A is back at the calendar (M20); the period plan is gone.
+  await expect(a.getByRole("heading", { name: "Euer Kalender" })).toBeVisible();
+  await expect(a.getByRole("heading", { name: "Weitere Pläne" })).toHaveCount(0);
 });
 
 test.describe("trial over", () => {

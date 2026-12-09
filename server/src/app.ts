@@ -414,6 +414,9 @@ export async function buildApp(
     if (on !== false && !plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
     return vSend(reply, vacation.setSubmitted(a, planId(req), on));
   }));
+  // M20 (F-101): the calendar and its events.
+  app.post("/api/vacation/main", withPlus((a, _req, reply) => vSend(reply, vacation.createMain(a))));
+  app.put("/api/vacation/:id/event", withPlus((a, req, reply) => vSend(reply, vacation.event(a, planId(req), body(req)))));
   app.put("/api/vacation/:id/kind", withPlus((a, req, reply) => vSend(reply, vacation.setKind(a, planId(req), body(req)["day"], body(req)["kind"]))));
   app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
 

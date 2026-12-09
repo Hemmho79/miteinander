@@ -3,7 +3,7 @@
 // nothing goes to another host.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { answerToday, pairedCouple } from "./helpers";
+import { answerToday, pairedCouple, periodPlan } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -110,15 +110,11 @@ test("date-match card of a heart day: both agree, then the picture; a new kind e
     await p.getByRole("button", { name: "Speichern" }).click();
     await p.getByRole("button", { name: "Ändern" }).waitFor();
   };
-  await a.goto("/plan");
-  await a.getByLabel("Von (Monat)").fill("2027-08");
-  await a.getByLabel("Bis (Monat)").fill("2027-08");
-  await a.getByRole("button", { name: "Planung starten" }).click();
+  await periodPlan(a, "2027-08", "2027-08");
   await settings(a);
   await a.locator('[data-day="2027-08-04"]').click();
   await a.getByRole("button", { name: "Übermitteln" }).click();
-  await b.goto("/plan");
-  await b.getByRole("button", { name: "Öffnen", exact: true }).click();
+  await periodPlan(b, null);
   await settings(b);
   await b.locator('[data-day="2027-08-04"]').click();
   await b.getByRole("button", { name: "Übermitteln" }).click();

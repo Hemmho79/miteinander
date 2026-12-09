@@ -77,11 +77,11 @@ describe("vacation planning", () => {
     let raw = (await call("GET", "/api/vacation", b)).body;
     for (const d of WISH_A) expect(raw).not.toContain(d);
     expect(raw).not.toContain("DE-BY");
-    expect((await view(b, id)).partner).toEqual({ submitted: false, settings: null, wishes: null });
+    expect((await view(b, id)).partner).toEqual({ submitted: false, settings: null, wishes: null, free: [] });
 
     expect((await submit(a, id)).statusCode).toBe(200);
     let vb = await view(b, id);
-    expect(vb.partner).toEqual({ submitted: true, settings: BY, wishes: WISH_A });
+    expect(vb.partner).toEqual({ submitted: true, settings: BY, wishes: WISH_A, free: [] });
     // B has not submitted: no matches yet, and A sees nothing of B.
     await call("PUT", `/api/vacation/${id}/mine`, b, { settings: BE, quota: { total: 28, used: 0 }, wishes: WISH_B });
     expect(vb.matches).toEqual([]);
@@ -126,7 +126,7 @@ describe("vacation planning", () => {
     const raw = (await call("GET", "/api/vacation", b)).body;
     for (const d of ["2027-08-02", "2027-08-03"]) expect(raw).not.toContain(d);
     const vb = await view(b, id);
-    expect(vb.partner).toEqual({ submitted: false, settings: null, wishes: null });
+    expect(vb.partner).toEqual({ submitted: false, settings: null, wishes: null, free: [] });
     expect(vb.matches).toEqual([]);
     expect(vb.kinds).toEqual([]);
     // The kind is gone, not just hidden.
