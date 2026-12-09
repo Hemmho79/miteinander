@@ -11,6 +11,7 @@ import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
+import { RemoteQuizCard } from "./quiz/RemoteQuiz";
 import { useSolo } from "./solo/SoloContext";
 import { DailyRitual, RevealedAnswers, useLang, usePartnerName } from "./solo/ui";
 import { PartnerSettings, ResetSolo } from "./solo/SoloSettingsCards";
@@ -64,6 +65,7 @@ function CoupleToday() {
         <CatchUpCard />
         <SeasonCalendar />
         <SeasonOffer />
+        <RemoteQuizCard onToday onPlay={() => navigate("/quiz#fern")} />
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>

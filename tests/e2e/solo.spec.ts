@@ -144,7 +144,7 @@ test("solo mode sends nothing to the server", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
-    if (r.method() !== "GET" || (u.pathname.startsWith("/api/") && u.pathname !== "/api/health")) requests.push(`${r.method()} ${u.pathname}`);
+    if (r.method() !== "GET" || (u.pathname.startsWith("/api/") && u.pathname !== "/api/health" && u.pathname !== "/api/content/overlay")) requests.push(`${r.method()} ${u.pathname}`);
   });
   await onboard(page, "/question");
   await answerToday(page);

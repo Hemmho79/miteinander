@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useReducer, useRef, type ReactNode } from "react";
+import { CONTENT_EVENT } from "./content/overlay";
 import { useTranslation } from "react-i18next";
 import { SourcesPage } from "./ideas/Sources";
 import { Header } from "./components/Header";
@@ -58,6 +59,12 @@ function Privacy() {
 
 export function App() {
   const { t, i18n } = useTranslation();
+  // M18f: when the review tool's decisions arrive, draw again with the changed texts.
+  const [, contentVersion] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    window.addEventListener(CONTENT_EVENT, contentVersion);
+    return () => window.removeEventListener(CONTENT_EVENT, contentVersion);
+  }, []);
   const path = usePath();
   const tab = tabForPath(path);
   const extra = extraForPath(path);

@@ -23,6 +23,8 @@ import { PreferencesService } from "./preferences.js";
 import { IdeasService } from "./ideas.js";
 import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
+import { RemoteQuizService } from "./quiz.js";
+import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
 export interface AppOptions {
@@ -279,6 +281,8 @@ export async function buildApp(
     reply.header("Set-Cookie", `${REVIEW_COOKIE}=; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=0${secureCookie}`);
     return { ok: true };
   });
+  // The decisions for every device (questions, quiz, ideas): catalogue texts only, no sign-in.
+  app.get("/api/content/overlay", async () => review.overlay());
   app.get("/api/review/session", async (req) => ({ signedIn: review.valid(reviewToken(req.headers.cookie)) }));
   app.get("/api/review/counts", withReview(() => review.counts()));
   app.get(
@@ -311,6 +315,18 @@ export async function buildApp(
       return review.export();
     }),
   );
+
+  // M18e (F-100): the remote quiz. Starting and answering are Plus (usable in the trial); looking
+  // and ending stay free. The other person's choices only come with both done (A-02).
+  const remoteQuiz = new RemoteQuizService(opts.db, opts.cfg.dataKey, hub, (opts.quiz ?? []) as unknown as QuizQuestion[], opts.content ?? "all", now);
+  const Q_STATUS: Record<string, number> = { invalid: 400, exists: 409, not_paired: 409, not_found: 404, locked: 409 };
+  const sendQuiz = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(Q_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/quiz/remote", withAuth((a) => remoteQuiz.view(a)));
+  app.post("/api/quiz/remote", withPlus((a, _req, reply) => sendQuiz(reply, remoteQuiz.start(a))));
+  app.put("/api/quiz/remote/answers", withPlus((a, req, reply) => sendQuiz(reply, remoteQuiz.answer(a, body(req)["answers"]))));
+  app.post("/api/quiz/remote/seen", withAuth((a) => remoteQuiz.seen(a)));
+  app.delete("/api/quiz/remote", withAuth((a) => remoteQuiz.cancel(a)));
 
   const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));

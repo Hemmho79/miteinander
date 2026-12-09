@@ -12,9 +12,15 @@ import { loadIdeas } from "./ideas.js";
 import { applyEdit, ReviewService, validEdit, type Entry } from "./review.js";
 
 const root = path.resolve(__dirname, "../..");
-const questions = loadQuestions(path.join(root, "content/questions.json"));
-const ideas = loadIdeas(path.join(root, "content/ideas.json"));
-const quiz = (JSON.parse(readFileSync(path.join(root, "content/quiz.json"), "utf8")) as { questions: Entry[] }).questions;
+const shipped = {
+  questions: loadQuestions(path.join(root, "content/questions.json")),
+  ideas: loadIdeas(path.join(root, "content/ideas.json")),
+  quiz: (JSON.parse(readFileSync(path.join(root, "content/quiz.json"), "utf8")) as { questions: Entry[] }).questions,
+};
+// Decisions change the catalogue objects in place, so every test gets its own copy.
+let questions = structuredClone(shipped.questions);
+let ideas = structuredClone(shipped.ideas);
+let quiz = structuredClone(shipped.quiz);
 const MIN = 60_000;
 
 let db: DB;
@@ -25,6 +31,9 @@ let hashKey: Buffer;
 let review: ReviewService;
 
 beforeEach(async () => {
+  questions = structuredClone(shipped.questions);
+  ideas = structuredClone(shipped.ideas);
+  quiz = structuredClone(shipped.quiz);
   db = openDb(":memory:");
   clock = Date.UTC(2026, 11, 9, 10, 0, 0);
   log = [];
@@ -187,5 +196,44 @@ describe("done", () => {
     expect(s.export().questions).toEqual([]);
     s.decide("questions", entry.id, "edited", { de: { text: "Anders" } }, undefined);
     expect(s.items("questions")[0]!.done).toBe(false);
+  });
+});
+
+describe("decisions apply at once (no download, no release)", () => {
+  it("the live catalogues change, devices get the overlay, and it survives a restart", async () => {
+    const cookie = await signIn();
+    const put = (payload: object) => app.inject({ method: "PUT", url: "/api/review/decision", headers: { cookie }, payload });
+    const q = questions.find((x) => x.id === "q0003")!;
+    const shipped = q.de.text;
+    await put({ catalogue: "questions", id: "q0003", decision: "edited", edit: { de: { text: "Neu formuliert" } } });
+    await put({ catalogue: "ideas", id: ideas[0]!.id, decision: "retired" });
+    // The objects every service uses have changed.
+    expect(q.status).toBe("approved");
+    expect(q.de.text).toBe("Neu formuliert");
+    expect(ideas[0]!.status).toBe("retired");
+    // Devices fetch the decisions without signing in; nothing else is in it.
+    const o = (await app.inject({ method: "GET", url: "/api/content/overlay" })).json();
+    expect(o.questions.q0003).toMatchObject({ status: "approved", de: { text: "Neu formuliert" } });
+    expect(o.ideas[ideas[0]!.id]).toMatchObject({ status: "retired" });
+    expect(Object.keys(o.questions)).toEqual(["q0003"]);
+    // Undo brings the shipped text back.
+    await app.inject({ method: "DELETE", url: "/api/review/decision", headers: { cookie }, payload: { catalogue: "questions", id: "q0003" } });
+    expect(q.de.text).toBe(shipped);
+    expect(q.status).toBe("draft");
+    // A restart (new service on the same data) lays the decisions over a fresh catalogue again.
+    const fresh = structuredClone(ideas) as unknown as Entry[];
+    new ReviewService(db, hashKey, { questions: [], quiz: [], ideas: fresh }, () => clock);
+    expect(fresh[0]!.status).toBe("retired");
+    // Restore for the other tests in this file (the catalogue objects are shared).
+    await app.inject({ method: "DELETE", url: "/api/review/decision", headers: { cookie }, payload: { catalogue: "ideas", id: ideas[0]!.id } });
+    expect(ideas[0]!.status).toBe("draft");
+  });
+
+  it("a discarded idea is no longer suggested", async () => {
+    const cookie = await signIn();
+    const id = ideas[1]!.id;
+    await app.inject({ method: "PUT", url: "/api/review/decision", headers: { cookie }, payload: { catalogue: "ideas", id, decision: "retired" } });
+    expect(ideas[1]!.status).toBe("retired");
+    await app.inject({ method: "DELETE", url: "/api/review/decision", headers: { cookie }, payload: { catalogue: "ideas", id } });
   });
 });

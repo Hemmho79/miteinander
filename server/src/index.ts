@@ -18,17 +18,6 @@ const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as
 
 const cfg = loadConfig();
 const questions = loadQuestions(path.join(root, "content/questions.json"));
-// A-12 and Tor 2a: in production only reviewed questions are served, and at least 90 days of
-// reviewed base questions must exist. Otherwise refuse to start rather than run dry after a few
-// days; MT_CONTENT=all is the explicit choice for test and beta operation with drafts.
-const missing = cfg.content === "approved" ? approvedShortfall(questions) : 0;
-if (missing) {
-  console.error(
-    `Only ${MIN_APPROVED_BASE - missing} approved base questions, at least ${MIN_APPROVED_BASE} are needed. ` +
-      "Set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).",
-  );
-  process.exit(1);
-}
 const fakes = fakeModesInProduction(cfg, process.env["NODE_ENV"]);
 if (fakes.length) {
   console.error(`Development stand-ins are not allowed in production: ${fakes.join(", ")}. Remove them from secrets.env.`);
@@ -55,6 +44,21 @@ const { app } = await buildApp({
   maxCouples: cfg.maxCouples,
   metricsIntervalMs: 60 * 60_000,
 });
+
+// A-12 and Tor 2a: in production only reviewed questions are served, and at least 90 days of
+// reviewed base questions must exist. Otherwise refuse to start rather than run dry after a few
+// days; MT_CONTENT=all is the explicit choice for test and beta operation with drafts. Counted
+// after buildApp, so the decisions of the review tool (M18f, in the data folder) count too.
+const missing = cfg.content === "approved" ? approvedShortfall(questions) : 0;
+if (missing) {
+  console.error(
+    `Only ${MIN_APPROVED_BASE - missing} approved base questions, at least ${MIN_APPROVED_BASE} are needed. ` +
+      "Approve more at /pruefen, or set MT_CONTENT=all in secrets.env for test or beta operation (see doc/ADMIN.md).",
+  );
+  await app.close();
+  db.close();
+  process.exit(1);
+}
 
 const shutdown = async () => {
   await app.close();

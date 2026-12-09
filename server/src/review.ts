@@ -1,7 +1,9 @@
 // M18f (A-12, F-61): the review tool for the operator. Questions, quiz questions and ideas are
 // approved, changed or discarded one after the other on the own server. Decisions are kept in
-// DATA_DIR and leave the server only as an export, which `npm run content:import` writes into the
-// catalogue in the repository; the next release ships them. Nothing here is for couples.
+// DATA_DIR and apply at once: the server lays them over the shipped catalogues (the same objects
+// all services use), and devices fetch them from /api/content/overlay. They survive updates. The
+// export is optional, to bring them into the repository with `npm run content:import`.
+// Nothing here is for couples.
 // Sign-in: `npm run review -- link` on the server prints a link with a one-time code (15 minutes);
 // it opens a session on that device (cookie, 30 days). Only hashes of code and session are stored.
 // Privacy: texts, edits and notes are never logged (CLAUDE.md rule 3).
@@ -92,8 +94,15 @@ export const statusOf = (d: Decision): string => (d === "retired" ? "retired" : 
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** What a device needs to show an entry as decided: its status and, if changed, its texts. */
+export type OverlayEntry = { status: string } & Partial<Record<(typeof TEXT_KEYS)[number], unknown>>;
+export type Overlay = Record<Catalogue, Record<string, OverlayEntry>>;
+
 export class ReviewService {
+  /** The catalogues as shipped, for the review page, the edits and the export. */
   private entries: Map<Catalogue, Map<string, Entry>>;
+  /** The live entries the services use; decisions are written into them. */
+  private live: Map<Catalogue, Map<string, Entry>>;
 
   constructor(
     private db: DB,
@@ -101,7 +110,41 @@ export class ReviewService {
     catalogues: Record<Catalogue, readonly Entry[]>,
     private now: () => number = Date.now,
   ) {
-    this.entries = new Map(CATALOGUES.map((c) => [c, new Map(catalogues[c].map((e) => [e.id, e]))]));
+    this.entries = new Map(CATALOGUES.map((c) => [c, new Map(catalogues[c].map((e) => [e.id, structuredClone(e)]))]));
+    this.live = new Map(CATALOGUES.map((c) => [c, new Map(catalogues[c].map((e) => [e.id, e as Entry]))]));
+    for (const c of CATALOGUES) for (const id of this.live.get(c)!.keys()) this.applyLive(c, id);
+  }
+
+  /** The entry as it applies now: shipped, plus the decision if there is one. */
+  private effective(catalogue: Catalogue, id: string): Entry | null {
+    const entry = this.entries.get(catalogue)!.get(id);
+    if (!entry) return null;
+    const d = this.row(catalogue, id);
+    if (!d) return entry;
+    return { ...(d.edit ? applyEdit(entry, d.edit) : entry), status: statusOf(d.decision) };
+  }
+
+  /** Writes the effective entry into the live object, so every service sees it at once. */
+  private applyLive(catalogue: Catalogue, id: string): void {
+    const target = this.live.get(catalogue)!.get(id);
+    const eff = this.effective(catalogue, id);
+    if (!target || !eff) return;
+    target.status = eff.status;
+    for (const k of TEXT_KEYS) if (k in eff) target[k] = structuredClone(eff[k]);
+  }
+
+  /** The decisions for devices: status and texts of every decided entry. Catalogue texts only. */
+  overlay(): Overlay {
+    const out = { questions: {}, quiz: {}, ideas: {} } as Overlay;
+    const rows = this.db.prepare("SELECT catalogue, item_id FROM review_decision").all() as { catalogue: Catalogue; item_id: string }[];
+    for (const r of rows) {
+      const eff = this.effective(r.catalogue, r.item_id);
+      if (!eff) continue;
+      const o: OverlayEntry = { status: eff.status };
+      for (const k of TEXT_KEYS) if (k in eff) o[k] = eff[k];
+      out[r.catalogue][r.item_id] = o;
+    }
+    return out;
   }
 
   // ---- Sign-in ----
@@ -193,6 +236,7 @@ export class ReviewService {
          ON CONFLICT (catalogue, item_id) DO UPDATE SET decision = excluded.decision, edit = excluded.edit, note = excluded.note, decided_at = excluded.decided_at`,
       )
       .run(catalogue, id, decision, decision === "edited" ? JSON.stringify(edit) : null, n, this.now());
+    this.applyLive(catalogue as Catalogue, id);
     const d = this.row(catalogue as Catalogue, id);
     return { ok: true, item: { catalogue: catalogue as Catalogue, id, group: groupOf(catalogue as Catalogue, entry), entry, decision: d, done: this.done(entry, d) } };
   }
@@ -200,6 +244,7 @@ export class ReviewService {
   undo(catalogue: unknown, id: unknown): { ok: true } | { error: "invalid" } {
     if (!(CATALOGUES as readonly unknown[]).includes(catalogue) || typeof id !== "string") return { error: "invalid" };
     this.db.prepare("DELETE FROM review_decision WHERE catalogue = ? AND item_id = ?").run(catalogue, id);
+    this.applyLive(catalogue as Catalogue, id);
     return { ok: true };
   }
 

@@ -1508,7 +1508,33 @@
     "factOne": "{{name}} lag richtig.",
     "factNone": "Diesmal lagt ihr beide daneben.",
     "factSameWrong": "Ihr habt beide auf „{{answer}}“ getippt.",
-    "whoGuess": "{{name}} tippt auf"
+    "whoGuess": "{{name}} tippt auf",
+    "you": "Du",
+    "oneDeviceTitle": "Zusammen an einem Gerät",
+    "remote": {
+      "title": "Jede Person am eigenen Gerät",
+      "chip": "Plus",
+      "body": "Ihr bekommt dieselbe Runde, jede Person spielt für sich. Was {{name}} gewählt hat, siehst du erst, wenn ihr beide fertig seid. Danach wird die Runde gelöscht.",
+      "plus": "Das Quiz an zwei Geräten gehört zu Plus. Zusammen an einem Gerät bleibt es kostenlos.",
+      "start": "Runde starten",
+      "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+      "yourTurnTitle": "Eine Quizrunde wartet auf dich",
+      "yourTurnBody": "Spiel die Runde, wann es dir passt. Was {{name}} gewählt hat, bleibt verborgen, bis ihr beide fertig seid.",
+      "yourTurnGo": "Mitspielen",
+      "waitingTitle": "Warten auf {{name}}",
+      "waitingBody": "Du bist fertig. Sobald {{name}} auch fertig ist, seht ihr beide das Ergebnis.",
+      "resultTitle": "Euer Quiz-Ergebnis ist da",
+      "resultBody": "Ihr seid beide fertig. Schaut euch an, wo ihr gleich gewählt habt.",
+      "resultGo": "Ergebnis ansehen",
+      "resultNote": "Die Runde wird gelöscht, sobald ihr beide das Ergebnis gesehen habt. Es gibt keinen Verlauf und keine Punkte.",
+      "playTitle": "Eure Fernrunde",
+      "final": "Mit „Abschicken“ sind deine Antworten fest. {{name}} sieht sie erst, wenn ihr beide fertig seid.",
+      "send": "Abschicken",
+      "cancel": "Runde beenden",
+      "back": "Zurück zum Quiz",
+      "goneTitle": "Keine offene Runde",
+      "goneBody": "Die Runde wurde beendet oder schon angeschaut. Ihr könnt jederzeit eine neue starten."
+    }
   },
   "gift": {
     "plusTitle": "Plus verschenken",
@@ -1672,7 +1698,7 @@
     "signInNote": "Der Link gilt einmal und 15 Minuten. Danach bleibt dieses Gerät 30 Tage angemeldet.",
     "linkInvalid": "Der Link ist abgelaufen oder wurde schon benutzt. Erzeuge bitte einen neuen.",
     "title": "Fragen, Quiz und Ideen prüfen",
-    "intro": "Eins nach dem anderen: freigeben, ändern oder verwerfen. Deine Entscheidungen bleiben auf dem Server, bis du sie herunterlädst.",
+    "intro": "Eins nach dem anderen: freigeben, ändern oder verwerfen. Deine Entscheidung gilt sofort, für alle, auch nach Updates.",
     "catalogueLabel": "Katalog",
     "catalogue": {
       "questions": "Fragen",
@@ -1692,9 +1718,9 @@
     "emptyBody": "In dieser Auswahl ist nichts mehr zu prüfen.",
     "endBody": "Du bist am Ende dieser Auswahl.",
     "restart": "Von vorn",
-    "exportTitle": "Entscheidungen übernehmen",
-    "exportBody_one": "{{count}} Entscheidung liegt auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
-    "exportBody_other": "{{count}} Entscheidungen liegen auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
+    "exportTitle": "Sicherung (freiwillig)",
+    "exportBody_one": "{{count}} Entscheidung steht noch nicht im Katalog des Codes. Sie gilt trotzdem schon. Mit der Datei übernimmt Claude Code sie ins Repository, damit eine neue Installation sie auch hat.",
+    "exportBody_other": "{{count}} Entscheidungen stehen noch nicht im Katalog des Codes. Sie gelten trotzdem schon. Mit der Datei übernimmt Claude Code sie ins Repository, damit eine neue Installation sie auch hat.",
     "export": "Datei herunterladen",
     "signOut": "Abmelden",
     "kind": {
@@ -1708,7 +1734,7 @@
       "scale": "Skala"
     },
     "day": "Tag {{day}}",
-    "inCatalogue": "im Katalog: {{status}}",
+    "inCatalogue": "mitgeliefert als: {{status}}",
     "status": {
       "draft": "Entwurf",
       "review": "in Prüfung",
@@ -1720,7 +1746,7 @@
       "edited": "Von dir geändert und freigegeben",
       "retired": "Von dir verworfen"
     },
-    "done": "steht schon im Katalog",
+    "done": "steht auch im Code",
     "undo": "Rückgängig",
     "lang": {
       "de": "Deutsch",
@@ -1747,6 +1773,6 @@
     "back": "Zurück",
     "skip": "Überspringen",
     "command": "npm run review -- link",
-    "exportNone": "Noch keine neuen Entscheidungen. Sobald du etwas entschieden hast, kannst du hier die Datei herunterladen."
+    "exportNone": "Alles, was du entschieden hast, steht auch im Katalog des Codes. Es gibt nichts zu sichern."
   }
 }

@@ -100,7 +100,7 @@ test("solo: test partner, region only on the device, mini question after the rev
   await expect(page.getByLabel("Region für Ideen (optional)")).toHaveValue("DE-BY");
   await expect(page.getByRole("group", { name: "Natur und Landschaft" }).getByLabel("Mag ich")).toBeChecked();
   // The solo mode sends nothing; the region never leaves the device.
-  expect(requests.filter((u) => u.includes("/api/") && !u.endsWith("/api/health"))).toEqual([]);
+  expect(requests.filter((u) => u.includes("/api/") && !u.endsWith("/api/health") && !u.endsWith("/api/content/overlay"))).toEqual([]);
 
   // Mini question only after the reveal, at most one a day.
   await page.goto("/");

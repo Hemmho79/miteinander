@@ -105,7 +105,7 @@ sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/review-cli
 sudo -u miteinander bash -c "set -a; . ./.env; exec $NODE dist/server/review-cli.js logout"   # ends every review session
 ```
 
-Decisions (approve, change, discard, note) are stored in the data folder and do not change the running catalogue. "Datei herunterladen" saves `review-YYYY-MM-DD.json`; in the repository `npm run content:import -- review-YYYY-MM-DD.json` writes them into `content/`, then `npm run check:content`, commit and release. Untested on YunoHost.
+Decisions (approve, change, discard, note) are stored in the data folder and apply at once, for every device, without a release; they stay through updates. Keep `MT_CONTENT=all` while reviewing: with `approved` the service only starts once 90 base questions are approved. Optional backup: "Datei herunterladen" saves `review-YYYY-MM-DD.json`; in the repository `npm run content:import -- review-YYYY-MM-DD.json` writes them into `content/`, so a new installation has them too. Untested on YunoHost.
 
 ## Passkeys and biometric unlock (M13)
 

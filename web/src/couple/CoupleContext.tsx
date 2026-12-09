@@ -2,7 +2,7 @@
 // Everything comes from the server; the partner's answer only arrives after the reveal (A-02).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
-import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState } from "./api";
+import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState, type RemoteQuizRound } from "./api";
 import { deviceClaim } from "./claim";
 import type { ConfigView } from "../../../server/src/shared/config";
 import { setNotice } from "../safety/notice";
@@ -45,6 +45,9 @@ export interface CoupleState {
   ideasTick: number;
   /** Counts content-free "share" signals, so share boxes fetch again (M11). */
   shareTick: number;
+  /** M18e: the remote quiz round of the couple; undefined until loaded, null when there is none. */
+  quiz: RemoteQuizRound | null | undefined;
+  setQuiz: (r: RemoteQuizRound | null) => void;
 }
 
 export interface Invite {
@@ -65,6 +68,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [vacationTick, setVacationTick] = useState(0);
   const [prefTick, setPrefTick] = useState(0);
   const [ideasTick, setIdeasTick] = useState(0);
+  const [quiz, setQuiz] = useState<RemoteQuizRound | null | undefined>(undefined);
   const [shareTick, setShareTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
@@ -114,6 +118,8 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setMe(m);
       setToday(d);
       if (m.status === "paired") setInvite(null);
+      // The remote quiz only for a paired couple; a failure here never ends the session.
+      if (m.status === "paired") setQuiz(await api.remoteQuiz().then((r) => r.round, () => null));
       if (historyWanted.current) setHistory(await api.history());
     } catch (e) {
       // A revoked or unknown token ends the session on this device; network errors keep it.
@@ -240,11 +246,13 @@ export function CoupleProvider(props: { children: ReactNode }) {
       vacationTick,
       prefTick,
       ideasTick,
+      quiz,
+      setQuiz,
       shareTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }
