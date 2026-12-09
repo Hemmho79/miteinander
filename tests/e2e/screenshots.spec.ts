@@ -1225,3 +1225,25 @@ for (const scheme of ["light", "dark"] as const) {
     await shot(b, "result");
   });
 }
+
+// M19: feast days of further traditions in the vacation calendar (solo).
+for (const scheme of ["light", "dark"] as const) {
+  test(`m19 screens ${scheme}`, async ({ page }, info) => {
+    test.setTimeout(90_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await onboard(page, "/plan");
+    await page.getByLabel("Von (Monat)").fill("2027-10");
+    await page.getByLabel("Bis (Monat)").fill("2027-11");
+    await page.getByRole("button", { name: "Planung starten" }).click();
+    const card = page.locator(".card", { has: page.getByRole("heading", { name: "Festtage weiterer Traditionen" }) });
+    await card.waitFor();
+    for (const n of ["Diwali", "Jom Kippur", "Opferfest (Eid al-Adha)"]) await card.getByRole("checkbox", { name: n }).check();
+    await page.evaluate(() => document.fonts.ready);
+    // Element shots: the sticky header is hidden so it does not cover the top.
+    await page.evaluate(() => document.querySelectorAll("header").forEach((h) => (h.style.visibility = "hidden")));
+    await card.screenshot({ path: `${dir}/m19-choice-${scheme}.png` });
+    const cal = page.locator(".card", { has: page.locator(".cal") });
+    await cal.screenshot({ path: `${dir}/m19-calendar-${scheme}.png` });
+  });
+}

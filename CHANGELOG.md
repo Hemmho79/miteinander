@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 (M19, 9. Dezember 2026)
+
+- Festtage weiterer Traditionen (F-95): Im Urlaubsplan lassen sich zehn bewegliche Festtage im Kalender zeigen: Beginn des Ramadan, Ramadan-Fest, Opferfest, Rosch ha-Schana, Jom Kippur, Pessach, Chanukka, Diwali, Chinesisches Neujahr und Orthodoxes Ostern. Ein kleiner Stern markiert den Tag, der Name steht in der Beschreibung des Tages.
+- Die Auswahl bleibt auf deinem Gerät. Sie geht nicht an den Server, und die andere Person sieht sie nicht. Alles wird auf dem Gerät berechnet, ohne Gewähr; islamische Festtage können vor Ort einen Tag abweichen. Festtage zählen nicht als Feiertage.
+
 ## 0.14.0 (M18e, 9. Dezember 2026)
 
 - Fernquiz (F-100, Plus, in der Testzeit nutzbar): Gekoppelt startet ihr unter „Paar-Quiz“ eine Runde für „Jede Person am eigenen Gerät“. Ihr bekommt dieselben 10 Fragen und spielt jede Person für sich; mit „Abschicken“ sind die eigenen Antworten fest.

@@ -444,6 +444,7 @@ export function SharedPage() {
           {couple.active && <li>{t("safety.shared.ideaLikes")}</li>}
           {couple.active && <li>{t("safety.shared.budgetPrivate")}</li>}
           <li>{t("safety.shared.prefRegion")}</li>
+          <li>{t("safety.shared.traditions")}</li>
           {couple.active && <li>{t("safety.shared.google")}</li>}
           {couple.active && <li>{t("safety.shared.reminder")}</li>}
           {couple.active && <li>{t("safety.shared.metrics")}</li>}

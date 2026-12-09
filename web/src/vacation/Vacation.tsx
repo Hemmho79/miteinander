@@ -19,6 +19,7 @@ import { drawMatchCard } from "../share/cards";
 import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, ranges, type Bridge } from "./calc";
 import { Calendar, KIND_ICON, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
+import { TRADITIONS, loadTraditions, saveTraditions, supported, traditionDays, type Tradition } from "./traditions";
 import { usePaid } from "../plus/paid";
 import { schoolDays, type SchoolDays } from "./school";
 import { useVacation, type VacationBackend } from "./useVacation";
@@ -177,6 +178,13 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
 
   const ownHol = useMemo(() => holidaysBetween([mine.region], from, to), [mine.region, from, to]);
   const otherHol = useMemo(() => (partner ? holidaysBetween([partner.region], from, to) : new Map()), [partner, from, to]);
+  // F-95: only on this device, never sent.
+  const [traditions, setTraditionsState] = useState<Tradition[]>(loadTraditions);
+  const setTraditions = (list: Tradition[]) => {
+    saveTraditions(list);
+    setTraditionsState(list);
+  };
+  const feasts = useMemo(() => traditionDays(traditions, from, to), [traditions, from, to]);
   const [school, setSchool] = useState<SchoolDays | null>(null);
   useEffect(() => {
     let alive = true;
@@ -200,6 +208,7 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
     const k = kinds.get(d);
     return {
       holidays: [...own, ...other.map((n: string) => t("vacation.cal.onlyPartner", { name: n, partner: partnerName }))],
+      traditions: (feasts.get(d) ?? []).map((id) => t(`vacation.tradition.${id}`)),
       school: Boolean(school?.days.has(d)),
       mine: wishes.has(d),
       partner: partnerWishes.has(d),
@@ -243,7 +252,7 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
       <Card title={t("vacation.calTitle")} icon="📅">
         <p>{readOnly ? "" : live ? t("vacation.calBodyLive", { name: partnerName }) : t("vacation.calBodyPrivate")}</p>
         {school && school.missingYears.length > 0 && <p className="muted">{t("vacation.schoolMissing", { years: school.missingYears.join(", ") })}</p>}
-        <Legend partnerName={partnerName} revealed={plan.partner.submitted} proposed={false} planned={plan.matches.length > 0} kinds={plan.kinds.length > 0} />
+        <Legend partnerName={partnerName} revealed={plan.partner.submitted} proposed={false} planned={plan.matches.length > 0} kinds={plan.kinds.length > 0} traditions={traditions.length > 0} />
         <Calendar
           from={plan.from}
           to={plan.to}
@@ -272,10 +281,36 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
       <div className="grid">
         {!readOnly && <BridgesCard settings={mine} from={from} to={to} wishes={wishes} onTake={(b) => v.setMine(plan.id, { wishes: [...new Set([...wishes, ...b.leave])] })} />}
         <ExportCard plan={plan} partnerName={partnerName} />
+        <TraditionsCard value={traditions} onChange={setTraditions} partnerName={partnerName} />
       </div>
       <DeleteCard v={v} plan={plan} back={props.back} />
       <Disclaimer />
     </div>
+  );
+}
+
+/** F-95: which feast days of further traditions the calendar shows; only on this device. */
+function TraditionsCard(props: { value: Tradition[]; onChange: (v: Tradition[]) => void; partnerName: string }) {
+  const { t } = useTranslation();
+  const available = TRADITIONS.filter(supported);
+  return (
+    <Card title={t("vacation.traditionsTitle")} icon="✨" chip={t("vacation.private")}>
+      <p>{t("vacation.traditionsBody", { name: props.partnerName })}</p>
+      <fieldset className="tradition-list">
+        <legend className="visually-hidden">{t("vacation.traditionsTitle")}</legend>
+        {available.map((id) => (
+          <label key={id} className="check">
+            <input
+              type="checkbox"
+              checked={props.value.includes(id)}
+              onChange={(e) => props.onChange(e.target.checked ? TRADITIONS.filter((x) => x === id || props.value.includes(x)) : props.value.filter((x) => x !== id))}
+            />
+            {t(`vacation.tradition.${id}`)}
+          </label>
+        ))}
+      </fieldset>
+      <p className="muted small">{t("vacation.traditionsNote")}</p>
+    </Card>
   );
 }
 
