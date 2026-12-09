@@ -132,6 +132,28 @@ describe("calendar (M20, F-101)", () => {
     expect(v.matches).toContain("2027-07-09");
   });
 
+  it("a day off without leave (overtime): off for the calendar, private which kind of day off", async () => {
+    const { a, b } = await pair();
+    const id = ((await call("POST", "/api/vacation/main", a, {})).json() as VacationPlanView).id;
+    await call("PUT", `/api/vacation/${id}/mine`, a, { settings: BY, quota: { total: 30, used: 0 } });
+    const ev = (e: object) => call("PUT", `/api/vacation/${id}/event`, a, e);
+    let v = (await ev({ from: "2027-05-03", to: "2027-05-04", kind: "outing", leave: "full", comp: true })).json() as VacationPlanView;
+    expect(v.me.wishes).toEqual(["2027-05-03", "2027-05-04"]);
+    expect(v.me.comp).toEqual(["2027-05-03", "2027-05-04"]);
+    v = (await ev({ from: "2027-05-07", to: "2027-05-07", kind: "date", leave: "half", comp: true })).json() as VacationPlanView;
+    expect(v.me.comp).toEqual(["2027-05-03", "2027-05-04", "2027-05-07"]);
+    // Sam sees the days off, not how they are taken.
+    const w = await main(b);
+    expect(w.partner.free).toEqual(["2027-05-03", "2027-05-04", "2027-05-07"]);
+    expect(JSON.stringify(w)).not.toContain('"comp":["2027');
+    // Taking a day as leave again, or giving it back, drops it from the list.
+    v = (await ev({ from: "2027-05-04", to: "2027-05-04", kind: "outing", leave: "full" })).json() as VacationPlanView;
+    expect(v.me.comp).toEqual(["2027-05-03", "2027-05-07"]);
+    v = (await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: ["2027-05-04"] })).json() as VacationPlanView;
+    expect(v.me.comp).toEqual(["2027-05-07"]);
+    expect((await ev({ from: "2027-05-03", to: "2027-05-03", kind: "outing", leave: "full", comp: "yes" })).statusCode).toBe(400);
+  });
+
   it("rejects what does not fit", async () => {
     const { a } = await pair();
     const id = ((await call("POST", "/api/vacation/main", a, {})).json() as VacationPlanView).id;

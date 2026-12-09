@@ -5,6 +5,7 @@
 - „Plan“ ist jetzt euer Kalender (F-101). Beim ersten Öffnen richtest du kurz Region, Arbeitstage und Urlaubskontingent ein, danach schlägt der Kalender Brückentage vor. Alles ist überspringbar und später unter „Brückentage & Kontingent“ erreichbar.
 - Danach öffnet „Plan“ einen Monatskalender. Tippe auf einen Tag und schlag eine Date Night, einen Ausflug oder Urlaub vor, auch über mehrere Tage. Es gilt, sobald die andere Person zustimmt.
 - Fällt etwas auf deinen Arbeitstag, nimmst du dir dafür einen ganzen oder halben Urlaubstag. Der Kalender zieht ihn von deinem Kontingent ab und zeigt, was übrig bleibt. Das Kontingent siehst nur du; die andere Person sieht an diesem Tag nur „hat frei“.
+- Frei machen geht auch ohne Urlaubstag, etwa über Überstunden oder Gleitzeit: Häkchen „Ohne Urlaubstag frei“. Der Tag gilt als frei, dein Kontingent bleibt, wie es ist. Ob du überhaupt frei nimmst, bleibt freiwillig („Nicht frei“).
 - Absagen geht jederzeit, für beide; deine Urlaubstage dafür bekommst du zurück.
 - Pläne mit verdeckten Wunschtagen, Übermitteln und Herzen gibt es weiter, unter „Zeitraum mit verdeckten Wunschtagen planen“. Bestehende Pläne bleiben; der neueste wird euer Kalender.
 

@@ -75,7 +75,7 @@ export interface VacationPlanView {
    * F-91: the own days off are visible to the other person from "submit" on, then live.
    * M20: half days off are a list of their own (never also in wishes).
    */
-  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; halves: string[]; submitted: boolean };
+  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; halves: string[]; comp: string[]; submitted: boolean };
   /**
    * Settings and days of the other person only once they submitted (never the quota). M20:
    * `free` are the days of an event (proposed or agreed) on which the other person is off,

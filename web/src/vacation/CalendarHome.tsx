@@ -3,7 +3,7 @@
 // an outing or a vacation, agree to what the other person proposed, take the own day off whole
 // or half. An event applies once both agreed (F-82). The own quota stays private; the other
 // person sees only "has the day off" on event days. The bridge-day tool stays one tap away.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DayIdeas } from "../ideas/DayIdeas";
 import { DayReview, localToday } from "../ideas/DayReview";
@@ -74,7 +74,7 @@ export function CalendarHome(props: {
   const partnerFree = useMemo(() => new Set([...(plan.partner.wishes ?? []), ...plan.partner.free]), [plan.partner]);
   const matches = useMemo(() => new Set(plan.matches), [plan.matches]);
   const kinds = useMemo(() => new Map(plan.kinds.map((k) => [k.day, k])), [plan.kinds]);
-  const planned = plannedLeave(plan.me.wishes, plan.me.halves, plan.kinds, settings);
+  const planned = plannedLeave(plan.me.wishes, plan.me.halves, plan.kinds, settings, plan.me.comp);
   const q = plan.me.quota;
 
   const info = (d: string): DayInfo => {
@@ -178,12 +178,14 @@ function DaySheet(props: {
   };
   const workdaysIn = (x: string, y: string) => cost(x, y, "full") > 0;
   const q = plan.me.quota;
-  const costLine = (x: string, y: string, leave: LeaveChoice) => {
+  const costLine = (x: string, y: string, leave: LeaveChoice, comp = false) => {
     const n = cost(x, y, leave);
     if (n === 0) return null;
+    if (comp) return t("vacation.sheet.costComp");
     return q ? t("vacation.sheet.cost", { count: n, n: f.num(n), left: f.num(q.total - q.used - props.planned - n) }) : t("vacation.sheet.costNoQuota", { count: n, n: f.num(n) });
   };
   const ownLeave = (): LeaveChoice => (plan.me.wishes.includes(day) ? "full" : plan.me.halves.includes(day) ? "half" : "none");
+  const ownComp = plan.me.comp.includes(day);
 
   const facts: string[] = [...info.holidays.map((h) => t("vacation.cal.holiday", { name: h })), ...(info.traditions ?? []).map((h) => t("vacation.cal.tradition", { name: h }))];
   if (info.school) facts.push(t("vacation.cal.school"));
@@ -216,8 +218,8 @@ function DaySheet(props: {
             <AgreeForm
               leaveNeeded={workdaysIn(block.from, block.to)}
               kind={k.kind}
-              costLine={(l) => costLine(block.from, block.to, l)}
-              onAgree={(leave) => v.event(plan.id, { ...block, kind: k.kind, leave })}
+              costLine={(l, c) => costLine(block.from, block.to, l, c)}
+              onAgree={(leave, comp) => v.event(plan.id, { ...block, kind: k.kind, leave, comp })}
               onDecline={() => (k.direct ? v.event(plan.id, { ...block, kind: null, leave: null }) : v.setKind(plan.id, day, null))}
             />
           )}
@@ -225,8 +227,9 @@ function DaySheet(props: {
             <LeaveField
               kind={k.kind}
               value={ownLeave()}
-              costLine={(l) => costLine(block.from, block.to, l)}
-              onChange={(leave) => void v.event(plan.id, { ...block, kind: k.kind, leave })}
+              comp={ownComp}
+              costLine={(l, c) => costLine(block.from, block.to, l, c)}
+              onChange={(leave, comp) => void v.event(plan.id, { ...block, kind: k.kind, leave, comp })}
             />
           )}
           {!props.readOnly && (
@@ -248,7 +251,7 @@ function DaySheet(props: {
       )}
       {!k && (info.off ?? null) && (
         <p>
-          {info.off === "full" ? t("vacation.sheet.offFull") : t("vacation.sheet.offHalf")}{" "}
+          {ownComp ? t("vacation.sheet.offComp") : info.off === "full" ? t("vacation.sheet.offFull") : t("vacation.sheet.offHalf")}{" "}
           {!props.readOnly && (
             <button type="button" className="button-text" onClick={() => void v.setMine(plan.id, { wishes: plan.me.wishes.filter((d) => d !== day), halves: plan.me.halves.filter((d) => d !== day) })}>
               {t("vacation.sheet.giveBack")}
@@ -285,15 +288,31 @@ function defaultLeave(kind: DayKind): LeaveChoice {
   return kind === "date" ? "none" : "full";
 }
 
-function LeaveField(props: { kind: DayKind; value: LeaveChoice; costLine: (l: LeaveChoice) => string | null; onChange: (l: LeaveChoice) => void }) {
+type CostLine = (l: LeaveChoice, comp: boolean) => string | null;
+
+/** Own time off for an event: whole, half or none, and optionally without leave (overtime, flexitime). */
+function LeaveField(props: { kind: DayKind; value: LeaveChoice; comp: boolean; costLine: CostLine; onChange: (l: LeaveChoice, comp: boolean) => void }) {
   const { t } = useTranslation();
+  const id = useId();
   const opts = leaveOptions(props.kind);
   const value = opts.includes(props.value) ? props.value : opts[0]!;
-  const line = props.costLine(value);
+  const comp = props.comp && value !== "none";
+  const line = props.costLine(value, comp);
   return (
     <div className="field">
       <span className="field-label">{t("vacation.sheet.leaveLabel")}</span>
-      <Segmented label={t("vacation.sheet.leaveLabel")} value={value} options={opts.map((o) => ({ value: o, label: t(`vacation.sheet.leave.${o}`) }))} onChange={props.onChange} />
+      <Segmented
+        label={t("vacation.sheet.leaveLabel")}
+        value={value}
+        options={opts.map((o) => ({ value: o, label: t(`vacation.sheet.leave.${o}`) }))}
+        onChange={(l) => props.onChange(l, props.comp)}
+      />
+      {value !== "none" && (
+        <label className="check" htmlFor={id}>
+          <input id={id} type="checkbox" checked={comp} onChange={(e) => props.onChange(value, e.target.checked)} />
+          <span>{t("vacation.sheet.comp")}</span>
+        </label>
+      )}
       {line && <p className="muted small">{line}</p>}
     </div>
   );
@@ -302,17 +321,29 @@ function LeaveField(props: { kind: DayKind; value: LeaveChoice; costLine: (l: Le
 function AgreeForm(props: {
   leaveNeeded: boolean;
   kind: DayKind;
-  costLine: (l: LeaveChoice) => string | null;
-  onAgree: (leave: LeaveChoice | null) => Promise<void>;
+  costLine: CostLine;
+  onAgree: (leave: LeaveChoice | null, comp: boolean) => Promise<void>;
   onDecline: () => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [leave, setLeave] = useState<LeaveChoice>(defaultLeave(props.kind));
+  const [comp, setComp] = useState(false);
   return (
     <>
-      {props.leaveNeeded && <LeaveField kind={props.kind} value={leave} costLine={props.costLine} onChange={setLeave} />}
+      {props.leaveNeeded && (
+        <LeaveField
+          kind={props.kind}
+          value={leave}
+          comp={comp}
+          costLine={props.costLine}
+          onChange={(l, c) => {
+            setLeave(l);
+            setComp(c);
+          }}
+        />
+      )}
       <div className="actions">
-        <button type="button" className="button-primary" onClick={() => void props.onAgree(props.leaveNeeded ? leave : null)}>
+        <button type="button" className="button-primary" onClick={() => void props.onAgree(props.leaveNeeded ? leave : null, comp && leave !== "none")}>
           {t("vacation.day.agree")}
         </button>
         <button type="button" className="button-secondary" onClick={() => void props.onDecline()}>
@@ -326,14 +357,15 @@ function AgreeForm(props: {
 function EventForm(props: {
   plan: VacationPlanView;
   day: string;
-  cost: (a: string, b: string, l: LeaveChoice) => string | null;
+  cost: (a: string, b: string, l: LeaveChoice, comp: boolean) => string | null;
   leaveNeeded: (a: string, b: string) => boolean;
-  onPropose: (e: { from: string; to: string; kind: DayKind; leave: LeaveChoice | null }) => Promise<void>;
+  onPropose: (e: { from: string; to: string; kind: DayKind; leave: LeaveChoice | null; comp: boolean }) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<DayKind>("date");
   const [until, setUntil] = useState(props.day);
   const [leave, setLeave] = useState<LeaveChoice>(defaultLeave("date"));
+  const [comp, setComp] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const max = useMemo(() => {
     const last = addDays(props.day, MAX_EVENT_DAYS - 1);
@@ -349,7 +381,7 @@ function EventForm(props: {
         e.preventDefault();
         if (to < props.day || to > max) return setError(t("vacation.sheet.untilInvalid"));
         setError(null);
-        void props.onPropose({ from: props.day, to, kind, leave: needed ? leave : null });
+        void props.onPropose({ from: props.day, to, kind, leave: needed ? leave : null, comp: needed && comp && leave !== "none" });
       }}
     >
       <div className="field">
@@ -372,7 +404,18 @@ function EventForm(props: {
           <input id="event-until" className="input" type="date" min={props.day} max={max} value={until} onChange={(e) => setUntil(e.target.value)} />
         </div>
       )}
-      {needed && <LeaveField kind={kind} value={leave} costLine={(l) => props.cost(props.day, to, l)} onChange={setLeave} />}
+      {needed && (
+        <LeaveField
+          kind={kind}
+          value={leave}
+          comp={comp}
+          costLine={(l, c) => props.cost(props.day, to, l, c)}
+          onChange={(l, c) => {
+            setLeave(l);
+            setComp(c);
+          }}
+        />
+      )}
       {error && (
         <p className="field-error" role="alert">
           {error}
