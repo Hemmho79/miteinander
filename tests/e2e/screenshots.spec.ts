@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
-import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog } from "./helpers";
+import { answerToday, confirmAge, createCouple, joinCouple, newDevice, onboard, pairedCouple, skipDialog, periodPlan } from "./helpers";
 
 // Screenshots for the design review (A-24), saved under test-results/screens/<project>/.
 test.use({ locale: "de-DE" });
@@ -291,10 +291,7 @@ for (const scheme of ["light", "dark"] as const) {
       return page;
     };
     const start = async (p: Page, from: string, to: string) => {
-      await p.goto("/plan");
-      await p.getByLabel("Von (Monat)").fill(from);
-      await p.getByLabel("Bis (Monat)").fill(to);
-      await p.getByRole("button", { name: "Planung starten" }).click();
+      await periodPlan(p, from, to);
       await p.getByRole("heading", { name: "Deine Wunschtage" }).waitFor();
     };
     const settings = async (p: Page, region: string, total: string) => {
@@ -332,8 +329,7 @@ for (const scheme of ["light", "dark"] as const) {
     await settings(a, "DE-BY", "30");
     for (const d of ["2027-08-02", "2027-08-03", "2027-08-04"]) await a.locator(`[data-day="${d}"]`).click();
     await a.getByRole("button", { name: "Übermitteln" }).click();
-    await b.goto("/plan");
-    await b.getByRole("button", { name: "Öffnen", exact: true }).click();
+    await periodPlan(b, null);
     await b.getByText("Alex hat übermittelt").waitFor();
     await shot(b, "couple-partner-days");
     await settings(b, "DE-BE", "28");
@@ -828,10 +824,7 @@ for (const scheme of ["light", "dark"] as const) {
     await shot("travel", page.locator(".pref-travel"));
     await shot("home", card.getByLabel("Heimatort für Anreisezeiten (optional)"));
 
-    await page.goto("/plan");
-    await page.getByLabel("Von (Monat)").fill("2027-07");
-    await page.getByLabel("Bis (Monat)").fill("2027-08");
-    await page.getByRole("button", { name: "Planung starten" }).click();
+    await periodPlan(page, "2027-07", "2027-08");
     for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await page.locator(`[data-day="${d}"]`).click();
     await page.getByRole("button", { name: "Übermitteln" }).click();
     await page.locator("[data-day].is-planned").first().click();
@@ -866,10 +859,7 @@ for (const scheme of ["light", "dark"] as const) {
     await card.getByLabel("Region für Ideen (optional)").selectOption("DE-HB");
     await card.getByLabel("Heimatort für Anreisezeiten (optional)").fill("Bremen");
     await card.getByRole("button", { name: "Heimatort entfernen" }).waitFor();
-    await page.goto("/plan");
-    await page.getByLabel("Von (Monat)").fill("2027-07");
-    await page.getByLabel("Bis (Monat)").fill("2027-08");
-    await page.getByRole("button", { name: "Planung starten" }).click();
+    await periodPlan(page, "2027-07", "2027-08");
     for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await page.locator(`[data-day="${d}"]`).click();
     await page.getByRole("button", { name: "Übermitteln" }).click();
     await page.locator("[data-day].is-planned").first().click();
@@ -910,10 +900,8 @@ for (const scheme of ["light", "dark"] as const) {
     const now = new Date();
     const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const past = (n: number) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n));
-    await onboard(page, "/plan");
-    await page.getByLabel("Von (Monat)").fill(past(6).slice(0, 7));
-    await page.getByLabel("Bis (Monat)").fill(past(1).slice(0, 7));
-    await page.getByRole("button", { name: "Planung starten" }).click();
+    await onboard(page);
+    await periodPlan(page, past(6).slice(0, 7), past(1).slice(0, 7));
     for (const n of [6, 5, 4, 3, 2]) await page.locator(`[data-day="${past(n)}"]`).click();
     await page.getByRole("button", { name: "Übermitteln" }).click();
     const hearts = page.locator("[data-day].is-planned");
@@ -1232,10 +1220,8 @@ for (const scheme of ["light", "dark"] as const) {
     test.setTimeout(90_000);
     const dir = `test-results/screens/${info.project.name}`;
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-    await onboard(page, "/plan");
-    await page.getByLabel("Von (Monat)").fill("2027-10");
-    await page.getByLabel("Bis (Monat)").fill("2027-11");
-    await page.getByRole("button", { name: "Planung starten" }).click();
+    await onboard(page);
+    await periodPlan(page, "2027-10", "2027-11");
     const card = page.locator(".card", { has: page.getByRole("heading", { name: "Festtage weiterer Traditionen" }) });
     await card.waitFor();
     for (const n of ["Diwali", "Jom Kippur", "Opferfest (Eid al-Adha)"]) await card.getByRole("checkbox", { name: n }).check();
@@ -1245,5 +1231,72 @@ for (const scheme of ["light", "dark"] as const) {
     await card.screenshot({ path: `${dir}/m19-choice-${scheme}.png` });
     const cal = page.locator(".card", { has: page.locator(".cal") });
     await cal.screenshot({ path: `${dir}/m19-calendar-${scheme}.png` });
+  });
+}
+
+// M20: the plan as a calendar: setup, month, day sheet; and a proposal from the other person.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m20 screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(150_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const shot = async (p: Page, name: string, full = true) => {
+      await p.evaluate(() => document.fonts.ready);
+      if (full) await p.evaluate(() => window.scrollTo(0, 0));
+      await p.screenshot({ path: `${dir}/m20-${name}-${scheme}.png`, fullPage: full });
+    };
+    const ctx = await newDevice(browser, info.project.use.viewport!);
+    const page = await ctx.newPage();
+    await page.clock.install({ time: new Date("2026-12-09T10:00:00") });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await onboard(page, "/plan");
+    await page.getByRole("button", { name: "Einrichten" }).click();
+    await page.getByLabel("Region").waitFor();
+    await shot(page, "setup-1");
+    await page.getByLabel("Region").selectOption("DE-BY");
+    await page.getByLabel("Urlaubstage gesamt").fill("30");
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await page.getByText("Schritt 2 von 2").waitFor();
+    await shot(page, "setup-2");
+    await page.getByRole("button", { name: "Weiter zum Kalender" }).click();
+    await page.locator('[data-day="2026-12-15"]').click();
+    await page.locator(".day-card").getByRole("radio", { name: /Ausflug/ }).click();
+    await page.locator(".day-card").getByLabel("Bis").fill("2026-12-16");
+    await shot(page, "sheet-new");
+    await page.locator(".day-card").getByRole("button", { name: "Vorschlagen" }).click();
+    await page.locator('[data-day="2026-12-18"]').click();
+    await page.locator(".day-card").getByRole("radio", { name: /Halber Tag/ }).click();
+    await page.locator(".day-card").getByRole("button", { name: "Vorschlagen" }).click();
+    await page.locator('[data-day="2026-12-18"]').click();
+    await page.locator(".day-card").getByText("Ihr habt euch geeinigt").waitFor();
+    await shot(page, "calendar");
+
+    // Couple: Sam sees Alex's proposal and agrees with half a day.
+    const { a, b } = await pairedCouple(browser, info.project.use.viewport!);
+    for (const p of [a, b]) await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const toCalendar = async (p: Page) => {
+      await p.goto("/plan");
+      const setup = p.getByRole("button", { name: "Einrichten" });
+      const skip = p.getByRole("button", { name: "Überspringen" });
+      await setup.or(skip).first().waitFor();
+      if (await setup.isVisible()) {
+        await setup.click();
+        await skip.waitFor();
+      }
+      await skip.click();
+      await p.getByRole("heading", { name: "Euer Kalender" }).waitFor();
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.getByRole("button", { name: "Nächster Monat" }).click();
+    };
+    await toCalendar(a);
+    await toCalendar(b);
+    const now = new Date();
+    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
+    while (d.getUTCDay() !== 5) d.setUTCDate(d.getUTCDate() + 1);
+    const fri = d.toISOString().slice(0, 10);
+    await a.locator(`[data-day="${fri}"]`).click();
+    await a.locator(".day-card").getByRole("button", { name: "Vorschlagen" }).click();
+    await b.locator(`[data-day="${fri}"]`).click();
+    await b.locator(".day-card").getByText("Alex schlägt Date Night vor.").waitFor();
+    await shot(b, "sheet-proposal");
   });
 }

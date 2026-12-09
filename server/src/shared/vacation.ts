@@ -30,6 +30,8 @@ export interface DayKindView {
   kind: DayKind;
   byMe: boolean;
   agreed: boolean;
+  /** M20 (F-101): proposed in the calendar, not from two wishes; it makes the day shared once agreed. */
+  direct?: boolean;
   /** M17b (F-97): an idea as the plan of the day, once the kind is agreed; same rule (F-82). */
   idea?: DayIdeaView;
 }
@@ -67,13 +69,22 @@ export interface VacationPlanView {
   from: string; // YYYY-MM
   to: string; // YYYY-MM
   createdByMe: boolean;
-  /** F-91: the own days are visible to the other person from "submit" on, then live. */
-  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; submitted: boolean };
-  /** Settings and days of the other person only once they submitted (never the quota). */
-  partner: { submitted: boolean; settings: WorkSettingsData | null; wishes: string[] | null };
-  /** Days both submitted: the shared plan, without a further confirmation. */
+  /** M20 (F-101): the couple's calendar; its range grows with time. */
+  main: boolean;
+  /**
+   * F-91: the own days off are visible to the other person from "submit" on, then live.
+   * M20: half days off are a list of their own (never also in wishes).
+   */
+  me: { settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; halves: string[]; submitted: boolean };
+  /**
+   * Settings and days of the other person only once they submitted (never the quota). M20:
+   * `free` are the days of an event (proposed or agreed) on which the other person is off,
+   * whole or half, also before submitting: "has the day off", nothing more.
+   */
+  partner: { submitted: boolean; settings: WorkSettingsData | null; wishes: string[] | null; free: string[] };
+  /** Shared days: days both submitted (hearts) and, M20, events both agreed to in the calendar. */
   matches: string[];
-  /** Kinds of shared days, only for current matches. */
+  /** Kinds of shared days and, M20, events proposed in the calendar (`direct`). */
   kinds: DayKindView[];
   /** M17c (F-99): the budget as this person may see it. */
   budget: BudgetView;
@@ -88,6 +99,30 @@ export function leaveCandidates(matches: string[], kinds: DayKindView[]): string
 }
 
 export const MAX_PLAN_MONTHS = 24;
+/** M20: the calendar always reaches this many months beyond the current one. */
+export const MAIN_AHEAD_MONTHS = 12;
+/** M20: an event spans at most this many days. */
+export const MAX_EVENT_DAYS = 31;
+export type LeaveChoice = "full" | "half" | "none";
+export const LEAVE_CHOICES: readonly LeaveChoice[] = ["full", "half", "none"];
+
+/** The month n months after a "YYYY-MM". */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  const i = y * 12 + (m - 1) + n;
+  return `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
+}
+
+/** All days from a to b (both "YYYY-MM-DD"), or null if invalid or longer than the limit. */
+export function eventDays(a: unknown, b: unknown, from: string, to: string): string[] | null {
+  if (!validDays([a], from, to) || !validDays([b], from, to) || (b as string) < (a as string)) return null;
+  const out: string[] = [];
+  for (let d = a as string; d <= (b as string); d = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)) {
+    out.push(d);
+    if (out.length > MAX_EVENT_DAYS) return null;
+  }
+  return out;
+}
 export const MAX_DAYS = 800;
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;

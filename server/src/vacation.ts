@@ -11,7 +11,11 @@ import type { EventHub } from "./events.js";
 import { budgetView, effectiveBudget, validBudget, type BudgetData } from "./shared/budget.js";
 import { dateIn } from "./shared/distance.js";
 import {
+  LEAVE_CHOICES,
+  MAIN_AHEAD_MONTHS,
   MAX_PLAN_MONTHS,
+  addMonths,
+  eventDays,
   isDayKind,
   monthsBetween,
   validDays,
@@ -39,6 +43,8 @@ interface PlanRow {
   created_by: string;
   kinds_enc: Buffer | null;
   created_at: number;
+  /** M20: 1 for the couple's calendar. */
+  main: number;
 }
 
 interface MemberRow {
@@ -51,6 +57,8 @@ interface MemberRow {
   done_at: number | null;
   /** M17c: own budget for the plan. */
   budget_enc: Buffer | null;
+  /** M20: own half days off. */
+  halves_enc: Buffer | null;
 }
 
 interface ReviewRow {
@@ -60,7 +68,7 @@ interface ReviewRow {
 }
 
 type IdeaEntry = { id: string; by: string; ok: boolean };
-type KindEntry = { kind: DayKind; by: string; ok: boolean; idea?: IdeaEntry };
+type KindEntry = { kind: DayKind; by: string; ok: boolean; idea?: IdeaEntry; direct?: boolean };
 type Kinds = Record<string, KindEntry>;
 
 export class VacationService {
@@ -119,8 +127,22 @@ export class VacationService {
     return (r && this.open<string[]>(r.wishes_enc, this.aad(p.id, r.member_id, "wishes"))) ?? [];
   }
 
+  private halves(p: PlanRow, r: MemberRow | undefined): string[] {
+    return (r && this.open<string[]>(r.halves_enc, this.aad(p.id, r.member_id, "halves"))) ?? [];
+  }
+
+  /**
+   * Shared days: days both submitted and, M20, events both agreed to in the calendar. Everything
+   * that hangs on a shared day (ideas, reviews, cards) works the same for both.
+   */
+  private matches(p: PlanRow, rows: MemberRow[], k: Kinds = this.kinds(p)): string[] {
+    const out = new Set(this.wishMatches(p, rows));
+    for (const [d, e] of Object.entries(k)) if (e.direct && e.ok) out.add(d);
+    return [...out].sort();
+  }
+
   /** Days both submitted. */
-  private matches(p: PlanRow, rows: MemberRow[]): string[] {
+  private wishMatches(p: PlanRow, rows: MemberRow[]): string[] {
     if (rows.length !== 2 || !rows.every((r) => r.done_at !== null)) return [];
     const [a, b] = rows.map((r) => this.wishes(p, r)) as [string[], string[]];
     const other = new Set(b);
@@ -138,7 +160,7 @@ export class VacationService {
 
   /** The consent for a date-match card lives only as long as its heart day keeps its agreed kind (M18c). */
   private pruneCards(p: PlanRow, k: Kinds): void {
-    const shared = new Set(this.matches(p, this.members(p.id)));
+    const shared = new Set(this.matches(p, this.members(p.id), k));
     const cards = this.db.prepare("SELECT subject FROM card_share WHERE grp_id = ? AND subject LIKE ?").all(p.grp_id, `match:${p.id}:%`) as { subject: string }[];
     for (const { subject } of cards) {
       const day = subject.slice(-10);
@@ -151,8 +173,9 @@ export class VacationService {
     const k = this.kinds(p);
     this.pruneCards(p, k);
     if (Object.keys(k).length === 0) return;
-    const shared = new Set(this.matches(p, this.members(p.id)));
-    const kept = Object.fromEntries(Object.entries(k).filter(([d]) => shared.has(d)));
+    const shared = new Set(this.matches(p, this.members(p.id), k));
+    // An event proposed in the calendar stays until someone removes it (M20).
+    const kept = Object.fromEntries(Object.entries(k).filter(([d, e]) => shared.has(d) || e.direct));
     if (Object.keys(kept).length !== Object.keys(k).length) this.saveKinds(p.id, kept);
     // A review lives only as long as its day is a heart with an agreed kind.
     const reviewed = this.db.prepare("SELECT DISTINCT day FROM day_review WHERE plan_id = ?").all(p.id) as { day: string }[];
@@ -184,15 +207,17 @@ export class VacationService {
     const other = rows.find((r) => r.member_id !== auth.memberId);
     // The other person's days and settings only once they submitted (A-02 rule); never the quota.
     const visible = Boolean(other?.done_at);
-    const matches = this.matches(p, rows);
+    const all = this.kinds(p);
+    const matches = this.matches(p, rows, all);
     const shared = new Set(matches);
-    const kinds = Object.entries(this.kinds(p))
-      .filter(([d]) => shared.has(d))
+    const kinds = Object.entries(all)
+      .filter(([d, k]) => shared.has(d) || k.direct)
       .map(([day, k]) => ({
         day,
         kind: k.kind,
         byMe: k.by === auth.memberId,
         agreed: k.ok,
+        ...(k.direct ? { direct: true } : {}),
         ...(k.ok && k.idea ? { idea: { id: k.idea.id, byMe: k.idea.by === auth.memberId, agreed: k.idea.ok } } : {}),
       }))
       .sort((x, y) => x.day.localeCompare(y.day));
@@ -201,16 +226,20 @@ export class VacationService {
       from: p.from_month,
       to: p.to_month,
       createdByMe: p.created_by === auth.memberId,
+      main: p.main === 1,
       me: {
         settings: mine ? this.open<WorkSettingsData>(mine.settings_enc, this.aad(p.id, auth.memberId, "settings")) : null,
         quota: mine ? this.open<Quota>(mine.quota_enc, this.aad(p.id, auth.memberId, "quota")) : null,
         wishes: this.wishes(p, mine),
+        halves: this.halves(p, mine),
         submitted: Boolean(mine?.done_at),
       },
       partner: {
         submitted: visible,
         settings: visible && other ? this.open<WorkSettingsData>(other.settings_enc, this.aad(p.id, other.member_id, "settings")) : null,
         wishes: visible ? this.wishes(p, other) : null,
+        // "Has the day off" on event days only, whole or half, never how many days are left.
+        free: other ? [...new Set([...this.wishes(p, other), ...this.halves(p, other)])].filter((d) => d in all).sort() : [],
       },
       matches,
       kinds,
@@ -246,8 +275,28 @@ export class VacationService {
     return [...out].map(([day, kind]) => ({ day, kind }));
   }
 
+  /** The current month in the couple's time zone. */
+  private month(groupId: string): string {
+    const g = this.db.prepare("SELECT tz FROM grp WHERE id = ?").get(groupId) as { tz: string } | undefined;
+    return dateIn(g?.tz ?? "Europe/Berlin", this.now()).slice(0, 7);
+  }
+
+  /**
+   * M20 (F-101): one plan is the couple's calendar. Couples who planned before get their latest
+   * plan as the calendar. Its range always reaches MAIN_AHEAD_MONTHS beyond the current month.
+   */
+  private ensureMain(groupId: string): void {
+    const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? ORDER BY to_month DESC, created_at DESC").all(groupId) as PlanRow[];
+    if (rows.length === 0) return;
+    const main = rows.find((r) => r.main === 1) ?? rows[0]!;
+    if (main.main !== 1) this.db.prepare("UPDATE vacation_plan SET main = 1 WHERE id = ?").run(main.id);
+    const reach = addMonths(this.month(groupId), MAIN_AHEAD_MONTHS);
+    if (main.to_month < reach) this.db.prepare("UPDATE vacation_plan SET to_month = ? WHERE id = ?").run(reach, main.id);
+  }
+
   list(auth: Auth): { plans: VacationPlanView[] } {
-    const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? ORDER BY from_month, created_at").all(auth.groupId) as PlanRow[];
+    this.ensureMain(auth.groupId);
+    const rows = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? ORDER BY main DESC, from_month, created_at").all(auth.groupId) as PlanRow[];
     // Joining a plan just means opening it; the own row starts with the last settings.
     return { plans: rows.map((p) => (this.memberRow(p.id, auth.memberId), this.view(auth, p))) };
   }
@@ -256,13 +305,30 @@ export class VacationService {
   create(auth: Auth, from: unknown, to: unknown): VacationFail | VacationPlanView {
     if (!this.paired(auth)) return { error: "locked" };
     if (!validMonth(from) || !validMonth(to) || from > to || monthsBetween(from, to) > MAX_PLAN_MONTHS) return { error: "invalid" };
+    return this.insert(auth, from, to, false);
+  }
+
+  /**
+   * M20 (F-101): the calendar, set up on the first visit: from the current month on. If the
+   * couple has one already (the other person was quicker), that one is returned.
+   */
+  createMain(auth: Auth): VacationFail | VacationPlanView {
+    if (!this.paired(auth)) return { error: "locked" };
+    this.ensureMain(auth.groupId);
+    const main = this.db.prepare("SELECT * FROM vacation_plan WHERE grp_id = ? AND main = 1").get(auth.groupId) as PlanRow | undefined;
+    if (main) return (this.memberRow(main.id, auth.memberId), this.view(auth, main));
+    const from = this.month(auth.groupId);
+    return this.insert(auth, from, addMonths(from, MAIN_AHEAD_MONTHS), true);
+  }
+
+  private insert(auth: Auth, from: string, to: string, main: boolean): VacationFail | VacationPlanView {
     const count = (this.db.prepare("SELECT COUNT(*) AS n FROM vacation_plan WHERE grp_id = ?").get(auth.groupId) as { n: number }).n;
     if (count >= MAX_PLANS) return { error: "invalid" };
     const id = newId();
     const t = this.now();
     this.db
-      .prepare("INSERT INTO vacation_plan (id, grp_id, from_month, to_month, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-      .run(id, auth.groupId, from, to, auth.memberId, t, t);
+      .prepare("INSERT INTO vacation_plan (id, grp_id, from_month, to_month, created_by, created_at, updated_at, main) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(id, auth.groupId, from, to, auth.memberId, t, t, main ? 1 : 0);
     this.memberRow(id, auth.memberId);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, id)!);
@@ -274,24 +340,33 @@ export class VacationService {
     if (!p) return { error: "not_found" };
     if (typeof patch !== "object" || patch === null) return { error: "invalid" };
     const b = patch as Record<string, unknown>;
-    if (Object.keys(b).some((k) => !["settings", "quota", "wishes"].includes(k))) return { error: "invalid" };
+    if (Object.keys(b).some((k) => !["settings", "quota", "wishes", "halves"].includes(k))) return { error: "invalid" };
     if ("settings" in b && b["settings"] !== null && !validSettings(b["settings"])) return { error: "invalid" };
     if ("quota" in b && b["quota"] !== null && !validQuota(b["quota"])) return { error: "invalid" };
     if ("wishes" in b && !validDays(b["wishes"], p.from_month, p.to_month)) return { error: "invalid" };
+    if ("halves" in b && !validDays(b["halves"], p.from_month, p.to_month)) return { error: "invalid" };
     const me = this.memberRow(p.id, auth.memberId);
+    // A day is off whole or half, never both: the whole day wins.
+    if ("wishes" in b || "halves" in b) {
+      const whole = new Set("wishes" in b ? (b["wishes"] as string[]) : this.wishes(p, me));
+      b["halves"] = ("halves" in b ? (b["halves"] as string[]) : this.halves(p, me)).filter((d) => !whole.has(d));
+    }
     const set = (col: string, field: string, v: unknown) =>
       this.db
         .prepare(`UPDATE vacation_member SET ${col} = ? WHERE plan_id = ? AND member_id = ?`)
-        .run(v === null ? null : this.seal(field === "wishes" ? [...(v as string[])].sort() : v, this.aad(p.id, auth.memberId, field)), p.id, auth.memberId);
+        .run(v === null ? null : this.seal(field === "wishes" || field === "halves" ? [...(v as string[])].sort() : v, this.aad(p.id, auth.memberId, field)), p.id, auth.memberId);
     this.db.transaction(() => {
       if ("settings" in b) set("settings_enc", "settings", b["settings"]);
       if ("quota" in b) set("quota_enc", "quota", b["quota"]);
       if ("wishes" in b) set("wishes_enc", "wishes", b["wishes"]);
+      if ("halves" in b) set("halves_enc", "halves", b["halves"]);
       if ("wishes" in b) this.prune(p);
     })();
     this.touch(p.id);
     // Live only once submitted, and never for the quota: a private plan sends no signal at all.
-    if (me.done_at !== null && ("settings" in b || "wishes" in b)) this.hub.publish(auth.groupId, "vacation");
+    // M20: a day off on an event day shows as "has the day off" even before submitting.
+    const onEvent = Object.keys(this.kinds(p)).length > 0;
+    if ((me.done_at !== null || onEvent) && ("settings" in b || "wishes" in b || "halves" in b)) this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
   }
 
@@ -318,14 +393,63 @@ export class VacationService {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
     if (typeof day !== "string" || (kind !== null && !isDayKind(kind))) return { error: "invalid" };
-    if (!this.matches(p, this.members(p.id)).includes(day)) return { error: "locked" };
     const k = this.kinds(p);
     const cur = k[day];
+    if (!this.matches(p, this.members(p.id), k).includes(day) && !cur?.direct) return { error: "locked" };
     if (kind === null) delete k[day];
     else if (cur && cur.kind === kind && (cur.ok || cur.by !== auth.memberId)) k[day] = { ...cur, ok: true };
-    else k[day] = { kind, by: auth.memberId, ok: false };
+    else k[day] = { kind, by: auth.memberId, ok: false, ...(cur?.direct ? { direct: true } : {}) };
     this.saveKinds(p.id, k);
     this.pruneCards(p, k);
+    this.touch(p.id);
+    this.hub.publish(auth.groupId, "vacation");
+    return this.view(auth, this.plan(auth, p.id)!);
+  }
+
+  /**
+   * M20 (F-101): an event over one or more days, proposed in the calendar. For each day: the kind
+   * the other person proposed agrees to it, another kind is a new proposal, null removes it
+   * (either person, F-82). `leave` sets the own days off for these days: whole, half or none;
+   * null leaves them as they are. The quota stays the person's own.
+   */
+  event(auth: Auth, planId: unknown, data: unknown): VacationFail | VacationPlanView {
+    const p = this.plan(auth, planId);
+    if (!p) return { error: "not_found" };
+    if (typeof data !== "object" || data === null) return { error: "invalid" };
+    const b = data as Record<string, unknown>;
+    if (Object.keys(b).some((x) => !["from", "to", "kind", "leave"].includes(x))) return { error: "invalid" };
+    const days = eventDays(b["from"], b["to"], p.from_month, p.to_month);
+    const kind = b["kind"] ?? null;
+    const leave = b["leave"] ?? null;
+    if (!days || (kind !== null && !isDayKind(kind)) || (leave !== null && !(LEAVE_CHOICES as readonly unknown[]).includes(leave))) return { error: "invalid" };
+    const me = this.memberRow(p.id, auth.memberId);
+    this.db.transaction(() => {
+      const rows = this.members(p.id);
+      const k = this.kinds(p);
+      const hearts = new Set(this.wishMatches(p, rows));
+      for (const d of days) {
+        const cur = k[d];
+        if (kind === null) delete k[d];
+        else if (cur && cur.kind === kind && (cur.ok || cur.by !== auth.memberId)) k[d] = { ...cur, ok: true };
+        else {
+          k[d] = { kind, by: auth.memberId, ok: false, ...(hearts.has(d) ? {} : { direct: true }) };
+        }
+      }
+      this.saveKinds(p.id, k);
+      if (leave !== null) {
+        const set = new Set(days);
+        let whole = this.wishes(p, me).filter((d) => !set.has(d));
+        let half = this.halves(p, me).filter((d) => !set.has(d));
+        if (leave === "full") whole = [...whole, ...days];
+        if (leave === "half") half = [...half, ...days];
+        const seal = (list: string[], field: string) => (list.length ? this.seal([...list].sort(), this.aad(p.id, auth.memberId, field)) : null);
+        this.db
+          .prepare("UPDATE vacation_member SET wishes_enc = ?, halves_enc = ? WHERE plan_id = ? AND member_id = ?")
+          .run(seal(whole, "wishes"), seal(half, "halves"), p.id, auth.memberId);
+      }
+      this.prune(p);
+      this.pruneCards(p, this.kinds(p));
+    })();
     this.touch(p.id);
     this.hub.publish(auth.groupId, "vacation");
     return this.view(auth, this.plan(auth, p.id)!);
@@ -466,6 +590,7 @@ export class VacationService {
       settings: p.me.settings,
       quota: p.me.quota,
       wishes: p.me.wishes,
+      halves: p.me.halves,
       confirmed: p.matches.length ? p.matches : null,
       kinds: p.kinds.filter((k) => k.agreed).map((k) => ({ day: k.day, kind: k.kind, ...(k.idea?.agreed ? { idea: k.idea.id } : {}) })),
       budget: p.budget.mine,

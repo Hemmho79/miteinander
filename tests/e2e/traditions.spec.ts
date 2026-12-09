@@ -2,7 +2,7 @@
 // device: nothing is sent when it changes, and the wipe removes it.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { onboard } from "./helpers";
+import { onboard, periodPlan } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -10,10 +10,8 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.
 const day = (p: Page, d: string) => p.locator(`[data-day="${d}"]`);
 
 test("feast days show in the calendar, stay on the device and are named in words (F-95)", async ({ page }) => {
-  await onboard(page, "/plan");
-  await page.getByLabel("Von (Monat)").fill("2027-01");
-  await page.getByLabel("Bis (Monat)").fill("2027-12");
-  await page.getByRole("button", { name: "Planung starten" }).click();
+  await onboard(page);
+  await periodPlan(page, "2027-01", "2027-12");
   await expect(page.getByRole("heading", { name: "Deine Wunschtage" })).toBeVisible();
 
   const card = page.getByRole("heading", { name: "Festtage weiterer Traditionen" });

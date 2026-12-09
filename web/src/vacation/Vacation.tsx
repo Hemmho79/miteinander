@@ -16,7 +16,8 @@ import { useCouple } from "../couple/CoupleContext";
 import { BridgesShare } from "./BridgesShare";
 import { ConsentCard } from "../share/ConsentCard";
 import { drawMatchCard } from "../share/cards";
-import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, ranges, type Bridge } from "./calc";
+import { FIVE_DAYS, SIX_DAYS, bridges, leaveDays, monthEnd, monthStart, plannedLeave, ranges, type Bridge } from "./calc";
+import { CalendarHome } from "./CalendarHome";
 import { Calendar, KIND_ICON, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
 import { TRADITIONS, loadTraditions, saveTraditions, supported, traditionDays, type Tradition } from "./traditions";
@@ -32,18 +33,136 @@ export function VacationPage() {
   const v = useVacation();
   const { t } = useTranslation();
   const [openId, setOpenId] = useState<string | null>(null);
+  // M20 (F-101): the setup runs once; "Brückentage & Kontingent" opens the tool for the calendar.
+  const [setup, setSetup] = useState(false);
+  // Skipped on this device: the setup does not come back by itself (it stays in the tool).
+  const [skipped, setSkipped] = useState(() => readSkipped());
+  const [traditions, setTraditions] = useTraditions();
+  const partnerName = useNamesPartner();
   const open = v.plans?.find((p) => p.id === openId) ?? null;
+  const main = v.plans?.find((p) => p.main) ?? null;
 
   if (v.plans === null) return <Skeleton lines={4} label={t("common.loading")} />;
-  if (open) return <PlanView v={v} plan={open} back={() => setOpenId(null)} />;
+  if (open) return <PlanView v={v} plan={open} back={() => setOpenId(null)} traditions={traditions} setTraditions={setTraditions} />;
+  if (main && (setup || (!main.me.settings && skipped !== main.id)) && !v.locked)
+    return (
+      <Setup
+        v={v}
+        plan={main}
+        onDone={() => {
+          setSetup(false);
+          if (!main.me.settings) {
+            writeSkipped(main.id);
+            setSkipped(main.id);
+          }
+        }}
+      />
+    );
+  const others = v.plans.filter((p) => !p.main);
+  return (
+    <div className="stack">
+      {(!main || v.locked) && (
+        <div className="grid">
+          <Intro v={v} />
+          {!main && !v.locked && (
+            <Card title={t("vacation.setup.title")} icon="🧭">
+              <p>{t("vacation.setup.body")}</p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button-primary"
+                  onClick={() =>
+                    void v.createMain().then((id) => {
+                      if (id) setSetup(true);
+                    })
+                  }
+                >
+                  {t("vacation.setup.start")}
+                </button>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
+      {main && <CalendarHome v={v} plan={main} settings={main.me.settings ?? DEFAULT_SETTINGS} traditions={traditions} onTool={() => setOpenId(main.id)} />}
+      <div className="grid">
+        {main && <TraditionsCard value={traditions} onChange={setTraditions} partnerName={partnerName} />}
+        {others.length > 0 && (
+          <Card title={t("vacation.othersTitle")} icon="🗂️">
+            <p>{t("vacation.othersBody")}</p>
+          </Card>
+        )}
+        {others.map((p) => (
+          <PlanCard key={p.id} plan={p} onOpen={() => setOpenId(p.id)} />
+        ))}
+      </div>
+      {main && !v.locked && (
+        <details className="range-adder">
+          <summary>{t("vacation.newPeriod")}</summary>
+          <NewPlan v={v} onCreated={setOpenId} />
+        </details>
+      )}
+      <Disclaimer />
+    </div>
+  );
+}
+
+const SKIP_KEY = "mt.planSetup";
+function readSkipped(): string | null {
+  try {
+    return localStorage.getItem(SKIP_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeSkipped(id: string): void {
+  try {
+    localStorage.setItem(SKIP_KEY, id);
+  } catch {
+    /* storage unavailable: the setup comes back next time */
+  }
+}
+
+/** F-95: feast days of further traditions, only on this device. */
+function useTraditions(): [Tradition[], (list: Tradition[]) => void] {
+  const [list, setList] = useState<Tradition[]>(loadTraditions);
+  return [
+    list,
+    (next) => {
+      saveTraditions(next);
+      setList(next);
+    },
+  ];
+}
+
+function useNamesPartner(): string {
+  const { t } = useTranslation();
+  return useNames().partner || t("solo.partnerDefault");
+}
+
+/** M20 (F-101): the setup on the first visit: work week and quota, then bridge days. */
+function Setup(props: { v: VacationBackend; plan: VacationPlanView; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { v, plan } = props;
+  const settings = plan.me.settings;
+  const wishes = useMemo(() => new Set(plan.me.wishes), [plan.me.wishes]);
+  const from = localToday() > monthStart(plan.from) ? localToday() : monthStart(plan.from);
   return (
     <div className="grid">
-      <Intro v={v} />
-      {v.plans.map((p) => (
-        <PlanCard key={p.id} plan={p} onOpen={() => setOpenId(p.id)} />
-      ))}
-      {!v.locked && <NewPlan v={v} onCreated={setOpenId} />}
-      <Disclaimer />
+      <Card title={t("vacation.setup.title")} icon="🧭" chip={t(settings ? "vacation.setup.step2" : "vacation.setup.step1")}>
+        <p>{settings ? t("vacation.setup.bridgesBody") : t("vacation.setup.settingsBody")}</p>
+        <div className="actions">
+          <button
+            type="button"
+            className={settings ? "button-primary" : "button-text"}
+            onClick={props.onDone}
+          >
+            {settings ? t("vacation.setup.done") : t("vacation.setup.skip")}
+          </button>
+        </div>
+      </Card>
+      {!settings && <SettingsCard v={v} plan={plan} />}
+      {settings && <BridgesCard settings={settings} from={from} to={monthEnd(plan.to)} wishes={wishes} onTake={(b) => v.setMine(plan.id, { wishes: [...new Set([...wishes, ...b.leave])] })} />}
     </div>
   );
 }
@@ -163,7 +282,7 @@ function Disclaimer() {
 
 // ---------- one plan ----------
 
-function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () => void }) {
+function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () => void; traditions: Tradition[]; setTraditions: (l: Tradition[]) => void }) {
   const { v, plan } = props;
   const { t } = useTranslation();
   const f = useFmt();
@@ -179,11 +298,7 @@ function PlanView(props: { v: VacationBackend; plan: VacationPlanView; back: () 
   const ownHol = useMemo(() => holidaysBetween([mine.region], from, to), [mine.region, from, to]);
   const otherHol = useMemo(() => (partner ? holidaysBetween([partner.region], from, to) : new Map()), [partner, from, to]);
   // F-95: only on this device, never sent.
-  const [traditions, setTraditionsState] = useState<Tradition[]>(loadTraditions);
-  const setTraditions = (list: Tradition[]) => {
-    saveTraditions(list);
-    setTraditionsState(list);
-  };
+  const { traditions, setTraditions } = props;
   const feasts = useMemo(() => traditionDays(traditions, from, to), [traditions, from, to]);
   const [school, setSchool] = useState<SchoolDays | null>(null);
   useEffect(() => {
@@ -565,7 +680,7 @@ function QuotaCard(props: { plan: VacationPlanView; settings: WorkSettingsData }
   const f = useFmt();
   const q = props.plan.me.quota;
   // An agreed date night is an evening: it costs no leave (F-91).
-  const planned = leaveDays(leaveCandidates(props.plan.me.wishes, props.plan.kinds), props.settings);
+  const planned = plannedLeave(props.plan.me.wishes, props.plan.me.halves, props.plan.kinds, props.settings);
   if (!q)
     return (
       <Card title={t("vacation.quotaTitle")} icon="🧮">
@@ -711,7 +826,7 @@ function kindRanges(days: string[], kinds: DayKindView[], titleOf: (id: string) 
 }
 
 /** The date-match card of a heart day (M18c, F-94): only for a couple, with paid Plus and both. */
-function MatchShare(props: { plan: VacationPlanView; day: string; kind: DayKind; idea: string | null; partnerName: string }) {
+export function MatchShare(props: { plan: VacationPlanView; day: string; kind: DayKind; idea: string | null; partnerName: string }) {
   const { t, i18n } = useTranslation();
   const couple = useCouple();
   const titleOf = useIdeaTitles();

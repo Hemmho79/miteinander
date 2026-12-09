@@ -15,6 +15,10 @@ export interface DayInfo {
   school: boolean;
   mine: boolean;
   partner: boolean;
+  /** M20 (F-101), calendar: the own day off, whole or half. */
+  off?: "full" | "half";
+  /** M20, calendar: the other person has the day off. */
+  partnerFree?: boolean;
   /**
    * F-91: a shared day is a heart, not a square. "planned": confirmed by both (filled);
    * "proposed": in the current proposal (outlined).
@@ -36,8 +40,8 @@ export function Calendar(props: {
   info: (day: string) => DayInfo;
   /** What a tap toggles; null makes the calendar read-only. */
   onToggle: ((day: string) => void) | null;
-  /** Which mark the toggle sets, for the pressed state. */
-  pressed: (day: string) => boolean;
+  /** Which mark the toggle sets, for the pressed state; none when a tap opens the day (M20). */
+  pressed?: (day: string) => boolean;
   partnerName: string;
   label: string;
 }) {
@@ -94,6 +98,8 @@ export function Calendar(props: {
     if (!info.workday && info.holidays.length === 0) parts.push(t("vacation.cal.dayOff"));
     if (info.mine) parts.push(t("vacation.cal.mine"));
     if (info.partner) parts.push(t("vacation.cal.partner", { name: props.partnerName }));
+    if (info.off) parts.push(t(info.off === "full" ? "vacation.cal.offFull" : "vacation.cal.offHalf"));
+    if (info.partnerFree) parts.push(t("vacation.cal.partnerFree", { name: props.partnerName }));
     if (info.heart === "planned") parts.push(t("vacation.cal.planned"));
     else if (info.heart === "proposed") parts.push(t("vacation.cal.shared"));
     if (info.kind) {
@@ -129,8 +135,9 @@ export function Calendar(props: {
                   info.workday ? "" : "is-off",
                   info.holidays.length ? "is-holiday" : "",
                   info.school ? "is-school" : "",
-                  info.mine ? "is-mine" : "",
-                  info.partner ? "is-partner" : "",
+                  info.mine || info.off === "full" ? "is-mine" : "",
+                  info.off === "half" ? "is-half" : "",
+                  info.partner || info.partnerFree ? "is-partner" : "",
                   info.heart ? `has-heart is-${info.heart}` : "",
                 ]
                   .filter(Boolean)
@@ -141,7 +148,7 @@ export function Calendar(props: {
                     key={d}
                     type="button"
                     {...common}
-                    aria-pressed={props.pressed(d)}
+                    aria-pressed={props.pressed?.(d)}
                     tabIndex={d === focus ? 0 : -1}
                     onFocus={() => setFocus(d)}
                     onClick={() => {
@@ -181,8 +188,8 @@ function DayInner(props: { d: string; info: DayInfo }) {
       ) : null}
       <span className="cal-num">{Number(props.d.slice(8))}</span>
       <span className="cal-marks" aria-hidden="true">
-        {props.info.mine && <span className="mark mark-mine" />}
-        {props.info.partner && <span className="mark mark-partner" />}
+        {(props.info.mine || props.info.off) && <span className="mark mark-mine" />}
+        {(props.info.partner || props.info.partnerFree) && <span className="mark mark-partner" />}
       </span>
     </>
   );
@@ -198,7 +205,7 @@ function HeartShape() {
 }
 
 /** The legend explains every mark in words. */
-export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean; traditions?: boolean }) {
+export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean; traditions?: boolean; calendar?: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="cal-legend">
@@ -208,8 +215,18 @@ export function Legend(props: { partnerName: string; revealed: boolean; proposed
             <span className="mark mark-mine" />
           </span>
         </span>
-        {t("vacation.legend.mine")}
+        {props.calendar ? t("vacation.legend.mineOff") : t("vacation.legend.mine")}
       </li>
+      {props.calendar && (
+        <li>
+          <span className="cal-day is-half legend-swatch" aria-hidden="true">
+            <span className="cal-marks">
+              <span className="mark mark-mine" />
+            </span>
+          </span>
+          {t("vacation.legend.half")}
+        </li>
+      )}
       {props.revealed && (
         <li>
           <span className="cal-day is-partner legend-swatch" aria-hidden="true">
@@ -217,7 +234,7 @@ export function Legend(props: { partnerName: string; revealed: boolean; proposed
               <span className="mark mark-partner" />
             </span>
           </span>
-          {t("vacation.legend.partner", { name: props.partnerName })}
+          {props.calendar ? t("vacation.legend.partnerFree", { name: props.partnerName }) : t("vacation.legend.partner", { name: props.partnerName })}
         </li>
       )}
       {props.proposed && (
@@ -238,9 +255,7 @@ export function Legend(props: { partnerName: string; revealed: boolean; proposed
       )}
       {props.kinds && (
         <li>
-          <span className="cal-day legend-swatch legend-kinds" aria-hidden="true">
-            <span className="cal-kind">{KIND_ICON.trip}</span>
-          </span>
+          <span className="cal-day legend-swatch legend-kinds" aria-hidden="true" />
           {t("vacation.legend.kinds")}
         </li>
       )}

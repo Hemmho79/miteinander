@@ -1991,9 +1991,9 @@ button.cal-day {
   position: relative;
   background: transparent;
 }
-.legend-kinds .cal-kind {
-  position: static;
-  font-size: 0.95rem;
+.legend-kinds {
+  outline: 1.5px dashed var(--color-plum);
+  outline-offset: -4px;
 }
 .day-card {
   margin-top: 16px;
@@ -2659,4 +2659,47 @@ button.cal-day {
 }
 .review-nav {
   margin-top: 4px;
+}
+
+/* M20 (F-101): the plan as a calendar. */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.month-nav .button-secondary {
+  min-width: 48px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.quota-line {
+  font-weight: 700;
+}
+/* Half a day off: the lower half filled, plus the mark; the label says it in words. */
+.cal-day.is-half {
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-primary) 35%, var(--color-surface-2)) 50%, var(--color-surface-2) 50%);
+}
+.sheet-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sheet-facts li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 0.875rem;
+}
+.event-form {
+  display: grid;
+  gap: 12px;
+}
+.stack {
+  display: grid;
+  gap: 16px;
 }

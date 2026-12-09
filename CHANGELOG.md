@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0 (M20, 9. Dezember 2026)
+
+- „Plan“ ist jetzt euer Kalender (F-101). Beim ersten Öffnen richtest du kurz Region, Arbeitstage und Urlaubskontingent ein, danach schlägt der Kalender Brückentage vor. Alles ist überspringbar und später unter „Brückentage & Kontingent“ erreichbar.
+- Danach öffnet „Plan“ einen Monatskalender. Tippe auf einen Tag und schlag eine Date Night, einen Ausflug oder Urlaub vor, auch über mehrere Tage. Es gilt, sobald die andere Person zustimmt.
+- Fällt etwas auf deinen Arbeitstag, nimmst du dir dafür einen ganzen oder halben Urlaubstag. Der Kalender zieht ihn von deinem Kontingent ab und zeigt, was übrig bleibt. Das Kontingent siehst nur du; die andere Person sieht an diesem Tag nur „hat frei“.
+- Absagen geht jederzeit, für beide; deine Urlaubstage dafür bekommst du zurück.
+- Pläne mit verdeckten Wunschtagen, Übermitteln und Herzen gibt es weiter, unter „Zeitraum mit verdeckten Wunschtagen planen“. Bestehende Pläne bleiben; der neueste wird euer Kalender.
+
 ## 0.15.0 (M19, 9. Dezember 2026)
 
 - Festtage weiterer Traditionen (F-95): Im Urlaubsplan lassen sich zehn bewegliche Festtage im Kalender zeigen: Beginn des Ramadan, Ramadan-Fest, Opferfest, Rosch ha-Schana, Jom Kippur, Pessach, Chanukka, Diwali, Chinesisches Neujahr und Orthodoxes Ostern. Ein kleiner Stern markiert den Tag, der Name steht in der Beschreibung des Tages.

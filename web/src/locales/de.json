@@ -745,7 +745,7 @@
     "soloTrialUntil": "Test der Urlaubsplanung bis {{date}}.",
     "planTitle": "Urlaub {{range}}",
     "open": "Öffnen",
-    "back": "Alle Pläne",
+    "back": "Zurück",
     "newTitle": "Neue Planung",
     "newBodyCouple": "Wähle den Zeitraum. Die andere Person wird zur Planung eingeladen.",
     "newBodySolo": "Wähle den Zeitraum. Die Testperson plant mit.",
@@ -794,7 +794,10 @@
       "shared": "im gemeinsamen Vorschlag",
       "planned": "gemeinsam geplant",
       "kindPending": "{{kind}} vorgeschlagen",
-      "tradition": "Festtag: {{name}}"
+      "tradition": "Festtag: {{name}}",
+      "offFull": "du hast frei",
+      "offHalf": "du hast einen halben Tag frei",
+      "partnerFree": "{{name}} hat frei"
     },
     "legend": {
       "mine": "Dein Wunsch",
@@ -805,7 +808,10 @@
       "off": "Arbeitsfrei",
       "planned": "Herz: gemeinsamer Tag",
       "kinds": "🏖️ Urlaub, 🥾 Ausflug, 🌙 Date Night (gestrichelt: vorgeschlagen)",
-      "tradition": "Festtag weiterer Traditionen"
+      "tradition": "Festtag weiterer Traditionen",
+      "mineOff": "Du hast frei",
+      "half": "Halber Tag frei",
+      "partnerFree": "{{name}} hat frei"
     },
     "rangeTitle": "Zeitraum auf einmal markieren",
     "rangeFrom": "Erster Tag",
@@ -989,7 +995,57 @@
       "diwali": "Diwali",
       "lunarNewYear": "Chinesisches Neujahr",
       "orthodoxEaster": "Orthodoxes Ostern"
-    }
+    },
+    "home": {
+      "title": "Euer Kalender",
+      "body": "Tippe auf einen Tag, um eine Date Night, einen Ausflug oder Urlaub vorzuschlagen. Es gilt, sobald ihr beide zugestimmt habt.",
+      "bodyLocked": "Ihr könnt euren Kalender ansehen. Planen geht wieder mit Plus.",
+      "quota": "Urlaub: {{total}} Tage, verplant {{planned}}, übrig {{left}}",
+      "quotaNone": "Trag unter „Brückentage & Kontingent“ dein Urlaubskontingent ein, dann rechnet der Kalender mit.",
+      "tool": "Brückentage & Kontingent",
+      "prev": "Vorheriger Monat",
+      "next": "Nächster Monat",
+      "today": "Heute",
+      "calLabel": "Kalender, Tag antippen zum Planen"
+    },
+    "sheet": {
+      "cost_one": "Kostet dich {{n}} Urlaubstag, danach übrig: {{left}}. Das siehst nur du.",
+      "cost_other": "Kostet dich {{n}} Urlaubstage, danach übrig: {{left}}. Das siehst nur du.",
+      "costNoQuota_one": "Kostet dich {{n}} Urlaubstag.",
+      "costNoQuota_other": "Kostet dich {{n}} Urlaubstage.",
+      "workday": "Für dich ein Arbeitstag",
+      "free": "Für dich arbeitsfrei",
+      "span": "Zeitraum: {{range}}.",
+      "leaveLabel": "Dein Urlaubstag",
+      "leave": {
+        "full": "Ganzer Tag",
+        "half": "Halber Tag",
+        "none": "Kein Urlaubstag"
+      },
+      "offFull": "Du hast an diesem Tag frei (ganzer Urlaubstag).",
+      "offHalf": "Du hast einen halben Tag frei.",
+      "giveBack": "Urlaubstag zurückgeben",
+      "what": "Was habt ihr vor?",
+      "until": "Bis",
+      "untilInvalid": "Der letzte Tag muss am oder nach dem ersten liegen, höchstens 31 Tage.",
+      "propose": "Vorschlagen",
+      "cancel": "Absagen",
+      "cancelNote": "Mit „Absagen“ gibst du deine Urlaubstage dafür zurück."
+    },
+    "setup": {
+      "title": "Kalender einrichten",
+      "body": "Einmal kurz: Region, Arbeitstage und Urlaubskontingent. Danach schlägt der Kalender Brückentage vor. Alles lässt sich später unter „Brückentage & Kontingent“ ändern.",
+      "start": "Einrichten",
+      "step1": "Schritt 1 von 2",
+      "step2": "Schritt 2 von 2",
+      "settingsBody": "Deine Region, deine Arbeitstage und dein Urlaubskontingent. Alles ist freiwillig, das Kontingent siehst nur du.",
+      "bridgesBody": "Brückentage für deine Region. Übernimm, was dir gefällt: Es bleiben deine Wunschtage, bis du sie übermittelst.",
+      "done": "Weiter zum Kalender",
+      "skip": "Überspringen"
+    },
+    "othersTitle": "Weitere Pläne",
+    "othersBody": "Pläne für einen Zeitraum, mit verdeckten Wunschtagen.",
+    "newPeriod": "Zeitraum mit verdeckten Wunschtagen planen"
   },
   "google": {
     "title": "Google-Anmeldung",

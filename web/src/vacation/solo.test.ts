@@ -26,7 +26,7 @@ describe("solo live planning (F-91)", () => {
     let v = step(EMPTY, { kind: "create", from: "2027-07", to: "2027-10", id: "p", seed: S });
     v = step(v, { kind: "mine", id: "p", patch: { wishes: ["2027-08-02", "2027-08-03"] } });
     let view = soloViews(v)[0]!;
-    expect(view.partner).toEqual({ submitted: false, settings: null, wishes: null });
+    expect(view.partner).toEqual({ submitted: false, settings: null, wishes: null, free: [] });
     expect(view.matches).toEqual([]);
 
     v = step(v, { kind: "submit", id: "p", submitted: true, seed: S });

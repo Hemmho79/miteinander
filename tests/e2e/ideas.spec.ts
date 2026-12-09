@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { onboard, pairedCouple } from "./helpers";
+import { onboard, pairedCouple, periodPlan } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -21,14 +21,7 @@ const day = (p: Page, d: string) => p.locator(`[data-day="${d}"]`);
 const DAYS = ["2027-08-04", "2027-08-05"];
 
 async function planAndSubmit(p: Page, first: boolean) {
-  await p.goto("/plan");
-  if (first) {
-    await p.getByLabel("Von (Monat)").fill("2027-07");
-    await p.getByLabel("Bis (Monat)").fill("2027-08");
-    await p.getByRole("button", { name: "Planung starten" }).click();
-  } else {
-    await p.getByRole("button", { name: "Öffnen", exact: true }).click();
-  }
+  await periodPlan(p, first ? "2027-07" : null, "2027-08");
   await expect(p.getByRole("heading", { name: "Deine Wunschtage" })).toBeVisible();
   for (const d of DAYS) await day(p, d).click();
   await expect(day(p, DAYS[1]!)).toHaveAttribute("aria-pressed", "true");
@@ -105,10 +98,7 @@ test("solo: travel, region and home town on the device, a place with a travel ti
   await expect(card.getByRole("button", { name: "Heimatort entfernen" })).toBeVisible();
   await axe(page);
 
-  await page.goto("/plan");
-  await page.getByLabel("Von (Monat)").fill("2027-07");
-  await page.getByLabel("Bis (Monat)").fill("2027-08");
-  await page.getByRole("button", { name: "Planung starten" }).click();
+  await periodPlan(page, "2027-07", "2027-08");
   for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await day(page, d).click();
   await page.getByRole("button", { name: "Übermitteln" }).click();
   const heart = page.locator("[data-day].is-planned").first();
@@ -185,10 +175,8 @@ test("couple: hearts stay private until both keep an idea, the plan of a day nee
 });
 
 test("solo: an own idea becomes the plan at once with the test partner (F-97)", async ({ page }) => {
-  await onboard(page, "/plan");
-  await page.getByLabel("Von (Monat)").fill("2027-07");
-  await page.getByLabel("Bis (Monat)").fill("2027-08");
-  await page.getByRole("button", { name: "Planung starten" }).click();
+  await onboard(page);
+  await periodPlan(page, "2027-07", "2027-08");
   for (const d of ["2027-08-02", "2027-08-03", "2027-08-04", "2027-08-05", "2027-08-06"]) await day(page, d).click();
   await page.getByRole("button", { name: "Übermitteln" }).click();
   await page.locator("[data-day].is-planned").first().click();

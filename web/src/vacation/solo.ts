@@ -4,7 +4,21 @@
 import { addDays, weekday } from "../../../server/src/shared/holidays";
 import { budgetView, type BudgetData } from "../../../server/src/shared/budget";
 import { hash } from "../../../server/src/shared/ideas";
-import { MAX_PLAN_MONTHS, monthsBetween, validDays, validMonth, type DayKind, type Quota, type ReviewData, type VacationPlanView, type WorkSettingsData } from "../../../server/src/shared/vacation";
+import {
+  MAIN_AHEAD_MONTHS,
+  MAX_PLAN_MONTHS,
+  addMonths,
+  eventDays,
+  monthsBetween,
+  validDays,
+  validMonth,
+  type DayKind,
+  type LeaveChoice,
+  type Quota,
+  type ReviewData,
+  type VacationPlanView,
+  type WorkSettingsData,
+} from "../../../server/src/shared/vacation";
 
 export const SOLO_TRIAL_DAYS = 14;
 const DAY = 86_400_000;
@@ -38,11 +52,19 @@ export interface SoloPlan {
   reviews?: Record<string, ReviewData>;
   /** Seed for the test partner's budget and reviews. */
   seed?: string;
+  /** M20 (F-101): the calendar. */
+  main?: boolean;
+  /** M20: own half days off. */
+  halves?: string[];
+  /** M20: days of events proposed in the calendar (the test partner agrees at once). */
+  direct?: string[];
 }
 
 export type SoloVacationAction =
   | { kind: "create"; from: string; to: string; id: string; seed: string }
-  | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[] } }
+  | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[]; halves?: string[] } }
+  | { kind: "main"; id: string; seed: string; month: string }
+  | { kind: "event"; id: string; from: string; to: string; dayKind: DayKind | null; leave: LeaveChoice | null }
   | { kind: "submit"; id: string; submitted: boolean; seed: string }
   | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
   | { kind: "dayIdea"; id: string; day: string; idea: string | null }
@@ -52,10 +74,15 @@ export type SoloVacationAction =
 
 const isSubmitted = (p: SoloPlan) => p.submitted ?? p.done ?? false;
 
-function soloMatches(p: SoloPlan): string[] {
+function wishMatches(p: SoloPlan): string[] {
   if (!isSubmitted(p) || !p.partnerWishes) return [];
   const other = new Set(p.partnerWishes);
   return p.wishes.filter((d) => other.has(d)).sort();
+}
+
+/** Shared days: hearts and, M20, events from the calendar (the test partner agreed at once). */
+function soloMatches(p: SoloPlan): string[] {
+  return [...new Set([...wishMatches(p), ...(p.direct ?? []).filter((d) => p.kinds?.[d])])].sort();
 }
 
 /** Kinds only for days that are still shared, ideas only for days with a kind. */
@@ -107,6 +134,20 @@ export function partnerWishes(mine: string[], from: string, to: string, seed: st
   return [...out].sort();
 }
 
+/** M20: the calendar always reaches MAIN_AHEAD_MONTHS beyond the current month. */
+export function extendMain(v: SoloVacation, month: string): SoloVacation {
+  const reach = addMonths(month, MAIN_AHEAD_MONTHS);
+  if (!v.plans.some((p) => p.main && p.to < reach)) return v;
+  return { ...v, plans: v.plans.map((p) => (p.main && p.to < reach ? { ...p, to: reach } : p)) };
+}
+
+/** M20: plans from before become the calendar: the latest one. */
+export function withMain(v: SoloVacation): SoloVacation {
+  if (v.plans.length === 0 || v.plans.some((p) => p.main)) return v;
+  const latest = [...v.plans].sort((x, y) => y.to.localeCompare(x.to) || y.createdAt - x.createdAt)[0]!;
+  return { ...v, plans: v.plans.map((p) => (p === latest ? { ...p, main: true } : p)) };
+}
+
 export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: number): SoloVacation {
   const map = (fn: (p: SoloPlan) => SoloPlan | null) => ({
     ...v,
@@ -131,15 +172,72 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
       };
       return { trialStart: v.trialStart ?? now, plans: [...v.plans, plan] };
     }
+    case "main": {
+      const has = withMain(v);
+      if (has.plans.some((p) => p.main)) return has;
+      const last = [...v.plans].sort((x, y) => y.createdAt - x.createdAt)[0];
+      const plan: SoloPlan = {
+        id: a.id,
+        from: a.month,
+        to: addMonths(a.month, MAIN_AHEAD_MONTHS),
+        createdAt: now,
+        settings: last?.settings ?? null,
+        quota: null,
+        wishes: [],
+        submitted: false,
+        partnerWishes: null,
+        kinds: {},
+        seed: a.seed,
+        main: true,
+      };
+      return { trialStart: v.trialStart ?? now, plans: [...v.plans, plan] };
+    }
     case "mine":
       return map((p) => {
         if (a.patch.wishes && !validDays(a.patch.wishes, p.from, p.to)) return p;
+        if (a.patch.halves && !validDays(a.patch.halves, p.from, p.to)) return p;
+        const wishes = a.patch.wishes ? [...a.patch.wishes].sort() : p.wishes;
+        const whole = new Set(wishes);
         return pruned({
           ...p,
           ...("settings" in a.patch ? { settings: a.patch.settings ?? null } : {}),
           ...("quota" in a.patch ? { quota: a.patch.quota ?? null } : {}),
-          ...(a.patch.wishes ? { wishes: [...a.patch.wishes].sort() } : {}),
+          wishes,
+          halves: (a.patch.halves ?? p.halves ?? []).filter((d) => !whole.has(d)).sort(),
         });
+      });
+    case "event":
+      return map((p) => {
+        const days = eventDays(a.from, a.to, p.from, p.to);
+        if (!days) return p;
+        const kinds = { ...(p.kinds ?? {}) };
+        const ideas = { ...(p.ideas ?? {}) };
+        const reviews = { ...(p.reviews ?? {}) };
+        const hearts = new Set(wishMatches(p));
+        const direct = new Set(p.direct ?? []);
+        for (const d of days) {
+          if (kinds[d] !== a.dayKind) {
+            delete ideas[d];
+            delete reviews[d];
+          }
+          if (a.dayKind === null) {
+            delete kinds[d];
+            direct.delete(d);
+          } else {
+            kinds[d] = a.dayKind;
+            if (!hearts.has(d)) direct.add(d);
+          }
+        }
+        let wishes = p.wishes;
+        let halves = p.halves ?? [];
+        if (a.leave !== null) {
+          const set = new Set(days);
+          wishes = wishes.filter((d) => !set.has(d));
+          halves = halves.filter((d) => !set.has(d));
+          if (a.leave === "full") wishes = [...wishes, ...days];
+          if (a.leave === "half") halves = [...halves, ...days];
+        }
+        return pruned({ ...p, kinds, ideas, reviews, direct: [...direct].sort(), wishes: wishes.sort(), halves: halves.sort() });
       });
     case "submit":
       return map((p) => {
@@ -187,7 +285,7 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
 
 export function soloViews(v: SoloVacation): VacationPlanView[] {
   return [...v.plans]
-    .sort((a, b) => a.from.localeCompare(b.from) || a.createdAt - b.createdAt)
+    .sort((a, b) => Number(Boolean(b.main)) - Number(Boolean(a.main)) || a.from.localeCompare(b.from) || a.createdAt - b.createdAt)
     .map((raw) => {
       const p = pruned(raw);
       const partnerIn = p.partnerWishes !== null;
@@ -196,11 +294,25 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
         from: p.from,
         to: p.to,
         createdByMe: true,
-        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, submitted: isSubmitted(p) },
-        partner: { submitted: partnerIn, settings: partnerIn ? p.settings : null, wishes: partnerIn ? p.partnerWishes : null },
+        main: Boolean(p.main),
+        me: { settings: p.settings, quota: p.quota, wishes: p.wishes, halves: p.halves ?? [], submitted: isSubmitted(p) },
+        partner: {
+          submitted: partnerIn,
+          settings: partnerIn ? p.settings : null,
+          wishes: partnerIn ? p.partnerWishes : null,
+          // The test partner takes days off for trips and outings, not for an evening.
+          free: (p.direct ?? []).filter((d) => p.kinds?.[d] && p.kinds[d] !== "date"),
+        },
         matches: soloMatches(p),
         kinds: Object.entries(p.kinds ?? {})
-          .map(([day, kind]) => ({ day, kind, byMe: true, agreed: true, ...(p.ideas?.[day] ? { idea: { id: p.ideas[day], byMe: true, agreed: true } } : {}) }))
+          .map(([day, kind]) => ({
+            day,
+            kind,
+            byMe: true,
+            agreed: true,
+            ...(p.direct?.includes(day) ? { direct: true } : {}),
+            ...(p.ideas?.[day] ? { idea: { id: p.ideas[day], byMe: true, agreed: true } } : {}),
+          }))
           .sort((x, y) => x.day.localeCompare(y.day)),
         budget: budgetView(p.budget ?? null, partnerIn ? testPartnerBudget(`${p.seed ?? ""}:${p.id}`) : null),
         reviews: Object.entries(p.reviews ?? {})

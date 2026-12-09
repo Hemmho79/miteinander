@@ -3,7 +3,7 @@
 // device with the test partner.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { onboard, pairedCouple } from "./helpers";
+import { onboard, pairedCouple, periodPlan } from "./helpers";
 
 test.use({ locale: "de-DE", reducedMotion: "reduce" });
 test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop" && info.project.name !== "phone", "logic tested on two sizes"));
@@ -21,14 +21,7 @@ const DAYS = [past(3), past(2)];
 const month = (d: string) => d.slice(0, 7);
 
 async function planAndSubmit(p: Page, first: boolean) {
-  await p.goto("/plan");
-  if (first) {
-    await p.getByLabel("Von (Monat)").fill(month(DAYS[0]!));
-    await p.getByLabel("Bis (Monat)").fill(month(DAYS[1]!));
-    await p.getByRole("button", { name: "Planung starten" }).click();
-  } else {
-    await p.getByRole("button", { name: "Öffnen", exact: true }).click();
-  }
+  await periodPlan(p, first ? month(DAYS[0]!) : null, month(DAYS[1]!));
   await expect(p.getByRole("heading", { name: "Deine Wunschtage" })).toBeVisible();
   for (const d of DAYS) await day(p, d).click();
   await expect(day(p, DAYS[1]!)).toHaveAttribute("aria-pressed", "true");
@@ -91,10 +84,8 @@ test("couple: budget private until both share; Wie war's revealed after both ans
 });
 
 test("solo: budget with the test partner's share, Wie war's answered at once (F-99)", async ({ page }) => {
-  await onboard(page, "/plan");
-  await page.getByLabel("Von (Monat)").fill(month(DAYS[0]!));
-  await page.getByLabel("Bis (Monat)").fill(month(DAYS[1]!));
-  await page.getByRole("button", { name: "Planung starten" }).click();
+  await onboard(page);
+  await periodPlan(page, month(DAYS[0]!), month(DAYS[1]!));
   for (const d of [past(5), past(4), ...DAYS]) await day(page, d).click();
   await page.getByRole("button", { name: "Übermitteln" }).click();
   await page.locator("[data-day].is-planned").first().click();
