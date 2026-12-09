@@ -33,6 +33,24 @@ jobs:
           node-version: 22
           cache: npm
 
+      # The version must be the one in package.json and higher than every earlier release, so the
+      # number on GitHub, in the app and in YunoHost always means the same code.
+      - name: Check version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${TAG#v}"
+          PKG=$(node -p "require('./package.json').version")
+          if [ "$VERSION" != "$PKG" ]; then
+            echo "::error::Version $VERSION does not match package.json ($PKG). Raise package.json first."
+            exit 1
+          fi
+          LATEST=$(gh release list --limit 100 --json tagName --jq '.[].tagName' | sed 's/^v//' | grep -v "^${VERSION}$" | sort -V | tail -1)
+          if [ -n "$LATEST" ] && [ "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is not higher than the latest release $LATEST."
+            exit 1
+          fi
+
       - name: Build tarball
         run: |
           VERSION="${TAG#v}"
