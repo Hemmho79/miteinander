@@ -37,88 +37,9 @@
     "dailyTitle": "Die Frage des Tages"
   },
   "review": {
-    "pageTitle": "Inhalte prüfen",
-    "signInTitle": "Anmeldung",
-    "signInBody": "Diese Seite ist nur für den Betrieb. Melde dich mit einem Link an, den du auf dem Server erzeugst:",
-    "signInNote": "Der Link gilt einmal und 15 Minuten. Danach bleibt dieses Gerät 30 Tage angemeldet.",
-    "linkInvalid": "Der Link ist abgelaufen oder wurde schon benutzt. Erzeuge bitte einen neuen.",
-    "title": "Fragen, Quiz und Ideen prüfen",
-    "intro": "Eins nach dem anderen: freigeben, ändern oder verwerfen. Deine Entscheidungen bleiben auf dem Server, bis du sie herunterlädst.",
-    "catalogueLabel": "Katalog",
-    "catalogue": {
-      "questions": "Fragen",
-      "quiz": "Quiz",
-      "ideas": "Ideen"
-    },
-    "groupLabel": "Bereich",
-    "group": {
-      "all": "Alle",
-      "base": "Grundfragen"
-    },
-    "onlyOpen": "Nur offene zeigen",
-    "progress": "{{decided}} von {{total}} entschieden, {{open}} noch offen.",
-    "position": "{{n}} von {{total}}",
-    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
-    "emptyTitle": "Nichts mehr offen",
-    "emptyBody": "In dieser Auswahl ist nichts mehr zu prüfen.",
-    "endBody": "Du bist am Ende dieser Auswahl.",
-    "restart": "Von vorn",
-    "exportTitle": "Entscheidungen übernehmen",
-    "exportBody_one": "{{count}} Entscheidung liegt auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
-    "exportBody_other": "{{count}} Entscheidungen liegen auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
-    "export": "Datei herunterladen",
-    "signOut": "Abmelden",
-    "kind": {
-      "pick": "Auswahl",
-      "who": "Wer von euch eher",
-      "fact": "Fakt"
-    },
-    "type": {
-      "text": "Freitext",
-      "choice": "Auswahl",
-      "scale": "Skala"
-    },
-    "day": "Tag {{day}}",
-    "inCatalogue": "im Katalog: {{status}}",
-    "status": {
-      "draft": "Entwurf",
-      "review": "in Prüfung",
-      "approved": "freigegeben",
-      "retired": "verworfen"
-    },
-    "decided": {
-      "approved": "Von dir freigegeben",
-      "edited": "Von dir geändert und freigegeben",
-      "retired": "Von dir verworfen"
-    },
-    "done": "steht schon im Katalog",
-    "undo": "Rückgängig",
-    "lang": {
-      "de": "Deutsch",
-      "en": "Englisch"
-    },
-    "field": {
-      "text": "Text",
-      "impulse": "Impuls",
-      "options": "Antwort",
-      "minLabel": "Skala links",
-      "maxLabel": "Skala rechts",
-      "note": "Erklärung",
-      "title": "Titel",
-      "ab": "Zweite Fassung (A/B)"
-    },
-    "rightAnswer": "richtig",
-    "source": "Quelle",
-    "note": "Notiz (optional, nur für dich)",
-    "approve": "Freigeben",
-    "edit": "Ändern",
-    "retire": "Verwerfen",
-    "saveEdit": "Geändert freigeben",
-    "cancelEdit": "Abbrechen",
-    "back": "Zurück",
-    "skip": "Überspringen",
-    "command": "npm run review -- link",
-    "exportNone": "Noch keine neuen Entscheidungen. Sobald du etwas entschieden hast, kannst du hier die Datei herunterladen."
+    "title": "Rückblick",
+    "emptyTitle": "Noch nichts aufgedeckt",
+    "emptyBody": "Sobald ihr Fragen gemeinsam aufgedeckt habt, findet ihr sie hier wieder. Auch im Solo-Modus."
   },
   "question": {
     "title": "Frage"
@@ -1743,5 +1664,89 @@
       "missed": "Türchen {{day}}, nicht geöffnet"
     },
     "doorLegend": "Geöffnete Türchen zeigen euren Tag. Künftige und verpasste bleiben zu, ein Punkt heißt: kannst du noch nachholen."
+  },
+  "contentReview": {
+    "pageTitle": "Inhalte prüfen",
+    "signInTitle": "Anmeldung",
+    "signInBody": "Diese Seite ist nur für den Betrieb. Melde dich mit einem Link an, den du auf dem Server erzeugst:",
+    "signInNote": "Der Link gilt einmal und 15 Minuten. Danach bleibt dieses Gerät 30 Tage angemeldet.",
+    "linkInvalid": "Der Link ist abgelaufen oder wurde schon benutzt. Erzeuge bitte einen neuen.",
+    "title": "Fragen, Quiz und Ideen prüfen",
+    "intro": "Eins nach dem anderen: freigeben, ändern oder verwerfen. Deine Entscheidungen bleiben auf dem Server, bis du sie herunterlädst.",
+    "catalogueLabel": "Katalog",
+    "catalogue": {
+      "questions": "Fragen",
+      "quiz": "Quiz",
+      "ideas": "Ideen"
+    },
+    "groupLabel": "Bereich",
+    "group": {
+      "all": "Alle",
+      "base": "Grundfragen"
+    },
+    "onlyOpen": "Nur offene zeigen",
+    "progress": "{{decided}} von {{total}} entschieden, {{open}} noch offen.",
+    "position": "{{n}} von {{total}}",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "emptyTitle": "Nichts mehr offen",
+    "emptyBody": "In dieser Auswahl ist nichts mehr zu prüfen.",
+    "endBody": "Du bist am Ende dieser Auswahl.",
+    "restart": "Von vorn",
+    "exportTitle": "Entscheidungen übernehmen",
+    "exportBody_one": "{{count}} Entscheidung liegt auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
+    "exportBody_other": "{{count}} Entscheidungen liegen auf dem Server. Lade die Datei herunter und gib sie Claude Code: npm run content:import übernimmt sie in den Katalog, das nächste Release liefert sie aus.",
+    "export": "Datei herunterladen",
+    "signOut": "Abmelden",
+    "kind": {
+      "pick": "Auswahl",
+      "who": "Wer von euch eher",
+      "fact": "Fakt"
+    },
+    "type": {
+      "text": "Freitext",
+      "choice": "Auswahl",
+      "scale": "Skala"
+    },
+    "day": "Tag {{day}}",
+    "inCatalogue": "im Katalog: {{status}}",
+    "status": {
+      "draft": "Entwurf",
+      "review": "in Prüfung",
+      "approved": "freigegeben",
+      "retired": "verworfen"
+    },
+    "decided": {
+      "approved": "Von dir freigegeben",
+      "edited": "Von dir geändert und freigegeben",
+      "retired": "Von dir verworfen"
+    },
+    "done": "steht schon im Katalog",
+    "undo": "Rückgängig",
+    "lang": {
+      "de": "Deutsch",
+      "en": "Englisch"
+    },
+    "field": {
+      "text": "Text",
+      "impulse": "Impuls",
+      "options": "Antwort",
+      "minLabel": "Skala links",
+      "maxLabel": "Skala rechts",
+      "note": "Erklärung",
+      "title": "Titel",
+      "ab": "Zweite Fassung (A/B)"
+    },
+    "rightAnswer": "richtig",
+    "source": "Quelle",
+    "note": "Notiz (optional, nur für dich)",
+    "approve": "Freigeben",
+    "edit": "Ändern",
+    "retire": "Verwerfen",
+    "saveEdit": "Geändert freigeben",
+    "cancelEdit": "Abbrechen",
+    "back": "Zurück",
+    "skip": "Überspringen",
+    "command": "npm run review -- link",
+    "exportNone": "Noch keine neuen Entscheidungen. Sobald du etwas entschieden hast, kannst du hier die Datei herunterladen."
   }
 }

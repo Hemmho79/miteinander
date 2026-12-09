@@ -71,7 +71,7 @@ export function App() {
       : googleReturn
         ? t("google.returnTitle")
         : reviewTool
-          ? t("review.pageTitle")
+          ? t("contentReview.pageTitle")
           : t("notFound.title");
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);

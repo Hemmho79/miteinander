@@ -58,7 +58,7 @@ export function ReviewPage() {
       try {
         if (code) await call("POST", "/api/review/login", { code });
       } catch {
-        setError(t("review.linkInvalid"));
+        setError(t("contentReview.linkInvalid"));
       }
       const s = await call<{ signedIn: boolean }>("GET", "/api/review/session").catch(() => ({ signedIn: false }));
       setState(s.signedIn ? "in" : "out");
@@ -74,15 +74,15 @@ export function ReviewPage() {
   if (state === "out")
     return (
       <div className="grid grid-single">
-        <Card title={t("review.signInTitle")} icon="🔐">
+        <Card title={t("contentReview.signInTitle")} icon="🔐">
           {error && (
             <p className="field-error" role="alert">
               {error}
             </p>
           )}
-          <p>{t("review.signInBody")}</p>
-          <pre className="review-command">{t("review.command")}</pre>
-          <p className="muted">{t("review.signInNote")}</p>
+          <p>{t("contentReview.signInBody")}</p>
+          <pre className="review-command">{t("contentReview.command")}</pre>
+          <p className="muted">{t("contentReview.signInNote")}</p>
         </Card>
       </div>
     );
@@ -160,10 +160,10 @@ function Reviewer(props: { onSignedOut: () => void }) {
 
   const groupLabel = (g: string) => {
     const [kind, name] = g.split(":");
-    if (kind === "base") return t("review.group.base");
+    if (kind === "base") return t("contentReview.group.base");
     if (kind === "pack") return t(`packs.name.${name}`, { defaultValue: name });
     if (kind === "season") return t(`seasons.name.${name}`, { defaultValue: name });
-    if (kind === "kind") return t(`review.kind.${name}`, { defaultValue: name });
+    if (kind === "kind") return t(`contentReview.kind.${name}`, { defaultValue: name });
     return t(`prefs.area.${name}`, { defaultValue: name });
   };
   const c = counts?.[catalogue];
@@ -171,21 +171,21 @@ function Reviewer(props: { onSignedOut: () => void }) {
 
   return (
     <div className="grid grid-single review">
-      <Card title={t("review.title")} icon="🔎">
-        <p>{t("review.intro")}</p>
+      <Card title={t("contentReview.title")} icon="🔎">
+        <p>{t("contentReview.intro")}</p>
         <Segmented
-          label={t("review.catalogueLabel")}
+          label={t("contentReview.catalogueLabel")}
           value={catalogue}
           onChange={setCatalogue}
-          options={(["questions", "quiz", "ideas"] as const).map((v) => ({ value: v, label: t(`review.catalogue.${v}`) }))}
+          options={(["questions", "quiz", "ideas"] as const).map((v) => ({ value: v, label: t(`contentReview.catalogue.${v}`) }))}
         />
         <div className="review-filters">
           <div className="field">
             <label className="field-label" htmlFor={groupId}>
-              {t("review.groupLabel")}
+              {t("contentReview.groupLabel")}
             </label>
             <select id={groupId} className="input" value={group} onChange={(e) => setGroup(e.target.value)}>
-              <option value="all">{t("review.group.all")}</option>
+              <option value="all">{t("contentReview.group.all")}</option>
               {groups.map((g) => (
                 <option key={g} value={g}>
                   {groupLabel(g)}
@@ -195,19 +195,19 @@ function Reviewer(props: { onSignedOut: () => void }) {
           </div>
           <label className="check" htmlFor={openId}>
             <input id={openId} type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />
-            <span>{t("review.onlyOpen")}</span>
+            <span>{t("contentReview.onlyOpen")}</span>
           </label>
         </div>
         {c && (
           <p className="muted" role="status">
-            {t("review.progress", { decided: c.decided, total: c.total, open: c.open })}
+            {t("contentReview.progress", { decided: c.decided, total: c.total, open: c.open })}
           </p>
         )}
       </Card>
 
       {failed && (
         <p className="field-error" role="alert">
-          {t("review.failed")}
+          {t("contentReview.failed")}
         </p>
       )}
 
@@ -217,7 +217,7 @@ function Reviewer(props: { onSignedOut: () => void }) {
         <ItemCard
           key={`${catalogue}:${current.id}`}
           item={current}
-          position={t("review.position", { n: index + 1, total: snapshot.length })}
+          position={t("contentReview.position", { n: index + 1, total: snapshot.length })}
           groupLabel={groupLabel(current.group)}
           onDecide={decide}
           onUndo={undo}
@@ -225,28 +225,28 @@ function Reviewer(props: { onSignedOut: () => void }) {
           onSkip={() => setIndex(index + 1)}
         />
       ) : (
-        <Card title={t("review.emptyTitle")} icon="✅">
-          <p>{t(snapshot.length ? "review.endBody" : "review.emptyBody")}</p>
+        <Card title={t("contentReview.emptyTitle")} icon="✅">
+          <p>{t(snapshot.length ? "contentReview.endBody" : "contentReview.emptyBody")}</p>
           {snapshot.length > 0 && (
             <div className="actions">
               <button type="button" className="button-secondary" onClick={() => setIndex(0)}>
-                {t("review.restart")}
+                {t("contentReview.restart")}
               </button>
             </div>
           )}
         </Card>
       )}
 
-      <Card title={t("review.exportTitle")} icon="📦">
-        <p>{pending ? t("review.exportBody", { count: pending }) : t("review.exportNone")}</p>
+      <Card title={t("contentReview.exportTitle")} icon="📦">
+        <p>{pending ? t("contentReview.exportBody", { count: pending }) : t("contentReview.exportNone")}</p>
         <div className="actions">
           {pending > 0 && (
             <a className="button-secondary" href="/api/review/export" download>
-              {t("review.export")}
+              {t("contentReview.export")}
             </a>
           )}
           <button type="button" className="button-text" onClick={() => void signOut()}>
-            {t("review.signOut")}
+            {t("contentReview.signOut")}
           </button>
         </div>
       </Card>
@@ -315,8 +315,8 @@ function ItemCard(props: {
     const ab = path[0] === "ab";
     const key = ab ? path[2]! : path[1]!;
     const idx = ab ? undefined : path[2];
-    const name = ab ? t("review.field.ab") : t(`review.field.${key}`, { defaultValue: key });
-    return idx === undefined ? name : `${name} ${Number(idx) + 1}${e["answer"] === Number(idx) ? ` · ${t("review.rightAnswer")}` : ""}`;
+    const name = ab ? t("contentReview.field.ab") : t(`contentReview.field.${key}`, { defaultValue: key });
+    return idx === undefined ? name : `${name} ${Number(idx) + 1}${e["answer"] === Number(idx) ? ` · ${t("contentReview.rightAnswer")}` : ""}`;
   };
   const go = async (d: Decision) => {
     setBusy(true);
@@ -324,8 +324,8 @@ function ItemCard(props: {
     setBusy(false);
   };
   const facts = [
-    e["type"] && t(`review.type.${String(e["type"])}`, { defaultValue: String(e["type"]) }),
-    typeof e["day"] === "number" && t("review.day", { day: e["day"] }),
+    e["type"] && t(`contentReview.type.${String(e["type"])}`, { defaultValue: String(e["type"]) }),
+    typeof e["day"] === "number" && t("contentReview.day", { day: e["day"] }),
   ].filter(Boolean) as string[];
 
   return (
@@ -335,21 +335,21 @@ function ItemCard(props: {
         {facts.map((f) => (
           <span key={f}> · {f}</span>
         ))}
-        <span> · {t("review.inCatalogue", { status: t(`review.status.${e.status}`, { defaultValue: e.status }) })}</span>
+        <span> · {t("contentReview.inCatalogue", { status: t(`contentReview.status.${e.status}`, { defaultValue: e.status }) })}</span>
       </p>
       {item.decision && (
         <p className="review-decided" role="status">
-          {t(`review.decided.${item.decision.decision}`)}
-          {item.done ? ` · ${t("review.done")}` : ""}{" "}
+          {t(`contentReview.decided.${item.decision.decision}`)}
+          {item.done ? ` · ${t("contentReview.done")}` : ""}{" "}
           <button type="button" className="button-text" onClick={() => void props.onUndo()}>
-            {t("review.undo")}
+            {t("contentReview.undo")}
           </button>
         </p>
       )}
       <div className="review-langs">
         {langs.map((lang) => (
-          <section key={lang} className="review-lang" lang={lang} aria-label={t(`review.lang.${lang}`)}>
-            <h3 className="review-lang-title">{t(`review.lang.${lang}`)}</h3>
+          <section key={lang} className="review-lang" lang={lang} aria-label={t(`contentReview.lang.${lang}`)}>
+            <h3 className="review-lang-title">{t(`contentReview.lang.${lang}`)}</h3>
             {rows(lang).map((r) => {
               const id = `${base}-${r.path.join("-")}`;
               const value = getPath(e, edit, r.path);
@@ -381,7 +381,7 @@ function ItemCard(props: {
       </div>
       {typeof e["source"] === "string" && (
         <p className="review-source">
-          {t("review.source")}:{" "}
+          {t("contentReview.source")}:{" "}
           <a href={e["source"]} target="_blank" rel="noreferrer noopener">
             {e["source"]}
           </a>
@@ -389,7 +389,7 @@ function ItemCard(props: {
       )}
       <div className="field">
         <label className="field-label" htmlFor={noteId}>
-          {t("review.note")}
+          {t("contentReview.note")}
         </label>
         <textarea id={noteId} className="textarea" rows={2} maxLength={1000} value={note} onChange={(ev) => setNote(ev.target.value)} />
       </div>
@@ -397,7 +397,7 @@ function ItemCard(props: {
         {editing ? (
           <>
             <button type="button" className="button-primary" disabled={busy || !edit} onClick={() => void go("edited")}>
-              {t("review.saveEdit")}
+              {t("contentReview.saveEdit")}
             </button>
             <button
               type="button"
@@ -407,19 +407,19 @@ function ItemCard(props: {
                 setEdit(item.decision?.edit ?? null);
               }}
             >
-              {t("review.cancelEdit")}
+              {t("contentReview.cancelEdit")}
             </button>
           </>
         ) : (
           <>
             <button type="button" className="button-primary" disabled={busy} onClick={() => void go("approved")}>
-              {t("review.approve")}
+              {t("contentReview.approve")}
             </button>
             <button type="button" className="button-secondary" onClick={() => setEditing(true)}>
-              {t("review.edit")}
+              {t("contentReview.edit")}
             </button>
             <button type="button" className="button-danger" disabled={busy} onClick={() => void go("retired")}>
-              {t("review.retire")}
+              {t("contentReview.retire")}
             </button>
           </>
         )}
@@ -427,11 +427,11 @@ function ItemCard(props: {
       <div className="actions review-nav">
         {props.onBack && (
           <button type="button" className="button-text" onClick={props.onBack}>
-            {t("review.back")}
+            {t("contentReview.back")}
           </button>
         )}
         <button type="button" className="button-text" onClick={props.onSkip}>
-          {t("review.skip")}
+          {t("contentReview.skip")}
         </button>
       </div>
     </Card>
