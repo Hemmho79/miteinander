@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 (9. Dezember 2026)
+
+- Paar-Quiz leichter zu finden (F-94): Nach der eigenen Antwort, nach dem Aufdecken und auf „Heute“, wenn die Tagesfrage erledigt ist, erscheint ein Hinweis mit „Paar-Quiz spielen“. Die Hinweise lassen sich auf dem Gerät ausblenden.
+- „Mehr“ beginnt mit „Gemeinsam spielen“.
+- Gekoppelt startet das Quiz mit euren beiden Namen; sie bleiben nur auf der Seite.
+- Die untere Leiste bleibt unverändert.
+- Neuer Quiz-Katalog: 55 Entwürfe, gemischt aus Auswahlfragen, „Wer von euch eher …?“ mit euren beiden Namen und kuriosen Fakten zum Raten. Jede Runde hat drei Fakten; im Ergebnis steht die Auflösung mit einem Satz zur Erklärung, ohne Punkte.
+
 ## 0.10.1 (9. Dezember 2026)
 
 - Gleicher Stand wie 0.10.0. Das Release `v0.4.0` trug diesen Stand mit einer falschen, niedrigeren Nummer und wurde entfernt.

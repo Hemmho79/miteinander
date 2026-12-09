@@ -5,7 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Card, LinkButton } from "../components/ui";
 import { contentMode } from "../solo/questions";
 import { useSolo } from "../solo/SoloContext";
-import { QUIZ_ROUND, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
+import { useCouple } from "../couple/CoupleContext";
+import { useCouplePartnerName } from "../couple/ui";
+import { QUIZ_ROUND, kindOf, optionsOf, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
 
 type Step = { at: "start" } | { at: "answer"; person: 0 | 1; index: number } | { at: "handover" } | { at: "result" };
 
@@ -16,6 +18,15 @@ export function QuizPage(props: { onboarded: boolean }) {
   const id = useId();
   const [round, setRound] = useState<QuizQuestion[]>(() => pickRound(quizPool(contentMode())));
   const [names, setNames] = useState(["", ""]);
+  // Paired on this device: start with both names; they stay in this page's state only.
+  const couple = useCouple();
+  const partnerName = useCouplePartnerName();
+  const myName = couple.active ? couple.config?.me.name : undefined;
+  const prefill = couple.active && couple.config?.partner ? partnerName : undefined;
+  useEffect(() => {
+    if (!myName || !prefill) return;
+    setNames((n) => (n[0] || n[1] ? n : [myName.slice(0, 30), prefill.slice(0, 30)]));
+  }, [myName, prefill]);
   const [age, setAge] = useState(false);
   const [ageError, setAgeError] = useState(false);
   const [answers, setAnswers] = useState<[number[], number[]]>([[], []]);
@@ -28,6 +39,7 @@ export function QuizPage(props: { onboarded: boolean }) {
   const first = useRef(true);
   const ageKnown = solo.settings.ageConfirmed;
   const name = (p: 0 | 1) => names[p]!.trim() || t("quiz.person", { n: p + 1 });
+  const opts = (q: QuizQuestion) => optionsOf(q, lang, [name(0), name(1)]);
 
   // Each step moves the focus to its main text (screen readers, keyboard).
   useEffect(() => {
@@ -146,22 +158,38 @@ export function QuizPage(props: { onboarded: boolean }) {
             {round.map((q, i) => {
               const a = answers[0][i]!;
               const b = answers[1][i]!;
+              const o = opts(q);
+              const fact = kindOf(q) === "fact";
               return (
                 <li key={q.id} className={a === b ? "quiz-item is-same" : "quiz-item"}>
                   <p className="quiz-q">{q[lang].text}</p>
-                  {a === b ? (
+                  {fact && a === b ? null : a === b ? (
                     <p>
-                      <span className="chip">{t("quiz.same")}</span> {q[lang].options[a]}
+                      <span className="chip">{t("quiz.same")}</span> {o[a]}
                     </p>
                   ) : (
                     <ul className="quiz-pair">
-                      <li>
-                        <span className="review-who">{t("dayReview.who", { name: name(0) })}</span> {q[lang].options[a]}
-                      </li>
-                      <li>
-                        <span className="review-who">{t("dayReview.who", { name: name(1) })}</span> {q[lang].options[b]}
-                      </li>
+                      {([0, 1] as const).map((p) => (
+                        <li key={p}>
+                          <span className="review-who">{t(kindOf(q) === "who" ? "quiz.whoGuess" : "dayReview.who", { name: name(p) })}</span> {o[p === 0 ? a : b]}
+                        </li>
+                      ))}
                     </ul>
+                  )}
+                  {fact && (
+                    <div className="quiz-fact">
+                      <p>
+                        <strong>{t("quiz.factRight", { answer: o[q.answer ?? 0] })}</strong>{" "}
+                        {a === q.answer && b === q.answer
+                          ? t("quiz.factBoth")
+                          : a === b
+                            ? t("quiz.factSameWrong", { answer: o[a] })
+                            : a === q.answer || b === q.answer
+                              ? t("quiz.factOne", { name: a === q.answer ? name(0) : name(1) })
+                              : t("quiz.factNone")}
+                      </p>
+                      {q[lang].note && <p>{q[lang].note}</p>}
+                    </div>
                   )}
                 </li>
               );
@@ -207,9 +235,10 @@ export function QuizPage(props: { onboarded: boolean }) {
                 {q[lang].text}
               </span>
             </legend>
+            {kindOf(q) === "fact" && <p className="quiz-kind">{t("quiz.factLabel")}</p>}
             {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
             <div className="pref-options">
-              {q[lang].options.map((o, i) => (
+              {opts(q).map((o, i) => (
                 <label key={i} className={`pref-option${chosen === i ? " is-checked" : ""}`}>
                   <input type="radio" name={`${id}-q`} checked={chosen === i} onChange={() => setPick(i)} />
                   {o}

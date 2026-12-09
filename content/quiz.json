@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Paar-Quiz im Web (F-94, M18a). Entwürfe, fachliche Prüfung und Freigabe durch den Auftraggeber (A-12).",
+  "version": 2,
+  "note": "Paar-Quiz (F-94). Arten: pick (Auswahl), who (wer von euch eher, Antworten sind die beiden Namen), fact (kurioser Fakt mit einer richtigen Antwort und Quelle zur Prüfung). Entwürfe, fachliche Prüfung und Freigabe durch den Auftraggeber (A-12).",
   "questions": [
     {
       "id": "quiz001",
@@ -20,7 +20,8 @@
           "Out into nature early",
           "Decide on the spot"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz002",
@@ -40,7 +41,8 @@
           "Museum or exhibition",
           "Out anyway, with a rain jacket"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz003",
@@ -60,7 +62,8 @@
           "Exploring a city",
           "Mountains and hiking"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz004",
@@ -80,7 +83,8 @@
           "Try something completely new",
           "Rather cook at home"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz005",
@@ -100,7 +104,8 @@
           "Time together without phones",
           "Something tasty"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz006",
@@ -120,7 +125,8 @@
           "… watching something light together",
           "… a little time to myself first"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz007",
@@ -140,7 +146,8 @@
           "Rough plan, the rest on the spot",
           "Just set off"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz008",
@@ -160,7 +167,8 @@
           "A podcast",
           "Talking instead of music"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz009",
@@ -180,7 +188,8 @@
           "A small circle",
           "Quietly, just the two of us"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz010",
@@ -200,7 +209,8 @@
           "Something savoury",
           "Just coffee or tea"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz011",
@@ -220,7 +230,8 @@
           "Something sporty",
           "Something creative"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz012",
@@ -240,7 +251,8 @@
           "… talking about it right away",
           "… sleeping on it first"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz013",
@@ -262,7 +274,8 @@
           "Autumn",
           "Winter"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz014",
@@ -284,7 +297,8 @@
           "A card game",
           "A quiz"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz015",
@@ -304,7 +318,8 @@
           "A few special ones",
           "Hardly any, rather live it"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz016",
@@ -324,7 +339,8 @@
           "… nice when they are small",
           "… hard, I'd rather know beforehand"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz017",
@@ -344,7 +360,8 @@
           "Ordering something",
           "Each doing our own thing, in the same room"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz018",
@@ -364,7 +381,8 @@
           "Somewhere in Europe",
           "Far away"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz019",
@@ -384,7 +402,8 @@
           "Slowly and cosily",
           "It depends on the day"
         ]
-      }
+      },
+      "kind": "pick"
     },
     {
       "id": "quiz020",
@@ -406,6 +425,712 @@
           "Nature",
           "Cooking and food"
         ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz021",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Eine Superkraft für einen Tag?",
+        "options": [
+          "Gedanken lesen",
+          "Unsichtbar sein",
+          "Fliegen",
+          "Die Zeit anhalten"
+        ]
+      },
+      "en": {
+        "text": "A superpower for one day?",
+        "options": [
+          "Reading minds",
+          "Being invisible",
+          "Flying",
+          "Stopping time"
+        ]
+      }
+    },
+    {
+      "id": "quiz022",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Für den Rest des Lebens nur noch eine Soße. Welche?",
+        "options": [
+          "Ketchup",
+          "Mayo",
+          "Senf",
+          "Knoblauchsoße"
+        ]
+      },
+      "en": {
+        "text": "Only one sauce for the rest of your life. Which one?",
+        "options": [
+          "Ketchup",
+          "Mayo",
+          "Mustard",
+          "Garlic sauce"
+        ]
+      }
+    },
+    {
+      "id": "quiz023",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Pizza mit Ananas?",
+        "options": [
+          "Unbedingt",
+          "Niemals",
+          "Nur, wenn es niemand sieht"
+        ]
+      },
+      "en": {
+        "text": "Pineapple on pizza?",
+        "options": [
+          "Absolutely",
+          "Never",
+          "Only when nobody is looking"
+        ]
+      }
+    },
+    {
+      "id": "quiz024",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Socken im Bett?",
+        "options": [
+          "Immer",
+          "Niemals",
+          "Nur im Winter"
+        ]
+      },
+      "en": {
+        "text": "Socks in bed?",
+        "options": [
+          "Always",
+          "Never",
+          "Only in winter"
+        ]
+      }
+    },
+    {
+      "id": "quiz025",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Euer gemeinsames Leben als Film: Welches Genre?",
+        "options": [
+          "Romantische Komödie",
+          "Abenteuerfilm",
+          "Chaos-Komödie",
+          "Doku über Snacks"
+        ]
+      },
+      "en": {
+        "text": "Your life together as a film: which genre?",
+        "options": [
+          "Romantic comedy",
+          "Adventure",
+          "Chaotic comedy",
+          "Documentary about snacks"
+        ]
+      }
+    },
+    {
+      "id": "quiz026",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Ein Tag Zeitreise: Wohin?",
+        "options": [
+          "100 Jahre zurück",
+          "100 Jahre nach vorn",
+          "Zu einem eigenen Lieblingstag"
+        ]
+      },
+      "en": {
+        "text": "Time travel for one day: where to?",
+        "options": [
+          "100 years back",
+          "100 years ahead",
+          "To one of my favourite days"
+        ]
+      }
+    },
+    {
+      "id": "quiz027",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Ihr gewinnt im Lotto. Der erste Gedanke?",
+        "options": [
+          "Weltreise",
+          "Niemandem davon erzählen",
+          "Erst mal Pizza bestellen",
+          "Alles gut anlegen"
+        ]
+      },
+      "en": {
+        "text": "You win the lottery. First thought?",
+        "options": [
+          "Trip around the world",
+          "Tell no one",
+          "Order pizza first",
+          "Invest it wisely"
+        ]
+      }
+    },
+    {
+      "id": "quiz028",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Wenn Haustiere sprechen könnten: Welches würde am meisten lästern?",
+        "options": [
+          "Die Katze",
+          "Der Hund",
+          "Der Goldfisch",
+          "Der Wellensittich"
+        ]
+      },
+      "en": {
+        "text": "If pets could talk: which would gossip the most?",
+        "options": [
+          "The cat",
+          "The dog",
+          "The goldfish",
+          "The budgie"
+        ]
+      }
+    },
+    {
+      "id": "quiz029",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Welche Rolle hättest du in einer Abenteuergruppe?",
+        "options": [
+          "Plant alles",
+          "Kocht für alle",
+          "Macht die Witze",
+          "Findet immer den Weg"
+        ]
+      },
+      "en": {
+        "text": "Which role would you have in an adventure group?",
+        "options": [
+          "Plans everything",
+          "Cooks for everyone",
+          "Makes the jokes",
+          "Always finds the way"
+        ]
+      }
+    },
+    {
+      "id": "quiz030",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Wie lange darf eine Nachricht unbeantwortet bleiben?",
+        "options": [
+          "Ein paar Minuten",
+          "Ein paar Stunden",
+          "Tage, wer es eilig hat, ruft an"
+        ]
+      },
+      "en": {
+        "text": "How long may a message stay unanswered?",
+        "options": [
+          "A few minutes",
+          "A few hours",
+          "Days, urgent things get a call"
+        ]
+      }
+    },
+    {
+      "id": "quiz031",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schläft eher beim Film ein?"
+      },
+      "en": {
+        "text": "Which of you is more likely to fall asleep during a film?"
+      }
+    },
+    {
+      "id": "quiz032",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch redet eher mit Pflanzen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to talk to plants?"
+      }
+    },
+    {
+      "id": "quiz033",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch geht beim Karaoke eher zuerst auf die Bühne?"
+      },
+      "en": {
+        "text": "Which of you is more likely to take the karaoke stage first?"
+      }
+    },
+    {
+      "id": "quiz034",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch isst eher heimlich das letzte Stück Kuchen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to secretly eat the last piece of cake?"
+      }
+    },
+    {
+      "id": "quiz035",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch trägt eher eine Spinne vorsichtig nach draußen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to carry a spider outside gently?"
+      }
+    },
+    {
+      "id": "quiz036",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch freundet sich eher mit einem fremden Hund an?"
+      },
+      "en": {
+        "text": "Which of you is more likely to befriend a stranger's dog?"
+      }
+    },
+    {
+      "id": "quiz037",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch holt sich eher nachts um drei noch einen Snack?"
+      },
+      "en": {
+        "text": "Which of you is more likely to grab a snack at 3 a.m.?"
+      }
+    },
+    {
+      "id": "quiz038",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch verfährt sich eher und nennt es Abkürzung?"
+      },
+      "en": {
+        "text": "Which of you is more likely to get lost and call it a shortcut?"
+      }
+    },
+    {
+      "id": "quiz039",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch erfindet beim Spielen eher neue Regeln?"
+      },
+      "en": {
+        "text": "Which of you is more likely to invent new rules during a game?"
+      }
+    },
+    {
+      "id": "quiz040",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hat eher zu viele Tabs offen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to have too many tabs open?"
+      }
+    },
+    {
+      "id": "quiz041",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Wombat",
+      "de": {
+        "text": "Welche Form hat der Kot von Wombats?",
+        "options": [
+          "Würfelförmig",
+          "Sternförmig",
+          "Spiralförmig"
+        ],
+        "note": "Der Darm formt sie so. Wombats markieren damit ihr Revier, und Würfel rollen vermutlich nicht so leicht weg."
+      },
+      "en": {
+        "text": "What shape is wombat poo?",
+        "options": [
+          "Cubes",
+          "Stars",
+          "Spirals"
+        ],
+        "note": "Their gut shapes them. Wombats mark their territory with them, and cubes probably don't roll away as easily."
+      }
+    },
+    {
+      "id": "quiz042",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Venus",
+      "de": {
+        "text": "Was dauert auf der Venus länger?",
+        "options": [
+          "Ein Tag",
+          "Ein Jahr",
+          "Beides gleich lang"
+        ],
+        "note": "Die Venus dreht sich in etwa 243 Erdtagen einmal um sich selbst, umrundet die Sonne aber in etwa 225."
+      },
+      "en": {
+        "text": "What lasts longer on Venus?",
+        "options": [
+          "A day",
+          "A year",
+          "Both the same"
+        ],
+        "note": "Venus turns once in about 243 Earth days but goes around the sun in about 225."
+      }
+    },
+    {
+      "id": "quiz043",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Octopus",
+      "de": {
+        "text": "Wie viele Herzen hat ein Oktopus?",
+        "options": [
+          "Eins",
+          "Drei",
+          "Fünf"
+        ],
+        "note": "Zwei pumpen Blut durch die Kiemen, eins durch den restlichen Körper."
+      },
+      "en": {
+        "text": "How many hearts does an octopus have?",
+        "options": [
+          "One",
+          "Three",
+          "Five"
+        ],
+        "note": "Two pump blood through the gills, one through the rest of the body."
+      }
+    },
+    {
+      "id": "quiz044",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Banana",
+      "de": {
+        "text": "Was ist botanisch gesehen eine Beere?",
+        "options": [
+          "Die Erdbeere",
+          "Die Banane",
+          "Die Himbeere"
+        ],
+        "note": "Erdbeere und Himbeere sind botanisch keine Beeren, sondern Sammelfrüchte."
+      },
+      "en": {
+        "text": "Which one is a berry in botanical terms?",
+        "options": [
+          "The strawberry",
+          "The banana",
+          "The raspberry"
+        ],
+        "note": "Strawberries and raspberries are botanically not berries but aggregate fruits."
+      }
+    },
+    {
+      "id": "quiz045",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Kiss",
+      "de": {
+        "text": "Wie heißt die Wissenschaft vom Küssen?",
+        "options": [
+          "Philematologie",
+          "Osculistik",
+          "Labiologie"
+        ],
+        "note": "Der Name kommt vom griechischen Wort für Kuss."
+      },
+      "en": {
+        "text": "What is the science of kissing called?",
+        "options": [
+          "Philematology",
+          "Osculistics",
+          "Labiology"
+        ],
+        "note": "The name comes from the Greek word for kiss."
+      }
+    },
+    {
+      "id": "quiz046",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Flamingo",
+      "de": {
+        "text": "Warum sind Flamingos rosa?",
+        "options": [
+          "Wegen ihres Futters",
+          "Wegen der Sonne",
+          "Sie werden so geboren"
+        ],
+        "note": "Farbstoffe aus Algen und kleinen Krebsen färben das Gefieder. Küken sind grau."
+      },
+      "en": {
+        "text": "Why are flamingos pink?",
+        "options": [
+          "Because of their food",
+          "Because of the sun",
+          "They are born that way"
+        ],
+        "note": "Pigments from algae and small crustaceans colour the feathers. Chicks are grey."
+      }
+    },
+    {
+      "id": "quiz047",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Ad%C3%A9lie_penguin",
+      "de": {
+        "text": "Womit bauen Adeliepinguine ihr Nest?",
+        "options": [
+          "Mit Federn",
+          "Mit Steinen",
+          "Mit Seetang"
+        ],
+        "note": "Steine sind so begehrt, dass Pinguine sie auch aus Nachbarnestern stibitzen."
+      },
+      "en": {
+        "text": "What do Adélie penguins build their nests from?",
+        "options": [
+          "Feathers",
+          "Stones",
+          "Seaweed"
+        ],
+        "note": "Stones are so sought after that penguins also pinch them from neighbouring nests."
+      }
+    },
+    {
+      "id": "quiz048",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Hummingbird",
+      "de": {
+        "text": "Welcher Vogel kann auch rückwärts fliegen?",
+        "options": [
+          "Der Kolibri",
+          "Der Spatz",
+          "Der Adler"
+        ],
+        "note": "Er kann sogar in der Luft stehen."
+      },
+      "en": {
+        "text": "Which bird can also fly backwards?",
+        "options": [
+          "The hummingbird",
+          "The sparrow",
+          "The eagle"
+        ],
+        "note": "It can even hover in place."
+      }
+    },
+    {
+      "id": "quiz049",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War",
+      "de": {
+        "text": "Wie lange dauerte der kürzeste bekannte Krieg, 1896 zwischen Großbritannien und Sansibar?",
+        "options": [
+          "Unter einer Stunde",
+          "Drei Tage",
+          "Zwei Wochen"
+        ],
+        "note": "Je nach Quelle etwa 38 bis 45 Minuten."
+      },
+      "en": {
+        "text": "How long did the shortest known war, between Britain and Zanzibar in 1896, last?",
+        "options": [
+          "Under an hour",
+          "Three days",
+          "Two weeks"
+        ],
+        "note": "About 38 to 45 minutes, depending on the source."
+      }
+    },
+    {
+      "id": "quiz050",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Unicorn",
+      "de": {
+        "text": "Welches ist das Nationaltier Schottlands?",
+        "options": [
+          "Der Hirsch",
+          "Das Einhorn",
+          "Der Dudelsackfrosch"
+        ],
+        "note": "Es steht seit Jahrhunderten im schottischen Wappen."
+      },
+      "en": {
+        "text": "What is Scotland's national animal?",
+        "options": [
+          "The stag",
+          "The unicorn",
+          "The bagpipe frog"
+        ],
+        "note": "It has been on the Scottish coat of arms for centuries."
+      }
+    },
+    {
+      "id": "quiz051",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Seahorse",
+      "de": {
+        "text": "Wer trägt bei Seepferdchen den Nachwuchs aus?",
+        "options": [
+          "Das Weibchen",
+          "Das Männchen",
+          "Beide abwechselnd"
+        ],
+        "note": "Das Weibchen legt die Eier in seine Bruttasche."
+      },
+      "en": {
+        "text": "Which seahorse parent carries the young?",
+        "options": [
+          "The female",
+          "The male",
+          "Both, taking turns"
+        ],
+        "note": "The female lays the eggs in his brood pouch."
+      }
+    },
+    {
+      "id": "quiz052",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Butterfly",
+      "de": {
+        "text": "Womit schmecken Schmetterlinge?",
+        "options": [
+          "Mit den Füßen",
+          "Mit den Flügeln",
+          "Mit den Fühlern allein"
+        ],
+        "note": "An den Füßen sitzen Sinneszellen, die zum Beispiel eine Futterpflanze erkennen."
+      },
+      "en": {
+        "text": "What do butterflies taste with?",
+        "options": [
+          "Their feet",
+          "Their wings",
+          "Only their antennae"
+        ],
+        "note": "Sensory cells on their feet recognise, for example, a food plant."
+      }
+    },
+    {
+      "id": "quiz053",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Ketchup",
+      "de": {
+        "text": "Als was wurde Tomatenketchup in den 1830er-Jahren in den USA verkauft?",
+        "options": [
+          "Als Medizin",
+          "Als Haarfärbemittel",
+          "Als Klebstoff"
+        ],
+        "note": "Ein Arzt pries Tomaten als Heilmittel an, bald gab es Tomatenpillen."
+      },
+      "en": {
+        "text": "What was tomato ketchup sold as in the USA in the 1830s?",
+        "options": [
+          "Medicine",
+          "Hair dye",
+          "Glue"
+        ],
+        "note": "A doctor promoted tomatoes as a cure, and tomato pills soon followed."
+      }
+    },
+    {
+      "id": "quiz054",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Cleopatra",
+      "de": {
+        "text": "Wem lebte Kleopatra zeitlich näher?",
+        "options": [
+          "Dem Bau der Cheops-Pyramide",
+          "Der ersten Mondlandung"
+        ],
+        "note": "Kleopatra starb 30 v. Chr.; die Cheops-Pyramide ist rund 2.500 Jahre älter, die Mondlandung rund 2.000 Jahre jünger."
+      },
+      "en": {
+        "text": "Who did Cleopatra live closer to in time?",
+        "options": [
+          "The building of the Great Pyramid",
+          "The first Moon landing"
+        ],
+        "note": "Cleopatra died in 30 BC; the Great Pyramid is about 2,500 years older, the Moon landing about 2,000 years later."
+      }
+    },
+    {
+      "id": "quiz055",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Sea_otter",
+      "de": {
+        "text": "Was tun Seeotter, damit sie beim Schlafen nicht abtreiben?",
+        "options": [
+          "Sie wickeln sich in Seetang",
+          "Sie schlafen an Land",
+          "Sie schlafen gar nicht"
+        ],
+        "note": "Manchmal halten sie sich auch an den Pfoten."
+      },
+      "en": {
+        "text": "What do sea otters do so they don't drift off while sleeping?",
+        "options": [
+          "Wrap themselves in kelp",
+          "Sleep on land",
+          "Never sleep"
+        ],
+        "note": "Sometimes they also hold paws."
       }
     }
   ]

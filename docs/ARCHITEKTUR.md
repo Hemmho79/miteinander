@@ -339,3 +339,10 @@ Beta-Vorbereitung, technischer Teil von Tor 2a. Juristisches und Fachliches blei
 - **Android:** In der App (Referrer `android-app://` oder Play-Billing vorhanden) zeigt `/schenken` nur, wie man einlöst; die Plus-Seite verlinkt dort nicht zum Kauf (Richtlinien von Google Play, zu prüfen).
 - **Zu prüfen:** Widerruf und Gültigkeit bei Gutscheinen, Rechnung, Steuer beim Gutscheinverkauf (Einzweck-Gutschein).
 
+## Änderungen in 0.11.0: Einstiege ins Paar-Quiz (9. Dezember 2026)
+
+- **Hinweise statt wechselndem Tab:** `web/src/quiz/QuizHint.tsx` (`QuizHint` mit `waiting`, `revealed`, `today`; `PlayTogether` für „Mehr“). Ausblenden speichert `mt.quizHint = off` im `localStorage` des Geräts; nichts geht an den Server. Gezeigt nur, wenn die eigene Antwort steht; daraus lässt sich nichts über die Antwort der anderen Person ablesen (A-02).
+- **Namen im Quiz:** Gekoppelt belegt `/quiz` die Felder mit dem eigenen Namen und der Bezeichnung der anderen Person vor (F-81, wie sonst auf dem Gerät angezeigt). Sie bleiben im Zustand der Seite; das Quiz sendet weiter nichts.
+- **Fernquiz (F-100):** im Lastenheft ergänzt und als M18e geplant, noch nicht gebaut.
+- **Quiz-Katalog, Version 2:** `content/quiz.json` hat je Frage `kind`: `pick` (wie bisher), `who` (ohne `options`, die Antworten sind die beiden Namen) und `fact` (`answer` als Index, `note` je Sprache für die Auflösung, `source` als Adresse nur für die fachliche Prüfung, nicht angezeigt). `pickRound` mischt `QUIZ_FACTS = 3` Fakten in jede Runde und füllt auf, wenn eine Art nicht reicht. 55 Entwürfe (30 Auswahl, 10 „Wer eher“, 15 Fakten); eigene Formulierungen, keine fremden Texte (A-12).
+

@@ -20,6 +20,7 @@ import { useCouple } from "./couple/CoupleContext";
 import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
 import { CoupleSettings } from "./couple/CoupleSettings";
 import { MetricsCard } from "./support/Metrics";
+import { PlayTogether, QuizHint } from "./quiz/QuizHint";
 
 
 function Strip() {
@@ -63,6 +64,7 @@ function CoupleToday() {
         </Card>
         <DistanceToday />
         {today && <PrefMiniQuestion date={today.date} revealed={today.revealed} />}
+        {today?.mine && <QuizHint moment="today" />}
       </div>
     </>
   );
@@ -99,6 +101,7 @@ function SoloToday() {
           <p>{t("solo.soloModeBody", { name: partner })}</p>
         </Card>
         {today && <PrefMiniQuestion date={today.date} revealed={Boolean(today.revealedAt)} />}
+        {today?.mine && <QuizHint moment="today" />}
       </div>
     </>
   );
@@ -197,7 +200,6 @@ function About() {
         <LinkButton href="/privacy" label={t("pages.privacy")} secondary />
         <LinkButton href="/help" label={t("more.contact")} secondary />
         <LinkButton href="/brueckentage" label={t("pages.bridges")} secondary />
-        <LinkButton href="/quiz" label={t("pages.quiz")} secondary />
         <LinkButton href="/schenken" label={t("pages.gift")} secondary />
       </div>
     </Card>
@@ -244,6 +246,7 @@ function More() {
   const couple = useCouple().active;
   return (
     <div className="grid">
+      <PlayTogether />
       <Settings />
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}

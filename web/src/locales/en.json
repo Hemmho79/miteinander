@@ -1474,7 +1474,7 @@
   },
   "quiz": {
     "title": "Couple quiz",
-    "intro": "{{count}} questions, you answer one after the other on this device. Then you see where you chose the same. No account, no points, no ranking.",
+    "intro": "{{count}} questions, you answer one after the other on this device: what suits you, which of you would rather do something, and a few curious facts to guess. Then you see where you chose the same, and the answers. No account, no points, no ranking.",
     "nameLabel": "Name of person {{n}} (optional)",
     "nameHint": "The names stay on this page only and are gone when you reload.",
     "person": "Person {{n}}",
@@ -1501,7 +1501,14 @@
     "appBody": "In miteinander you get one question every day, answer separately and reveal together.",
     "appTry": "Try miteinander",
     "appOpen": "Go to the app",
-    "startTitle": "How it works"
+    "startTitle": "How it works",
+    "factLabel": "Curious fact: take a guess!",
+    "factRight": "Right answer: {{answer}}.",
+    "factBoth": "You were both right.",
+    "factOne": "{{name}} was right.",
+    "factNone": "This time you were both off.",
+    "factSameWrong": "You both guessed “{{answer}}”.",
+    "whoGuess": "{{name}} picks"
   },
   "gift": {
     "plusTitle": "Give Plus as a gift",
@@ -1592,5 +1599,17 @@
     "share": "Share link",
     "copied": "Link copied.",
     "copyFailed": "Copying failed. The link: {{url}}"
+  },
+  "quizHint": {
+    "waitingTitle": "Are you together right now?",
+    "waitingBody": "Until the reveal, you can play a round of the couple quiz: 10 questions, taking turns on one device, no points.",
+    "revealedTitle": "Up for more?",
+    "revealedBody": "Play a round of the couple quiz: 10 questions, taking turns on one device. Then you see where you chose the same.",
+    "todayTitle": "Time for two?",
+    "todayBody": "If you are together and feel like it: a round of the couple quiz takes a few minutes and is not saved.",
+    "play": "Play the couple quiz",
+    "hide": "Hide these hints",
+    "groupTitle": "Play together",
+    "groupBody": "Couple quiz: 10 questions, taking turns on one device. Then you see where you chose the same. Nothing is saved."
   }
 }

@@ -1,3 +1,4 @@
+import { QuizHint } from "../quiz/QuizHint";
 import { ReportQuestion } from "../support/Report";
 import { ShareBox, useShares } from "../share/ShareBox";
 import { useEffect, useState } from "react";
@@ -153,6 +154,7 @@ export function CoupleRitual() {
           </p>
         </Card>
       )}
+      {today.mine && !editing && <QuizHint moment={today.revealed ? "revealed" : "waiting"} />}
     </div>
   );
 }

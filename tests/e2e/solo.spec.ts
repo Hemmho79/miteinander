@@ -121,7 +121,7 @@ test("test partner name is set by the person and used everywhere (F-03)", async 
   await page.getByLabel("Name der Testperson").fill("Robin");
   await page.getByLabel("Pronomen (optional)").fill("they/them");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Gespeichert")).toBeVisible();
+  await expect(page.getByText("Gespeichert", { exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link", { name: "Heute" }).click();
   await expect(page.getByText("Du übst gerade mit Robin.")).toBeVisible();
 });

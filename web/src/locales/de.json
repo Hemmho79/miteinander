@@ -1474,7 +1474,7 @@
   },
   "quiz": {
     "title": "Paar-Quiz",
-    "intro": "{{count}} Fragen, ihr antwortet nacheinander an diesem Gerät. Danach seht ihr, wo ihr gleich gewählt habt. Kein Konto, keine Punkte, keine Rangliste.",
+    "intro": "{{count}} Fragen, ihr antwortet nacheinander an diesem Gerät: was zu euch passt, wer von euch eher etwas tun würde, und ein paar kuriose Fakten zum Raten. Danach seht ihr, wo ihr gleich gewählt habt, und die Auflösung. Kein Konto, keine Punkte, keine Rangliste.",
     "nameLabel": "Name von Person {{n}} (freiwillig)",
     "nameHint": "Die Namen bleiben nur auf dieser Seite und sind beim Neuladen weg.",
     "person": "Person {{n}}",
@@ -1501,7 +1501,14 @@
     "appBody": "In miteinander bekommt ihr jeden Tag eine Frage, antwortet getrennt und deckt gemeinsam auf.",
     "appTry": "miteinander ausprobieren",
     "appOpen": "Zur App",
-    "startTitle": "So geht's"
+    "startTitle": "So geht's",
+    "factLabel": "Kurioser Fakt: Ratet mal!",
+    "factRight": "Richtig: {{answer}}.",
+    "factBoth": "Ihr lagt beide richtig.",
+    "factOne": "{{name}} lag richtig.",
+    "factNone": "Diesmal lagt ihr beide daneben.",
+    "factSameWrong": "Ihr habt beide auf „{{answer}}“ getippt.",
+    "whoGuess": "{{name}} tippt auf"
   },
   "gift": {
     "plusTitle": "Plus verschenken",
@@ -1592,5 +1599,17 @@
     "share": "Link teilen",
     "copied": "Link kopiert.",
     "copyFailed": "Kopieren ging nicht. Der Link: {{url}}"
+  },
+  "quizHint": {
+    "waitingTitle": "Seid ihr gerade zusammen?",
+    "waitingBody": "Bis aufgedeckt wird, könnt ihr eine Runde Paar-Quiz spielen: 10 Fragen, abwechselnd an einem Gerät, ohne Punkte.",
+    "revealedTitle": "Noch Lust auf mehr?",
+    "revealedBody": "Spielt eine Runde Paar-Quiz: 10 Fragen, abwechselnd an einem Gerät. Danach seht ihr, wo ihr gleich gewählt habt.",
+    "todayTitle": "Zeit zu zweit?",
+    "todayBody": "Wenn ihr zusammen seid und Lust habt: Eine Runde Paar-Quiz dauert ein paar Minuten und wird nicht gespeichert.",
+    "play": "Paar-Quiz spielen",
+    "hide": "Diese Hinweise ausblenden",
+    "groupTitle": "Gemeinsam spielen",
+    "groupBody": "Paar-Quiz: 10 Fragen, abwechselnd an einem Gerät. Danach seht ihr, wo ihr gleich gewählt habt. Nichts wird gespeichert."
   }
 }

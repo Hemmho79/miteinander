@@ -113,10 +113,16 @@ test("couple quiz: two turns at one device, result without ranking, gone after r
   await axe(page);
   await page.getByRole("button", { name: "Quiz starten" }).click();
 
+  let facts = 0;
   const answer = async (person: string, choice: (i: number) => number) => {
     for (let i = 0; i < 10; i++) {
       await expect(page.getByRole("heading", { name: `${person} ist dran` })).toBeVisible();
       await expect(page.getByText(`Frage ${i + 1} von 10`)).toBeVisible();
+      facts += await page.getByText("Kurioser Fakt: Ratet mal!").count();
+      // "Which of you" questions offer the two names.
+      if (/^Wer von euch/.test((await page.locator(".question-hero").textContent()) ?? "")) {
+        await expect(page.locator(".pref-option")).toHaveText(["Kim", "Noa"]);
+      }
       if (i === 0) await axe(page);
       await page.locator(".pref-option input").nth(choice(i)).check();
       await page.getByRole("button", { name: i < 9 ? "Weiter" : "Fertig" }).click();
@@ -131,6 +137,10 @@ test("couple quiz: two turns at one device, result without ranking, gone after r
   await answer("Noa", (i) => (i < 4 ? 0 : 1));
   await expect(page.getByText("Bei 4 von 10 Fragen habt ihr gleich gewählt.")).toBeVisible();
   await expect(page.locator(".quiz-item.is-same")).toHaveCount(4);
+  // Three curious facts per round, each with the answer resolved; no points.
+  expect(facts).toBe(6);
+  await expect(page.locator(".quiz-fact")).toHaveCount(3);
+  for (const f of await page.locator(".quiz-fact").all()) await expect(f).toContainText("Richtig:");
   await axe(page);
   await page.reload();
   await expect(page.getByRole("button", { name: "Quiz starten" })).toBeVisible();
