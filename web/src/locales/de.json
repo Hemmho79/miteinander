@@ -1474,7 +1474,7 @@
   },
   "quiz": {
     "title": "Paar-Quiz",
-    "intro": "{{count}} Fragen, ihr antwortet nacheinander an diesem Gerät. Danach seht ihr, wo ihr gleich gewählt habt. Kein Konto, keine Punkte, keine Rangliste.",
+    "intro": "{{count}} Fragen, ihr antwortet nacheinander an diesem Gerät: was zu euch passt, wer von euch eher etwas tun würde, und ein paar kuriose Fakten zum Raten. Danach seht ihr, wo ihr gleich gewählt habt, und die Auflösung. Kein Konto, keine Punkte, keine Rangliste.",
     "nameLabel": "Name von Person {{n}} (freiwillig)",
     "nameHint": "Die Namen bleiben nur auf dieser Seite und sind beim Neuladen weg.",
     "person": "Person {{n}}",
@@ -1501,7 +1501,12 @@
     "appBody": "In miteinander bekommt ihr jeden Tag eine Frage, antwortet getrennt und deckt gemeinsam auf.",
     "appTry": "miteinander ausprobieren",
     "appOpen": "Zur App",
-    "startTitle": "So geht's"
+    "startTitle": "So geht's",
+    "factLabel": "Kurioser Fakt: Ratet mal!",
+    "factRight": "Richtig: {{answer}}.",
+    "factBoth": "Ihr lagt beide richtig.",
+    "factOne": "{{name}} lag richtig.",
+    "factNone": "Diesmal lagt ihr beide daneben."
   },
   "gift": {
     "plusTitle": "Plus verschenken",

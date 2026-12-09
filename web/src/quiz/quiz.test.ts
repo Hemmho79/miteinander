@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QUIZ, QUIZ_ROUND, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
+import { QUIZ, QUIZ_FACTS, QUIZ_ROUND, kindOf, optionsOf, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
 
 describe("couple quiz content (F-94, A-12)", () => {
   it("has unique ids, both languages with the same options and enough questions for a round", () => {
@@ -8,11 +8,38 @@ describe("couple quiz content (F-94, A-12)", () => {
     for (const q of QUIZ) {
       expect(q.de.text.length).toBeGreaterThan(5);
       expect(q.en.text.length).toBeGreaterThan(5);
-      expect(q.de.options.length).toBe(q.en.options.length);
-      expect(q.de.options.length).toBeGreaterThanOrEqual(2);
-      expect(q.de.options.length).toBeLessThanOrEqual(4);
-      for (const o of [...q.de.options, ...q.en.options]) expect(o.length).toBeLessThanOrEqual(60);
+      expect(["pick", "who", "fact"]).toContain(kindOf(q));
+      if (kindOf(q) === "who") {
+        expect(q.de.options ?? q.en.options).toBeUndefined();
+        continue;
+      }
+      const de = q.de.options ?? [];
+      const en = q.en.options ?? [];
+      expect(de.length).toBe(en.length);
+      expect(de.length).toBeGreaterThanOrEqual(2);
+      expect(de.length).toBeLessThanOrEqual(4);
+      for (const o of [...de, ...en]) expect(o.length).toBeLessThanOrEqual(60);
+      if (kindOf(q) === "fact") {
+        expect(q.answer).toBeGreaterThanOrEqual(0);
+        expect(q.answer).toBeLessThan(de.length);
+        expect(q.source).toMatch(/^https:\/\//);
+        expect(q.de.note?.length).toBeGreaterThan(5);
+        expect(q.en.note?.length).toBeGreaterThan(5);
+      } else {
+        expect(q.answer ?? q.source ?? q.de.note).toBeUndefined();
+      }
     }
+  });
+
+  it("mixes facts into a round, fills up when a kind runs short, shows names for who", () => {
+    const round = pickRound(QUIZ);
+    expect(round.filter((q) => kindOf(q) === "fact")).toHaveLength(QUIZ_FACTS);
+    const mk = (i: number, kind: QuizQuestion["kind"]): QuizQuestion => ({ id: `q${i}`, status: "draft", kind, de: { text: "Frage" }, en: { text: "Question" } });
+    const fewFacts = [mk(1, "fact"), ...Array.from({ length: 20 }, (_, i) => mk(10 + i, "pick"))];
+    expect(pickRound(fewFacts).filter((q) => q.kind === "fact")).toHaveLength(1);
+    const fewOther = [...Array.from({ length: 12 }, (_, i) => mk(i, "fact")), mk(50, "who")];
+    expect(pickRound(fewOther)).toHaveLength(QUIZ_ROUND);
+    expect(optionsOf(mk(2, "who"), "de", ["Kim", "Noa"])).toEqual(["Kim", "Noa"]);
   });
 
   it("uses approved questions in production once a round is full, drafts before", () => {

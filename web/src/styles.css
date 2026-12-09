@@ -2461,3 +2461,21 @@ button.cal-day {
   font-weight: 600;
   color: var(--color-text-muted);
 }
+
+.quiz-kind {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
+.quiz-fact {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-text-muted);
+  border-radius: 12px;
+}
+.quiz-fact p {
+  margin: 0;
+}
+.quiz-fact p + p {
+  margin-top: 4px;
+}

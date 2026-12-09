@@ -6,6 +6,7 @@
 - „Mehr“ beginnt mit „Gemeinsam spielen“.
 - Gekoppelt startet das Quiz mit euren beiden Namen; sie bleiben nur auf der Seite.
 - Die untere Leiste bleibt unverändert.
+- Neuer Quiz-Katalog: 55 Entwürfe, gemischt aus Auswahlfragen, „Wer von euch eher …?“ mit euren beiden Namen und kuriosen Fakten zum Raten. Jede Runde hat drei Fakten; im Ergebnis steht die Auflösung mit einem Satz zur Erklärung, ohne Punkte.
 
 ## 0.10.1 (9. Dezember 2026)
 

@@ -988,10 +988,15 @@ for (const scheme of ["light", "dark"] as const) {
     await p.getByLabel("Name von Person 2 (freiwillig)").fill("Noa");
     await p.getByLabel("Wir bestätigen, dass wir beide 18 Jahre oder älter sind.").check();
     await p.getByRole("button", { name: "Quiz starten" }).click();
+    let factShot = false;
     for (let person = 0; person < 2; person++) {
       for (let i = 0; i < 10; i++) {
         await p.locator(".pref-option input").nth(person === 1 && i % 3 === 0 ? 1 : 0).check();
         if (person === 0 && i === 0) await shot(p, "quiz-question");
+        if (person === 0 && !factShot && (await p.locator(".quiz-kind").count())) {
+          factShot = true;
+          await shot(p, "quiz-fact-question");
+        }
         await p.getByRole("button", { name: i < 9 ? "Weiter" : "Fertig" }).click();
       }
       if (person === 0) {
@@ -1002,6 +1007,7 @@ for (const scheme of ["light", "dark"] as const) {
     await p.locator(".quiz-result").waitFor();
     await shot(p, "quiz-result");
     await shot(p, "quiz-result-list", p.locator(".quiz-item").nth(3));
+    await shot(p, "quiz-fact-result", p.locator(".quiz-item", { has: p.locator(".quiz-fact") }).first());
   });
 
   // M18c: cards to share. Bridge day picture, an idea as a page, the year in hearts.

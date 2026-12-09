@@ -1474,7 +1474,7 @@
   },
   "quiz": {
     "title": "Couple quiz",
-    "intro": "{{count}} questions, you answer one after the other on this device. Then you see where you chose the same. No account, no points, no ranking.",
+    "intro": "{{count}} questions, you answer one after the other on this device: what suits you, which of you would rather do something, and a few curious facts to guess. Then you see where you chose the same, and the answers. No account, no points, no ranking.",
     "nameLabel": "Name of person {{n}} (optional)",
     "nameHint": "The names stay on this page only and are gone when you reload.",
     "person": "Person {{n}}",
@@ -1501,7 +1501,12 @@
     "appBody": "In miteinander you get one question every day, answer separately and reveal together.",
     "appTry": "Try miteinander",
     "appOpen": "Go to the app",
-    "startTitle": "How it works"
+    "startTitle": "How it works",
+    "factLabel": "Curious fact: take a guess!",
+    "factRight": "Right answer: {{answer}}.",
+    "factBoth": "You were both right.",
+    "factOne": "{{name}} was right.",
+    "factNone": "This time you were both off."
   },
   "gift": {
     "plusTitle": "Give Plus as a gift",
