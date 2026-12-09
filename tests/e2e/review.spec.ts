@@ -44,45 +44,64 @@ test("without a link the page only explains how to sign in; a used link does not
   await other.close();
 });
 
-test("approve, change, discard and undo, then download the decisions", async ({ page }, info) => {
+test("approve, change, discard and undo; a change shows in the app at once; the optional backup file", async ({ page, browser }, info) => {
   test.skip(info.project.name !== "desktop", "decisions are shared by the test server; one size decides");
+  test.setTimeout(60_000);
   await page.goto(reviewLink());
+  // Trips: few other tests look at them; everything is undone at the end.
   await page.getByRole("radio", { name: "Ideen" }).click();
+  await page.getByLabel("Bereich").selectOption({ label: "Urlaub" });
   const item = page.locator(".card", { has: page.getByRole("button", { name: "Freigeben" }) });
   await expect(item.getByRole("heading", { name: /^1 von \d+$/ })).toBeVisible();
-  const firstId = await item.locator(".review-id").textContent();
+  const firstId = (await item.locator(".review-id").textContent())!;
   await item.getByRole("button", { name: "Freigeben" }).click();
   await expect(item.getByRole("heading", { name: /^2 von \d+$/ })).toBeVisible();
-  const secondId = await item.locator(".review-id").textContent();
+  const secondId = (await item.locator(".review-id").textContent())!;
 
   // Change: the texts become fields; saving approves with the change.
   await item.getByRole("button", { name: "Ändern" }).click();
-  const title = item.getByLabel("Titel").first();
-  await title.fill("Neuer Titel für die Prüfung");
+  await item.getByLabel("Titel").first().fill("Neuer Titel aus der Prüfung");
   await item.getByLabel("Notiz (optional, nur für dich)").fill("Titel kürzer");
   await axe(page);
   await item.getByRole("button", { name: "Geändert freigeben" }).click();
   await expect(item.getByRole("heading", { name: /^3 von \d+$/ })).toBeVisible();
+
+  // The change applies at once: a fresh device shows the new title, without a release.
+  const other = await browser.newContext({ locale: "de-DE" });
+  const p2 = await other.newPage();
+  await p2.goto(`http://127.0.0.1:3198/idee/${secondId}`);
+  await expect(p2.getByRole("heading", { name: "Neuer Titel aus der Prüfung" })).toBeVisible();
+  await other.close();
+
+  // Discard a quiz question.
+  await page.getByRole("radio", { name: "Quiz" }).click();
+  await page.getByLabel("Bereich").selectOption({ label: "Wer von euch eher" });
+  await expect(item.getByRole("heading", { name: /^1 von \d+$/ })).toBeVisible();
+  const quizId = (await item.locator(".review-id").textContent())!;
   await item.getByRole("button", { name: "Verwerfen" }).click();
-  await expect(item.getByRole("heading", { name: /^4 von \d+$/ })).toBeVisible();
+  await expect(item.getByRole("heading", { name: /^2 von \d+$/ })).toBeVisible();
 
-  // Back to the first one: decided, and it can be undone.
-  for (let i = 0; i < 3; i++) await item.getByRole("button", { name: "Zurück" }).click();
-  await expect(item.locator(".review-id")).toHaveText(firstId!);
-  await expect(item.getByText("Von dir freigegeben")).toBeVisible();
-  await item.getByRole("button", { name: "Rückgängig" }).click();
-  await expect(item.getByText("Von dir freigegeben")).toHaveCount(0);
-
+  // The backup file holds what the code's catalogue does not have yet.
   const download = page.waitForEvent("download");
-  await card(page, "Entscheidungen übernehmen").getByRole("link", { name: "Datei herunterladen" }).click();
+  await card(page, "Sicherung (freiwillig)").getByRole("link", { name: "Datei herunterladen" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^review-\d{4}-\d{2}-\d{2}\.json$/);
   const data = JSON.parse(await (await import("node:fs/promises")).readFile((await file.path())!, "utf8")) as {
     ideas: { id: string; decision: string; edit?: { de?: { title?: string } }; note?: string }[];
+    quiz: { id: string; decision: string }[];
   };
-  expect(data.ideas.find((d) => d.id === firstId)).toBeUndefined();
-  expect(data.ideas.find((d) => d.id === secondId)).toMatchObject({ decision: "edited", edit: { de: { title: "Neuer Titel für die Prüfung" } }, note: "Titel kürzer" });
-  expect(data.ideas.filter((d) => d.decision === "retired")).toHaveLength(1);
+  expect(data.ideas.find((d) => d.id === firstId)).toMatchObject({ decision: "approved" });
+  expect(data.ideas.find((d) => d.id === secondId)).toMatchObject({ decision: "edited", edit: { de: { title: "Neuer Titel aus der Prüfung" } }, note: "Titel kürzer" });
+  expect(data.quiz.find((d) => d.id === quizId)).toMatchObject({ decision: "retired" });
+
+  // Undo everything, so the other tests see the shipped catalogue.
+  await item.getByRole("button", { name: "Zurück" }).click();
+  await item.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(item.getByText("Von dir verworfen")).toHaveCount(0);
+  // The ideas through the same route the page uses (the page's undo was just tested).
+  for (const id of [firstId, secondId]) expect((await page.request.delete("/api/review/decision", { data: { catalogue: "ideas", id } })).ok()).toBe(true);
+  await page.reload();
+  await expect(card(page, "Sicherung (freiwillig)").getByText("Es gibt nichts zu sichern.")).toBeVisible();
 
   await page.getByRole("button", { name: "Abmelden" }).click();
   await expect(card(page, "Anmeldung")).toBeVisible();

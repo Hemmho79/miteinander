@@ -281,6 +281,8 @@ export async function buildApp(
     reply.header("Set-Cookie", `${REVIEW_COOKIE}=; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=0${secureCookie}`);
     return { ok: true };
   });
+  // The decisions for every device (questions, quiz, ideas): catalogue texts only, no sign-in.
+  app.get("/api/content/overlay", async () => review.overlay());
   app.get("/api/review/session", async (req) => ({ signedIn: review.valid(reviewToken(req.headers.cookie)) }));
   app.get("/api/review/counts", withReview(() => review.counts()));
   app.get(

@@ -6,6 +6,7 @@
 - Was die andere Person gewählt hat, schickt der Server erst, wenn beide fertig sind. Dann seht ihr das Ergebnis wie beim Quiz an einem Gerät, live, auch auf „Heute“.
 - Sobald ihr beide das Ergebnis gesehen habt, löscht der Server die Runde. Kein Verlauf, keine Punkte. Jede Person kann eine offene Runde jederzeit beenden; Entkoppeln löscht sie. Eine nicht beendete Runde verfällt nach 7 Tagen, ein nicht angesehenes Ergebnis nach 24 Stunden.
 - „Heute“ zeigt „Eine Quizrunde wartet auf dich“ und „Euer Quiz-Ergebnis ist da“. Das Quiz an einem Gerät bleibt kostenlos.
+- Prüf-Werkzeug: Freigeben, Ändern und Verwerfen gelten jetzt sofort, ohne Download und ohne Release. Der Server legt die Entscheidungen über den mitgelieferten Katalog, die App holt sie beim Start und merkt sich den letzten Stand für offline. Sie liegen im Datenordner und bleiben bei Updates erhalten. Die Datei gibt es nur noch als freiwillige Sicherung fürs Repository.
 
 ## 0.13.0 (M18f, 9. Dezember 2026)
 

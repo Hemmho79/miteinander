@@ -1,6 +1,7 @@
 // Ideas for a heart day (F-93, M17a), from the server (couple) or worked out on the device
 // (solo, with the test partner's simulated preferences). The catalogue is loaded only when
 // needed. In both modes the device then ranks, adds places and picks three.
+import { applyOverlay, CONTENT_EVENT } from "../content/overlay";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { maxLevel, restPerDay } from "../../../server/src/shared/budget";
 import { MAX_ROUNDS, OWN_PREFIX, candidates, nosOf, type Budget, type Idea, type OwnIdeaView } from "../../../server/src/shared/ideas";
@@ -14,11 +15,14 @@ import { testPartnerPreferences, type SoloPreferences } from "../prefs/usePrefer
 
 const VETO_KEY = "ideaVetoes";
 let catalogue: Promise<Idea[]> | null = null;
+// New decisions of the review tool: load the ideas again with them.
+if (typeof window !== "undefined") window.addEventListener(CONTENT_EVENT, () => void (catalogue = null));
 
 /** The catalogue (A-12): approved ideas in production, drafts while none is approved yet. */
 export function loadCatalogue(): Promise<Idea[]> {
   catalogue ??= import("../../../content/ideas.json").then((m) => {
-    const all = (m.default as unknown as { ideas: Idea[] }).ideas.filter((i) => i.status !== "retired");
+    // M18f: decisions of the review tool apply on top of the shipped catalogue.
+    const all = applyOverlay("ideas", (m.default as unknown as { ideas: Idea[] }).ideas).filter((i) => i.status !== "retired");
     const approved = all.filter((i) => i.status === "approved");
     return contentMode() === "approved" && approved.length ? approved : all;
   });

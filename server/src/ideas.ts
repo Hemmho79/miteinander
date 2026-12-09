@@ -43,8 +43,9 @@ export function loadIdeas(file: string): Idea[] {
 }
 
 export class IdeasService {
-  private ideas: Idea[];
-  private ids: Set<string>;
+  /** All ideas as shipped; the review tool (M18f) changes their status and texts while running. */
+  private all: Idea[];
+  private content: ContentMode;
 
   constructor(
     private db: DB,
@@ -56,9 +57,13 @@ export class IdeasService {
     content: ContentMode,
     private now: () => number,
   ) {
-    // Same rule as for questions (A-12): in production only approved content.
-    this.ideas = content === "approved" ? ideas.filter((i) => i.status === "approved") : ideas.filter((i) => i.status !== "retired");
-    this.ids = new Set(this.ideas.map((i) => i.id));
+    this.all = ideas;
+    this.content = content;
+  }
+
+  /** Same rule as for questions (A-12): in production only approved content; never discarded ones. */
+  private get ideas(): Idea[] {
+    return this.content === "approved" ? this.all.filter((i) => i.status === "approved") : this.all.filter((i) => i.status !== "retired");
   }
 
   private vetoed(groupId: string): string[] {
@@ -88,7 +93,7 @@ export class IdeasService {
 
   /** An idea the couple may use: from the catalogue (as served) or one of its own. */
   private exists(groupId: string, id: string): boolean {
-    return id.startsWith(OWN_PREFIX) ? this.ownArea(groupId, id) !== null : this.ids.has(id);
+    return id.startsWith(OWN_PREFIX) ? this.ownArea(groupId, id) !== null : this.ideas.some((i) => i.id === id);
   }
 
   /**

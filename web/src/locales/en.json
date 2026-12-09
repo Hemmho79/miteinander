@@ -1698,7 +1698,7 @@
     "signInNote": "The link works once and for 15 minutes. After that this device stays signed in for 30 days.",
     "linkInvalid": "The link has expired or was already used. Please create a new one.",
     "title": "Review questions, quiz and ideas",
-    "intro": "One at a time: approve, change or discard. Your decisions stay on the server until you download them.",
+    "intro": "One at a time: approve, change or discard. Your decision applies at once, for everyone, also after updates.",
     "catalogueLabel": "Catalogue",
     "catalogue": {
       "questions": "Questions",
@@ -1718,9 +1718,9 @@
     "emptyBody": "There is nothing left to review in this selection.",
     "endBody": "You have reached the end of this selection.",
     "restart": "Start over",
-    "exportTitle": "Take over decisions",
-    "exportBody_one": "{{count}} decision is on the server. Download the file and give it to Claude Code: npm run content:import takes it into the catalogue, the next release ships it.",
-    "exportBody_other": "{{count}} decisions are on the server. Download the file and give it to Claude Code: npm run content:import takes them into the catalogue, the next release ships them.",
+    "exportTitle": "Backup (optional)",
+    "exportBody_one": "{{count}} decision is not in the code's catalogue yet. It already applies. With the file Claude Code brings it into the repository, so a new installation has it too.",
+    "exportBody_other": "{{count}} decisions are not in the code's catalogue yet. They already apply. With the file Claude Code brings them into the repository, so a new installation has them too.",
     "export": "Download file",
     "signOut": "Sign out",
     "kind": {
@@ -1734,7 +1734,7 @@
       "scale": "Scale"
     },
     "day": "Day {{day}}",
-    "inCatalogue": "in the catalogue: {{status}}",
+    "inCatalogue": "shipped as: {{status}}",
     "status": {
       "draft": "draft",
       "review": "in review",
@@ -1746,7 +1746,7 @@
       "edited": "Changed and approved by you",
       "retired": "Discarded by you"
     },
-    "done": "already in the catalogue",
+    "done": "also in the code",
     "undo": "Undo",
     "lang": {
       "de": "German",
@@ -1773,6 +1773,6 @@
     "back": "Back",
     "skip": "Skip",
     "command": "npm run review -- link",
-    "exportNone": "No new decisions yet. Once you have decided something, you can download the file here."
+    "exportNone": "Everything you decided is also in the code's catalogue. There is nothing to back up."
   }
 }
