@@ -389,6 +389,25 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (catalogue, item_id)
   );
   `,
+  // M18e (F-100): the remote quiz. At most one round per couple; the choices are encrypted and
+  // never leave the server before both are done (A-02). The round is deleted once both have seen
+  // the result, when someone ends it, or with the couple (F-42).
+  `
+  CREATE TABLE quiz_round (
+    grp_id TEXT PRIMARY KEY REFERENCES grp(id) ON DELETE CASCADE,
+    started_by TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    started_at INTEGER NOT NULL,
+    question_ids TEXT NOT NULL
+  );
+  CREATE TABLE quiz_answer (
+    grp_id TEXT NOT NULL REFERENCES quiz_round(grp_id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    answers BLOB NOT NULL,
+    done_at INTEGER NOT NULL,
+    seen_at INTEGER,
+    PRIMARY KEY (grp_id, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

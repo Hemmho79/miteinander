@@ -1187,3 +1187,41 @@ for (const scheme of ["light", "dark"] as const) {
     await shot("edit");
   });
 }
+
+// M18e: the remote quiz on two devices.
+for (const scheme of ["light", "dark"] as const) {
+  test(`m18e screens ${scheme}`, async ({ browser }, info) => {
+    test.setTimeout(150_000);
+    const dir = `test-results/screens/${info.project.name}`;
+    const { a, b } = await pairedCouple(browser, info.project.use.viewport!);
+    for (const p of [a, b]) await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    const shot = async (p: Page, name: string) => {
+      await p.evaluate(() => document.fonts.ready);
+      await p.screenshot({ path: `${dir}/m18e-${name}-${scheme}.png`, fullPage: true });
+    };
+    const card = (p: Page, title: string | RegExp) => p.locator(".card", { has: p.getByRole("heading", { name: title }) });
+    const play = async (p: Page, last: boolean, shootFirst?: string) => {
+      for (let i = 0; i < 10; i++) {
+        const options = p.locator(".pref-option input");
+        await options.first().waitFor();
+        await (last ? options.last() : options.first()).check();
+        if (i === 0 && shootFirst) await shot(p, shootFirst);
+        await p.getByRole("button", { name: i < 9 ? "Weiter" : "Abschicken" }).click();
+      }
+    };
+    await a.goto("/quiz");
+    await card(a, "Jede Person am eigenen Gerät").waitFor();
+    await shot(a, "entry");
+    await card(a, "Jede Person am eigenen Gerät").getByRole("button", { name: "Runde starten" }).click();
+    await play(a, true, "play");
+    await card(a, "Warten auf Sam").waitFor();
+    await shot(a, "waiting");
+    await b.goto("/");
+    await card(b, "Eine Quizrunde wartet auf dich").waitFor();
+    await shot(b, "today");
+    await card(b, "Eine Quizrunde wartet auf dich").getByRole("button", { name: "Mitspielen" }).click();
+    await play(b, false);
+    await b.getByRole("heading", { name: "Euer Ergebnis" }).waitFor();
+    await shot(b, "result");
+  });
+}

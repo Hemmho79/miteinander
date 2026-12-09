@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 (M18e, 9. Dezember 2026)
+
+- Fernquiz (F-100, Plus, in der Testzeit nutzbar): Gekoppelt startet ihr unter „Paar-Quiz“ eine Runde für „Jede Person am eigenen Gerät“. Ihr bekommt dieselben 10 Fragen und spielt jede Person für sich; mit „Abschicken“ sind die eigenen Antworten fest.
+- Was die andere Person gewählt hat, schickt der Server erst, wenn beide fertig sind. Dann seht ihr das Ergebnis wie beim Quiz an einem Gerät, live, auch auf „Heute“.
+- Sobald ihr beide das Ergebnis gesehen habt, löscht der Server die Runde. Kein Verlauf, keine Punkte. Jede Person kann eine offene Runde jederzeit beenden; Entkoppeln löscht sie. Eine nicht beendete Runde verfällt nach 7 Tagen, ein nicht angesehenes Ergebnis nach 24 Stunden.
+- „Heute“ zeigt „Eine Quizrunde wartet auf dich“ und „Euer Quiz-Ergebnis ist da“. Das Quiz an einem Gerät bleibt kostenlos.
+
 ## 0.13.0 (M18f, 9. Dezember 2026)
 
 - Prüf-Werkzeug für den Betrieb (A-12, F-61): Unter `/pruefen` gehst du Fragen, Quizfragen und Ideen einzeln durch, Deutsch und Englisch nebeneinander, und wählst „Freigeben“, „Ändern“ oder „Verwerfen“, mit optionaler Notiz. Filter nach Bereich (Grundfragen, Pakete, Saison, Quiz-Art, Ideen-Bereich), „Nur offene zeigen“, Zurück und Überspringen.

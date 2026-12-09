@@ -8,6 +8,8 @@ import { useSolo } from "../solo/SoloContext";
 import { useCouple } from "../couple/CoupleContext";
 import { useCouplePartnerName } from "../couple/ui";
 import { QUIZ_ROUND, kindOf, optionsOf, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
+import { QuizResultList } from "./Result";
+import { RemoteQuizCard, RemoteQuizPlay } from "./RemoteQuiz";
 
 type Step = { at: "start" } | { at: "answer"; person: 0 | 1; index: number } | { at: "handover" } | { at: "result" };
 
@@ -66,11 +68,26 @@ export function QuizPage(props: { onboarded: boolean }) {
   };
 
   const same = useMemo(() => sameCount(answers[0], answers[1]), [answers]);
+  // M18e: the remote quiz; "#fern" opens it right away (from the card on "Heute").
+  const [remote, setRemote] = useState(() => location.hash === "#fern");
+  const leaveRemote = () => {
+    if (location.hash) history.replaceState(null, "", "/quiz");
+    setRemote(false);
+  };
+
+  if (remote && couple.active) {
+    return (
+      <div className="grid grid-single">
+        <RemoteQuizPlay onExit={leaveRemote} />
+      </div>
+    );
+  }
 
   if (step.at === "start") {
     return (
       <div className="grid grid-single">
-        <Card title={t("quiz.startTitle")} icon="🎲">
+        <RemoteQuizCard onPlay={() => setRemote(true)} />
+        <Card title={t(couple.me?.status === "paired" ? "quiz.oneDeviceTitle" : "quiz.startTitle")} icon="🎲">
           <p ref={setFocus} tabIndex={-1}>
             {t("quiz.intro", { count: QUIZ_ROUND })}
           </p>
@@ -154,47 +171,7 @@ export function QuizPage(props: { onboarded: boolean }) {
             {t("quiz.result", { count: same, total: round.length })}
           </p>
           <p>{t("quiz.resultNote")}</p>
-          <ul className="quiz-result">
-            {round.map((q, i) => {
-              const a = answers[0][i]!;
-              const b = answers[1][i]!;
-              const o = opts(q);
-              const fact = kindOf(q) === "fact";
-              return (
-                <li key={q.id} className={a === b ? "quiz-item is-same" : "quiz-item"}>
-                  <p className="quiz-q">{q[lang].text}</p>
-                  {fact && a === b ? null : a === b ? (
-                    <p>
-                      <span className="chip">{t("quiz.same")}</span> {o[a]}
-                    </p>
-                  ) : (
-                    <ul className="quiz-pair">
-                      {([0, 1] as const).map((p) => (
-                        <li key={p}>
-                          <span className="review-who">{t(kindOf(q) === "who" ? "quiz.whoGuess" : "dayReview.who", { name: name(p) })}</span> {o[p === 0 ? a : b]}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {fact && (
-                    <div className="quiz-fact">
-                      <p>
-                        <strong>{t("quiz.factRight", { answer: o[q.answer ?? 0] })}</strong>{" "}
-                        {a === q.answer && b === q.answer
-                          ? t("quiz.factBoth")
-                          : a === b
-                            ? t("quiz.factSameWrong", { answer: o[a] })
-                            : a === q.answer || b === q.answer
-                              ? t("quiz.factOne", { name: a === q.answer ? name(0) : name(1) })
-                              : t("quiz.factNone")}
-                      </p>
-                      {q[lang].note && <p>{q[lang].note}</p>}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <QuizResultList round={round} a={answers[0]} b={answers[1]} labels={[name(0), name(1)]} whoNames={[name(0), name(1)]} lang={lang} />
           <div className="actions">
             <button type="button" className="button-secondary" onClick={again}>
               {t("quiz.again")}

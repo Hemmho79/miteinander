@@ -153,6 +153,16 @@ export interface DayView {
   catchUp?: CatchUp | null;
 }
 
+/** M18e (F-100): the remote quiz round; the other person's choices only once both are done. */
+export interface RemoteQuizRound {
+  questionIds: string[];
+  startedByMe: boolean;
+  startedAt: number;
+  mine: number[] | null;
+  partnerDone: boolean;
+  partner: number[] | null;
+}
+
 export interface SeasonDay {
   name: "advent" | "valentine";
   day: number;
@@ -199,6 +209,11 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  remoteQuiz: () => call<{ round: RemoteQuizRound | null }>("GET", "/api/quiz/remote"),
+  remoteQuizStart: () => call<{ round: RemoteQuizRound | null }>("POST", "/api/quiz/remote"),
+  remoteQuizAnswer: (answers: number[]) => call<{ round: RemoteQuizRound | null }>("PUT", "/api/quiz/remote/answers", { answers }),
+  remoteQuizSeen: () => call<{ ok: true }>("POST", "/api/quiz/remote/seen"),
+  remoteQuizCancel: () => call<{ ok: true }>("DELETE", "/api/quiz/remote"),
   react: (emoji: string | null) => call<DayView>("PUT", "/api/today/reaction", { emoji }),
   history: () => call<DayView[]>("GET", "/api/history"),
   voicePut: async (blob: Blob, mime: string, durationMs: number): Promise<DayView> => {
