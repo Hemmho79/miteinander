@@ -595,7 +595,7 @@
       "deletesProfile": "Your couple profile with all details, proposals and the record of agreements",
       "deletesLock": "Your lock and all earlier versions",
       "keeps": "Your solo journal on this device stays",
-      "noConsent": "This happens at once and without a reason. {{name}} does not have to agree and only learns that the pairing has ended. Nothing is archived.",
+      "noConsent": "This happens at once and without a reason. {{name}} does not have to agree and only learns that the pairing has ended. Nothing is archived. Everything disappears from the server's nightly backups after 7 days at the latest.",
       "exportFirst": "Export my content first",
       "button": "Unpair",
       "quickButton": "Unpair now",

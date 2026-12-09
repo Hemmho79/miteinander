@@ -8,6 +8,7 @@ import { openDb } from "./db.js";
 import { createOidc } from "./google.js";
 import { approvedShortfall, MIN_APPROVED_BASE } from "./shared/catalogue.js";
 import { createPayments } from "./payments.js";
+import { snapshot } from "./snapshots.js";
 import type { Entry } from "./review.js";
 
 // Layout after `npm run build`: dist/server/index.js (this file), dist/web/ (static PWA),
@@ -60,7 +61,15 @@ if (missing) {
   process.exit(1);
 }
 
+// M21: a snapshot per night in the data folder, kept seven days. Errors are logged without content.
+const takeSnapshot = () =>
+  snapshot(db, cfg.dataDir, Date.now()).catch((e: unknown) => app.log.error(`Snapshot failed: ${(e as { code?: string }).code ?? "error"}`));
+void takeSnapshot();
+const snapshotTimer = setInterval(() => void takeSnapshot(), 60 * 60_000);
+snapshotTimer.unref();
+
 const shutdown = async () => {
+  clearInterval(snapshotTimer);
   await app.close();
   db.close();
   process.exit(0);

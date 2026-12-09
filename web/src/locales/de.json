@@ -595,7 +595,7 @@
       "deletesProfile": "Euer Paarprofil mit allen Angaben, Vorschlägen und dem Protokoll der Zustimmungen",
       "deletesLock": "Euer Schloss und alle früheren Versionen",
       "keeps": "Dein Solo-Tagebuch auf diesem Gerät bleibt",
-      "noConsent": "Das geht sofort und ohne Begründung. {{name}} muss nicht zustimmen und erfährt nur, dass die Kopplung beendet ist. Nichts wird archiviert.",
+      "noConsent": "Das geht sofort und ohne Begründung. {{name}} muss nicht zustimmen und erfährt nur, dass die Kopplung beendet ist. Nichts wird archiviert. Aus den nächtlichen Sicherungen des Servers verschwindet alles spätestens nach 7 Tagen.",
       "exportFirst": "Vorher meine Inhalte exportieren",
       "button": "Entkoppeln",
       "quickButton": "Sofort entkoppeln",
