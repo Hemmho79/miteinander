@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 (9. Dezember 2026)
+
+- Gleicher Stand wie 0.10.0. Das Release `v0.4.0` trug diesen Stand mit einer falschen, niedrigeren Nummer und wurde entfernt.
+- Der Release-Workflow bricht jetzt ab, wenn die Version nicht zu `package.json` passt oder nicht höher als das letzte Release ist.
+
 ## 0.10.0 (M18c, 8. Dezember 2026)
 
 - Brückentage als Bild (F-94): Im Brückentage-Rechner und in der Urlaubsplanung macht „Als Bild teilen“ eine Karte mit euren Vorschlägen, frei für alle, ohne Namen und ohne Kontingent.
