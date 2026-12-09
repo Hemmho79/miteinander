@@ -1506,7 +1506,9 @@
     "factRight": "Right answer: {{answer}}.",
     "factBoth": "You were both right.",
     "factOne": "{{name}} was right.",
-    "factNone": "This time you were both off."
+    "factNone": "This time you were both off.",
+    "factSameWrong": "You both guessed “{{answer}}”.",
+    "whoGuess": "{{name}} picks"
   },
   "gift": {
     "plusTitle": "Give Plus as a gift",

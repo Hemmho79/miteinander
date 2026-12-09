@@ -163,27 +163,30 @@ export function QuizPage(props: { onboarded: boolean }) {
               return (
                 <li key={q.id} className={a === b ? "quiz-item is-same" : "quiz-item"}>
                   <p className="quiz-q">{q[lang].text}</p>
-                  {a === b ? (
+                  {fact && a === b ? null : a === b ? (
                     <p>
                       <span className="chip">{t("quiz.same")}</span> {o[a]}
                     </p>
                   ) : (
                     <ul className="quiz-pair">
-                      <li>
-                        <span className="review-who">{t("dayReview.who", { name: name(0) })}</span> {o[a]}
-                      </li>
-                      <li>
-                        <span className="review-who">{t("dayReview.who", { name: name(1) })}</span> {o[b]}
-                      </li>
+                      {([0, 1] as const).map((p) => (
+                        <li key={p}>
+                          <span className="review-who">{t(kindOf(q) === "who" ? "quiz.whoGuess" : "dayReview.who", { name: name(p) })}</span> {o[p === 0 ? a : b]}
+                        </li>
+                      ))}
                     </ul>
                   )}
                   {fact && (
                     <div className="quiz-fact">
                       <p>
                         <strong>{t("quiz.factRight", { answer: o[q.answer ?? 0] })}</strong>{" "}
-                        {t(a === q.answer && b === q.answer ? "quiz.factBoth" : a === q.answer || b === q.answer ? "quiz.factOne" : "quiz.factNone", {
-                          name: a === q.answer ? name(0) : name(1),
-                        })}
+                        {a === q.answer && b === q.answer
+                          ? t("quiz.factBoth")
+                          : a === b
+                            ? t("quiz.factSameWrong", { answer: o[a] })
+                            : a === q.answer || b === q.answer
+                              ? t("quiz.factOne", { name: a === q.answer ? name(0) : name(1) })
+                              : t("quiz.factNone")}
                       </p>
                       {q[lang].note && <p>{q[lang].note}</p>}
                     </div>
