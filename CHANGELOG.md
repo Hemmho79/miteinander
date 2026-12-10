@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0 (M20, 9. Dezember 2026)
+## 0.16.0 (M20 und M21, 10. Dezember 2026)
 
 - „Plan“ ist jetzt euer Kalender (F-101). Beim ersten Öffnen richtest du kurz Region, Arbeitstage und Urlaubskontingent ein, danach schlägt der Kalender Brückentage vor. Alles ist überspringbar und später unter „Brückentage & Kontingent“ erreichbar.
 - Danach öffnet „Plan“ einen Monatskalender. Tippe auf einen Tag und schlag eine Date Night, einen Ausflug oder Urlaub vor, auch über mehrere Tage. Es gilt, sobald die andere Person zustimmt.
