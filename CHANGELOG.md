@@ -9,6 +9,7 @@
 - Absagen geht jederzeit, für beide; deine Urlaubstage dafür bekommst du zurück.
 - Pläne mit verdeckten Wunschtagen, Übermitteln und Herzen gibt es weiter, unter „Zeitraum mit verdeckten Wunschtagen planen“. Bestehende Pläne bleiben; der neueste wird euer Kalender.
 - Neues Handy oder Browserdaten gelöscht: Zum Anmelden reicht jetzt deine persönliche Passphrase, die gemeinsame brauchst du nicht mehr. Noch einfacher geht es mit einem Passkey (Fingerabdruck, Gesicht oder Geräte-PIN), den dir die Startseite nach dem Koppeln anbietet.
+- Deine eigenen Angaben gehen nicht mehr verloren: Vorlieben, Region und Heimatort, eigene und ausgeblendete Ideen und deine Festtage werden verschlüsselt gesichert. Den Schlüssel hat nur dein Gerät; auf einem neuen Gerät öffnet ihn dein Passkey oder deine persönliche Passphrase. Unter „Mehr“ siehst du, ob alles gesichert ist.
 - Der Server legt jede Nacht eine Sicherung an und hebt sie 7 Tage auf. Nach dem Entkoppeln verschwindet alles spätestens nach 7 Tagen auch aus diesen Sicherungen; der Trennungshinweis sagt das.
 - 166 neue Fragen als Entwurf: Herkunft und Prägung, Wertschätzung, Zuhören, Beruhigen nach Ärger, Gefühle und Unterschiede zwischen euch. Sie erscheinen erst, wenn sie im Prüf-Werkzeug freigegeben sind.
 

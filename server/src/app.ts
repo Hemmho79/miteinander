@@ -669,7 +669,7 @@ export async function buildApp(
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
-  app.put("/api/vault/wrap", withAuth((a, req, reply) => send(reply, couples.vaultWrapPut(a, body(req)["wrap"]))));
+  app.put("/api/vault/wrap", withAuth((a, req, reply) => send(reply, couples.vaultWrapPut(a, body(req)["wrap"], body(req)["personalAuth"]))));
 
   // Live signals (server-sent events). Content-free: clients re-fetch /api/today.
   app.get("/api/events", withAuth((a, req, reply) => {

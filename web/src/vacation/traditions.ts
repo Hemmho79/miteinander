@@ -35,6 +35,8 @@ export function saveTraditions(list: Tradition[]): void {
   try {
     if (list.length) localStorage.setItem(KEY, JSON.stringify(list));
     else localStorage.removeItem(KEY);
+    // M21: the personal vault backs the choice up (encrypted on the device).
+    window.dispatchEvent(new Event("mt:vault-dirty"));
   } catch {
     /* storage unavailable: the choice lasts for this page only */
   }

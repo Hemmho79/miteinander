@@ -3,6 +3,7 @@ import { YearCard } from "./share/YearCard";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
 import { PasskeyCard, PasskeyOffer } from "./couple/Passkey";
+import { VaultCard } from "./couple/VaultCard";
 import { DistanceToday } from "./config/Distance";
 import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
@@ -262,6 +263,7 @@ function More() {
       {couple && <ReminderCard />}
       {couple && <PlusCard />}
       {couple && <PasskeyCard />}
+      {couple && <VaultCard />}
       {couple && <GoogleCard />}
       {couple && <MetricsCard />}
       <SafetyCard />

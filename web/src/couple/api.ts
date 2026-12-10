@@ -259,7 +259,8 @@ export const api = {
   passkeyRegisterVerify: (response: RegistrationResponseJSON) => call<{ id: string }>("POST", "/api/passkeys/register/verify", { response }),
   passkeyRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/passkeys/${encodeURIComponent(id)}`),
   passkeyLoginOptions: () => call<PublicKeyCredentialRequestOptionsJSON>("POST", "/api/passkeys/login/options", {}, false),
-  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string }>("POST", "/api/passkeys/login/verify", { response }, false),
+  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string; wrap: string | null }>("POST", "/api/passkeys/login/verify", { response }, false),
+  passkeyWrapPut: (id: string, wrap: string) => call<{ ok: true }>("PUT", `/api/passkeys/${encodeURIComponent(id)}/wrap`, { wrap }),
   googleRedeem: (code: string) => call<{ token: string; escrow: boolean }>("POST", "/api/google/redeem", { code }, false),
   googleStatus: () => call<GoogleStatus>("GET", "/api/google/status"),
   googleUnlink: () => call<GoogleStatus>("DELETE", "/api/google"),
@@ -325,7 +326,8 @@ export const api = {
   vacationReview: (id: string, day: string, review: ReviewData | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/review`, { day, review }),
   vacationDayIdea: (id: string, day: string, idea: string | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/day-idea`, { day, idea }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
-  vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
+  vaultGet: () => call<{ data: string | null; updatedAt: number | null; wrap: string | null }>("GET", "/api/vault"),
+  vaultWrapPut: (wrap: string, personalAuth: string) => call<{ ok: true }>("PUT", "/api/vault/wrap", { wrap, personalAuth }),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };
 

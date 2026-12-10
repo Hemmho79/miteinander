@@ -679,10 +679,11 @@ export class Couples {
     return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at, wrap: m.vault_wrap ? m.vault_wrap.toString("base64") : null };
   }
 
-  /** M21: the vault key wrapped with the key from the personal passphrase, done on the device. */
-  vaultWrapPut(auth: Auth, wrap: unknown): Fail | { ok: true } {
+  /** M21: the vault key wrapped with the key from the personal passphrase, done on the device.
+   *  The passphrase is proven, so no device can store a wrap that the passphrase cannot open. */
+  vaultWrapPut(auth: Auth, wrap: unknown, personalAuth: unknown): Fail | { ok: true } {
     const bytes = wrapBytes(wrap);
-    if (!bytes) return { error: "invalid" };
+    if (!bytes || !this.checkPersonal(auth.memberId, personalAuth)) return { error: "invalid" };
     this.db.prepare("UPDATE member SET vault_wrap = ? WHERE id = ?").run(bytes, auth.memberId);
     return { ok: true };
   }

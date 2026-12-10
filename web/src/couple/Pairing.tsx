@@ -8,6 +8,7 @@ import { Card } from "../components/ui";
 import { ApiFailure, api, type ApiError } from "./api";
 import { useCouple } from "./CoupleContext";
 import { newPersonalPassphrase, normalize, personalAuth, wordCount } from "./personal";
+import { offerPersonal } from "./vault";
 import { questionText, type AnswerValue } from "../solo/logic";
 import { questionById } from "../solo/questions";
 import { AnswerForm, AnswerText, useLang } from "../solo/ui";
@@ -209,7 +210,13 @@ function CreateFlow(props: { onBack: () => void }) {
   if (done) {
     return (
       <Frame title={t("couple.personalStepTitle")}>
-        <PersonalPassphrase words={done.personal} onDone={() => void signIn(done.token, done.invite)} />
+        <PersonalPassphrase
+          words={done.personal}
+          onDone={() => {
+            offerPersonal(done.personal.join(" "));
+            void signIn(done.token, done.invite);
+          }}
+        />
       </Frame>
     );
   }
@@ -317,7 +324,13 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
             {t("couple.first.stale")}
           </p>
         )}
-        <PersonalPassphrase words={done.personal} onDone={() => void signIn(done.token)} />
+        <PersonalPassphrase
+          words={done.personal}
+          onDone={() => {
+            offerPersonal(done.personal.join(" "));
+            void signIn(done.token);
+          }}
+        />
       </Frame>
     );
   }
@@ -459,6 +472,7 @@ function RecoverFlow(props: { onBack: () => void }) {
     try {
       // M21: the personal passphrase alone is enough; the shared one is not needed any more.
       const r = await api.recover(await personalAuth(personal));
+      offerPersonal(personal);
       await signIn(r.token);
     } catch (err) {
       setError(errorText(err));
