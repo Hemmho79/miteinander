@@ -1,7 +1,9 @@
 # Changelog
 
-## Unveröffentlicht (M23)
+## Unveröffentlicht (M23, M24)
 
+- Eigene Fragen (F-16): Unter „Mehr“ stellst du der anderen Person eine eigene Frage. Ihr beantwortet sie beide; die andere Antwort siehst du erst, wenn beide geantwortet haben. Wer gefragt wird, kann mit „Lieber nicht“ die Frage für beide entfernen. Höchstens drei offene Fragen pro Person. Wartet eine Frage auf dich, zeigt „Heute“ einen Hinweis.
+- „Wer von uns?“-Runde (F-15): Im Paar-Quiz gibt es eine Runde nur mit „Wer von euch eher …?“-Fragen, auf einem Gerät oder jede Person auf ihrem eigenen. 30 neue Fragen dazu, als Entwurf zur Prüfung.
 - Unauffälliges App-Symbol (F-46): Unter „Mehr“ kann die App auf diesem Gerät „Notizen“ heißen und ein schlichtes graues Symbol zeigen, auch im Fenstertitel und in Benachrichtigungen. Auf dem Startbildschirm gilt das Symbol vom Hinzufügen; für ein schon installiertes Symbol die App neu hinzufügen. Für die Android-App folgt das mit der Android-Hülle.
 - Gedenkmodus (F-47): Eine Person schaltet ihn für sich allein ein und aus, mit einem Bestätigungsschritt. Dann kommen keine Erinnerungen, keine Tagesfrage und keine Vorschläge mehr; „Heute“ und „Frage“ bleiben still. Alle Daten bleiben, bis sie gelöscht werden. Die andere Person sieht davon nichts.
 

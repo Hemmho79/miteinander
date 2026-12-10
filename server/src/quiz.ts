@@ -10,7 +10,7 @@ import type { Auth } from "./couples.js";
 import { decrypt, encrypt } from "./crypto.js";
 import type { EventHub } from "./events.js";
 import type { ContentMode } from "./shared/logic.js";
-import { kindOf, pickRound, quizPool, type QuizQuestion } from "./shared/quiz.js";
+import { kindOf, pickRoundOf, type QuizQuestion } from "./shared/quiz.js";
 
 /** A round nobody finished is gone after a week; a result nobody looked at after a day. */
 export const OPEN_DAYS = 7;
@@ -111,11 +111,13 @@ export class RemoteQuizService {
     return { ok: true };
   }
 
-  start(auth: Auth): RemoteQuizView | Fail {
+  /** kind "who" is a "Wer von uns?" round (F-15); anything else, or nothing, the mixed round. */
+  start(auth: Auth, kind?: unknown): RemoteQuizView | Fail {
+    if (kind !== undefined && kind !== "mixed" && kind !== "who") return { error: "invalid" };
     this.sweep(auth.groupId);
     if (!this.partnerOf(auth)) return { error: "not_paired" };
     if (this.db.prepare("SELECT 1 FROM quiz_round WHERE grp_id = ?").get(auth.groupId)) return { error: "exists" };
-    const ids = pickRound(quizPool(this.content, this.catalogue), random).map((q) => q.id);
+    const ids = pickRoundOf(kind === "who" ? "who" : "mixed", this.content, this.catalogue, random).map((q) => q.id);
     this.db.prepare("INSERT INTO quiz_round (grp_id, started_by, started_at, question_ids) VALUES (?, ?, ?, ?)").run(auth.groupId, auth.memberId, this.now(), JSON.stringify(ids));
     this.hub.publish(auth.groupId, "quiz");
     return this.view(auth);

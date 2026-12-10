@@ -265,7 +265,8 @@
     "bridges": "Calculateur de ponts",
     "quiz": "Quiz de couple",
     "gift": "Offrir Plus",
-    "idea": "Idée"
+    "idea": "Idée",
+    "own": "Vos propres questions"
   },
   "config": {
     "youFallback": "Toi",
@@ -1584,6 +1585,7 @@
     "age": "Nous confirmons avoir tous les deux au moins 18 ans.",
     "ageError": "Merci de confirmer d'abord votre âge.",
     "start": "Commencer le quiz",
+    "startWho": "Manche « Qui de nous deux ? »",
     "privacy": "Rien n'est enregistré ni envoyé. Les réponses disparaissent dès que tu fermes la page.",
     "turn": "Au tour de {{name}}",
     "progress": "Question {{n}} sur {{total}}",
@@ -1620,6 +1622,7 @@
       "body": "Vous recevez tous les deux la même partie et chaque personne joue seule. Tu vois ce que {{name}} a choisi seulement quand vous avez terminé tous les deux. Ensuite, la partie est supprimée.",
       "plus": "Le quiz sur deux appareils fait partie de Plus. Ensemble sur un seul appareil, il reste gratuit.",
       "start": "Lancer une partie",
+      "startWho": "Manche « Qui de nous deux ? »",
       "error": "Ça n'a pas marché. Réessaie.",
       "yourTurnTitle": "Une partie de quiz t'attend",
       "yourTurnBody": "Joue la partie quand ça te convient. Ce que {{name}} a choisi reste caché jusqu'à ce que vous ayez terminé tous les deux.",
@@ -1905,5 +1908,37 @@
     "toReview": "Aller aux souvenirs",
     "toSettings": "Désactiver le mode recueillement ou gérer les données",
     "reminderPaused": "En pause pendant le mode recueillement. Tes réglages sont conservés."
+  },
+  "own": {
+    "title": "Vos propres questions",
+    "intro": "Pose à {{name}} une question qui t’intéresse vraiment. Vous y répondez tous les deux, et vous ne voyez les réponses qu’une fois que les deux ont répondu.",
+    "open": "Aller aux questions",
+    "askTitle": "Poser ta propre question",
+    "askLabel": "Ta question",
+    "askHint": "{{max}} caractères au maximum. {{name}} la voit tout de suite.",
+    "ask": "Poser la question",
+    "empty": "Écris d’abord une question.",
+    "asked": "Ta question est arrivée chez {{name}}. Réponds-y aussi.",
+    "tooMany": "Tu as déjà trois questions ouvertes. Dès que vous aurez répondu à l’une d’elles, tu pourras en poser une nouvelle.",
+    "plus": "Après l’essai, poser et répondre à vos propres questions fait partie de Plus. Lire et supprimer restent gratuits.",
+    "notPaired": "Les questions personnelles sont disponibles dès que vous êtes associés.",
+    "emptyTitle": "Pas encore de questions",
+    "emptyBody": "Vos questions apparaissent ici. Chacun·e peut retirer une question pour vous deux à tout moment.",
+    "byMe": "Ta question",
+    "byPartner": "Question de {{name}}",
+    "partnerDone": "{{name}} a déjà répondu. Tu verras la réponse dès que tu auras répondu aussi.",
+    "answerLabel": "Ta réponse",
+    "answerHint": "Une fois envoyée, elle est définitive.",
+    "answerEmpty": "Écris d’abord une réponse.",
+    "answer": "Envoyer la réponse",
+    "yourAnswer": "Ta réponse",
+    "partnerAnswer": "Réponse de {{name}}",
+    "waiting": "En attente de {{name}}. Tu verras la réponse dès que {{name}} aura répondu.",
+    "delete": "Supprimer la question",
+    "decline": "Plutôt pas",
+    "deleted": "La question est supprimée pour vous deux.",
+    "todayTitle": "Une question pour toi",
+    "todayBody_one": "Une question personnelle attend ta réponse.",
+    "todayBody_other": "{{count}} questions personnelles attendent ta réponse."
   }
 }

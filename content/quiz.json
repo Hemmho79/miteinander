@@ -1132,6 +1132,336 @@
         ],
         "note": "Sometimes they also hold paws."
       }
+    },
+    {
+      "id": "quiz056",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch singt eher unter der Dusche?"
+      },
+      "en": {
+        "text": "Which of you is more likely to sing in the shower?"
+      }
+    },
+    {
+      "id": "quiz057",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch packt eher erst am Abend vor der Reise?"
+      },
+      "en": {
+        "text": "Which of you is more likely to pack the evening before a trip?"
+      }
+    },
+    {
+      "id": "quiz058",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch macht eher ein Foto vom Essen, bevor es losgeht?"
+      },
+      "en": {
+        "text": "Which of you is more likely to photograph the food before eating?"
+      }
+    },
+    {
+      "id": "quiz059",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch weint eher bei einem Film?"
+      },
+      "en": {
+        "text": "Which of you is more likely to cry during a film?"
+      }
+    },
+    {
+      "id": "quiz060",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch sagt eher „nur noch eine Folge“?"
+      },
+      "en": {
+        "text": "Which of you is more likely to say “just one more episode”?"
+      }
+    },
+    {
+      "id": "quiz061",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch probiert auf der Karte eher etwas völlig Unbekanntes?"
+      },
+      "en": {
+        "text": "Which of you is more likely to order something completely unknown from the menu?"
+      }
+    },
+    {
+      "id": "quiz062",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch drückt eher fünfmal auf Schlummern?"
+      },
+      "en": {
+        "text": "Which of you is more likely to hit snooze five times?"
+      }
+    },
+    {
+      "id": "quiz063",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch findet eher die verlorenen Schlüssel?"
+      },
+      "en": {
+        "text": "Which of you is more likely to find the lost keys?"
+      }
+    },
+    {
+      "id": "quiz064",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch fängt eher ein Gespräch mit Fremden im Zug an?"
+      },
+      "en": {
+        "text": "Which of you is more likely to start chatting with strangers on a train?"
+      }
+    },
+    {
+      "id": "quiz065",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch plant eher den Urlaub bis ins Detail?"
+      },
+      "en": {
+        "text": "Which of you is more likely to plan a holiday down to the last detail?"
+      }
+    },
+    {
+      "id": "quiz066",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch tanzt eher beim Kochen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to dance while cooking?"
+      }
+    },
+    {
+      "id": "quiz067",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch kauft eher etwas, nur weil es im Angebot ist?"
+      },
+      "en": {
+        "text": "Which of you is more likely to buy something just because it is on sale?"
+      }
+    },
+    {
+      "id": "quiz068",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch erzählt eher denselben Witz zweimal?"
+      },
+      "en": {
+        "text": "Which of you is more likely to tell the same joke twice?"
+      }
+    },
+    {
+      "id": "quiz069",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch merkt sich eher Geburtstage?"
+      },
+      "en": {
+        "text": "Which of you is more likely to remember birthdays?"
+      }
+    },
+    {
+      "id": "quiz070",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch verliert eher beim Brettspiel die Geduld?"
+      },
+      "en": {
+        "text": "Which of you is more likely to lose patience at a board game?"
+      }
+    },
+    {
+      "id": "quiz071",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schaut eher nachts noch auf das Handy?"
+      },
+      "en": {
+        "text": "Which of you is more likely to check the phone late at night?"
+      }
+    },
+    {
+      "id": "quiz072",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch stellt eher die Heizung höher?"
+      },
+      "en": {
+        "text": "Which of you is more likely to turn the heating up?"
+      }
+    },
+    {
+      "id": "quiz073",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch liest eher die Anleitung zuerst?"
+      },
+      "en": {
+        "text": "Which of you is more likely to read the instructions first?"
+      }
+    },
+    {
+      "id": "quiz074",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch singt eher den falschen Liedtext mit voller Überzeugung?"
+      },
+      "en": {
+        "text": "Which of you is more likely to sing the wrong lyrics with full conviction?"
+      }
+    },
+    {
+      "id": "quiz075",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hebt eher eine schöne Kastanie auf?"
+      },
+      "en": {
+        "text": "Which of you is more likely to pick up a nice chestnut?"
+      }
+    },
+    {
+      "id": "quiz076",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch sagt eher spontan „Lass uns wegfahren“?"
+      },
+      "en": {
+        "text": "Which of you is more likely to say “let's go away” on a whim?"
+      }
+    },
+    {
+      "id": "quiz077",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch ist eher zu früh am Bahnhof?"
+      },
+      "en": {
+        "text": "Which of you is more likely to be early at the station?"
+      }
+    },
+    {
+      "id": "quiz078",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch gibt Pflanzen eher Namen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to give plants names?"
+      }
+    },
+    {
+      "id": "quiz079",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch lacht eher an der falschen Stelle?"
+      },
+      "en": {
+        "text": "Which of you is more likely to laugh at the wrong moment?"
+      }
+    },
+    {
+      "id": "quiz080",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hat eher Snacks in der Tasche?"
+      },
+      "en": {
+        "text": "Which of you is more likely to have snacks in the bag?"
+      }
+    },
+    {
+      "id": "quiz081",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch fragt eher nach dem Weg?"
+      },
+      "en": {
+        "text": "Which of you is more likely to ask for directions?"
+      }
+    },
+    {
+      "id": "quiz082",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schläft eher auf der Autofahrt ein?"
+      },
+      "en": {
+        "text": "Which of you is more likely to fall asleep on a car ride?"
+      }
+    },
+    {
+      "id": "quiz083",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch macht eher bei einem Quiz im Fernsehen laut mit?"
+      },
+      "en": {
+        "text": "Which of you is more likely to answer out loud during a TV quiz?"
+      }
+    },
+    {
+      "id": "quiz084",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch probiert eher ein neues Hobby aus?"
+      },
+      "en": {
+        "text": "Which of you is more likely to try out a new hobby?"
+      }
+    },
+    {
+      "id": "quiz085",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch findet eher im Sonnenuntergang den perfekten Fotomoment?"
+      },
+      "en": {
+        "text": "Which of you is more likely to find the perfect photo moment at sunset?"
+      }
     }
   ]
 }

@@ -265,7 +265,8 @@
     "bridges": "Brückentage-Rechner",
     "quiz": "Paar-Quiz",
     "gift": "Plus verschenken",
-    "idea": "Idee"
+    "idea": "Idee",
+    "own": "Eigene Fragen"
   },
   "config": {
     "youFallback": "Du",
@@ -1584,6 +1585,7 @@
     "age": "Wir bestätigen, dass wir beide 18 Jahre oder älter sind.",
     "ageError": "Bitte bestätigt zuerst euer Alter.",
     "start": "Quiz starten",
+    "startWho": "„Wer von uns?“-Runde",
     "privacy": "Nichts wird gespeichert oder gesendet. Die Antworten verschwinden, sobald ihr die Seite schließt.",
     "turn": "{{name}} ist dran",
     "progress": "Frage {{n}} von {{total}}",
@@ -1620,6 +1622,7 @@
       "body": "Ihr bekommt dieselbe Runde, jede Person spielt für sich. Was {{name}} gewählt hat, siehst du erst, wenn ihr beide fertig seid. Danach wird die Runde gelöscht.",
       "plus": "Das Quiz an zwei Geräten gehört zu Plus. Zusammen an einem Gerät bleibt es kostenlos.",
       "start": "Runde starten",
+      "startWho": "„Wer von uns?“-Runde",
       "error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
       "yourTurnTitle": "Eine Quizrunde wartet auf dich",
       "yourTurnBody": "Spiel die Runde, wann es dir passt. Was {{name}} gewählt hat, bleibt verborgen, bis ihr beide fertig seid.",
@@ -1905,5 +1908,37 @@
     "toReview": "Zum Rückblick",
     "toSettings": "Gedenkmodus beenden oder Daten verwalten",
     "reminderPaused": "Im Gedenkmodus pausiert. Deine Einstellungen bleiben."
+  },
+  "own": {
+    "title": "Eigene Fragen",
+    "intro": "Stell {{name}} eine Frage, die dich wirklich interessiert. Ihr beantwortet sie beide, und erst wenn beide geantwortet haben, seht ihr die Antworten.",
+    "open": "Zu den eigenen Fragen",
+    "askTitle": "Eine eigene Frage stellen",
+    "askLabel": "Deine Frage",
+    "askHint": "Höchstens {{max}} Zeichen. {{name}} sieht sie sofort.",
+    "ask": "Frage stellen",
+    "empty": "Bitte schreib zuerst eine Frage.",
+    "asked": "Deine Frage ist bei {{name}}. Beantworte sie auch selbst.",
+    "tooMany": "Du hast schon drei offene Fragen. Sobald ihr eine beantwortet habt, kannst du eine neue stellen.",
+    "plus": "Eigene Fragen stellen und beantworten gehört nach der Testzeit zu Plus. Lesen und löschen bleibt frei.",
+    "notPaired": "Eigene Fragen gibt es, sobald ihr gekoppelt seid.",
+    "emptyTitle": "Noch keine eigenen Fragen",
+    "emptyBody": "Hier erscheinen eure Fragen. Jede Person kann eine Frage jederzeit für beide wegnehmen.",
+    "byMe": "Deine Frage",
+    "byPartner": "Frage von {{name}}",
+    "partnerDone": "{{name}} hat schon geantwortet. Du siehst die Antwort, sobald du auch geantwortet hast.",
+    "answerLabel": "Deine Antwort",
+    "answerHint": "Mit dem Abschicken ist sie fest.",
+    "answerEmpty": "Bitte schreib zuerst eine Antwort.",
+    "answer": "Antwort abschicken",
+    "yourAnswer": "Deine Antwort",
+    "partnerAnswer": "Antwort von {{name}}",
+    "waiting": "Wartet auf {{name}}. Du siehst die Antwort, sobald {{name}} geantwortet hat.",
+    "delete": "Frage löschen",
+    "decline": "Lieber nicht",
+    "deleted": "Die Frage ist für euch beide gelöscht.",
+    "todayTitle": "Eine Frage für dich",
+    "todayBody_one": "Eine eigene Frage wartet auf deine Antwort.",
+    "todayBody_other": "{{count}} eigene Fragen warten auf deine Antwort."
   }
 }

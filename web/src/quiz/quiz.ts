@@ -4,10 +4,12 @@
 // (a curious fact to guess, one right answer, a source for the content review).
 import data from "../../../content/quiz.json";
 import type { ContentMode } from "../../../server/src/shared/logic";
-import { quizPool as pool, type QuizQuestion } from "../../../server/src/shared/quiz";
+import { pickRoundOf, quizPool as pool, type QuizQuestion, type RoundMode } from "../../../server/src/shared/quiz";
 export { QUIZ_FACTS, QUIZ_ROUND, kindOf, optionsOf, pickRound, sameCount, type QuizKind, type QuizQuestion, type QuizText } from "../../../server/src/shared/quiz";
 
 export const QUIZ: QuizQuestion[] = (data as { questions: QuizQuestion[] }).questions;
 
 /** Questions the quiz may use on this device (A-12). */
 export const quizPool = (mode: ContentMode, all: QuizQuestion[] = QUIZ): QuizQuestion[] => pool(mode, all);
+/** A mixed round, or a "Wer von uns?" round (F-15). */
+export const roundOf = (kind: RoundMode, mode: ContentMode): QuizQuestion[] => pickRoundOf(kind, mode, QUIZ);

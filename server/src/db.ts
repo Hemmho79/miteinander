@@ -432,6 +432,25 @@ export const MIGRATIONS: string[] = [
   `
   ALTER TABLE member ADD COLUMN memorial_since INTEGER;
   `,
+  // M24 (F-16): own questions to the other person. Text and answers encrypted; the other person's
+  // answer only once both have answered (A-02). Either person can delete a question for both.
+  `
+  CREATE TABLE own_question (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    author_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    text_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX own_question_grp ON own_question (grp_id);
+  CREATE TABLE own_answer (
+    question_id TEXT NOT NULL REFERENCES own_question(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    answered_at INTEGER NOT NULL,
+    PRIMARY KEY (question_id, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -48,6 +48,7 @@ export const EXTRA_PAGES = {
   "/quiz": "quiz",
   "/schenken": "gift",
   "/idee": "idea",
+  "/fragen": "own",
 } as const;
 export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
 

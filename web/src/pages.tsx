@@ -10,6 +10,7 @@ import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
+import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -65,6 +66,7 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <OwnQuestionsToday />
         <CatchUpCard />
         <SeasonCalendar />
         <SeasonOffer />
@@ -260,6 +262,7 @@ function More() {
   return (
     <div className="grid">
       <PlayTogether />
+      {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}

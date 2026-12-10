@@ -265,7 +265,8 @@
     "bridges": "Bridge day calculator",
     "quiz": "Couple quiz",
     "gift": "Give Plus",
-    "idea": "Idea"
+    "idea": "Idea",
+    "own": "Own questions"
   },
   "config": {
     "youFallback": "You",
@@ -1584,6 +1585,7 @@
     "age": "We confirm that we are both 18 or older.",
     "ageError": "Please confirm your age first.",
     "start": "Start quiz",
+    "startWho": "“Which of us?” round",
     "privacy": "Nothing is stored or sent. The answers disappear as soon as you close the page.",
     "turn": "{{name}}'s turn",
     "progress": "Question {{n}} of {{total}}",
@@ -1620,6 +1622,7 @@
       "body": "You both get the same round and each person plays alone. You see what {{name}} chose only when you are both done. Then the round is deleted.",
       "plus": "The quiz on two devices is part of Plus. Together on one device it stays free.",
       "start": "Start a round",
+      "startWho": "“Which of us?” round",
       "error": "That did not work. Please try again.",
       "yourTurnTitle": "A quiz round is waiting for you",
       "yourTurnBody": "Play the round whenever it suits you. What {{name}} chose stays hidden until you are both done.",
@@ -1905,5 +1908,37 @@
     "toReview": "Go to the look back",
     "toSettings": "End memorial mode or manage data",
     "reminderPaused": "Paused in memorial mode. Your settings stay."
+  },
+  "own": {
+    "title": "Own questions",
+    "intro": "Ask {{name}} a question you really want to know about. You both answer it, and you see the answers only once both have answered.",
+    "open": "Go to own questions",
+    "askTitle": "Ask a question of your own",
+    "askLabel": "Your question",
+    "askHint": "At most {{max}} characters. {{name}} sees it right away.",
+    "ask": "Ask",
+    "empty": "Please write a question first.",
+    "asked": "Your question is with {{name}}. Answer it yourself too.",
+    "tooMany": "You already have three open questions. Once you have answered one together, you can ask a new one.",
+    "plus": "Asking and answering own questions is part of Plus after the trial. Reading and deleting stay free.",
+    "notPaired": "Own questions are there once you are paired.",
+    "emptyTitle": "No own questions yet",
+    "emptyBody": "Your questions appear here. Either of you can take a question away for both at any time.",
+    "byMe": "Your question",
+    "byPartner": "Question from {{name}}",
+    "partnerDone": "{{name}} has already answered. You see the answer once you have answered too.",
+    "answerLabel": "Your answer",
+    "answerHint": "Once sent, it is final.",
+    "answerEmpty": "Please write an answer first.",
+    "answer": "Send answer",
+    "yourAnswer": "Your answer",
+    "partnerAnswer": "Answer from {{name}}",
+    "waiting": "Waiting for {{name}}. You see the answer once {{name}} has answered.",
+    "delete": "Delete question",
+    "decline": "Rather not",
+    "deleted": "The question is deleted for both of you.",
+    "todayTitle": "A question for you",
+    "todayBody_one": "An own question is waiting for your answer.",
+    "todayBody_other": "{{count}} own questions are waiting for your answer."
   }
 }

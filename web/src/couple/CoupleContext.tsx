@@ -48,6 +48,8 @@ export interface CoupleState {
   ideasTick: number;
   /** Counts content-free "share" signals, so share boxes fetch again (M11). */
   shareTick: number;
+  /** M24: own questions changed. */
+  ownTick: number;
   /** M18e: the remote quiz round of the couple; undefined until loaded, null when there is none. */
   quiz: RemoteQuizRound | null | undefined;
   setQuiz: (r: RemoteQuizRound | null) => void;
@@ -73,6 +75,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [ideasTick, setIdeasTick] = useState(0);
   const [quiz, setQuiz] = useState<RemoteQuizRound | null | undefined>(undefined);
   const [shareTick, setShareTick] = useState(0);
+  const [ownTick, setOwnTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -147,6 +150,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       else if (event === "preferences") setPrefTick((n) => n + 1);
       else if (event === "ideas") setIdeasTick((n) => n + 1);
       else if (event === "share") setShareTick((n) => n + 1);
+      else if (event === "own") setOwnTick((n) => n + 1);
       else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
@@ -262,10 +266,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
       quiz,
       setQuiz,
       shareTick,
+      ownTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, quiz],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, ownTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }
