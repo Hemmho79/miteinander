@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1 (10. Dezember 2026)
+
+- Nach einem Update lädt sich die App selbst neu, statt bis zum nächsten Start die alte Version zu zeigen. Tippst du gerade etwas, wartet sie, bis du die App verlässt.
+- Der Kalender markiert den heutigen Tag.
+
 ## 0.16.0 (M20 und M21, 10. Dezember 2026)
 
 - „Plan“ ist jetzt euer Kalender (F-101). Beim ersten Öffnen richtest du kurz Region, Arbeitstage und Urlaubskontingent ein, danach schlägt der Kalender Brückentage vor. Alles ist überspringbar und später unter „Brückentage & Kontingent“ erreichbar.

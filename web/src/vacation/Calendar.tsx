@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { addDays, parse, weekday } from "../../../server/src/shared/holidays";
 import { days, monthEnd, monthStart } from "./calc";
+import { localToday } from "../ideas/DayReview";
 import type { DayKind } from "../../../server/src/shared/vacation";
 
 export interface DayInfo {
@@ -90,8 +91,10 @@ export function Calendar(props: {
     setFocus(next);
   }
 
+  const today = localToday();
   const label = (d: string, info: DayInfo) => {
     const parts = [fmtDay.format(parse(d))];
+    if (d === today) parts.unshift(t("vacation.cal.today"));
     for (const h of info.holidays) parts.push(t("vacation.cal.holiday", { name: h }));
     for (const h of info.traditions ?? []) parts.push(t("vacation.cal.tradition", { name: h }));
     if (info.school) parts.push(t("vacation.cal.school"));
@@ -132,6 +135,7 @@ export function Calendar(props: {
                 const info = props.info(d);
                 const cls = [
                   "cal-day",
+                  d === today ? "is-today" : "",
                   info.workday ? "" : "is-off",
                   info.holidays.length ? "is-holiday" : "",
                   info.school ? "is-school" : "",
@@ -142,7 +146,7 @@ export function Calendar(props: {
                 ]
                   .filter(Boolean)
                   .join(" ");
-                const common = { "data-day": d, className: cls, "aria-label": label(d, info) };
+                const common = { "data-day": d, className: cls, "aria-label": label(d, info), "aria-current": d === today ? ("date" as const) : undefined };
                 return props.onToggle ? (
                   <button
                     key={d}

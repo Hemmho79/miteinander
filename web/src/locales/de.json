@@ -797,7 +797,8 @@
       "tradition": "Festtag: {{name}}",
       "offFull": "du hast frei",
       "offHalf": "du hast einen halben Tag frei",
-      "partnerFree": "{{name}} hat frei"
+      "partnerFree": "{{name}} hat frei",
+      "today": "Heute"
     },
     "legend": {
       "mine": "Dein Wunsch",

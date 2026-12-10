@@ -1643,6 +1643,13 @@ button[disabled] {
 button.cal-day {
   cursor: pointer;
 }
+/* Today: the number underlined in the accent colour, not by colour alone. */
+.cal-day.is-today .cal-num {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-primary);
+}
 .cal-day.is-off {
   background: transparent;
   color: var(--color-text-muted);
