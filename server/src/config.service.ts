@@ -78,6 +78,11 @@ export class CoupleConfig {
   }
 
   /** Seasonal packs both agreed on (M18d); [] if none. */
+  /** Weekday the weekly check-in opens (F-102): agreed by both, else Sunday. */
+  checkinDay(groupId: string): number {
+    return this.sharedValues(groupId).checkin?.day ?? 0;
+  }
+
   seasons(groupId: string): string[] {
     return this.sharedValues(groupId).seasons?.list ?? [];
   }
