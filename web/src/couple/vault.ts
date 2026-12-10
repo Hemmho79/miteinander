@@ -183,6 +183,15 @@ export function startVault(): Promise<void> {
   return running;
 }
 
+/**
+ * At sign-in: wait for the vault (at most a few seconds) before the app switches over, so the key
+ * from the passphrase or passkey is stored before a reload could drop it with the page.
+ */
+export function settleVault(ms = 8000): Promise<void> {
+  if (Object.keys(pending).length === 0) return Promise.resolve();
+  return Promise.race([startVault().catch(() => undefined), new Promise<void>((r) => window.setTimeout(r, ms))]);
+}
+
 async function run(): Promise<void> {
   const offered = pending;
   pending = {};

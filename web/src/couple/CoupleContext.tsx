@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
 import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState, type RemoteQuizRound } from "./api";
-import { forgetVault, startVault } from "./vault";
+import { forgetVault, settleVault, startVault } from "./vault";
 import { deviceClaim } from "./claim";
 import type { ConfigView } from "../../../server/src/shared/config";
 import { setNotice } from "../safety/notice";
@@ -161,6 +161,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const signIn = useCallback(async (t: string, inv?: Invite) => {
     setInvite(inv ?? null);
     setToken(t);
+    await settleVault();
     setTok(t);
   }, []);
 
