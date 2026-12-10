@@ -16,7 +16,7 @@ export const VAULT_RECORDS = ["preferences", "prefRegion", "prefHome", "ideaLike
 export const VAULT_LOCAL = ["mt.traditions"] as const;
 const KEY_RECORD = "vaultKey";
 
-export type VaultState = "off" | "open" | "locked";
+export type VaultState = "off" | "checking" | "open" | "locked";
 let state: VaultState = "off";
 let personalWrap = false;
 const listeners = new Set<() => void>();
@@ -195,10 +195,12 @@ export function settleVault(ms = 8000): Promise<void> {
 async function run(): Promise<void> {
   const offered = pending;
   pending = {};
+  if (state === "off") set("checking");
   let v: { data: string | null; wrap: string | null };
   try {
     v = await api.vaultGet();
   } catch {
+    if (state === "checking") set("off");
     return; // offline: try again at the next start
   }
   personalWrap = Boolean(v.wrap);

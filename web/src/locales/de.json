@@ -1203,7 +1203,8 @@
     "addSubmit": "Passphrase hinzufügen",
     "unlock": "Entsperren",
     "wrong": "Diese Passphrase passt nicht. Prüfe die Wörter.",
-    "done": "Erledigt. Deine Angaben sind gesichert."
+    "done": "Erledigt. Deine Angaben sind gesichert.",
+    "checking": "Wird geprüft …"
   },
   "passkey": {
     "title": "Passkey",

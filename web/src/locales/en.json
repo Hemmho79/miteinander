@@ -1203,7 +1203,8 @@
     "addSubmit": "Add passphrase",
     "unlock": "Unlock",
     "wrong": "This passphrase doesn't match. Check the words.",
-    "done": "Done. Your details are backed up."
+    "done": "Done. Your details are backed up.",
+    "checking": "Checking …"
   },
   "passkey": {
     "title": "Passkey",
