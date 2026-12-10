@@ -16,7 +16,7 @@ export function BudgetCard(props: { v: VacationBackend; plan: VacationPlanView; 
   const { v, plan } = props;
   const b = plan.budget;
   const ci = useCoupleIdeas();
-  const en = i18n.language.startsWith("en");
+  const en = !i18n.language.startsWith("de"); // content exists in de and en; other languages read the English text
   const [amount, setAmount] = useState(b.mine ? String(b.mine.amount) : "");
   const [shared, setShared] = useState(b.mine?.shared ?? false);
   const [invalid, setInvalid] = useState(false);

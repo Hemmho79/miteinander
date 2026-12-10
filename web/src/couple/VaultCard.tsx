@@ -17,6 +17,12 @@ export function VaultCard() {
   useEffect(() => onVaultChange(() => setV(vaultState())), []);
 
   if (v.state === "off") return null;
+  if (v.state === "checking")
+    return (
+      <Card title={t("vault.title")} icon="🗝️">
+        <p aria-live="polite">{t("vault.checking")}</p>
+      </Card>
+    );
   const needsPhrase = v.state === "locked" || !v.personalWrap;
 
   async function submit(e: FormEvent) {

@@ -11,11 +11,13 @@ import { guardQuickExit } from "./safety/quickExit";
 import { LockGate } from "./safety/Pages";
 import { loadHealth } from "./support/support";
 import { loadOverlay } from "./content/overlay";
+import { reloadOnUpdate } from "./pwa/update";
 
 const root = document.getElementById("root");
 // After a quick exit this tab goes straight back to the weather page (F-45).
 if (root && !guardQuickExit()) {
   void loadHealth();
+  reloadOnUpdate();
   loadOverlay();
   createRoot(root).render(
     <StrictMode>

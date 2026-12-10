@@ -15,7 +15,7 @@ type Step = { at: "start" } | { at: "answer"; person: 0 | 1; index: number } | {
 
 export function QuizPage(props: { onboarded: boolean }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language.startsWith("de") ? "de" : "en";
   const solo = useSolo();
   const id = useId();
   const [round, setRound] = useState<QuizQuestion[]>(() => pickRound(quizPool(contentMode())));

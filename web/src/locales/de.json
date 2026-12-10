@@ -54,6 +54,8 @@
     "languageTitle": "Sprache",
     "languageDe": "Deutsch",
     "languageEn": "English",
+    "languageFr": "Français",
+    "languageContentNote": "Fragen, Quiz und Ideen gibt es auf Französisch noch nicht. Sie erscheinen vorerst auf Englisch.",
     "themeTitle": "Darstellung",
     "themeSystem": "System",
     "themeLight": "Hell",
@@ -797,7 +799,9 @@
       "tradition": "Festtag: {{name}}",
       "offFull": "du hast frei",
       "offHalf": "du hast einen halben Tag frei",
-      "partnerFree": "{{name}} hat frei"
+      "partnerFree": "{{name}} hat frei",
+      "today": "Heute",
+      "at": "um {{time}} Uhr"
     },
     "legend": {
       "mine": "Dein Wunsch",
@@ -1006,7 +1010,11 @@
       "prev": "Vorheriger Monat",
       "next": "Nächster Monat",
       "today": "Heute",
-      "calLabel": "Kalender, Tag antippen zum Planen"
+      "calLabel": "Kalender, Tag antippen zum Planen",
+      "upcoming": "Als Nächstes",
+      "upcomingEmpty": "Noch nichts geplant. Tippe oben auf einen Tag.",
+      "upcomingPendingMine": "wartet auf {{name}}",
+      "upcomingPendingPartner": "{{name}} schlägt es vor"
     },
     "sheet": {
       "cost_one": "Kostet dich {{n}} Urlaubstag, danach übrig: {{left}}. Das siehst nur du.",
@@ -1033,7 +1041,9 @@
       "untilInvalid": "Der letzte Tag muss am oder nach dem ersten liegen, höchstens 31 Tage.",
       "propose": "Vorschlagen",
       "cancel": "Absagen",
-      "cancelNote": "Mit „Absagen“ gibst du deine Urlaubstage dafür zurück."
+      "cancelNote": "Mit „Absagen“ gibst du deine Urlaubstage dafür zurück.",
+      "time": "Uhrzeit (optional)",
+      "at": "um {{time}} Uhr"
     },
     "setup": {
       "title": "Kalender einrichten",
@@ -1202,7 +1212,8 @@
     "addSubmit": "Passphrase hinzufügen",
     "unlock": "Entsperren",
     "wrong": "Diese Passphrase passt nicht. Prüfe die Wörter.",
-    "done": "Erledigt. Deine Angaben sind gesichert."
+    "done": "Erledigt. Deine Angaben sind gesichert.",
+    "checking": "Wird geprüft …"
   },
   "passkey": {
     "title": "Passkey",

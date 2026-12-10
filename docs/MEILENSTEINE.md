@@ -37,6 +37,14 @@ Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Prioritä
 | M20 | Plan als Kalender | F-101, F-88.8, F-91, F-82 | Einrichtung mit Brückentagen nur beim ersten Öffnen, danach erreichbar; fortlaufender Monatskalender; Tagesblatt mit Date Night, Ausflug, Urlaub als Vorschlag, gültig nach Zustimmung (Test); eigener Urlaubstag ganz oder halb vom privaten Kontingent, die andere Person sieht nur „hat frei“ (Test); verdecktes Wünschen bleibt im Rechner; bestehende Pläne übernommen. |
 | M21 | Ein Passkey für alles | F-07, F-08, N-01, N-02 | Neues Gerät oder gelöschte Browserdaten: Anmeldung mit Passkey stellt alles wieder her (Paar, Plus, persönlicher Tresor über WebAuthn PRF), ohne gemeinsame Passphrase; Passkey-Angebot direkt nach dem Koppeln, auch für die eingeladene Person; ein Wiederherstellungscode statt zweier Passphrasen als Notweg; Google bleibt optional; keine E-Mail-Adressen, kein LDAP. Tests für Anmeldung, Tresor und Entkoppeln. |
 | M22 | Französisch | F-63 | Oberfläche und Fragen auf Französisch (Frankreich, Kanada, Schweiz); genderneutral; Fragen erst nach Prüfung durch Muttersprachler freigegeben; Feiertage Kanada zu prüfen. |
+| M23 | Schutz im Alltag | F-46, F-47 | Neutrales App-Symbol und neutraler Name wählbar (PWA-Manifest und Android-Hülle, nur eigenes Gerät); Gedenkmodus: keine Erinnerungen und keine Push mehr, Daten bleiben bis zur Löschung, einseitig startbar und beendbar (Test). |
+| M24 | Eigene Fragen und „Wer von uns?“ | F-16, F-15 | Eigene Frage an die andere Person, verdeckt bis beide geantwortet haben (A-02-Test), Text nie in Logs; „Wer von uns?“-Runde mit gleichzeitiger Auswahl, Aufdecken erst nach beiden (Test). |
+| M25 | Wochen-Check-in | F-102 | Wöchentliches Ritual mit festen Fragen, Tag wählbar, verdeckt bis beide geantwortet haben (A-02-Test), überspringbar ohne Folgen, Entkoppeln löscht es (Test). |
+| M26 | Haushalt verdeckt einschätzen | F-103 | Aufgabenliste mit eigenen Einträgen, verdeckte Einschätzung, Aufdecken erst wenn beide fertig (A-02-Test), Gesprächsanstöße zu Unterschieden; keine Punkte, kein Protokoll. |
+| M27 | Wichtige Tage, Wunschliste, Zeitleiste | F-104, F-24 | Gemeinsame Tage erst nach Zustimmung beider (F-82), Erinnerung ohne Inhalt im Push; Wunschliste mit verdeckter Reservierung, die eigene Liste zeigt sie nie (Test); private Geschenkideen im Tresor; Zeitleiste „Unsere Geschichte“. |
+| M28 | Monats- und Jahresrückblick | F-33, F-34 | Nur Zahlen und gemeinsam Aufgedecktes, nichts Einseitiges; Teilen nur mit Plus (F-30). |
+| M29 | Paarzeit für Patchwork | F-22 | Paarzeit-Planer im Kalender, Kinder sind nie Nutzer, keine Kinderdaten (Test). |
+| M30 | Widget | F-23 | Mit der Android-Hülle: Zähler und Countdown, ohne Inhalte der Antworten. |
 
 Phase 2: Doppel-Date mit einem befreundeten Paar (F-96), Überraschungs-Date, „Spontan heute Abend“ und Treffpunkt in der Mitte (F-98).
 

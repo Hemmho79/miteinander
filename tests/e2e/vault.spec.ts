@@ -62,7 +62,7 @@ test("own details come back on a new device, with the personal passphrase or a p
   await setRegion(a);
   expect(sent.join("")).not.toContain("DE-HB");
   await a.goto("/more");
-  await expect(vaultCard(a).getByText("Verschlüsselt", { exact: true })).toBeVisible();
+  await expect(vaultCard(a).getByText("Verschlüsselt", { exact: true })).toBeVisible({ timeout: 15_000 });
   await axe(a);
 
   // A passkey with PRF also carries the vault key.
@@ -132,7 +132,7 @@ test("a device without the key shows the vault locked and opens it with the pass
   await expect(m.getByText("Du und Sam bekommt")).toBeVisible();
   await m.goto("/more");
   const card = vaultCard(m);
-  await expect(card).toContainText("noch verschlossen");
+  await expect(card).toContainText("noch verschlossen", { timeout: 15_000 });
   await card.getByLabel("Deine persönliche Passphrase (6 Wörter)").fill("falsch falsch falsch falsch falsch falsch");
   await card.getByRole("button", { name: "Entsperren" }).click();
   await expect(card.getByRole("alert")).toHaveText("Diese Passphrase passt nicht. Prüfe die Wörter.");

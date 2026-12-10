@@ -19,7 +19,7 @@ export type ReportReason = "unsuitable" | "hurtful" | "mistake";
 
 export type VacationPatch = { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[]; halves?: string[] };
 /** M20 (F-101): an event over days from … to; kind null removes it, leave null keeps the days off. */
-export type VacationEvent = { from: string; to: string; kind: DayKind | null; leave: LeaveChoice | null; comp?: boolean };
+export type VacationEvent = { from: string; to: string; kind: DayKind | null; leave: LeaveChoice | null; comp?: boolean; time?: string | null };
 
 const SESSION_KEY = "mt.session";
 

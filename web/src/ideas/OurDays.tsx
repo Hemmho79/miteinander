@@ -10,7 +10,7 @@ export function OurDays(props: { partnerName: string }) {
   const { t, i18n } = useTranslation();
   const v = useVacation();
   const ci = useCoupleIdeas();
-  const en = i18n.language.startsWith("en");
+  const en = !i18n.language.startsWith("de"); // content exists in de and en; other languages read the English text
   const fmt = new Intl.DateTimeFormat(i18n.language, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const days = (v.plans ?? [])
     .flatMap((p) =>

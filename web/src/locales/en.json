@@ -54,6 +54,8 @@
     "languageTitle": "Language",
     "languageDe": "Deutsch",
     "languageEn": "English",
+    "languageFr": "Français",
+    "languageContentNote": "Questions, quiz and ideas are not available in French yet. For now they appear in English.",
     "themeTitle": "Appearance",
     "themeSystem": "System",
     "themeLight": "Light",
@@ -797,7 +799,9 @@
       "tradition": "Feast day: {{name}}",
       "offFull": "you have the day off",
       "offHalf": "you have half a day off",
-      "partnerFree": "{{name}} has the day off"
+      "partnerFree": "{{name}} has the day off",
+      "today": "Today",
+      "at": "at {{time}}"
     },
     "legend": {
       "mine": "Your wish",
@@ -1006,7 +1010,11 @@
       "prev": "Previous month",
       "next": "Next month",
       "today": "Today",
-      "calLabel": "Calendar, tap a day to plan"
+      "calLabel": "Calendar, tap a day to plan",
+      "upcoming": "Coming up",
+      "upcomingEmpty": "Nothing planned yet. Tap a day above.",
+      "upcomingPendingMine": "waiting for {{name}}",
+      "upcomingPendingPartner": "{{name}} suggests it"
     },
     "sheet": {
       "cost_one": "Costs you {{n}} day of leave, then left: {{left}}. Only you see this.",
@@ -1033,7 +1041,9 @@
       "untilInvalid": "The last day must be on or after the first, at most 31 days.",
       "propose": "Propose",
       "cancel": "Call off",
-      "cancelNote": "“Call off” gives your days of leave for it back."
+      "cancelNote": "“Call off” gives your days of leave for it back.",
+      "time": "Time (optional)",
+      "at": "at {{time}}"
     },
     "setup": {
       "title": "Set up the calendar",
@@ -1202,7 +1212,8 @@
     "addSubmit": "Add passphrase",
     "unlock": "Unlock",
     "wrong": "This passphrase doesn't match. Check the words.",
-    "done": "Done. Your details are backed up."
+    "done": "Done. Your details are backed up.",
+    "checking": "Checking …"
   },
   "passkey": {
     "title": "Passkey",

@@ -17,6 +17,7 @@ import {
   addMonths,
   eventDays,
   isDayKind,
+  isTime,
   monthsBetween,
   validDays,
   validMonth,
@@ -70,7 +71,7 @@ interface ReviewRow {
 }
 
 type IdeaEntry = { id: string; by: string; ok: boolean };
-type KindEntry = { kind: DayKind; by: string; ok: boolean; idea?: IdeaEntry; direct?: boolean };
+type KindEntry = { kind: DayKind; by: string; ok: boolean; idea?: IdeaEntry; direct?: boolean; time?: string };
 type Kinds = Record<string, KindEntry>;
 
 export class VacationService {
@@ -224,6 +225,7 @@ export class VacationService {
         byMe: k.by === auth.memberId,
         agreed: k.ok,
         ...(k.direct ? { direct: true } : {}),
+        ...(k.time ? { time: k.time } : {}),
         ...(k.ok && k.idea ? { idea: { id: k.idea.id, byMe: k.idea.by === auth.memberId, agreed: k.idea.ok } } : {}),
       }))
       .sort((x, y) => x.day.localeCompare(y.day));
@@ -424,14 +426,18 @@ export class VacationService {
    * the other person proposed agrees to it, another kind is a new proposal, null removes it
    * (either person, F-82). `leave` sets the own days off for these days: whole, half or none;
    * null leaves them as they are. `comp` marks these days off as costing no leave (overtime,
-   * flexitime). The quota stays the person's own.
+   * flexitime). The quota stays the person's own. `time` ("HH:MM" or null) is a start time on
+   * the first day, part of the proposal: agreeing keeps it, another time is a new proposal.
    */
   event(auth: Auth, planId: unknown, data: unknown): VacationFail | VacationPlanView {
     const p = this.plan(auth, planId);
     if (!p) return { error: "not_found" };
     if (typeof data !== "object" || data === null) return { error: "invalid" };
     const b = data as Record<string, unknown>;
-    if (Object.keys(b).some((x) => !["from", "to", "kind", "leave", "comp"].includes(x))) return { error: "invalid" };
+    if (Object.keys(b).some((x) => !["from", "to", "kind", "leave", "comp", "time"].includes(x))) return { error: "invalid" };
+    const timeGiven = "time" in b;
+    const time = b["time"] ?? null;
+    if (time !== null && !isTime(time)) return { error: "invalid" };
     const days = eventDays(b["from"], b["to"], p.from_month, p.to_month);
     const kind = b["kind"] ?? null;
     const leave = b["leave"] ?? null;
@@ -445,10 +451,13 @@ export class VacationService {
       const hearts = new Set(this.wishMatches(p, rows));
       for (const d of days) {
         const cur = k[d];
+        // The time belongs to the first day; on the others a given time is no change.
+        const t = d === days[0] && timeGiven ? time : (cur?.time ?? null);
+        const sameTime = (cur?.time ?? null) === t;
         if (kind === null) delete k[d];
-        else if (cur && cur.kind === kind && (cur.ok || cur.by !== auth.memberId)) k[d] = { ...cur, ok: true };
+        else if (cur && cur.kind === kind && sameTime && (cur.ok || cur.by !== auth.memberId)) k[d] = { ...cur, ok: true };
         else {
-          k[d] = { kind, by: auth.memberId, ok: false, ...(hearts.has(d) ? {} : { direct: true }) };
+          k[d] = { kind, by: auth.memberId, ok: false, ...(hearts.has(d) ? {} : { direct: true }), ...(t ? { time: t } : {}) };
         }
       }
       this.saveKinds(p.id, k);

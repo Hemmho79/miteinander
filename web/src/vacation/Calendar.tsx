@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { addDays, parse, weekday } from "../../../server/src/shared/holidays";
 import { days, monthEnd, monthStart } from "./calc";
+import { localToday } from "../ideas/DayReview";
 import type { DayKind } from "../../../server/src/shared/vacation";
 
 export interface DayInfo {
@@ -25,7 +26,7 @@ export interface DayInfo {
    */
   heart: Heart;
   /** F-91: what a shared day becomes; "agreed" once both agreed. */
-  kind: { kind: DayKind; agreed: boolean } | null;
+  kind: { kind: DayKind; agreed: boolean; time?: string } | null;
   workday: boolean;
 }
 
@@ -46,7 +47,7 @@ export function Calendar(props: {
   label: string;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language;
   const first = monthStart(props.from);
   const last = monthEnd(props.to);
   const [focus, setFocus] = useState(() => first);
@@ -90,8 +91,10 @@ export function Calendar(props: {
     setFocus(next);
   }
 
+  const today = localToday();
   const label = (d: string, info: DayInfo) => {
     const parts = [fmtDay.format(parse(d))];
+    if (d === today) parts.unshift(t("vacation.cal.today"));
     for (const h of info.holidays) parts.push(t("vacation.cal.holiday", { name: h }));
     for (const h of info.traditions ?? []) parts.push(t("vacation.cal.tradition", { name: h }));
     if (info.school) parts.push(t("vacation.cal.school"));
@@ -105,6 +108,7 @@ export function Calendar(props: {
     if (info.kind) {
       const kind = t(`vacation.kind.${info.kind.kind}`);
       parts.push(info.kind.agreed ? kind : t("vacation.cal.kindPending", { kind }));
+      if (info.kind.time) parts.push(t("vacation.cal.at", { time: info.kind.time }));
     }
     return parts.join(", ");
   };
@@ -132,6 +136,7 @@ export function Calendar(props: {
                 const info = props.info(d);
                 const cls = [
                   "cal-day",
+                  d === today ? "is-today" : "",
                   info.workday ? "" : "is-off",
                   info.holidays.length ? "is-holiday" : "",
                   info.school ? "is-school" : "",
@@ -142,7 +147,7 @@ export function Calendar(props: {
                 ]
                   .filter(Boolean)
                   .join(" ");
-                const common = { "data-day": d, className: cls, "aria-label": label(d, info) };
+                const common = { "data-day": d, className: cls, "aria-label": label(d, info), "aria-current": d === today ? ("date" as const) : undefined };
                 return props.onToggle ? (
                   <button
                     key={d}

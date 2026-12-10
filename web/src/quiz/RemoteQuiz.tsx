@@ -118,7 +118,7 @@ function CancelButton() {
 /** Playing the open round on this device, then the result. */
 export function RemoteQuizPlay(props: { onExit: () => void }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language.startsWith("de") ? "de" : "en";
   const couple = useCouple();
   const id = useId();
   // The result stays on the page after the server has deleted the round.

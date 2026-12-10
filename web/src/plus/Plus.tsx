@@ -497,7 +497,7 @@ export function StripeBox(props: { publishableKey: string; clientSecret: string;
   useEffect(() => {
     let alive = true;
     void import("@stripe/stripe-js").then(async ({ loadStripe }) => {
-      const stripe = await loadStripe(props.publishableKey, { locale: i18n.language === "en" ? "en" : "de" });
+      const stripe = await loadStripe(props.publishableKey, { locale: i18n.language === "en" || i18n.language === "fr" ? i18n.language : "de" });
       if (!stripe || !alive || !mount.current) return;
       const dark = document.documentElement.dataset["theme"] === "dark" || matchMedia("(prefers-color-scheme: dark)").matches;
       const elements = stripe.elements({ clientSecret: props.clientSecret, appearance: { theme: dark ? "night" : "stripe" } });

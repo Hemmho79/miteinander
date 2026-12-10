@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-const LOCALES = ["de", "en"];
+const LOCALES = ["de", "en", "fr"];
 const SRC = "web/src";
 const ALLOWED_JSX_TEXT = new Set(["mit", "einander"]); // brand wordmark, same in every language
 

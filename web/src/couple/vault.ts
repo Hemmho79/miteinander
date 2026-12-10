@@ -16,7 +16,7 @@ export const VAULT_RECORDS = ["preferences", "prefRegion", "prefHome", "ideaLike
 export const VAULT_LOCAL = ["mt.traditions"] as const;
 const KEY_RECORD = "vaultKey";
 
-export type VaultState = "off" | "open" | "locked";
+export type VaultState = "off" | "checking" | "open" | "locked";
 let state: VaultState = "off";
 let personalWrap = false;
 const listeners = new Set<() => void>();
@@ -192,24 +192,37 @@ export function settleVault(ms = 8000): Promise<void> {
   return Promise.race([startVault().catch(() => undefined), new Promise<void>((r) => window.setTimeout(r, ms))]);
 }
 
+/** A step of the start that does not answer in time counts as failed (slow network, busy storage). */
+function inTime<T>(p: Promise<T>, ms = 10_000): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error("timeout")), ms))]);
+}
+
 async function run(): Promise<void> {
   const offered = pending;
   pending = {};
+  if (state === "off") set("checking");
   let v: { data: string | null; wrap: string | null };
   try {
-    v = await api.vaultGet();
+    v = await inTime(api.vaultGet());
   } catch {
+    if (state === "checking") set("off");
     return; // offline: try again at the next start
   }
   personalWrap = Boolean(v.wrap);
-  let k = await localKey();
+  // Storage that does not answer: stop here rather than take this device for a new one.
+  const stored = await inTime(localKey()).catch(() => undefined);
+  if (stored === undefined) {
+    if (state === "checking") set("off");
+    return;
+  }
+  let k = stored;
   const hadKey = Boolean(k);
   let fresh = false;
   if (!k && v.wrap && offered.personal) k = await unseal(unb64url(await dataKeyRaw(offered.personal)), v.wrap).catch(() => null);
   if (!k && offered.prf && offered.prfWrap) k = await unseal(await prfKey(offered.prf), offered.prfWrap).catch(() => null);
   if (!k && v.wrap) {
     // Google sign-in with the key kept by consent (M8): the same key as the passphrase's.
-    const escrow = await api.googleEscrowGet().catch(() => null);
+    const escrow = await inTime(api.googleEscrowGet()).catch(() => null);
     if (escrow) k = await unseal(unb64url(escrow.key), v.wrap).catch(() => null);
   }
   if (!k && !v.wrap && !v.data) {

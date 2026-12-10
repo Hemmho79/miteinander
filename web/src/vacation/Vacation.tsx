@@ -87,7 +87,6 @@ export function VacationPage() {
       )}
       {main && <CalendarHome v={v} plan={main} settings={main.me.settings ?? DEFAULT_SETTINGS} traditions={traditions} onTool={() => setOpenId(main.id)} />}
       <div className="grid">
-        {main && <TraditionsCard value={traditions} onChange={setTraditions} partnerName={partnerName} />}
         {others.length > 0 && (
           <Card title={t("vacation.othersTitle")} icon="🗂️">
             <p>{t("vacation.othersBody")}</p>
@@ -546,7 +545,7 @@ function SettingsCard(props: { v: VacationBackend; plan: VacationPlanView }) {
   const [status, setStatus] = useState("");
   const preset = s.workdays.join() === FIVE_DAYS.join() ? "five" : s.workdays.join() === SIX_DAYS.join() ? "six" : "custom";
   const wdNames = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(i18n.language.startsWith("en") ? "en" : "de", { weekday: "long", timeZone: "UTC" });
+    const fmt = new Intl.DateTimeFormat(i18n.language, { weekday: "long", timeZone: "UTC" });
     return [1, 2, 3, 4, 5, 6, 0].map((wd) => ({ wd, name: fmt.format(parse(`2024-01-0${wd === 0 ? 7 : wd}`)) }));
   }, [i18n.language]);
 
@@ -860,7 +859,7 @@ export function MatchShare(props: { plan: VacationPlanView; day: string; kind: D
 function useIdeaTitles() {
   const { i18n } = useTranslation();
   const ci = useCoupleIdeas();
-  const en = i18n.language.startsWith("en");
+  const en = !i18n.language.startsWith("de"); // content exists in de and en; other languages read the English text
   return (id: string) => (ci.view ? ideaTitle(id, ci.catalogue, ci.view.own, en) : null);
 }
 

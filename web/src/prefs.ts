@@ -1,6 +1,6 @@
 // User preferences stored on this device only. Keys must match web/public/theme-init.js.
 export type ThemePref = "system" | "light" | "dark";
-export type Lang = "de" | "en";
+export type Lang = "de" | "en" | "fr";
 
 const THEME_KEY = "mt.theme";
 const LANG_KEY = "mt.lang";
@@ -34,8 +34,9 @@ export function applyTheme(pref: ThemePref): void {
 
 export function getLang(): Lang {
   const v = read(LANG_KEY);
-  if (v === "de" || v === "en") return v;
-  return navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
+  if (v === "de" || v === "en" || v === "fr") return v;
+  const nav = navigator.language.toLowerCase();
+  return nav.startsWith("de") ? "de" : nav.startsWith("fr") ? "fr" : "en";
 }
 
 export function storeLang(lang: Lang): void {

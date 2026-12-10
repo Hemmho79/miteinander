@@ -39,7 +39,7 @@ const PROGRAMME_KINDS = new Set(["cinema", "theatre", "planetarium"]);
 
 export function DayIdeas(props: { v: VacationBackend; plan: VacationPlanView; day: string; partnerName: string }) {
   const { t, i18n } = useTranslation();
-  const en = i18n.language.startsWith("en");
+  const en = !i18n.language.startsWith("de"); // content exists in de and en; other languages read the English text
   const prefs = usePreferences();
   const ideas = useIdeas(props.plan, props.day);
   const ci = useCoupleIdeas();

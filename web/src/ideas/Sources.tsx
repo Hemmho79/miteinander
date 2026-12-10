@@ -20,7 +20,7 @@ export function SourcesPage() {
       .catch(() => setIndex(null));
   }, []);
   const total = index ? Object.values(index.regions).reduce((a, b) => a + b, 0) : 0;
-  const date = index ? new Intl.DateTimeFormat(i18n.language.startsWith("en") ? "en-GB" : "de-DE", { dateStyle: "long" }).format(new Date(`${index.fetched}T12:00:00Z`)) : null;
+  const date = index ? new Intl.DateTimeFormat(i18n.language.startsWith("en") ? "en-GB" : i18n.language.startsWith("fr") ? "fr-FR" : "de-DE", { dateStyle: "long" }).format(new Date(`${index.fetched}T12:00:00Z`)) : null;
   return (
     <div className="grid grid-single">
       <Card title={t("sources.places.title")} icon="🗺️">

@@ -9,6 +9,7 @@ import {
   MAX_PLAN_MONTHS,
   addMonths,
   eventDays,
+  isTime,
   monthsBetween,
   validDays,
   validMonth,
@@ -60,13 +61,15 @@ export interface SoloPlan {
   comp?: string[];
   /** M20: days of events proposed in the calendar (the test partner agrees at once). */
   direct?: string[];
+  /** Start times ("HH:MM") on the first day of an event. */
+  times?: Record<string, string>;
 }
 
 export type SoloVacationAction =
   | { kind: "create"; from: string; to: string; id: string; seed: string }
   | { kind: "mine"; id: string; patch: { settings?: WorkSettingsData | null; quota?: Quota | null; wishes?: string[]; halves?: string[] } }
   | { kind: "main"; id: string; seed: string; month: string }
-  | { kind: "event"; id: string; from: string; to: string; dayKind: DayKind | null; leave: LeaveChoice | null; comp?: boolean }
+  | { kind: "event"; id: string; from: string; to: string; dayKind: DayKind | null; leave: LeaveChoice | null; comp?: boolean; time?: string | null }
   | { kind: "submit"; id: string; submitted: boolean; seed: string }
   | { kind: "dayKind"; id: string; day: string; dayKind: DayKind | null }
   | { kind: "dayIdea"; id: string; day: string; idea: string | null }
@@ -93,7 +96,8 @@ function pruned(p: SoloPlan): SoloPlan {
   const kinds = Object.fromEntries(Object.entries(p.kinds ?? {}).filter(([d]) => shared.has(d)));
   const ideas = Object.fromEntries(Object.entries(p.ideas ?? {}).filter(([d]) => d in kinds));
   const reviews = Object.fromEntries(Object.entries(p.reviews ?? {}).filter(([d]) => d in kinds));
-  return { ...p, kinds, ideas, reviews };
+  const times = Object.fromEntries(Object.entries(p.times ?? {}).filter(([d]) => d in kinds));
+  return { ...p, kinds, ideas, reviews, times };
 }
 
 export const EMPTY: SoloVacation = { trialStart: null, plans: [] };
@@ -220,6 +224,11 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
         const reviews = { ...(p.reviews ?? {}) };
         const hearts = new Set(wishMatches(p));
         const direct = new Set(p.direct ?? []);
+        const times = { ...(p.times ?? {}) };
+        if (a.time !== undefined) {
+          if (a.time && a.dayKind !== null && isTime(a.time)) times[days[0]!] = a.time;
+          else delete times[days[0]!];
+        }
         for (const d of days) {
           if (kinds[d] !== a.dayKind) {
             delete ideas[d];
@@ -245,7 +254,7 @@ export function soloVacationReduce(v: SoloVacation, a: SoloVacationAction, now: 
           comp = comp.filter((d) => !set.has(d));
           if (a.comp && a.leave !== "none") comp = [...comp, ...days];
         }
-        return pruned({ ...p, kinds, ideas, reviews, direct: [...direct].sort(), wishes: wishes.sort(), halves: halves.sort(), comp: comp.sort() });
+        return pruned({ ...p, kinds, ideas, reviews, times, direct: [...direct].sort(), wishes: wishes.sort(), halves: halves.sort(), comp: comp.sort() });
       });
     case "submit":
       return map((p) => {
@@ -319,6 +328,7 @@ export function soloViews(v: SoloVacation): VacationPlanView[] {
             byMe: true,
             agreed: true,
             ...(p.direct?.includes(day) ? { direct: true } : {}),
+            ...(p.times?.[day] ? { time: p.times[day] } : {}),
             ...(p.ideas?.[day] ? { idea: { id: p.ideas[day], byMe: true, agreed: true } } : {}),
           }))
           .sort((x, y) => x.day.localeCompare(y.day)),

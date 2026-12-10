@@ -5,7 +5,7 @@ import { parse, type Region } from "../../../server/src/shared/holidays";
 
 export function useFmt() {
   const { i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language;
   return useMemo(() => {
     const day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
     const wd = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
