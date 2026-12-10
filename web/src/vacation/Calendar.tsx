@@ -47,7 +47,7 @@ export function Calendar(props: {
   label: string;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language;
   const first = monthStart(props.from);
   const last = monthEnd(props.to);
   const [focus, setFocus] = useState(() => first);

@@ -15,7 +15,7 @@ export function ideaIdFromPath(path: string): string | null {
 
 export function IdeaPage(props: { onboarded: boolean }) {
   const { t, i18n } = useTranslation();
-  const en = i18n.language.startsWith("en");
+  const en = !i18n.language.startsWith("de"); // content exists in de and en; other languages read the English text
   const id = ideaIdFromPath(location.pathname);
   const [idea, setIdea] = useState<Idea | null | undefined>(undefined);
 

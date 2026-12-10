@@ -7,6 +7,7 @@
 - Unter dem Kalender zeigt „Als Nächstes“ eure kommenden Date Nights, Ausflüge und Urlaube; ein Tipp öffnet den Tag.
 - Date Night oder Ausflug mit Uhrzeit: Die Uhrzeit gehört zum Vorschlag. Schlägt die andere Person eine andere vor, ist das ein neuer Vorschlag.
 - Auf dem Handy wechselst du den Monat mit einer Wischgeste.
+- Die Oberfläche gibt es jetzt auch auf Französisch (M22, Beginn). Fragen, Quiz und Ideen erscheinen auf Französisch vorerst auf Englisch, bis eine muttersprachliche Prüfung sie freigibt; ein Hinweis in den Einstellungen sagt das. Die französische Übersetzung der Oberfläche ist ebenfalls noch muttersprachlich zu prüfen.
 - Die Festtage weiterer Traditionen wählst du jetzt unter „Brückentage & Kontingent“; der Kalender selbst bleibt übersichtlich.
 
 ## 0.16.0 (M20 und M21, 10. Dezember 2026)

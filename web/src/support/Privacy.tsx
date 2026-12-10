@@ -34,11 +34,11 @@ export function parse(md: string): Block[] {
 
 export function PrivacyPage() {
   const { t, i18n } = useTranslation();
-  const blocks = parse(i18n.language.startsWith("en") ? en : de);
+  const blocks = parse(i18n.language.startsWith("de") ? de : en);
   return (
     <div className="grid grid-single">
       <Card title={t("privacy.title")} icon="📄" chip={t("privacy.draftChip")}>
-        <div className="doc" lang={i18n.language.startsWith("en") ? "en" : "de"}>
+        <div className="doc" lang={i18n.language.startsWith("de") ? "de" : "en"}>
           {blocks.map((b, i) => {
             switch (b.kind) {
               case "h2":
