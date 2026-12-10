@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { YearCard } from "./share/YearCard";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
-import { PasskeyCard } from "./couple/Passkey";
+import { PasskeyCard, PasskeyOffer } from "./couple/Passkey";
+import { VaultCard } from "./couple/VaultCard";
 import { DistanceToday } from "./config/Distance";
 import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
@@ -69,6 +70,7 @@ function CoupleToday() {
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>
+        <PasskeyOffer />
         <DistanceToday />
         {today && <PrefMiniQuestion date={today.date} revealed={today.revealed} />}
         {today?.mine && <QuizHint moment="today" />}
@@ -261,6 +263,7 @@ function More() {
       {couple && <ReminderCard />}
       {couple && <PlusCard />}
       {couple && <PasskeyCard />}
+      {couple && <VaultCard />}
       {couple && <GoogleCard />}
       {couple && <MetricsCard />}
       <SafetyCard />

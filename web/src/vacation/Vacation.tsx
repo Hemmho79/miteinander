@@ -21,6 +21,7 @@ import { CalendarHome } from "./CalendarHome";
 import { Calendar, KIND_ICON, Legend, type DayInfo } from "./Calendar";
 import { toIcs } from "./ics";
 import { TRADITIONS, loadTraditions, saveTraditions, supported, traditionDays, type Tradition } from "./traditions";
+import { useVaultRestored } from "../couple/vault";
 import { usePaid } from "../plus/paid";
 import { schoolDays, type SchoolDays } from "./school";
 import { useVacation, type VacationBackend } from "./useVacation";
@@ -126,6 +127,10 @@ function writeSkipped(id: string): void {
 /** F-95: feast days of further traditions, only on this device. */
 function useTraditions(): [Tradition[], (list: Tradition[]) => void] {
   const [list, setList] = useState<Tradition[]>(loadTraditions);
+  const restored = useVaultRestored();
+  useEffect(() => {
+    if (restored) setList(loadTraditions());
+  }, [restored]);
   return [
     list,
     (next) => {

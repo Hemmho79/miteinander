@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
 import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState, type RemoteQuizRound } from "./api";
+import { forgetVault, settleVault, startVault } from "./vault";
 import { deviceClaim } from "./claim";
 import type { ConfigView } from "../../../server/src/shared/config";
 import { setNotice } from "../safety/notice";
@@ -77,6 +78,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   soloRef.current = solo;
 
   const drop = useCallback(() => {
+    void forgetVault();
     setToken(null);
     setTok(null);
     setMe(null);
@@ -133,6 +135,8 @@ export function CoupleProvider(props: { children: ReactNode }) {
   useEffect(() => {
     if (!token) return;
     void refresh();
+    // M21: get the vault key, restore on a new device, back up own details.
+    void startVault();
     // Content-free live signals: any of them means "fetch again".
     const stop = listen((event) => {
       if (event === "unpaired") {
@@ -157,6 +161,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const signIn = useCallback(async (t: string, inv?: Invite) => {
     setInvite(inv ?? null);
     setToken(t);
+    await settleVault();
     setTok(t);
   }, []);
 

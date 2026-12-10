@@ -1,4 +1,4 @@
-// M19: feast days of further traditions (F-95). Computed on the device, the choice stays on the
+// M19: feast days of further traditions (F-95). Computed on the device; solo, the choice stays on the
 // device: nothing is sent when it changes, and the wipe removes it.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -16,7 +16,7 @@ test("feast days show in the calendar, stay on the device and are named in words
 
   const card = page.getByRole("heading", { name: "Festtage weiterer Traditionen" });
   await card.scrollIntoViewIfNeeded();
-  await expect(page.getByText(/geht nicht an den Server/)).toBeVisible();
+  await expect(page.getByText(/Deine Auswahl siehst nur du/)).toBeVisible();
   await expect(day(page, "2027-10-29")).not.toHaveAttribute("aria-label", /Festtag/);
 
   const sent: string[] = [];

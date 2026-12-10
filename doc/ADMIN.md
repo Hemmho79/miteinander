@@ -44,6 +44,8 @@ Google Play Billing (M9, F-52, Android app only): off unless `MT_PLAY=google`. N
 
 All persistent data lives in `/home/yunohost.app/miteinander/`: the SQLite database `miteinander.db`, `secrets.env` and a consistent snapshot written by the backup script. YunoHost backups (`yunohost backup create --apps miteinander`) include it. Test a restore before the first real user.
 
+Nightly snapshots (M21): the service writes `snapshots/miteinander-YYYY-MM-DD.db` once a day and deletes snapshots older than 7 days, so data of an unpaired couple is gone from them after 7 days at the latest (the separation notice says so). To roll back, stop the service and copy a snapshot over `miteinander.db` (remove `miteinander.db-wal` and `-shm` first). Snapshots and YunoHost backups are not encrypted and contain `secrets.env`: keep them on the server, readable by root only. Copies that leave the server must be encrypted, for example with the YunoHost app Borg. Only data that the devices encrypt themselves stays unreadable in any backup. Untested on YunoHost.
+
 ## Logs
 
 ```bash

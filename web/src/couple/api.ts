@@ -204,7 +204,7 @@ export const api = {
     call<{ creatorName: string; expiresAt: number; today?: { date: string; questionId: string; variant: Variant } }>("POST", "/api/pair/preview", { passphrase }, false),
   join: (passphrase: string, name: string, personalAuth: string, first?: { date: string; questionId: string; value: AnswerValue }) =>
     call<{ token: string; first?: "saved" | "stale" }>("POST", "/api/pair/join", { passphrase, name, personalAuth, ...(first ? { first } : {}) }, false),
-  recover: (passphrase: string, personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { passphrase, personalAuth }, false),
+  recover: (personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { personalAuth }, false),
   renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
   me: () => call<Me>("GET", "/api/me"),
   logout: () => call<void>("DELETE", "/api/device"),
@@ -259,7 +259,8 @@ export const api = {
   passkeyRegisterVerify: (response: RegistrationResponseJSON) => call<{ id: string }>("POST", "/api/passkeys/register/verify", { response }),
   passkeyRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/passkeys/${encodeURIComponent(id)}`),
   passkeyLoginOptions: () => call<PublicKeyCredentialRequestOptionsJSON>("POST", "/api/passkeys/login/options", {}, false),
-  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string }>("POST", "/api/passkeys/login/verify", { response }, false),
+  passkeyLoginVerify: (response: AuthenticationResponseJSON) => call<{ token: string; wrap: string | null }>("POST", "/api/passkeys/login/verify", { response }, false),
+  passkeyWrapPut: (id: string, wrap: string) => call<{ ok: true }>("PUT", `/api/passkeys/${encodeURIComponent(id)}/wrap`, { wrap }),
   googleRedeem: (code: string) => call<{ token: string; escrow: boolean }>("POST", "/api/google/redeem", { code }, false),
   googleStatus: () => call<GoogleStatus>("GET", "/api/google/status"),
   googleUnlink: () => call<GoogleStatus>("DELETE", "/api/google"),
@@ -325,7 +326,8 @@ export const api = {
   vacationReview: (id: string, day: string, review: ReviewData | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/review`, { day, review }),
   vacationDayIdea: (id: string, day: string, idea: string | null) => call<VacationPlanView>("PUT", `/api/vacation/${encodeURIComponent(id)}/day-idea`, { day, idea }),
   vacationRemove: (id: string) => call<{ ok: true }>("DELETE", `/api/vacation/${encodeURIComponent(id)}`),
-  vaultGet: () => call<{ data: string | null; updatedAt: number | null }>("GET", "/api/vault"),
+  vaultGet: () => call<{ data: string | null; updatedAt: number | null; wrap: string | null }>("GET", "/api/vault"),
+  vaultWrapPut: (wrap: string, personalAuth: string) => call<{ ok: true }>("PUT", "/api/vault/wrap", { wrap, personalAuth }),
   vaultPut: (data: string) => call<{ updatedAt: number }>("PUT", "/api/vault", { data }),
 };
 

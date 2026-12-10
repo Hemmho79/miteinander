@@ -7,6 +7,7 @@ import type { Region } from "../../../server/src/shared/holidays";
 import { api, ApiFailure } from "../couple/api";
 import { useCouple } from "../couple/CoupleContext";
 import { getRecord, putRecord } from "../solo/db";
+import { useVaultRestored } from "../couple/vault";
 import { useSolo } from "../solo/SoloContext";
 
 const KEY = "preferences";
@@ -104,10 +105,11 @@ export function usePreferences(): PreferencesBackend {
       alive = false;
     };
   }, [mode]);
+  const restored = useVaultRestored();
   useEffect(() => {
     void getRecord<Region | null>(REGION_KEY).then((r) => setRegionState(r ?? null));
     void getRecord<Home | null>(HOME_KEY).then((h) => setHomeState(h ?? null));
-  }, []);
+  }, [restored]);
 
   const run = useCallback(
     async (p: Promise<PreferencesView>) => {

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.16.0 (M20, 9. Dezember 2026)
+## 0.16.0 (M20 und M21, 10. Dezember 2026)
 
 - „Plan“ ist jetzt euer Kalender (F-101). Beim ersten Öffnen richtest du kurz Region, Arbeitstage und Urlaubskontingent ein, danach schlägt der Kalender Brückentage vor. Alles ist überspringbar und später unter „Brückentage & Kontingent“ erreichbar.
 - Danach öffnet „Plan“ einen Monatskalender. Tippe auf einen Tag und schlag eine Date Night, einen Ausflug oder Urlaub vor, auch über mehrere Tage. Es gilt, sobald die andere Person zustimmt.
@@ -8,6 +8,10 @@
 - Frei machen geht auch ohne Urlaubstag, etwa über Überstunden oder Gleitzeit: Häkchen „Ohne Urlaubstag frei“. Der Tag gilt als frei, dein Kontingent bleibt, wie es ist. Ob du überhaupt frei nimmst, bleibt freiwillig („Nicht frei“).
 - Absagen geht jederzeit, für beide; deine Urlaubstage dafür bekommst du zurück.
 - Pläne mit verdeckten Wunschtagen, Übermitteln und Herzen gibt es weiter, unter „Zeitraum mit verdeckten Wunschtagen planen“. Bestehende Pläne bleiben; der neueste wird euer Kalender.
+- Neues Handy oder Browserdaten gelöscht: Zum Anmelden reicht jetzt deine persönliche Passphrase, die gemeinsame brauchst du nicht mehr. Noch einfacher geht es mit einem Passkey (Fingerabdruck, Gesicht oder Geräte-PIN), den dir die Startseite nach dem Koppeln anbietet.
+- Deine eigenen Angaben gehen nicht mehr verloren: Vorlieben, Region und Heimatort, eigene und ausgeblendete Ideen und deine Festtage werden verschlüsselt gesichert. Den Schlüssel hat nur dein Gerät; auf einem neuen Gerät öffnet ihn dein Passkey oder deine persönliche Passphrase. Unter „Mehr“ siehst du, ob alles gesichert ist.
+- Der Server legt jede Nacht eine Sicherung an und hebt sie 7 Tage auf. Nach dem Entkoppeln verschwindet alles spätestens nach 7 Tagen auch aus diesen Sicherungen; der Trennungshinweis sagt das.
+- 166 neue Fragen als Entwurf: Herkunft und Prägung, Wertschätzung, Zuhören, Beruhigen nach Ärger, Gefühle und Unterschiede zwischen euch. Sie erscheinen erst, wenn sie im Prüf-Werkzeug freigegeben sind.
 
 ## 0.15.0 (M19, 9. Dezember 2026)
 

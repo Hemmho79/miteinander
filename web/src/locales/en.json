@@ -178,8 +178,8 @@
     "confirmTitle": "You are pairing with {{name}}",
     "confirmBody": "Is that right? If not, go back. Pairing is only completed once you enter your name.",
     "joinSubmit": "Pair",
-    "recoverCardTitle": "Both passphrases",
-    "recoverBody": "Enter your shared passphrase and your personal passphrase.",
+    "recoverCardTitle": "With your personal passphrase",
+    "recoverBody": "Enter your personal passphrase. You don't need the shared passphrase for this.",
     "recoverSubmit": "Sign in",
     "inviteTitle": "Invitation for your person",
     "waitingChip": "Waiting",
@@ -196,7 +196,7 @@
     "youAre": "You",
     "pairedWith": "Paired with",
     "notYetPaired": "Nobody yet",
-    "logoutHint": "Signing out only affects this device. To sign in again you need the shared passphrase and your personal passphrase.",
+    "logoutHint": "Signing out only affects this device. You can sign in again with your passkey, your personal passphrase or Google, if linked.",
     "logout": "Sign out of this device",
     "logoutConfirm": "Yes, sign out",
     "soloJournalTitle": "Your solo journal",
@@ -488,7 +488,7 @@
       "enterTitle": "Enter your PIN",
       "unlock": "Unlock",
       "forgot": "Forgot your PIN?",
-      "forgotBody": "Without the PIN you can only continue by deleting all data of this app on this device. A paired couple signs in again afterwards with both passphrases.",
+      "forgotBody": "Without the PIN you can only continue by deleting all data of this app on this device. Afterwards you sign in again with your passkey or your personal passphrase.",
       "forgotWipe": "Delete data on this device",
       "bioLabel": "Unlock with fingerprint or face",
       "bioHint": "Your device checks your fingerprint or face itself. The app only gets a yes or no, and nothing goes to our server. The PIN stays as a second way.",
@@ -547,13 +547,13 @@
       "timeZone": "Your time zone: {{value}}",
       "reachable": "When you can be reached: {{from}} to {{to}}",
       "preferences": "Preferences (only with your consent): only what you both like and the ways of travel you both use; never your single answers",
-      "prefRegion": "Region and home town for ideas: stay on this device",
+      "prefRegion": "Region and home town for ideas: only for you, on your device and backed up encrypted",
       "ideas": "Ideas one of you hid, without showing who; ideas you both kept; your own ideas with their author; proposals for the plan of a day",
       "ideaLikes": "Ideas only you kept",
       "budget": "Budget: your amount only once you both ticked “shared budget”; before that only the lower amount that applies to suggestions",
       "reviews": "“How was it?”: that you answered; your answer only once you both answered",
       "budgetPrivate": "Your budget, as long as you have not both ticked “shared budget”, and whether you ticked it",
-      "traditions": "Which feast days of further traditions your calendar shows (only on this device)"
+      "traditions": "Which holidays of other traditions your calendar shows (only for you, backed up encrypted)"
     },
     "export": {
       "title": "Take your content with you",
@@ -595,7 +595,7 @@
       "deletesProfile": "Your couple profile with all details, proposals and the record of agreements",
       "deletesLock": "Your lock and all earlier versions",
       "keeps": "Your solo journal on this device stays",
-      "noConsent": "This happens at once and without a reason. {{name}} does not have to agree and only learns that the pairing has ended. Nothing is archived.",
+      "noConsent": "This happens at once and without a reason. {{name}} does not have to agree and only learns that the pairing has ended. Nothing is archived. Everything disappears from the server's nightly backups after 7 days at the latest.",
       "exportFirst": "Export my content first",
       "button": "Unpair",
       "quickButton": "Unpair now",
@@ -982,7 +982,7 @@
       "close": "Close"
     },
     "traditionsTitle": "Feast days of further traditions",
-    "traditionsBody": "Show movable feast days that matter to you in the calendar. Your choice stays on this device: it is not sent to the server, and {{name}} does not see it.",
+    "traditionsBody": "Show movable holidays that matter to you in the calendar. Only you see your choice: it stays on your device and, once you are paired, is backed up encrypted so that only you can read it. {{name}} doesn't see it.",
     "traditionsNote": "Calculated, without guarantee. Islamic feast days follow the Umm al-Qura calendar and are often a day earlier or later locally. Jewish and Islamic feast days begin the evening before. Diwali as in New Delhi. Feast days do not count as public holidays.",
     "tradition": {
       "ramadan": "Start of Ramadan",
@@ -1193,10 +1193,21 @@
       "fresh": "For couples in their first year: getting to know each other, expectations, your own pace."
     }
   },
+  "vault": {
+    "title": "Your details backed up",
+    "chip": "Encrypted",
+    "open": "Your preferences, your region, your own ideas and your holidays are backed up encrypted on our server. Only your device has the key, unlocked with your passkey or your personal passphrase. On a new device everything is back.",
+    "locked": "Your backed-up details are still locked on this device. Enter your personal passphrase once and the app brings them back.",
+    "addPhrase": "So that you can also get your details back with your personal passphrase, enter it here once.",
+    "addSubmit": "Add passphrase",
+    "unlock": "Unlock",
+    "wrong": "This passphrase doesn't match. Check the words.",
+    "done": "Done. Your details are backed up."
+  },
   "passkey": {
     "title": "Passkey",
     "body": "With a passkey you sign in on a new device without a passphrase. Your device unlocks it with your fingerprint, face or device PIN.",
-    "note": "Our server keeps only an identifier and a public key, no name and no fingerprint. For your personal data on a new device you still need your personal passphrase. The other person sees none of this.",
+    "note": "Our server keeps only an identifier and a public key, no name and no fingerprint. If your device supports it, the passkey also unlocks your backed-up details. The other person sees none of this.",
     "chip": "Set up",
     "item": "Passkey {{n}}, set up on {{date}}",
     "lastUsed": "last used on {{date}}",
@@ -1207,10 +1218,14 @@
     "removed": "The passkey is removed.",
     "cancelled": "Cancelled. Nothing was changed.",
     "exists": "A passkey for you is already set up on this device.",
-    "failed": "That didn't work. Try again or sign in with your passphrases.",
+    "failed": "That didn't work. Try again or sign in with your personal passphrase.",
     "signInTitle": "Sign in with a passkey",
     "signInBody": "Already set up a passkey? Then you can sign in without passphrases.",
-    "signIn": "Sign in with a passkey"
+    "signIn": "Sign in with a passkey",
+    "offerTitle": "New phone? No problem",
+    "offerBody": "Set up a passkey. Then you sign in on a new device or after clearing browser data with your fingerprint, face or device PIN, without any passphrase.",
+    "offerLater": "Later under “More”",
+    "offerDone": "The passkey is set up. On a new device, choose “Sign in on a new device” and then “Sign in with passkey”."
   },
   "distance": {
     "title": "Long distance",
@@ -1278,7 +1293,7 @@
     "partnerNotYet": "{{name}} has not shared preferences yet.",
     "togetherEmpty": "Nothing you both like yet. Every answer can change that.",
     "regionLabel": "Region for ideas (optional)",
-    "regionHint": "Stays on this device only and is never shared.",
+    "regionHint": "Only for you: it stays on your device and, once you are paired, is backed up encrypted. Nobody else can read it, not even our server.",
     "regionNone": "Not specified",
     "withdraw": "Withdraw consent",
     "withdrawBody": "Your preferences are deleted. You then get no more ideas based on your preferences.",
@@ -1350,7 +1365,7 @@
       "shared": "Shared: {{list}}"
     },
     "homeLabel": "Home town for travel times (optional)",
-    "homeHint": "Stays on this device only and is not shared. Times are rough estimates, without timetables.",
+    "homeHint": "Only for you: it stays on your device and, once you are paired, is backed up encrypted. Nobody else can read it. Times are rough estimates, without timetables.",
     "homeClear": "Remove home town"
   },
   "ideas": {

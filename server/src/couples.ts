@@ -298,15 +298,22 @@ export class Couples {
     return Boolean(m && sameHash(m.personal_hash, this.personalHash(personalAuth)));
   }
 
-  /** New device: shared passphrase plus own personal passphrase (F-07, Prüfpunkt 11). */
-  recover(input: { passphrase: unknown; personalAuth: unknown }): Fail | { token: string } {
+  /** New device with the own personal passphrase (F-07, M21). The shared passphrase is no longer
+   *  needed: the invited person never saw it, and only the person themselves knows the personal one.
+   *  A shared passphrase that is still sent must match, as before. */
+  recover(input: { passphrase?: unknown; personalAuth: unknown }): Fail | { token: string } {
     if (!validPersonalAuth(input.personalAuth)) return { error: "invalid" };
-    const g = this.findByPassphrase(input.passphrase);
-    if (!g) return { error: "invalid" };
     const hash = this.personalHash(input.personalAuth);
-    const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
-    if (!member) return { error: "invalid" };
-    return { token: this.addDevice(member.id) };
+    if (input.passphrase !== undefined && input.passphrase !== "") {
+      const g = this.findByPassphrase(input.passphrase);
+      if (!g) return { error: "invalid" };
+      const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
+      return member ? { token: this.addDevice(member.id) } : { error: "invalid" };
+    }
+    const rows = this.db.prepare("SELECT id FROM member WHERE personal_hash = ? LIMIT 2").all(hash) as { id: string }[];
+    // Two people with the same six random words is all but impossible; if it happens, ask for more.
+    if (rows.length !== 1) return { error: "invalid" };
+    return { token: this.addDevice(rows[0]!.id) };
   }
 
   /** New invitation while the second seat is still free (old passphrase stops working). */
@@ -665,9 +672,20 @@ export class Couples {
 
   // ---------- personal vault (client-side encrypted, F-07) ----------
 
-  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null } {
-    const m = this.db.prepare("SELECT vault, vault_updated_at FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at">;
-    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at };
+  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null; wrap: string | null } {
+    const m = this.db.prepare("SELECT vault, vault_updated_at, vault_wrap FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at"> & {
+      vault_wrap: Buffer | null;
+    };
+    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at, wrap: m.vault_wrap ? m.vault_wrap.toString("base64") : null };
+  }
+
+  /** M21: the vault key wrapped with the key from the personal passphrase, done on the device.
+   *  The passphrase is proven, so no device can store a wrap that the passphrase cannot open. */
+  vaultWrapPut(auth: Auth, wrap: unknown, personalAuth: unknown): Fail | { ok: true } {
+    const bytes = wrapBytes(wrap);
+    if (!bytes || !this.checkPersonal(auth.memberId, personalAuth)) return { error: "invalid" };
+    this.db.prepare("UPDATE member SET vault_wrap = ? WHERE id = ?").run(bytes, auth.memberId);
+    return { ok: true };
   }
 
   vaultPut(auth: Auth, data: unknown): Fail | { updatedAt: number } {
@@ -678,4 +696,11 @@ export class Couples {
     this.db.prepare("UPDATE member SET vault = ?, vault_updated_at = ? WHERE id = ?").run(bytes, t, auth.memberId);
     return { updatedAt: t };
   }
+}
+
+/** A wrapped vault key: base64 of iv (12) + 32-byte key + tag (16) = 60 bytes. */
+export function wrapBytes(wrap: unknown): Buffer | null {
+  if (typeof wrap !== "string" || wrap.length > 200 || !/^[A-Za-z0-9+/]+={0,2}$/.test(wrap)) return null;
+  const b = Buffer.from(wrap, "base64");
+  return b.length === 60 ? b : null;
 }

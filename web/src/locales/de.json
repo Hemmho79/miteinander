@@ -178,8 +178,8 @@
     "confirmTitle": "Du koppelst dich mit {{name}}",
     "confirmBody": "Stimmt das? Wenn nicht, geh zurück. Erst mit deinem Namen wird die Kopplung abgeschlossen.",
     "joinSubmit": "Koppeln",
-    "recoverCardTitle": "Beide Passphrasen",
-    "recoverBody": "Gib eure gemeinsame Passphrase und deine persönliche Passphrase ein.",
+    "recoverCardTitle": "Mit deiner persönlichen Passphrase",
+    "recoverBody": "Gib deine persönliche Passphrase ein. Die gemeinsame Passphrase brauchst du dafür nicht.",
     "recoverSubmit": "Anmelden",
     "inviteTitle": "Einladung für deine Person",
     "waitingChip": "Wartet",
@@ -196,7 +196,7 @@
     "youAre": "Du",
     "pairedWith": "Gekoppelt mit",
     "notYetPaired": "Noch niemand",
-    "logoutHint": "Abmelden betrifft nur dieses Gerät. Zum erneuten Anmelden brauchst du die gemeinsame und deine persönliche Passphrase.",
+    "logoutHint": "Abmelden betrifft nur dieses Gerät. Wieder anmelden kannst du dich mit deinem Passkey, deiner persönlichen Passphrase oder Google, falls verknüpft.",
     "logout": "Von diesem Gerät abmelden",
     "logoutConfirm": "Ja, abmelden",
     "soloJournalTitle": "Dein Solo-Tagebuch",
@@ -488,7 +488,7 @@
       "enterTitle": "Gib deine PIN ein",
       "unlock": "Entsperren",
       "forgot": "PIN vergessen?",
-      "forgotBody": "Ohne PIN geht es nur weiter, wenn du alle Daten dieser App auf diesem Gerät löschst. Ein gekoppeltes Paar meldest du danach mit beiden Passphrasen wieder an.",
+      "forgotBody": "Ohne PIN geht es nur weiter, wenn du alle Daten dieser App auf diesem Gerät löschst. Danach meldest du dich mit deinem Passkey oder deiner persönlichen Passphrase wieder an.",
       "forgotWipe": "Daten auf diesem Gerät löschen",
       "bioLabel": "Mit Fingerabdruck oder Gesicht entsperren",
       "bioHint": "Dein Gerät prüft Fingerabdruck oder Gesicht selbst. Die App bekommt davon nur ein Ja oder Nein, nichts geht an unseren Server. Die PIN bleibt als zweiter Weg.",
@@ -547,13 +547,13 @@
       "timeZone": "Deine Zeitzone: {{value}}",
       "reachable": "Wann du erreichbar bist: {{from}} bis {{to}} Uhr",
       "preferences": "Vorlieben (nur mit deiner Einwilligung): nur, was ihr beide mögt, und die Verkehrsmittel, die ihr beide nutzt; nie deine einzelnen Antworten",
-      "prefRegion": "Region und Heimatort für Ideen: bleiben auf diesem Gerät",
+      "prefRegion": "Region und Heimatort für Ideen: nur für dich, auf deinem Gerät und verschlüsselt gesichert",
       "ideas": "Ideen, die eine Person von euch ausgeblendet hat, ohne zu zeigen, wer; Ideen, die ihr beide gemerkt habt; eure eigenen Ideen mit Autor; Vorschläge für den Plan eines Tages",
       "ideaLikes": "Ideen, die nur du gemerkt hast",
       "budget": "Budget: dein Betrag erst, wenn ihr beide „gemeinsames Budget“ angekreuzt habt; vorher nur der niedrigere Betrag, der für die Vorschläge gilt",
       "reviews": "„Wie war's?“: dass du geantwortet hast; deine Antwort erst, wenn ihr beide geantwortet habt",
       "budgetPrivate": "Dein Budget, solange ihr nicht beide „gemeinsames Budget“ angekreuzt habt, und ob du es angekreuzt hast",
-      "traditions": "Welche Festtage weiterer Traditionen dein Kalender zeigt (nur auf diesem Gerät)"
+      "traditions": "Welche Festtage weiterer Traditionen dein Kalender zeigt (nur für dich, verschlüsselt gesichert)"
     },
     "export": {
       "title": "Deine Inhalte mitnehmen",
@@ -595,7 +595,7 @@
       "deletesProfile": "Euer Paarprofil mit allen Angaben, Vorschlägen und dem Protokoll der Zustimmungen",
       "deletesLock": "Euer Schloss und alle früheren Versionen",
       "keeps": "Dein Solo-Tagebuch auf diesem Gerät bleibt",
-      "noConsent": "Das geht sofort und ohne Begründung. {{name}} muss nicht zustimmen und erfährt nur, dass die Kopplung beendet ist. Nichts wird archiviert.",
+      "noConsent": "Das geht sofort und ohne Begründung. {{name}} muss nicht zustimmen und erfährt nur, dass die Kopplung beendet ist. Nichts wird archiviert. Aus den nächtlichen Sicherungen des Servers verschwindet alles spätestens nach 7 Tagen.",
       "exportFirst": "Vorher meine Inhalte exportieren",
       "button": "Entkoppeln",
       "quickButton": "Sofort entkoppeln",
@@ -982,7 +982,7 @@
       "close": "Schließen"
     },
     "traditionsTitle": "Festtage weiterer Traditionen",
-    "traditionsBody": "Zeig bewegliche Festtage im Kalender, die dir wichtig sind. Deine Auswahl bleibt auf diesem Gerät: Sie geht nicht an den Server, und {{name}} sieht sie nicht.",
+    "traditionsBody": "Zeig bewegliche Festtage im Kalender, die dir wichtig sind. Deine Auswahl siehst nur du: Sie liegt auf deinem Gerät und, wenn ihr gekoppelt seid, verschlüsselt gesichert, sodass nur du sie lesen kannst. {{name}} sieht sie nicht.",
     "traditionsNote": "Berechnet, ohne Gewähr. Islamische Festtage nach dem Umm-al-Qura-Kalender, vor Ort oft einen Tag früher oder später. Jüdische und islamische Festtage beginnen am Vorabend. Diwali nach Neu-Delhi. Festtage zählen nicht als Feiertage.",
     "tradition": {
       "ramadan": "Beginn des Ramadan",
@@ -1193,10 +1193,21 @@
       "fresh": "Für Paare im ersten Jahr: Kennenlernen, Erwartungen, das eigene Tempo."
     }
   },
+  "vault": {
+    "title": "Deine Angaben gesichert",
+    "chip": "Verschlüsselt",
+    "open": "Deine Vorlieben, deine Region, eigene Ideen und deine Festtage sind verschlüsselt auf unserem Server gesichert. Den Schlüssel hat nur dein Gerät, entsperrt mit deinem Passkey oder deiner persönlichen Passphrase. Auf einem neuen Gerät ist dann alles wieder da.",
+    "locked": "Auf diesem Gerät sind deine gesicherten Angaben noch verschlossen. Gib einmal deine persönliche Passphrase ein, dann holt die App sie zurück.",
+    "addPhrase": "Damit du deine Angaben auch mit der persönlichen Passphrase zurückholen kannst, gib sie hier einmal ein.",
+    "addSubmit": "Passphrase hinzufügen",
+    "unlock": "Entsperren",
+    "wrong": "Diese Passphrase passt nicht. Prüfe die Wörter.",
+    "done": "Erledigt. Deine Angaben sind gesichert."
+  },
   "passkey": {
     "title": "Passkey",
     "body": "Mit einem Passkey meldest du dich auf einem neuen Gerät ohne Passphrase an. Dein Gerät entsperrt ihn mit Fingerabdruck, Gesicht oder Geräte-PIN.",
-    "note": "Gespeichert werden auf unserem Server nur eine Kennung und ein öffentlicher Schlüssel, kein Name und kein Fingerabdruck. Für deine persönlichen Daten brauchst du auf einem neuen Gerät weiter deine persönliche Passphrase. Die andere Person sieht davon nichts.",
+    "note": "Gespeichert werden auf unserem Server nur eine Kennung und ein öffentlicher Schlüssel, kein Name und kein Fingerabdruck. Unterstützt dein Gerät es, entsperrt der Passkey auch deine gesicherten Angaben. Die andere Person sieht davon nichts.",
     "chip": "Eingerichtet",
     "item": "Passkey {{n}}, eingerichtet am {{date}}",
     "lastUsed": "zuletzt genutzt am {{date}}",
@@ -1207,10 +1218,14 @@
     "removed": "Der Passkey ist entfernt.",
     "cancelled": "Abgebrochen. Es wurde nichts geändert.",
     "exists": "Auf diesem Gerät ist schon ein Passkey für dich eingerichtet.",
-    "failed": "Das hat nicht geklappt. Versuch es noch einmal oder melde dich mit euren Passphrasen an.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal oder melde dich mit deiner persönlichen Passphrase an.",
     "signInTitle": "Mit Passkey anmelden",
     "signInBody": "Hast du schon einen Passkey eingerichtet? Dann geht es ohne Passphrasen.",
-    "signIn": "Mit Passkey anmelden"
+    "signIn": "Mit Passkey anmelden",
+    "offerTitle": "Neues Handy? Kein Problem",
+    "offerBody": "Richte einen Passkey ein. Dann meldest du dich auf einem neuen Gerät oder nach dem Löschen der Browserdaten mit Fingerabdruck, Gesicht oder Geräte-PIN an, ganz ohne Passphrase.",
+    "offerLater": "Später unter „Mehr“",
+    "offerDone": "Der Passkey ist eingerichtet. Auf einem neuen Gerät wählst du „Auf neuem Gerät anmelden“ und dann „Mit Passkey anmelden“."
   },
   "distance": {
     "title": "Auf Distanz",
@@ -1278,7 +1293,7 @@
     "partnerNotYet": "{{name}} hat noch keine Vorlieben angegeben.",
     "togetherEmpty": "Noch nichts, das ihr beide mögt. Mit jeder Antwort kann sich das ändern.",
     "regionLabel": "Region für Ideen (optional)",
-    "regionHint": "Bleibt nur auf diesem Gerät und wird nicht geteilt.",
+    "regionHint": "Nur für dich: Sie liegt auf deinem Gerät und, wenn ihr gekoppelt seid, verschlüsselt gesichert. Niemand sonst kann sie lesen, auch nicht unser Server.",
     "regionNone": "Keine Angabe",
     "withdraw": "Einwilligung widerrufen",
     "withdrawBody": "Deine Vorlieben werden gelöscht. Ihr bekommt dann keine Ideen mehr nach euren Vorlieben.",
@@ -1350,7 +1365,7 @@
       "shared": "Gemeinsam: {{list}}"
     },
     "homeLabel": "Heimatort für Anreisezeiten (optional)",
-    "homeHint": "Bleibt nur auf diesem Gerät und wird nicht geteilt. Die Zeiten sind grob geschätzt, ohne Fahrplan.",
+    "homeHint": "Nur für dich: Er liegt auf deinem Gerät und, wenn ihr gekoppelt seid, verschlüsselt gesichert. Niemand sonst kann ihn lesen. Die Zeiten sind grob geschätzt, ohne Fahrplan.",
     "homeClear": "Heimatort entfernen"
   },
   "ideas": {
