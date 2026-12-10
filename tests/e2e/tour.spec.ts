@@ -67,6 +67,8 @@ async function tap(target: Locator) {
   });
   await target.page().waitForTimeout(800);
   await target.click();
+  // Tabs stay on screen: take the marker off again where the element still exists.
+  await target.evaluate((el) => ((el as HTMLElement).style.outline = ""), undefined, { timeout: 500 }).catch(() => undefined);
 }
 
 /** The next Saturday at least a week ahead, as YYYY-MM-DD (a free day, no leave needed). */
