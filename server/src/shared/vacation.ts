@@ -34,6 +34,8 @@ export interface DayKindView {
   direct?: boolean;
   /** M17b (F-97): an idea as the plan of the day, once the kind is agreed; same rule (F-82). */
   idea?: DayIdeaView;
+  /** Calendar: a start time ("HH:MM") on the first day of an event, part of the proposal (F-82). */
+  time?: string;
 }
 
 export interface DayIdeaView {
@@ -101,6 +103,11 @@ export function leaveCandidates(matches: string[], kinds: DayKindView[]): string
 export const MAX_PLAN_MONTHS = 24;
 /** M20: the calendar always reaches this many months beyond the current one. */
 export const MAIN_AHEAD_MONTHS = 12;
+/** A start time of an event, "HH:MM" (24 hours). */
+export function isTime(x: unknown): x is string {
+  return typeof x === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+}
+
 /** M20: an event spans at most this many days. */
 export const MAX_EVENT_DAYS = 31;
 export type LeaveChoice = "full" | "half" | "none";

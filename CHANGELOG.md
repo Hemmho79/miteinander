@@ -4,6 +4,10 @@
 
 - Nach einem Update lädt sich die App selbst neu, statt bis zum nächsten Start die alte Version zu zeigen. Tippst du gerade etwas, wartet sie, bis du die App verlässt.
 - Der Kalender markiert den heutigen Tag.
+- Unter dem Kalender zeigt „Als Nächstes“ eure kommenden Date Nights, Ausflüge und Urlaube; ein Tipp öffnet den Tag.
+- Date Night oder Ausflug mit Uhrzeit: Die Uhrzeit gehört zum Vorschlag. Schlägt die andere Person eine andere vor, ist das ein neuer Vorschlag.
+- Auf dem Handy wechselst du den Monat mit einer Wischgeste.
+- Die Festtage weiterer Traditionen wählst du jetzt unter „Brückentage & Kontingent“; der Kalender selbst bleibt übersichtlich.
 
 ## 0.16.0 (M20 und M21, 10. Dezember 2026)
 

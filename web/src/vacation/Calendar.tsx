@@ -26,7 +26,7 @@ export interface DayInfo {
    */
   heart: Heart;
   /** F-91: what a shared day becomes; "agreed" once both agreed. */
-  kind: { kind: DayKind; agreed: boolean } | null;
+  kind: { kind: DayKind; agreed: boolean; time?: string } | null;
   workday: boolean;
 }
 
@@ -108,6 +108,7 @@ export function Calendar(props: {
     if (info.kind) {
       const kind = t(`vacation.kind.${info.kind.kind}`);
       parts.push(info.kind.agreed ? kind : t("vacation.cal.kindPending", { kind }));
+      if (info.kind.time) parts.push(t("vacation.cal.at", { time: info.kind.time }));
     }
     return parts.join(", ");
   };

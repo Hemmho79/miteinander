@@ -54,6 +54,7 @@ export function CalendarHome(props: {
   const clamp = (m: string) => (m < plan.from ? plan.from : m > plan.to ? plan.to : m);
   const [month, setMonth] = useState(() => clamp(thisMonth()));
   const [selected, setSelected] = useState<string | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const from = monthStart(month);
   const to = monthEnd(month);
   const readOnly = v.locked;
@@ -88,7 +89,7 @@ export function CalendarHome(props: {
       off: wishes.has(d) ? "full" : halves.has(d) ? "half" : undefined,
       partnerFree: partnerFree.has(d),
       heart: matches.has(d) ? "planned" : null,
-      kind: k ? { kind: k.kind, agreed: k.agreed } : null,
+      kind: k ? { kind: k.kind, agreed: k.agreed, ...(k.time ? { time: k.time } : {}) } : null,
       workday: settings.workdays.includes(weekday(d)) && !ownHol.has(d),
     };
   };
@@ -121,7 +122,30 @@ export function CalendarHome(props: {
           </button>
         </div>
         <Legend partnerName={partnerName} revealed proposed={false} planned={plan.matches.length > 0} kinds={plan.kinds.length > 0} traditions={props.traditions.length > 0} calendar />
-        <Calendar from={month} to={month} info={info} onToggle={setSelected} partnerName={partnerName} label={t("vacation.home.calLabel")} />
+        <div
+          className="cal-swipe"
+          onTouchStart={(e) => {
+            const p = e.touches[0];
+            swipe.current = p ? { x: p.clientX, y: p.clientY } : null;
+          }}
+          onTouchEnd={(e) => {
+            const s = swipe.current;
+            const p = e.changedTouches[0];
+            swipe.current = null;
+            if (!s || !p) return;
+            const dx = p.clientX - s.x;
+            const dy = p.clientY - s.y;
+            // A clear sideways swipe only; taps and scrolling stay as they are.
+            if (Math.abs(dx) < 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+            const next = clamp(addMonths(month, dx < 0 ? 1 : -1));
+            if (next !== month) {
+              setMonth(next);
+              setSelected(null);
+            }
+          }}
+        >
+          <Calendar from={month} to={month} info={info} onToggle={setSelected} partnerName={partnerName} label={t("vacation.home.calLabel")} />
+        </div>
         {selected && selected >= from && selected <= to && (
           <DaySheet
             key={selected}
@@ -138,7 +162,67 @@ export function CalendarHome(props: {
           />
         )}
       </Card>
+      <Upcoming
+        plan={plan}
+        partnerName={partnerName}
+        onOpen={(d) => {
+          setMonth(clamp(d.slice(0, 7)));
+          setSelected(d);
+        }}
+      />
     </div>
+  );
+}
+
+/** "Coming up": the next events from today, as blocks, each opening its day in the calendar. */
+function Upcoming(props: { plan: VacationPlanView; partnerName: string; onOpen: (day: string) => void }) {
+  const { t } = useTranslation();
+  const f = useFmt();
+  const today = localToday();
+  const kinds = useMemo(() => new Map(props.plan.kinds.map((k) => [k.day, k])), [props.plan.kinds]);
+  const blocks = useMemo(() => {
+    const out: { from: string; to: string; k: DayKindView }[] = [];
+    for (const k of props.plan.kinds) {
+      if (k.day < today) continue;
+      if (out.some((b) => k.day >= b.from && k.day <= b.to)) continue;
+      const [a, b] = blockOf(k.day, kinds) as [string, string?];
+      const first = kinds.get(a) ?? k;
+      if ((b ?? a) < today) continue;
+      out.push({ from: a, to: b ?? a, k: first });
+      if (out.length === 5) break;
+    }
+    return out;
+  }, [props.plan.kinds, kinds, today]);
+  return (
+    <Card title={t("vacation.home.upcoming")} icon="⏭️">
+      {blocks.length === 0 ? (
+        <p className="muted">{t("vacation.home.upcomingEmpty")}</p>
+      ) : (
+        <ul className="upcoming">
+          {blocks.map(({ from, to, k }) => (
+            <li key={from}>
+              <button type="button" className="upcoming-item" onClick={() => props.onOpen(from)}>
+                <span className="upcoming-icon" aria-hidden="true">
+                  {KIND_ICON[k.kind]}
+                </span>
+                <span className="upcoming-text">
+                  <strong>{t(`vacation.kind.${k.kind}`)}</strong>
+                  <span>
+                    {from === to ? f.weekdayDate(from) : f.range(from, to)}
+                    {k.time ? ` · ${t("vacation.sheet.at", { time: k.time })}` : ""}
+                  </span>
+                  {!k.agreed && (
+                    <span className="muted small">
+                      {k.byMe ? t("vacation.home.upcomingPendingMine", { name: props.partnerName }) : t("vacation.home.upcomingPendingPartner", { name: props.partnerName })}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 
@@ -213,6 +297,7 @@ function DaySheet(props: {
           <p role="status">
             {status}
             {block.to !== block.from && ` ${t("vacation.sheet.span", { range: f.range(block.from, block.to) })}`}
+            {props.kinds.get(block.from)?.time && ` ${t("vacation.sheet.at", { time: props.kinds.get(block.from)!.time! })}`}
           </p>
           {!props.readOnly && !k.agreed && !k.byMe && (
             <AgreeForm
@@ -359,13 +444,14 @@ function EventForm(props: {
   day: string;
   cost: (a: string, b: string, l: LeaveChoice, comp: boolean) => string | null;
   leaveNeeded: (a: string, b: string) => boolean;
-  onPropose: (e: { from: string; to: string; kind: DayKind; leave: LeaveChoice | null; comp: boolean }) => Promise<void>;
+  onPropose: (e: { from: string; to: string; kind: DayKind; leave: LeaveChoice | null; comp: boolean; time?: string }) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<DayKind>("date");
   const [until, setUntil] = useState(props.day);
   const [leave, setLeave] = useState<LeaveChoice>(defaultLeave("date"));
   const [comp, setComp] = useState(false);
+  const [time, setTime] = useState("");
   const [error, setError] = useState<string | null>(null);
   const max = useMemo(() => {
     const last = addDays(props.day, MAX_EVENT_DAYS - 1);
@@ -381,7 +467,7 @@ function EventForm(props: {
         e.preventDefault();
         if (to < props.day || to > max) return setError(t("vacation.sheet.untilInvalid"));
         setError(null);
-        void props.onPropose({ from: props.day, to, kind, leave: needed ? leave : null, comp: needed && comp && leave !== "none" });
+        void props.onPropose({ from: props.day, to, kind, leave: needed ? leave : null, comp: needed && comp && leave !== "none", ...(time ? { time } : {}) });
       }}
     >
       <div className="field">
@@ -404,6 +490,12 @@ function EventForm(props: {
           <input id="event-until" className="input" type="date" min={props.day} max={max} value={until} onChange={(e) => setUntil(e.target.value)} />
         </div>
       )}
+      <div className="field">
+        <label className="field-label" htmlFor="event-time">
+          {t("vacation.sheet.time")}
+        </label>
+        <input id="event-time" className="input input-time" type="time" step={300} value={time} onChange={(e) => setTime(e.target.value)} />
+      </div>
       {needed && (
         <LeaveField
           kind={kind}

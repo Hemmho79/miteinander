@@ -155,7 +155,7 @@ export function useVacation(): VacationBackend {
         await soloDo({ kind: "main", id, seed, month: thisMonth() });
         return localRef.current?.plans.find((p) => p.main)?.id ?? id;
       },
-      event: (id, e) => soloDo({ kind: "event", id, from: e.from, to: e.to, dayKind: e.kind, leave: e.leave, comp: e.comp ?? false }),
+      event: (id, e) => soloDo({ kind: "event", id, from: e.from, to: e.to, dayKind: e.kind, leave: e.leave, comp: e.comp ?? false, ...("time" in e ? { time: e.time ?? null } : {}) }),
       setMine: (id, patch) => soloDo({ kind: "mine", id, patch }),
       setSubmitted: (id, submitted) => soloDo({ kind: "submit", id, submitted, seed }),
       setKind: (id, day, dayKind) => soloDo({ kind: "dayKind", id, day, dayKind }),

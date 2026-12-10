@@ -102,6 +102,26 @@ describe("calendar (M20, F-101)", () => {
     expect(v.kinds).toEqual([]);
   });
 
+  it("a start time is part of the proposal: agreeing keeps it, another time is a new proposal", async () => {
+    const { a, b } = await pair();
+    const id = ((await call("POST", "/api/vacation/main", a, {})).json() as VacationPlanView).id;
+    const ev = (t: string, e: object) => call("PUT", `/api/vacation/${id}/event`, t, e);
+    expect((await ev(a, { from: "2027-03-05", to: "2027-03-05", kind: "date", leave: null, time: "25:00" })).statusCode).toBe(400);
+    expect((await ev(a, { from: "2027-03-05", to: "2027-03-05", kind: "date", leave: null, time: 1930 })).statusCode).toBe(400);
+    await ev(a, { from: "2027-03-05", to: "2027-03-05", kind: "date", leave: null, time: "19:30" });
+    expect((await main(b)).kinds[0]).toMatchObject({ time: "19:30", agreed: false });
+    // Agreeing without a time keeps it.
+    let w = (await ev(b, { from: "2027-03-05", to: "2027-03-05", kind: "date", leave: null })).json() as VacationPlanView;
+    expect(w.kinds[0]).toMatchObject({ time: "19:30", agreed: true });
+    // Another time is a new proposal by Sam.
+    w = (await ev(b, { from: "2027-03-05", to: "2027-03-05", kind: "date", leave: null, time: "20:00" })).json() as VacationPlanView;
+    expect(w.kinds[0]).toMatchObject({ time: "20:00", byMe: true, agreed: false });
+    // A trip keeps its time on the first day only.
+    const v = (await ev(a, { from: "2027-04-05", to: "2027-04-06", kind: "outing", leave: null, time: "08:00" })).json() as VacationPlanView;
+    expect(v.kinds.filter((k) => k.day >= "2027-04-05").map((k) => k.time ?? null)).toEqual(["08:00", null]);
+    expect(log.join("\n")).not.toContain("19:30");
+  });
+
   it("a trip over several days; own days off whole or half; the other person sees only 'has the day off' on event days", async () => {
     const { a, b } = await pair();
     const id = ((await call("POST", "/api/vacation/main", a, {})).json() as VacationPlanView).id;

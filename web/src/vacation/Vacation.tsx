@@ -87,7 +87,6 @@ export function VacationPage() {
       )}
       {main && <CalendarHome v={v} plan={main} settings={main.me.settings ?? DEFAULT_SETTINGS} traditions={traditions} onTool={() => setOpenId(main.id)} />}
       <div className="grid">
-        {main && <TraditionsCard value={traditions} onChange={setTraditions} partnerName={partnerName} />}
         {others.length > 0 && (
           <Card title={t("vacation.othersTitle")} icon="🗂️">
             <p>{t("vacation.othersBody")}</p>

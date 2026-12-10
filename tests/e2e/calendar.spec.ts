@@ -49,8 +49,18 @@ test("solo: set up once, then plan in the calendar with the test partner (F-101,
   // A date night with half a day off.
   await day(page, "2026-12-18").click();
   await sheet(page).getByRole("radio", { name: /Halber Tag/ }).click();
+  await sheet(page).getByLabel("Uhrzeit (optional)").fill("19:30");
   await sheet(page).getByRole("button", { name: "Vorschlagen" }).click();
-  await expect(day(page, "2026-12-18")).toHaveAttribute("aria-label", /halben Tag frei.*Date Night/);
+  await expect(day(page, "2026-12-18")).toHaveAttribute("aria-label", /halben Tag frei.*Date Night.*um 19:30 Uhr/);
+  await expect(sheet(page)).toContainText("um 19:30 Uhr");
+  // "Coming up" lists it and opens its day.
+  const upcoming = page.locator(".card", { has: page.getByRole("heading", { name: "Als Nächstes" }) });
+  await expect(upcoming.getByRole("button", { name: /Date Night.*18\. Dez.*um 19:30 Uhr/ })).toBeVisible();
+  await page.getByRole("button", { name: "Schließen" }).click();
+  await upcoming.getByRole("button", { name: /Date Night/ }).click();
+  await expect(sheet(page).getByRole("heading", { name: /18\. Dez/ })).toBeVisible();
+  // Feast days are chosen in the tool, not on the calendar page.
+  await expect(page.getByRole("heading", { name: "Festtage weiterer Traditionen" })).toHaveCount(0);
   await expect(page.getByText("verplant 2,5")).toBeVisible();
 
   // A day off without leave (overtime): off in the calendar, nothing counted.
