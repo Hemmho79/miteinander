@@ -36,6 +36,8 @@ export interface CoupleState {
   /** Plus per couple (M6); null until loaded. */
   plus: PlusState | null;
   setPlus: (p: PlusState) => void;
+  /** Starts or ends the own memorial mode (F-47). */
+  setMemorial: (on: boolean) => Promise<void>;
   /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
   unpair: () => Promise<void>;
   /** Counts content-free "vacation" signals, so the plan page fetches again (M7). */
@@ -213,6 +215,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setMe((m) => (m ? { ...m, inviteExpiresAt: r.expiresAt } : m));
   }, []);
 
+  const setMemorial = useCallback(async (on: boolean) => {
+    const r = await api.setMemorial(on);
+    setMe((m) => (m ? { ...m, memorial: r.memorial } : m));
+  }, []);
+
   const unpair = useCallback(async () => {
     leaving.current = true;
     try {
@@ -248,6 +255,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setVoice,
       renew,
       unpair,
+      setMemorial,
       vacationTick,
       prefTick,
       ideasTick,
@@ -257,7 +265,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick, quiz],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

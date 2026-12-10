@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht (M23)
+
+- Unauffälliges App-Symbol (F-46): Unter „Mehr“ kann die App auf diesem Gerät „Notizen“ heißen und ein schlichtes graues Symbol zeigen, auch im Fenstertitel und in Benachrichtigungen. Auf dem Startbildschirm gilt das Symbol vom Hinzufügen; für ein schon installiertes Symbol die App neu hinzufügen. Für die Android-App folgt das mit der Android-Hülle.
+- Gedenkmodus (F-47): Eine Person schaltet ihn für sich allein ein und aus, mit einem Bestätigungsschritt. Dann kommen keine Erinnerungen, keine Tagesfrage und keine Vorschläge mehr; „Heute“ und „Frage“ bleiben still. Alle Daten bleiben, bis sie gelöscht werden. Die andere Person sieht davon nichts.
+
 ## 0.16.1 (10. Dezember 2026)
 
 - Nach einem Update lädt sich die App selbst neu, statt bis zum nächsten Start die alte Version zu zeigen. Tippst du gerade etwas, wartet sie, bis du die App verlässt.

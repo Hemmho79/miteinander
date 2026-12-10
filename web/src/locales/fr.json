@@ -1877,5 +1877,33 @@
     "skip": "Passer",
     "command": "npm run review -- link",
     "exportNone": "Tout ce que tu as décidé est aussi dans le catalogue du code. Il n'y a rien à sauvegarder."
+  },
+  "disguise": {
+    "title": "Icône discrète",
+    "name": "Notes",
+    "body": "Sur cet appareil, l’app s’appelle alors « {{name}} » et a une icône grise toute simple, aussi dans le titre de la fenêtre et dans les notifications. Cela ne vaut que pour cet appareil.",
+    "installNote": "Sur l’écran d’accueil, c’est l’icône choisie lors de l’ajout qui s’affiche. Si l’app est déjà installée, supprime-la et ajoute-la à nouveau pour voir la nouvelle icône. Tes données sont conservées.",
+    "turnOn": "Afficher discrètement",
+    "turnOff": "Utiliser l’icône normale",
+    "onSaved": "Sur cet appareil, l’app s’appelle maintenant « {{name}} ».",
+    "offSaved": "L’app affiche à nouveau son icône normale.",
+    "pushBody": "Jette un œil."
+  },
+  "memorial": {
+    "title": "Mode recueillement",
+    "chipOn": "Activé",
+    "body": "Pour une période où les questions et les rappels font mal, par exemple quand l’autre personne est décédée. En mode recueillement, tu ne reçois plus de rappels, plus de question du jour ni de suggestions. Vos réponses et vos projets restent jusqu’à ce que tu les supprimes.",
+    "onBody": "Le mode recueillement est activé. Tu ne reçois ni rappels, ni question du jour, ni suggestions. Vos réponses et vos projets restent jusqu’à ce que tu les supprimes.",
+    "onlyYou": "Cela ne vaut que pour toi. L’autre personne n’en voit rien. Tu peux y mettre fin à tout moment.",
+    "start": "Activer le mode recueillement",
+    "confirm": "Activer le mode recueillement maintenant ?",
+    "confirmYes": "Oui, activer",
+    "cancel": "Annuler",
+    "end": "Désactiver le mode recueillement",
+    "todayTitle": "Mode recueillement",
+    "todayBody": "Ici, tout est calme. Tu retrouves vos journées ensemble dans « Souvenirs », quand tu veux.",
+    "toReview": "Aller aux souvenirs",
+    "toSettings": "Désactiver le mode recueillement ou gérer les données",
+    "reminderPaused": "En pause pendant le mode recueillement. Tes réglages sont conservés."
   }
 }

@@ -9,6 +9,7 @@ import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
+import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -44,6 +45,7 @@ function CoupleToday() {
   const partner = useCouplePartnerName();
   const q = today ? questionById(today.questionId) : undefined;
   if (me?.status === "open") return <CoupleRitual />;
+  if (me?.memorial) return <MemorialToday />;
   return (
     <>
       <Strip />
@@ -168,7 +170,9 @@ export function SoloReview() {
 }
 
 function Question() {
-  return useCouple().active ? <CoupleRitual /> : <DailyRitual />;
+  const couple = useCouple();
+  if (couple.me?.memorial) return <MemorialToday />;
+  return couple.active ? <CoupleRitual /> : <DailyRitual />;
 }
 
 // The planning code and its data load only when "Plan" is opened.
@@ -268,6 +272,8 @@ function More() {
       {couple && <MetricsCard />}
       <SafetyCard />
       <AppLockCard />
+      <DisguiseCard />
+      {couple && <MemorialCard />}
       <About />
       <ResetSolo />
     </div>

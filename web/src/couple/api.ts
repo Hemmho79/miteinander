@@ -96,6 +96,8 @@ export interface Me {
   status: "open" | "paired";
   inviteExpiresAt: number | null;
   timeZone: string;
+  /** Own memorial mode only (F-47). */
+  memorial: boolean;
 }
 
 export type Plan = "month" | "year" | "lifetime";
@@ -207,6 +209,7 @@ export const api = {
   recover: (personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { personalAuth }, false),
   renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
   me: () => call<Me>("GET", "/api/me"),
+  setMemorial: (memorial: boolean) => call<{ memorial: boolean }>("PUT", "/api/memorial", { memorial }),
   logout: () => call<void>("DELETE", "/api/device"),
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),

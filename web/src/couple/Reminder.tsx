@@ -9,6 +9,7 @@ import { LinkButton } from "../components/ui";
 import { api, type ReminderView } from "./api";
 import { useCouple } from "./CoupleContext";
 import { useErrorText } from "./Pairing";
+import { appName, isDisguised } from "../safety/disguise";
 
 const zone = () => {
   try {
@@ -32,10 +33,10 @@ function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
 }
 
 /** The notification text, in the app's language, for the service worker (no content from the server). */
-async function storeText(title: string, body: string, silent: boolean) {
+async function storeText(title: string, body: string, silent: boolean, icon: string) {
   try {
     const cache = await caches.open("mt-push");
-    await cache.put("/push-text", new Response(JSON.stringify({ title, body, silent }), { headers: { "Content-Type": "application/json" } }));
+    await cache.put("/push-text", new Response(JSON.stringify({ title, body, silent, icon }), { headers: { "Content-Type": "application/json" } }));
   } catch {
     /* no cache storage: the worker falls back to the app name */
   }
@@ -55,7 +56,8 @@ function useReminder() {
     };
   }, []);
   useEffect(() => {
-    if (view) void storeText(t("reminder.pushTitle"), t("reminder.pushBody"), view.quiet);
+    // With the neutral look (F-46) the notification gives nothing away either.
+    if (view) void storeText(isDisguised() ? appName() : t("reminder.pushTitle"), isDisguised() ? t("disguise.pushBody") : t("reminder.pushBody"), view.quiet, isDisguised() ? "/icons/neutral-192.png" : "/icons/icon-192.png");
   }, [view, t, i18n.language]);
   return [view, setView] as const;
 }
@@ -65,6 +67,7 @@ export function ReminderCard() {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const [view, setView] = useReminder();
+  const memorial = useCouple().me?.memorial ?? false;
   const [enabled, setEnabled] = useState(false);
   const [time, setTime] = useState("19:00");
   const [quiet, setQuiet] = useState(false);
@@ -134,6 +137,7 @@ export function ReminderCard() {
   return (
     <Card title={t("reminder.title")} icon="⏰" chip={view.enabled ? view.time : undefined}>
       <p>{t("reminder.body")}</p>
+      {memorial && <p className="muted">{t("memorial.reminderPaused")}</p>}
       <label className="check">
         <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
         <span>{t("reminder.enabled")}</span>

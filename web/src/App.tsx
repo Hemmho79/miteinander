@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, type ReactNode } from "react";
+import { appName, isDisguised } from "./safety/disguise";
 import { CONTENT_EVENT } from "./content/overlay";
 import { useTranslation } from "react-i18next";
 import { SourcesPage } from "./ideas/Sources";
@@ -114,7 +115,8 @@ export function App() {
   }, [couple.active, cfg?.me.done, cfg?.partner?.done, path]);
 
   useEffect(() => {
-    document.title = `${title} · ${t("app.name")}`;
+    // With the neutral look (F-46) the window shows only the neutral name.
+    document.title = isDisguised() ? appName() : `${title} · ${appName()}`;
   }, [title, t, i18n.language]);
 
   // Move focus to the page heading after navigation (screen readers, keyboard).

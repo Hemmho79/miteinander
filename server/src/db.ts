@@ -428,6 +428,10 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE member ADD COLUMN vault_wrap BLOB;
   ALTER TABLE passkey ADD COLUMN vault_wrap BLOB;
   `,
+  // M23 (F-47): memorial mode of one person: no reminders, no prompts, the data stays.
+  `
+  ALTER TABLE member ADD COLUMN memorial_since INTEGER;
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

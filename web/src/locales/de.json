@@ -1877,5 +1877,33 @@
     "skip": "Überspringen",
     "command": "npm run review -- link",
     "exportNone": "Alles, was du entschieden hast, steht auch im Katalog des Codes. Es gibt nichts zu sichern."
+  },
+  "disguise": {
+    "title": "Unauffälliges App-Symbol",
+    "name": "Notizen",
+    "body": "Auf diesem Gerät heißt die App dann „{{name}}“ und hat ein schlichtes graues Symbol, auch im Fenstertitel und in Benachrichtigungen. Das gilt nur für dieses Gerät.",
+    "installNote": "Auf dem Startbildschirm gilt das Symbol, das beim Hinzufügen gewählt war. Ist die App schon installiert, entferne sie und füge sie neu hinzu, damit das neue Symbol erscheint. Deine Daten bleiben dabei erhalten.",
+    "turnOn": "Unauffällig anzeigen",
+    "turnOff": "Normales Symbol verwenden",
+    "onSaved": "Die App heißt auf diesem Gerät jetzt „{{name}}“.",
+    "offSaved": "Die App zeigt wieder ihr normales Symbol.",
+    "pushBody": "Schau kurz rein."
+  },
+  "memorial": {
+    "title": "Gedenkmodus",
+    "chipOn": "An",
+    "body": "Für eine Zeit, in der Fragen und Erinnerungen wehtun, etwa wenn die andere Person gestorben ist. Im Gedenkmodus bekommst du keine Erinnerungen, keine Tagesfrage und keine Vorschläge mehr. Eure Antworten und Pläne bleiben, bis du sie löschst.",
+    "onBody": "Der Gedenkmodus ist an. Du bekommst keine Erinnerungen, keine Tagesfrage und keine Vorschläge. Eure Antworten und Pläne bleiben, bis du sie löschst.",
+    "onlyYou": "Das gilt nur für dich. Die andere Person sieht davon nichts. Du kannst ihn jederzeit beenden.",
+    "start": "Gedenkmodus einschalten",
+    "confirm": "Gedenkmodus jetzt einschalten?",
+    "confirmYes": "Ja, einschalten",
+    "cancel": "Abbrechen",
+    "end": "Gedenkmodus beenden",
+    "todayTitle": "Gedenkmodus",
+    "todayBody": "Hier ist es still. Eure gemeinsamen Tage findest du im Rückblick, wann immer du möchtest.",
+    "toReview": "Zum Rückblick",
+    "toSettings": "Gedenkmodus beenden oder Daten verwalten",
+    "reminderPaused": "Im Gedenkmodus pausiert. Deine Einstellungen bleiben."
   }
 }

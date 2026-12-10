@@ -1877,5 +1877,33 @@
     "skip": "Skip",
     "command": "npm run review -- link",
     "exportNone": "Everything you decided is also in the code's catalogue. There is nothing to back up."
+  },
+  "disguise": {
+    "title": "Inconspicuous app icon",
+    "name": "Notes",
+    "body": "On this device the app is then called “{{name}}” and has a plain grey icon, also in the window title and in notifications. This applies to this device only.",
+    "installNote": "On the home screen, the icon chosen when the app was added applies. If the app is already installed, remove it and add it again to see the new icon. Your data stays.",
+    "turnOn": "Show inconspicuously",
+    "turnOff": "Use the normal icon",
+    "onSaved": "On this device the app is now called “{{name}}”.",
+    "offSaved": "The app shows its normal icon again.",
+    "pushBody": "Take a quick look."
+  },
+  "memorial": {
+    "title": "Memorial mode",
+    "chipOn": "On",
+    "body": "For a time when questions and reminders hurt, for example when the other person has died. In memorial mode you get no more reminders, no daily question and no suggestions. Your answers and plans stay until you delete them.",
+    "onBody": "Memorial mode is on. You get no reminders, no daily question and no suggestions. Your answers and plans stay until you delete them.",
+    "onlyYou": "This applies to you only. The other person sees nothing of it. You can end it at any time.",
+    "start": "Turn on memorial mode",
+    "confirm": "Turn on memorial mode now?",
+    "confirmYes": "Yes, turn on",
+    "cancel": "Cancel",
+    "end": "End memorial mode",
+    "todayTitle": "Memorial mode",
+    "todayBody": "It is quiet here. You find your days together in the look back, whenever you like.",
+    "toReview": "Go to the look back",
+    "toSettings": "End memorial mode or manage data",
+    "reminderPaused": "Paused in memorial mode. Your settings stay."
   }
 }

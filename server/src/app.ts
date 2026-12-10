@@ -346,6 +346,7 @@ export async function buildApp(
   app.post("/api/pair/renew", withAuth((a, _req, reply) => send(reply, couples.renewInvite(a))));
 
   app.get("/api/me", withAuth((a) => couples.me(a)));
+  app.put("/api/memorial", withAuth((a, req, reply) => send(reply, couples.setMemorial(a, body(req)["memorial"]))));
   app.delete("/api/device", withAuth((a, _req, reply) => {
     couples.logout(a);
     return reply.code(204).send();
