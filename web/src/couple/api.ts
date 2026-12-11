@@ -119,6 +119,21 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M25 (F-102): the weekly check-in; partner only once both answered (A-02). */
+export interface CheckinWeek {
+  period: string;
+  mine: string[] | null;
+  partnerDone: boolean;
+  partner: string[] | null;
+}
+export interface CheckinView {
+  day: number;
+  period: string;
+  next: string;
+  current: CheckinWeek;
+  history: CheckinWeek[];
+}
+
 /** M24 (F-16): an own question; partner only once both answered (A-02). */
 export interface OwnQuestion {
   id: string;
@@ -146,6 +161,7 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  checkins?: { period: string; answers: string[] }[];
   ownQuestions?: { question: string; askedByMe: boolean; myAnswer: string | null; askedAt: string }[];
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
@@ -227,6 +243,8 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  checkin: () => call<CheckinView>("GET", "/api/checkin"),
+  checkinAnswer: (answers: string[]) => call<CheckinView>("PUT", "/api/checkin", { answers }),
   ownQuestions: () => call<{ questions: OwnQuestion[] }>("GET", "/api/own"),
   ownAsk: (text: string) => call<{ questions: OwnQuestion[] }>("POST", "/api/own", { text }),
   ownAnswer: (id: string, value: string) => call<{ questions: OwnQuestion[] }>("PUT", `/api/own/${encodeURIComponent(id)}/answer`, { value }),

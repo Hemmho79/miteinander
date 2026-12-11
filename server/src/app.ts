@@ -25,6 +25,7 @@ import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
 import { RemoteQuizService } from "./quiz.js";
 import { OwnQuestionService } from "./ownq.js";
+import { CheckinService } from "./checkin.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -341,6 +342,18 @@ export async function buildApp(
   app.put("/api/own/:id/answer", withPlus((a, req, reply) => sendOwn(reply, own.reply(a, oid(req), body(req)["value"]))));
   app.delete("/api/own/:id", withAuth((a, req, reply) => sendOwn(reply, own.remove(a, oid(req)))));
 
+  // M25 (F-102): weekly check-in. Answering like the daily question (trial or Plus); reading free.
+  const checkin = new CheckinService(opts.db, opts.cfg.dataKey, hub, (g) => couples.config.checkinDay(g), now);
+  const C_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, locked: 409 };
+  app.get("/api/checkin", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return checkin.view(a);
+  }));
+  app.put("/api/checkin", withPlus((a, req, reply) => {
+    const r = checkin.answer(a, body(req)["answers"]);
+    return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  }));
+
   const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));
 
@@ -403,7 +416,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

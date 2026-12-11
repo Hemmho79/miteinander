@@ -266,7 +266,8 @@
     "quiz": "Quiz de couple",
     "gift": "Offrir Plus",
     "idea": "Idée",
-    "own": "Vos propres questions"
+    "own": "Vos propres questions",
+    "checkin": "Point de la semaine"
   },
   "config": {
     "youFallback": "Toi",
@@ -1940,5 +1941,37 @@
     "todayTitle": "Une question pour toi",
     "todayBody_one": "Une question personnelle attend ta réponse.",
     "todayBody_other": "{{count}} questions personnelles attendent ta réponse."
+  },
+  "checkin": {
+    "title": "Point de la semaine",
+    "intro": "Une fois par semaine, quelques questions fixes. Chaque personne répond seule ; les réponses sont découvertes quand les deux ont répondu. Sauter une semaine, c’est très bien aussi.",
+    "open": "Aller au point de la semaine",
+    "start": "Commencer le point",
+    "toResult": "Voir les réponses",
+    "todayOpen": "Votre point de la semaine est ouvert. Prends quelques minutes quand ça te convient.",
+    "todayRevealed": "Vous avez répondu tous les deux. Vos réponses sont découvertes.",
+    "notPaired": "Le point de la semaine est disponible dès que vous êtes associés.",
+    "weekOf": "Semaine du {{date}}",
+    "formIntro": "Réponds à ce qui compte pour toi. Les champs vides sont acceptés.",
+    "formNote": "Une fois envoyées, tes réponses sont définitives. {{name}} ne les voit que quand vous avez répondu tous les deux.",
+    "partnerDone": "{{name}} a déjà répondu. Tu verras les réponses dès que tu auras répondu aussi.",
+    "empty": "Réponds au moins à une question.",
+    "plus": "Après l’essai, le point de la semaine fait partie de Plus. La lecture reste gratuite.",
+    "send": "Envoyer les réponses",
+    "waiting": "Tes réponses sont enregistrées. Dès que {{name}} aura répondu aussi, vous verrez tout tous les deux.",
+    "next": "Le prochain point commence le {{date}}.",
+    "you": "Toi",
+    "historyTitle": "Semaines précédentes",
+    "dayTitle": "Jour du point",
+    "dayIntro": "Le point commence chaque {{day}}. Un autre jour s’applique dès que vous êtes d’accord tous les deux.",
+    "dayLabel": "Jour de la semaine",
+    "dayPropose": "Proposer un jour",
+    "dayValue": "Point de la semaine le {{day}}",
+    "q": {
+      "good": "Qu’est-ce qui était beau entre nous cette semaine ?",
+      "need": "De quoi as-tu besoin la semaine prochaine pour te sentir bien ?",
+      "clear": "Y a-t-il quelque chose que nous devrions clarifier ?",
+      "plan": "Qu’est-ce qui te réjouit pour la semaine prochaine ?"
+    }
   }
 }

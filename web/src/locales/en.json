@@ -266,7 +266,8 @@
     "quiz": "Couple quiz",
     "gift": "Give Plus",
     "idea": "Idea",
-    "own": "Own questions"
+    "own": "Own questions",
+    "checkin": "Weekly check-in"
   },
   "config": {
     "youFallback": "You",
@@ -1940,5 +1941,37 @@
     "todayTitle": "A question for you",
     "todayBody_one": "An own question is waiting for your answer.",
     "todayBody_other": "{{count}} own questions are waiting for your answer."
+  },
+  "checkin": {
+    "title": "Weekly check-in",
+    "intro": "A few fixed questions once a week. Each person answers alone; the answers are revealed once both have answered. Skipping is fine.",
+    "open": "Go to the weekly check-in",
+    "start": "Start the check-in",
+    "toResult": "See the answers",
+    "todayOpen": "Your weekly check-in is open. Take a few minutes when it suits you.",
+    "todayRevealed": "You have both answered. Your answers are revealed.",
+    "notPaired": "The weekly check-in is there once you are paired.",
+    "weekOf": "Week from {{date}}",
+    "formIntro": "Answer what matters to you. Empty fields are fine.",
+    "formNote": "Once sent, your answers are final. {{name}} sees them only when you have both answered.",
+    "partnerDone": "{{name}} has already answered. You see the answers once you have answered too.",
+    "empty": "Please answer at least one question.",
+    "plus": "The weekly check-in is part of Plus after the trial. Reading stays free.",
+    "send": "Send answers",
+    "waiting": "Your answers are saved. As soon as {{name}} answers too, you both see everything.",
+    "next": "The next check-in starts on {{date}}.",
+    "you": "You",
+    "historyTitle": "Earlier weeks",
+    "dayTitle": "Day for the check-in",
+    "dayIntro": "The check-in starts every {{day}}. Another day applies once you both agree.",
+    "dayLabel": "Weekday",
+    "dayPropose": "Propose day",
+    "dayValue": "Weekly check-in on {{day}}",
+    "q": {
+      "good": "What was nice about us this week?",
+      "need": "What do you need next week to feel good?",
+      "clear": "Is there something we should talk through?",
+      "plan": "What are you looking forward to next week?"
+    }
   }
 }

@@ -7,6 +7,12 @@ import type {
   SharedValues,
 } from "../../../server/src/shared/config";
 
+/** Weekday name, 0 Sunday to 6 Saturday. */
+export function weekdayName(lang: string, day: number): string {
+  // 4 January 2026 was a Sunday.
+  return new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + day)));
+}
+
 export function useDescribeShared() {
   const { t, i18n } = useTranslation();
   return <F extends SharedField>(
@@ -59,6 +65,10 @@ export function useDescribeShared() {
       case "distance": {
         const v = value as SharedValues["distance"];
         return t("distance.rangeShown", { range: t(`distance.range.${v.range}`) });
+      }
+      case "checkin": {
+        const v = value as SharedValues["checkin"];
+        return t("checkin.dayValue", { day: weekdayName(i18n.language, v.day) });
       }
       case "lock": {
         const v = value as SharedValues["lock"];

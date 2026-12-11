@@ -266,7 +266,8 @@
     "quiz": "Paar-Quiz",
     "gift": "Plus verschenken",
     "idea": "Idee",
-    "own": "Eigene Fragen"
+    "own": "Eigene Fragen",
+    "checkin": "Wochen-Check-in"
   },
   "config": {
     "youFallback": "Du",
@@ -1940,5 +1941,37 @@
     "todayTitle": "Eine Frage für dich",
     "todayBody_one": "Eine eigene Frage wartet auf deine Antwort.",
     "todayBody_other": "{{count}} eigene Fragen warten auf deine Antwort."
+  },
+  "checkin": {
+    "title": "Wochen-Check-in",
+    "intro": "Einmal pro Woche ein paar feste Fragen. Jede Person antwortet für sich, aufgedeckt wird, wenn beide geantwortet haben. Auslassen ist in Ordnung.",
+    "open": "Zum Wochen-Check-in",
+    "start": "Check-in beginnen",
+    "toResult": "Antworten ansehen",
+    "todayOpen": "Euer Wochen-Check-in ist offen. Nimm dir ein paar Minuten, wenn es passt.",
+    "todayRevealed": "Ihr habt beide geantwortet. Eure Antworten sind aufgedeckt.",
+    "notPaired": "Den Wochen-Check-in gibt es, sobald ihr gekoppelt seid.",
+    "weekOf": "Woche ab {{date}}",
+    "formIntro": "Beantworte, was dir wichtig ist. Leere Felder sind in Ordnung.",
+    "formNote": "Mit dem Abschicken sind deine Antworten fest. {{name}} sieht sie erst, wenn ihr beide geantwortet habt.",
+    "partnerDone": "{{name}} hat schon geantwortet. Du siehst die Antworten, sobald du auch geantwortet hast.",
+    "empty": "Bitte beantworte mindestens eine Frage.",
+    "plus": "Der Wochen-Check-in gehört nach der Testzeit zu Plus. Lesen bleibt frei.",
+    "send": "Antworten abschicken",
+    "waiting": "Deine Antworten sind gespeichert. Sobald {{name}} auch antwortet, seht ihr beide alles.",
+    "next": "Der nächste Check-in beginnt am {{date}}.",
+    "you": "Du",
+    "historyTitle": "Frühere Wochen",
+    "dayTitle": "Tag für den Check-in",
+    "dayIntro": "Der Check-in beginnt jeweils am {{day}}. Ein anderer Tag gilt, sobald ihr beide zustimmt.",
+    "dayLabel": "Wochentag",
+    "dayPropose": "Tag vorschlagen",
+    "dayValue": "Wochen-Check-in am {{day}}",
+    "q": {
+      "good": "Was war diese Woche schön mit uns?",
+      "need": "Was brauchst du nächste Woche, damit es dir gut geht?",
+      "clear": "Gibt es etwas, das wir klären sollten?",
+      "plan": "Worauf freust du dich nächste Woche?"
+    }
   }
 }

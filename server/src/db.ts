@@ -451,6 +451,18 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (question_id, member_id)
   );
   `,
+  // M25 (F-102): weekly check-in. One row per person and period (the date the week's check-in
+  // opened); answers encrypted; the other person's only once both answered (A-02).
+  `
+  CREATE TABLE checkin_answer (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    period TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    answered_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, period, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unveröffentlicht (M23, M24)
+## Unveröffentlicht (M23 bis M25)
 
+- Wochen-Check-in (F-102): Einmal pro Woche vier feste Fragen. Jede Person antwortet für sich; aufgedeckt wird, wenn beide geantwortet haben. Auslassen hat keine Folgen, es gibt keine Serien. Der Tag ist Sonntag, ein anderer gilt, sobald beide zustimmen. Frühere Wochen bleiben unter „Frühere Wochen“, bis ihr entkoppelt.
 - Eigene Fragen (F-16): Unter „Mehr“ stellst du der anderen Person eine eigene Frage. Ihr beantwortet sie beide; die andere Antwort siehst du erst, wenn beide geantwortet haben. Wer gefragt wird, kann mit „Lieber nicht“ die Frage für beide entfernen. Höchstens drei offene Fragen pro Person. Wartet eine Frage auf dich, zeigt „Heute“ einen Hinweis.
 - „Wer von uns?“-Runde (F-15): Im Paar-Quiz gibt es eine Runde nur mit „Wer von euch eher …?“-Fragen, auf einem Gerät oder jede Person auf ihrem eigenen. 30 neue Fragen dazu, als Entwurf zur Prüfung.
 - Unauffälliges App-Symbol (F-46): Unter „Mehr“ kann die App auf diesem Gerät „Notizen“ heißen und ein schlichtes graues Symbol zeigen, auch im Fenstertitel und in Benachrichtigungen. Auf dem Startbildschirm gilt das Symbol vom Hinzufügen; für ein schon installiertes Symbol die App neu hinzufügen. Für die Android-App folgt das mit der Android-Hülle.
