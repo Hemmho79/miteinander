@@ -30,6 +30,7 @@ import { HouseService } from "./house.js";
 import { SpecialDayService } from "./days.js";
 import { WishService } from "./wishes.js";
 import { StoryService } from "./story.js";
+import { CoupleTimeService } from "./coupletime.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -381,6 +382,10 @@ export async function buildApp(
   app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
   app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
   app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
+  // M29 (F-22): couple time planner; part of the calendar, so Plus (usable in the trial).
+  const coupleTime = new CoupleTimeService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/coupletime", withAuth((a) => coupleTime.view(a)));
+  app.put("/api/coupletime", withPlus((a, req, reply) => sendDays(reply, coupleTime.set(a, body(req)["pattern"]))));
   // M27 (F-24): timeline, only dates and counts of what both share.
   const story = new StoryService(opts.db);
   app.get("/api/story", withAuth((a) => story.view(a)));
@@ -457,7 +462,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a), wishes: wishes.exportMine(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a), wishes: wishes.exportMine(a), coupleTime: coupleTime.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

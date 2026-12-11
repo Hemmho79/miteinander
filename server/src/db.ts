@@ -518,6 +518,16 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX wish_grp ON wish (grp_id);
   `,
+  // M29 (F-22): couple time planner. Per person the free times of a typical week, encrypted;
+  // only times, never who or why.
+  `
+  CREATE TABLE couple_time (
+    member_id TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    pattern_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {
