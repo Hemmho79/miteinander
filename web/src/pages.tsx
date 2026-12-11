@@ -9,6 +9,10 @@ import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
+import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
+import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
+import { CheckinEntry, CheckinToday } from "./couple/Checkin";
+import { HouseEntry, HouseToday } from "./couple/House";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -44,6 +48,7 @@ function CoupleToday() {
   const partner = useCouplePartnerName();
   const q = today ? questionById(today.questionId) : undefined;
   if (me?.status === "open") return <CoupleRitual />;
+  if (me?.memorial) return <MemorialToday />;
   return (
     <>
       <Strip />
@@ -63,6 +68,9 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <CheckinToday />
+        <HouseToday />
+        <OwnQuestionsToday />
         <CatchUpCard />
         <SeasonCalendar />
         <SeasonOffer />
@@ -168,7 +176,9 @@ export function SoloReview() {
 }
 
 function Question() {
-  return useCouple().active ? <CoupleRitual /> : <DailyRitual />;
+  const couple = useCouple();
+  if (couple.me?.memorial) return <MemorialToday />;
+  return couple.active ? <CoupleRitual /> : <DailyRitual />;
 }
 
 // The planning code and its data load only when "Plan" is opened.
@@ -256,6 +266,9 @@ function More() {
   return (
     <div className="grid">
       <PlayTogether />
+      {couple && <CheckinEntry />}
+      {couple && <HouseEntry />}
+      {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
@@ -268,6 +281,8 @@ function More() {
       {couple && <MetricsCard />}
       <SafetyCard />
       <AppLockCard />
+      <DisguiseCard />
+      {couple && <MemorialCard />}
       <About />
       <ResetSolo />
     </div>

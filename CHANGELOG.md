@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0 (M23 bis M26, 11. Dezember 2026)
+
+- Haushalt und Denkarbeit (F-103): 16 typische Aufgaben, sichtbare wie Putzen und unsichtbare wie Termine im Kopf, dazu eigene Einträge. Jede Person schätzt für sich ein, wer was übernimmt und wie es sich anfühlt; aufgedeckt wird, wenn beide fertig sind. Danach Gesprächsanstöße zu den größten Unterschieden. Keine Punkte, keine Strichliste. Eine Runde bleibt nach der nächsten nur, wenn beide sie aufheben möchten.
+- Wochen-Check-in (F-102): Einmal pro Woche vier feste Fragen. Jede Person antwortet für sich; aufgedeckt wird, wenn beide geantwortet haben. Auslassen hat keine Folgen, es gibt keine Serien. Der Tag ist Sonntag, ein anderer gilt, sobald beide zustimmen. Frühere Wochen bleiben unter „Frühere Wochen“, bis ihr entkoppelt.
+- Eigene Fragen (F-16): Unter „Mehr“ stellst du der anderen Person eine eigene Frage. Ihr beantwortet sie beide; die andere Antwort siehst du erst, wenn beide geantwortet haben. Wer gefragt wird, kann mit „Lieber nicht“ die Frage für beide entfernen. Höchstens drei offene Fragen pro Person. Wartet eine Frage auf dich, zeigt „Heute“ einen Hinweis.
+- „Wer von uns?“-Runde (F-15): Im Paar-Quiz gibt es eine Runde nur mit „Wer von euch eher …?“-Fragen, auf einem Gerät oder jede Person auf ihrem eigenen. 30 neue Fragen dazu, als Entwurf zur Prüfung.
+- Unauffälliges App-Symbol (F-46): Unter „Mehr“ kann die App auf diesem Gerät „Notizen“ heißen und ein schlichtes graues Symbol zeigen, auch im Fenstertitel und in Benachrichtigungen. Auf dem Startbildschirm gilt das Symbol vom Hinzufügen; für ein schon installiertes Symbol die App neu hinzufügen. Für die Android-App folgt das mit der Android-Hülle.
+- Gedenkmodus (F-47): Eine Person schaltet ihn für sich allein ein und aus, mit einem Bestätigungsschritt. Dann kommen keine Erinnerungen, keine Tagesfrage und keine Vorschläge mehr; „Heute“ und „Frage“ bleiben still. Alle Daten bleiben, bis sie gelöscht werden. Die andere Person sieht davon nichts.
+
 ## 0.16.1 (10. Dezember 2026)
 
 - Nach einem Update lädt sich die App selbst neu, statt bis zum nächsten Start die alte Version zu zeigen. Tippst du gerade etwas, wartet sie, bis du die App verlässt.

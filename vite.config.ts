@@ -24,7 +24,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "script", // external registerSW.js, no inline script (CSP)
-      includeAssets: ["icons/*.png", "icons/*.svg", "theme-init.js", "push-sw.js"],
+      includeAssets: ["icons/*.png", "icons/*.svg", "theme-init.js", "push-sw.js", "neutral-*.webmanifest"],
       manifest: {
         id: "/",
         name: "miteinander",

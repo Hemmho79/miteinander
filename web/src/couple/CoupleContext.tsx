@@ -36,6 +36,8 @@ export interface CoupleState {
   /** Plus per couple (M6); null until loaded. */
   plus: PlusState | null;
   setPlus: (p: PlusState) => void;
+  /** Starts or ends the own memorial mode (F-47). */
+  setMemorial: (on: boolean) => Promise<void>;
   /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
   unpair: () => Promise<void>;
   /** Counts content-free "vacation" signals, so the plan page fetches again (M7). */
@@ -46,6 +48,12 @@ export interface CoupleState {
   ideasTick: number;
   /** Counts content-free "share" signals, so share boxes fetch again (M11). */
   shareTick: number;
+  /** M24: own questions changed. */
+  ownTick: number;
+  /** M25: weekly check-in changed. */
+  checkinTick: number;
+  /** M26: household estimate changed. */
+  houseTick: number;
   /** M18e: the remote quiz round of the couple; undefined until loaded, null when there is none. */
   quiz: RemoteQuizRound | null | undefined;
   setQuiz: (r: RemoteQuizRound | null) => void;
@@ -71,6 +79,9 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [ideasTick, setIdeasTick] = useState(0);
   const [quiz, setQuiz] = useState<RemoteQuizRound | null | undefined>(undefined);
   const [shareTick, setShareTick] = useState(0);
+  const [ownTick, setOwnTick] = useState(0);
+  const [checkinTick, setCheckinTick] = useState(0);
+  const [houseTick, setHouseTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -145,6 +156,9 @@ export function CoupleProvider(props: { children: ReactNode }) {
       else if (event === "preferences") setPrefTick((n) => n + 1);
       else if (event === "ideas") setIdeasTick((n) => n + 1);
       else if (event === "share") setShareTick((n) => n + 1);
+      else if (event === "own") setOwnTick((n) => n + 1);
+      else if (event === "checkin") setCheckinTick((n) => n + 1);
+      else if (event === "house") setHouseTick((n) => n + 1);
       else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
@@ -213,6 +227,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setMe((m) => (m ? { ...m, inviteExpiresAt: r.expiresAt } : m));
   }, []);
 
+  const setMemorial = useCallback(async (on: boolean) => {
+    const r = await api.setMemorial(on);
+    setMe((m) => (m ? { ...m, memorial: r.memorial } : m));
+  }, []);
+
   const unpair = useCallback(async () => {
     leaving.current = true;
     try {
@@ -248,16 +267,20 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setVoice,
       renew,
       unpair,
+      setMemorial,
       vacationTick,
       prefTick,
       ideasTick,
       quiz,
       setQuiz,
       shareTick,
+      ownTick,
+      checkinTick,
+      houseTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, plus, vacationTick, prefTick, ideasTick, shareTick, quiz],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, ownTick, checkinTick, houseTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

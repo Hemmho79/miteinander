@@ -65,6 +65,24 @@ export function pickRound(pool: QuizQuestion[], random: () => number = Math.rand
   return shuffle([...f.slice(0, nf), ...other.slice(0, n - nf)], random);
 }
 
+/** The kinds of round: mixed, or only "Wer von uns?" questions (F-15). */
+export type RoundMode = "mixed" | "who";
+
+/**
+ * A "Wer von uns?" round (F-15): only "who" questions, the same rule for drafts as quizPool
+ * (approved ones in production, until enough are approved).
+ */
+export function pickWhoRound(mode: ContentMode, all: readonly QuizQuestion[], random: () => number = Math.random, n = QUIZ_ROUND): QuizQuestion[] {
+  const who = (m: ContentMode) => servablePool([...all], m, []).filter((q) => kindOf(q) === "who");
+  const pool = who(mode).length >= n ? who(mode) : who("all");
+  return shuffle(pool, random).slice(0, n);
+}
+
+/** A round of the chosen kind. */
+export function pickRoundOf(kind: RoundMode, mode: ContentMode, all: readonly QuizQuestion[], random: () => number = Math.random): QuizQuestion[] {
+  return kind === "who" ? pickWhoRound(mode, all, random) : pickRound(quizPool(mode, all), random);
+}
+
 /** How many answers are the same; both lists follow the round's order. */
 export function sameCount(a: readonly number[], b: readonly number[]): number {
   return a.reduce((n, x, i) => n + (x === b[i] ? 1 : 0), 0);

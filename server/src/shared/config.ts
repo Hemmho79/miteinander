@@ -58,9 +58,11 @@ export interface SharedValues {
   meeting: { date: string; time?: string; tz: string };
   /** Distance mode: only a rough range, only if both want it. No location (F-21). */
   distance: { range: (typeof DISTANCE_RANGES)[number] };
+  /** Weekly check-in (F-102, M25): the weekday it opens, 0 Sunday to 6 Saturday. Sunday without agreement. */
+  checkin: { day: number };
 }
 export type SharedField = keyof SharedValues;
-export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs", "seasons", "meeting", "distance"];
+export const SHARED_FIELDS: SharedField[] = ["relationship", "dynamic", "rituals", "lock", "packs", "seasons", "meeting", "distance", "checkin"];
 
 export interface Proposal {
   value: SharedValues[SharedField];
@@ -108,6 +110,7 @@ export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   seasons: null,
   meeting: null,
   distance: null,
+  checkin: null,
 };
 
 export const SHORT_MAX = 40;
@@ -250,6 +253,10 @@ export function validateShared(field: unknown, value: unknown): { field: SharedF
         if (list.length === 0 || list.length > PACKS.length || new Set(list).size !== list.length) return null;
         if (!list.every((x) => typeof x === "string" && (PACKS as readonly string[]).includes(x))) return null;
         return { field: "packs", value: { list: [...(list as Pack[])].sort() } };
+      }
+      case "checkin": {
+        if (keys.some((k) => k !== "day") || !Number.isInteger(v["day"]) || (v["day"] as number) < 0 || (v["day"] as number) > 6) return null;
+        return { field: "checkin", value: { day: v["day"] as number } };
       }
       case "seasons": {
         if (keys.some((k) => k !== "list") || !Array.isArray(v["list"])) return null;

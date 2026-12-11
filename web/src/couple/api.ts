@@ -1,5 +1,6 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
 import type { YearStats } from "../../../server/src/shared/year";
+import type { HouseAssessment } from "../../../server/src/shared/house";
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,
@@ -39,7 +40,7 @@ export function setToken(token: string | null): void {
   }
 }
 
-export type ApiError = "beta_full" | "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "unauthorized" | "network" | "server";
+export type ApiError = "beta_full" | "plus_required" | "already" | "claim_required" | "not_owner" | "unavailable" | "invalid" | "invalid_name" | "invalid_key" | "expired" | "full" | "locked" | "invalid_answer" | "rate_limited" | "too_large" | "consent_required" | "not_found" | "too_many" | "unauthorized" | "network" | "server";
 
 export class ApiFailure extends Error {
   constructor(public code: ApiError) {
@@ -96,6 +97,8 @@ export interface Me {
   status: "open" | "paired";
   inviteExpiresAt: number | null;
   timeZone: string;
+  /** Own memorial mode only (F-47). */
+  memorial: boolean;
 }
 
 export type Plan = "month" | "year" | "lifetime";
@@ -117,6 +120,48 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M26 (F-103): household estimate; partner only once both are done (A-02), in my words. */
+export interface HouseRound {
+  id: string;
+  startedAt: number;
+  tasks: { id: string; key: string | null; text: string | null; byMe: boolean }[];
+  mine: HouseAssessment[] | null;
+  partnerDone: boolean;
+  partner: HouseAssessment[] | null;
+  keepMine: boolean;
+  keepPartner: boolean;
+}
+export interface HouseView {
+  round: HouseRound | null;
+  kept: HouseRound[];
+}
+
+/** M25 (F-102): the weekly check-in; partner only once both answered (A-02). */
+export interface CheckinWeek {
+  period: string;
+  mine: string[] | null;
+  partnerDone: boolean;
+  partner: string[] | null;
+}
+export interface CheckinView {
+  day: number;
+  period: string;
+  next: string;
+  current: CheckinWeek;
+  history: CheckinWeek[];
+}
+
+/** M24 (F-16): an own question; partner only once both answered (A-02). */
+export interface OwnQuestion {
+  id: string;
+  text: string;
+  byMe: boolean;
+  createdAt: number;
+  mine: string | null;
+  partnerDone: boolean;
+  partner: string | null;
+}
+
 export interface ServerExport {
   format: string;
   version: number;
@@ -132,6 +177,10 @@ export interface ServerExport {
   /** M17a: own travel modes, and the ideas the couple hid (no sender). */
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
+  /** M24: own questions, with the own answers only. */
+  household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
+  checkins?: { period: string; answers: string[] }[];
+  ownQuestions?: { question: string; askedByMe: boolean; myAnswer: string | null; askedAt: string }[];
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
 }
 
@@ -207,12 +256,26 @@ export const api = {
   recover: (personalAuth: string) => call<{ token: string }>("POST", "/api/pair/recover", { personalAuth }, false),
   renew: () => call<{ passphrase: string[]; expiresAt: number }>("POST", "/api/pair/renew", {}),
   me: () => call<Me>("GET", "/api/me"),
+  setMemorial: (memorial: boolean) => call<{ memorial: boolean }>("PUT", "/api/memorial", { memorial }),
   logout: () => call<void>("DELETE", "/api/device"),
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  house: () => call<HouseView>("GET", "/api/house"),
+  houseStart: () => call<HouseView>("POST", "/api/house"),
+  houseAddTask: (text: string) => call<HouseView>("POST", "/api/house/tasks", { text }),
+  houseRemoveTask: (id: string) => call<HouseView>("DELETE", `/api/house/tasks/${encodeURIComponent(id)}`),
+  houseEstimate: (answers: HouseAssessment[]) => call<HouseView>("PUT", "/api/house/estimate", { answers }),
+  houseKeep: (keep: boolean) => call<HouseView>("PUT", "/api/house/keep", { keep }),
+  houseDelete: (id: string) => call<HouseView>("DELETE", `/api/house/${encodeURIComponent(id)}`),
+  checkin: () => call<CheckinView>("GET", "/api/checkin"),
+  checkinAnswer: (answers: string[]) => call<CheckinView>("PUT", "/api/checkin", { answers }),
+  ownQuestions: () => call<{ questions: OwnQuestion[] }>("GET", "/api/own"),
+  ownAsk: (text: string) => call<{ questions: OwnQuestion[] }>("POST", "/api/own", { text }),
+  ownAnswer: (id: string, value: string) => call<{ questions: OwnQuestion[] }>("PUT", `/api/own/${encodeURIComponent(id)}/answer`, { value }),
+  ownDelete: (id: string) => call<{ questions: OwnQuestion[] }>("DELETE", `/api/own/${encodeURIComponent(id)}`),
   remoteQuiz: () => call<{ round: RemoteQuizRound | null }>("GET", "/api/quiz/remote"),
-  remoteQuizStart: () => call<{ round: RemoteQuizRound | null }>("POST", "/api/quiz/remote"),
+  remoteQuizStart: (kind: "mixed" | "who" = "mixed") => call<{ round: RemoteQuizRound | null }>("POST", "/api/quiz/remote", { kind }),
   remoteQuizAnswer: (answers: number[]) => call<{ round: RemoteQuizRound | null }>("PUT", "/api/quiz/remote/answers", { answers }),
   remoteQuizSeen: () => call<{ ok: true }>("POST", "/api/quiz/remote/seen"),
   remoteQuizCancel: () => call<{ ok: true }>("DELETE", "/api/quiz/remote"),

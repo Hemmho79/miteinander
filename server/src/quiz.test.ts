@@ -102,6 +102,21 @@ describe("remote quiz", () => {
     expect(log.join("\n")).not.toContain(JSON.stringify(bChoices));
   });
 
+  it("a \"Wer von uns?\" round (F-15) has only who questions, chosen at the same time and hidden until both are done (A-02)", async () => {
+    const { a, b } = await pair();
+    expect((await call("POST", "/api/quiz/remote", a, { kind: "nope" })).statusCode).toBe(400);
+    const ids = ((await call("POST", "/api/quiz/remote", a, { kind: "who" })).json() as View).round!.questionIds;
+    expect(ids).toHaveLength(10);
+    expect(ids.every((id) => kindOf(byId.get(id)!) === "who")).toBe(true);
+    const aChoices = choices(ids, true);
+    await call("PUT", "/api/quiz/remote/answers", a, { answers: aChoices });
+    const bBefore = await call("GET", "/api/quiz/remote", b);
+    expect(bBefore.json()).toMatchObject({ round: { partnerDone: true, partner: null } });
+    expect(bBefore.body).not.toContain(JSON.stringify(aChoices));
+    const afterB = (await call("PUT", "/api/quiz/remote/answers", b, { answers: choices(ids, false) })).json() as View;
+    expect(afterB.round).toMatchObject({ partner: aChoices });
+  });
+
   it("one open round per couple; choices fit the round and are final", async () => {
     const { a, b } = await pair();
     const ids = ((await call("POST", "/api/quiz/remote", a)).json() as View).round!.questionIds;

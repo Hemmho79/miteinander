@@ -7,7 +7,7 @@ import { contentMode } from "../solo/questions";
 import { useSolo } from "../solo/SoloContext";
 import { useCouple } from "../couple/CoupleContext";
 import { useCouplePartnerName } from "../couple/ui";
-import { QUIZ_ROUND, kindOf, optionsOf, pickRound, quizPool, sameCount, type QuizQuestion } from "./quiz";
+import { QUIZ_ROUND, kindOf, optionsOf, roundOf, sameCount, type QuizQuestion } from "./quiz";
 import { QuizResultList } from "./Result";
 import { RemoteQuizCard, RemoteQuizPlay } from "./RemoteQuiz";
 
@@ -18,7 +18,8 @@ export function QuizPage(props: { onboarded: boolean }) {
   const lang = i18n.language.startsWith("de") ? "de" : "en";
   const solo = useSolo();
   const id = useId();
-  const [round, setRound] = useState<QuizQuestion[]>(() => pickRound(quizPool(contentMode())));
+  const [kind, setKind] = useState<"mixed" | "who">("mixed");
+  const [round, setRound] = useState<QuizQuestion[]>(() => roundOf("mixed", contentMode()));
   const [names, setNames] = useState(["", ""]);
   // Paired on this device: start with both names; they stay in this page's state only.
   const couple = useCouple();
@@ -55,13 +56,17 @@ export function QuizPage(props: { onboarded: boolean }) {
   const start = (e: FormEvent) => {
     e.preventDefault();
     if (!ageKnown && !age) return setAgeError(true);
+    // F-15: the second button starts a round of "Wer von uns?" questions only.
+    const next = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("data-kind") === "who" ? "who" : "mixed";
+    setKind(next);
+    setRound(roundOf(next, contentMode()));
     setAnswers([[], []]);
     setPick(null);
     setStep({ at: "answer", person: 0, index: 0 });
   };
 
   const again = () => {
-    setRound(pickRound(quizPool(contentMode())));
+    setRound(roundOf(kind, contentMode()));
     setAnswers([[], []]);
     setPick(null);
     setStep({ at: "answer", person: 0, index: 0 });
@@ -136,6 +141,9 @@ export function QuizPage(props: { onboarded: boolean }) {
             <div className="actions">
               <button type="submit" className="button-primary">
                 {t("quiz.start")}
+              </button>
+              <button type="submit" className="button-secondary" data-kind="who">
+                {t("quiz.startWho")}
               </button>
             </div>
           </form>

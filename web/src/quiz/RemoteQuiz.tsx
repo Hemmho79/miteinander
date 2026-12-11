@@ -34,11 +34,11 @@ export function RemoteQuizCard(props: { onPlay: () => void; onToday?: boolean })
   const plus = couple.plus;
   if (couple.me?.status !== "paired" || round === undefined || plus === null) return null;
 
-  const start = async () => {
+  const start = async (kind: "mixed" | "who") => {
     setBusy(true);
     setError(null);
     try {
-      couple.setQuiz((await api.remoteQuizStart()).round);
+      couple.setQuiz((await api.remoteQuizStart(kind)).round);
       props.onPlay();
     } catch (e) {
       if (e instanceof ApiFailure && e.code === "plus_required") void couple.refresh();
@@ -58,8 +58,12 @@ export function RemoteQuizCard(props: { onPlay: () => void; onToday?: boolean })
         <p>{t("quiz.remote.body", { name: partner })}</p>
         {plus.plus ? (
           <div className="actions">
-            <button type="button" className="button-primary" disabled={busy} onClick={() => void start()}>
+            <button type="button" className="button-primary" disabled={busy} onClick={() => void start("mixed")}>
               {t("quiz.remote.start")}
+            </button>
+            {/* F-15: only "Wer von uns?" questions, both choose at the same time. */}
+            <button type="button" className="button-secondary" disabled={busy} onClick={() => void start("who")}>
+              {t("quiz.remote.startWho")}
             </button>
           </div>
         ) : (

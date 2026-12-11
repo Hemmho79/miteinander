@@ -112,6 +112,7 @@ interface MemberRow {
   personal_hash: string;
   vault: Buffer | null;
   vault_updated_at: number | null;
+  memorial_since: number | null;
 }
 
 function cleanName(name: unknown): string | null {
@@ -359,7 +360,16 @@ export class Couples {
       status: g.status,
       inviteExpiresAt: g.status === "open" ? g.invite_expires_at : null,
       timeZone: g.tz,
+      // Only the person's own memorial mode (F-47); the other person never learns of it.
+      memorial: mine.memorial_since !== null,
     };
+  }
+
+  /** Memorial mode (F-47): one person alone starts or ends it, for themselves only. */
+  setMemorial(auth: Auth, on: unknown): Fail | { memorial: boolean } {
+    if (typeof on !== "boolean") return { error: "invalid" };
+    this.db.prepare("UPDATE member SET memorial_since = ? WHERE id = ?").run(on ? this.now() : null, auth.memberId);
+    return { memorial: on };
   }
 
   // ---------- daily ritual ----------

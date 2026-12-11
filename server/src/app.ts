@@ -24,6 +24,9 @@ import { IdeasService } from "./ideas.js";
 import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
 import { RemoteQuizService } from "./quiz.js";
+import { OwnQuestionService } from "./ownq.js";
+import { CheckinService } from "./checkin.js";
+import { HouseService } from "./house.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -323,10 +326,51 @@ export async function buildApp(
   const sendQuiz = (reply: FastifyReply, r: unknown) =>
     isFail(r) ? reply.code(Q_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
   app.get("/api/quiz/remote", withAuth((a) => remoteQuiz.view(a)));
-  app.post("/api/quiz/remote", withPlus((a, _req, reply) => sendQuiz(reply, remoteQuiz.start(a))));
+  app.post("/api/quiz/remote", withPlus((a, req, reply) => sendQuiz(reply, remoteQuiz.start(a, body(req)["kind"]))));
   app.put("/api/quiz/remote/answers", withPlus((a, req, reply) => sendQuiz(reply, remoteQuiz.answer(a, body(req)["answers"]))));
   app.post("/api/quiz/remote/seen", withAuth((a) => remoteQuiz.seen(a)));
   app.delete("/api/quiz/remote", withAuth((a) => remoteQuiz.cancel(a)));
+
+  // M24 (F-16): own questions. Asking and answering like the daily question (trial or Plus);
+  // reading and deleting stay free. The other person's answer only with both answered (A-02).
+  const own = new OwnQuestionService(opts.db, opts.cfg.dataKey, hub, now);
+  const O_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, locked: 409, too_many: 409 };
+  const sendOwn = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(O_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const oid = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/own", withAuth((a) => own.list(a)));
+  app.post("/api/own", withPlus((a, req, reply) => sendOwn(reply, own.ask(a, body(req)["text"]))));
+  app.put("/api/own/:id/answer", withPlus((a, req, reply) => sendOwn(reply, own.reply(a, oid(req), body(req)["value"]))));
+  app.delete("/api/own/:id", withAuth((a, req, reply) => sendOwn(reply, own.remove(a, oid(req)))));
+
+  // M25 (F-102): weekly check-in. Answering like the daily question (trial or Plus); reading free.
+  const checkin = new CheckinService(opts.db, opts.cfg.dataKey, hub, (g) => couples.config.checkinDay(g), now);
+  const C_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, locked: 409 };
+  app.get("/api/checkin", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return checkin.view(a);
+  }));
+  // M26 (F-103): household estimate. Changing is like answering (trial or Plus); reading,
+  // keeping and deleting stay free. The other estimate only once both are done (A-02).
+  const house = new HouseService(opts.db, opts.cfg.dataKey, hub, now);
+  const H_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, locked: 409, exists: 409, too_many: 409 };
+  const sendHouse = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(H_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const hid = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/house", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return house.view(a);
+  }));
+  app.post("/api/house", withPlus((a, _req, reply) => sendHouse(reply, house.start(a))));
+  app.post("/api/house/tasks", withPlus((a, req, reply) => sendHouse(reply, house.addTask(a, body(req)["text"]))));
+  app.delete("/api/house/tasks/:id", withAuth((a, req, reply) => sendHouse(reply, house.removeTask(a, hid(req)))));
+  app.put("/api/house/estimate", withPlus((a, req, reply) => sendHouse(reply, house.estimate(a, body(req)["answers"]))));
+  app.put("/api/house/keep", withAuth((a, req, reply) => sendHouse(reply, house.keep(a, body(req)["keep"]))));
+  app.delete("/api/house/:id", withAuth((a, req, reply) => sendHouse(reply, house.remove(a, hid(req)))));
+  app.put("/api/checkin", withPlus((a, req, reply) => {
+    const r = checkin.answer(a, body(req)["answers"]);
+    return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  }));
 
   const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));
@@ -346,6 +390,7 @@ export async function buildApp(
   app.post("/api/pair/renew", withAuth((a, _req, reply) => send(reply, couples.renewInvite(a))));
 
   app.get("/api/me", withAuth((a) => couples.me(a)));
+  app.put("/api/memorial", withAuth((a, req, reply) => send(reply, couples.setMemorial(a, body(req)["memorial"]))));
   app.delete("/api/device", withAuth((a, _req, reply) => {
     couples.logout(a);
     return reply.code(204).send();
@@ -389,7 +434,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

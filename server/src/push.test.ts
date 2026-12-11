@@ -95,6 +95,28 @@ describe("reminder", () => {
     expect(await tick()).toBe(2);
   });
 
+  it("memorial mode (F-47): one person alone stops their own reminders, the other never sees it, ending restores them", async () => {
+    const { a, b } = await pair();
+    await call("PUT", "/api/push/subscription", a, { endpoint: `${EP}a` });
+    await call("PUT", "/api/push/subscription", b, { endpoint: `${EP}b` });
+    await remind(a);
+    await remind(b);
+    expect((await call("PUT", "/api/memorial", a, { memorial: "yes" })).statusCode).toBe(400);
+    expect((await call("PUT", "/api/memorial", a, { memorial: true })).json()).toEqual({ memorial: true });
+    expect((await call("GET", "/api/me", a)).json()).toMatchObject({ memorial: true });
+    // The other person: no trace, and their own reminder still comes.
+    const meB = (await call("GET", "/api/me", b)).body;
+    expect(meB).toContain('"memorial":false');
+    expect(await tick()).toBe(1);
+    expect(sent).toEqual([`${EP}b`]);
+    // Data stays: the reminder settings are kept and apply again once it ends.
+    expect((await call("GET", "/api/reminder", a)).json()).toMatchObject({ enabled: true, time: "18:00" });
+    expect((await call("PUT", "/api/memorial", a, { memorial: false })).json()).toEqual({ memorial: false });
+    clock += 24 * 3600_000;
+    sent = [];
+    expect(await tick()).toBe(2);
+  });
+
   it("does not remind who already answered, and not after the catch-up window", async () => {
     const { a, b } = await pair();
     await call("PUT", "/api/push/subscription", a, { endpoint: `${EP}a` });

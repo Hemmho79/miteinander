@@ -428,6 +428,69 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE member ADD COLUMN vault_wrap BLOB;
   ALTER TABLE passkey ADD COLUMN vault_wrap BLOB;
   `,
+  // M23 (F-47): memorial mode of one person: no reminders, no prompts, the data stays.
+  `
+  ALTER TABLE member ADD COLUMN memorial_since INTEGER;
+  `,
+  // M24 (F-16): own questions to the other person. Text and answers encrypted; the other person's
+  // answer only once both have answered (A-02). Either person can delete a question for both.
+  `
+  CREATE TABLE own_question (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    author_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    text_enc BLOB NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX own_question_grp ON own_question (grp_id);
+  CREATE TABLE own_answer (
+    question_id TEXT NOT NULL REFERENCES own_question(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    answered_at INTEGER NOT NULL,
+    PRIMARY KEY (question_id, member_id)
+  );
+  `,
+  // M25 (F-102): weekly check-in. One row per person and period (the date the week's check-in
+  // opened); answers encrypted; the other person's only once both answered (A-02).
+  `
+  CREATE TABLE checkin_answer (
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    period TEXT NOT NULL,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    answered_at INTEGER NOT NULL,
+    PRIMARY KEY (grp_id, period, member_id)
+  );
+  `,
+  // M26 (F-103): household estimate. One open round per couple; own task texts and assessments
+  // encrypted; the other person's assessment only once both are done (A-02). A revealed round is
+  // kept only if both want it; otherwise the next round deletes it.
+  `
+  CREATE TABLE house_round (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    started_at INTEGER NOT NULL,
+    kept INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX house_round_grp ON house_round (grp_id);
+  CREATE TABLE house_task (
+    id TEXT PRIMARY KEY,
+    round_id TEXT NOT NULL REFERENCES house_round(id) ON DELETE CASCADE,
+    key TEXT,
+    text_enc BLOB,
+    added_by TEXT REFERENCES member(id) ON DELETE CASCADE,
+    pos INTEGER NOT NULL
+  );
+  CREATE TABLE house_answer (
+    round_id TEXT NOT NULL REFERENCES house_round(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    done_at INTEGER NOT NULL,
+    keep INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (round_id, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

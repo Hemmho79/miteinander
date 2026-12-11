@@ -154,7 +154,7 @@ export class ReminderService {
     const due = this.db
       .prepare(
         `SELECT m.id, m.grp_id, m.reminder_time, m.reminder_tz, m.reminder_last, g.tz AS gtz FROM member m JOIN grp g ON g.id = m.grp_id
-         WHERE m.reminder_time IS NOT NULL AND g.status = 'paired' AND EXISTS (SELECT 1 FROM push_sub s WHERE s.member_id = m.id)`,
+         WHERE m.reminder_time IS NOT NULL AND m.memorial_since IS NULL AND g.status = 'paired' AND EXISTS (SELECT 1 FROM push_sub s WHERE s.member_id = m.id)`,
       )
       .all() as { id: string; grp_id: string; reminder_time: string; reminder_tz: string; reminder_last: string | null; gtz: string }[];
     let count = 0;

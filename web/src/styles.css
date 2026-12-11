@@ -2747,3 +2747,46 @@ button.cal-day {
 .cal-swipe {
   touch-action: pan-y;
 }
+
+/* M25: weekly check-in answers */
+.checkin-answers {
+  margin: 0;
+  display: grid;
+  gap: var(--space-4, 1rem);
+}
+.checkin-answers dt {
+  font-weight: 600;
+}
+.checkin-answers dd {
+  margin: 0.25rem 0 0;
+}
+.checkin-week + .checkin-week {
+  margin-top: 0.75rem;
+}
+.checkin-week summary {
+  cursor: pointer;
+  min-height: 24px;
+  padding: 0.25rem 0;
+}
+
+/* M26: household estimate */
+.house-task {
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  padding: 0.75rem 1rem 1rem;
+  margin: 0 0 0.75rem;
+  min-width: 0;
+}
+.house-task legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+.house-task .input {
+  width: 100%;
+}
+.house-talk {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
