@@ -226,7 +226,8 @@ export function SeasonCalendar() {
   const { today, history, loadHistory } = useCouple();
   const partner = useCouplePartnerName();
   const [picked, setPicked] = useState<number | null>(null);
-  const season = today?.season?.name ?? null;
+  // A season chosen after today's question was answered starts tomorrow; show it already (M18d).
+  const season = today?.season?.name ?? today?.seasonStarts?.name ?? null;
   useEffect(() => {
     if (season) void loadHistory();
   }, [season, loadHistory]);
@@ -236,7 +237,7 @@ export function SeasonCalendar() {
   const byDate = new Map((history ?? []).map((d) => [d.date, d]));
   const state = (n: number): Door => {
     const date = seasonDate(season, year, n);
-    if (date === today.date) return "today";
+    if (date === today.date) return today.season ? "today" : "closed";
     if (date > today.date) return "closed";
     if (today.catchUp?.date === date) return "open";
     const d = byDate.get(date);
@@ -248,6 +249,7 @@ export function SeasonCalendar() {
 
   return (
     <Card title={t(`seasons.calendarTitle.${season}`)} icon={ICON[season]}>
+      {today.seasonStarts && <p>{t(`seasons.startsTomorrow.${season}`)}</p>}
       <ol className={`season-doors season-doors-${season}`}>
         {days.map((n) => {
           const st = state(n);

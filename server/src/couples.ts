@@ -12,6 +12,7 @@ import {
   dateInZone,
   REACTIONS,
   seasonalQuestion,
+  seasonDay,
   selectQuestion,
   servablePool,
   validateAnswer,
@@ -73,6 +74,11 @@ export interface DayView {
    * open for a few days (M18d). Never says anything about the other person's answer (A-02).
    */
   catchUp?: CatchUp | null;
+  /**
+   * Only in today's view: a season both chose is running, but today's question was already
+   * answered before, so it stays; the season's questions start on this date (M18d).
+   */
+  seasonStarts?: { name: Season; date: string } | null;
 }
 
 export interface CatchUp {
@@ -482,7 +488,16 @@ export class Couples {
     const date = this.today(g);
     const questionId = this.ensureDaily(g, date);
     const d = this.db.prepare("SELECT revealed_at FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { revealed_at: number | null };
-    return { ...this.view(auth, g, date, questionId, d.revealed_at), catchUp: this.catchUpFor(auth, g) };
+    const view = this.view(auth, g, date, questionId, d.revealed_at);
+    return { ...view, catchUp: this.catchUpFor(auth, g), seasonStarts: view.season ? null : this.seasonStartsFor(g, date) };
+  }
+
+  /** A running season both chose, while today's question is still the usual one (chosen and answered before). */
+  private seasonStartsFor(g: GroupRow, date: string): { name: Season; date: string } | null {
+    const seasonal = this.seasonalFor(g, date, this.config.excludedTopics(g.id));
+    if (!seasonal?.season) return null;
+    const next = addDays(date, 1);
+    return seasonDay(seasonal.season, next) === null ? null : { name: seasonal.season, date: next };
   }
 
   /** The open seasonal day, only for the person who has not answered it (M18d). */

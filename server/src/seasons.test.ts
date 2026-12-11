@@ -46,6 +46,7 @@ interface Day {
   revealed: boolean;
   season: { name: string; day: number } | null;
   catchUp?: { date: string; questionId: string; season: { name: string; day: number } } | null;
+  seasonStarts?: { name: string; date: string } | null;
 }
 const today = async (t: string) => (await call("GET", "/api/today", t)).json() as Day;
 const history = async (t: string) => (await call("GET", "/api/history", t)).json() as Day[];
@@ -114,6 +115,22 @@ describe("seasonal packs (M18d, F-82)", () => {
     expect((await today(a)).season).toBeNull();
     await chooseAdvent(a, b);
     expect((await today(a)).questionId).toBe("adv0004");
+  });
+
+  it("an answered question of the day stays; today's view says the season starts tomorrow", async () => {
+    const { a, b } = await pair();
+    const before = await answerToday(a, "SCHON");
+    await chooseAdvent(a, b);
+    for (const t of [a, b]) {
+      const d = await today(t);
+      expect(d.questionId).toBe(before.questionId);
+      expect(d.season).toBeNull();
+      expect(d.seasonStarts).toEqual({ name: "advent", date: "2026-12-05" });
+    }
+    clock += 86_400_000;
+    const next = await today(a);
+    expect(next.season).toEqual({ name: "advent", day: 5 });
+    expect(next.seasonStarts).toBeNull();
   });
 
   it("keeps a seasonal day open for the other person and hides the first answer until then (A-02)", async () => {

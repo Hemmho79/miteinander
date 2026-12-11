@@ -1811,7 +1811,11 @@
       "closed": "Türchen {{day}}, noch zu",
       "missed": "Türchen {{day}}, nicht geöffnet"
     },
-    "doorLegend": "Geöffnete Türchen zeigen euren Tag. Künftige und verpasste bleiben zu, ein Punkt heißt: kannst du noch nachholen."
+    "doorLegend": "Geöffnete Türchen zeigen euren Tag. Künftige und verpasste bleiben zu, ein Punkt heißt: kannst du noch nachholen.",
+    "startsTomorrow": {
+      "advent": "Euer Adventskalender läuft ab morgen. Heute bleibt die übliche Frage, weil schon jemand geantwortet hat.",
+      "valentine": "Eure Valentinswoche läuft ab morgen. Heute bleibt die übliche Frage, weil schon jemand geantwortet hat."
+    }
   },
   "contentReview": {
     "pageTitle": "Inhalte prüfen",
