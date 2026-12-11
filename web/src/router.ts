@@ -54,6 +54,7 @@ export const EXTRA_PAGES = {
   "/tage": "days",
   "/wuensche": "wishes",
   "/geschichte": "story",
+  "/paarzeit": "coupletime",
 } as const;
 export type ExtraPage = (typeof EXTRA_PAGES)[keyof typeof EXTRA_PAGES];
 

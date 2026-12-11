@@ -1,6 +1,10 @@
 # Changelog
 
-## Unveröffentlicht (M27)
+## 0.18.0 (M27 bis M29, 11. Dezember 2026)
+
+- Paarzeit (F-22): Unter „Mehr“ trägt jede Person ihre freien Zeiten einer üblichen Woche ein (morgens, nachmittags, abends), auf Wunsch im Wechsel Woche A und Woche B. Ihr seht die Zeiten der nächsten zwei Wochen, in denen ihr beide frei habt. Nur Zeiten, kein Grund und keine Namen; über Kinder oder andere Menschen wird nichts gespeichert. Gehört zum Kalender und damit zu Plus, in der Testzeit nutzbar.
+- Monatsrückblick (F-33): Im Rückblick zeigt „Euer November“ und so weiter, was ihr im letzten Monat zusammen gemacht habt: gemeinsam aufgedeckte Fragen, Tage mit Herz, Wochen-Check-ins, eigene Fragen und Haushaltsrunden. Nur Zahlen, nur Gemeinsames.
+- Euer Jahr in Herzen zählt jetzt auch Wochen-Check-ins, eigene Fragen und Haushaltsrunden.
 
 - Wichtige Tage (F-104): Unter „Mehr“ trägst du deinen eigenen Geburtstag ein, auf Wunsch ohne Jahr; die andere Person sieht ihn. Eigene Tage schlägt eine Person vor, sie gelten, sobald die andere zustimmt; entfernen kann jede Person für beide. Euer Jahrestag aus den Ritualen erscheint mit. Zwei Wochen vorher zeigt „Heute“ den Tag.
 - Erinnerung an wichtige Tage: Mit eingeschalteter täglicher Erinnerung kommt eine Mitteilung eine Woche vorher, am Vortag und am Tag selbst, auch wenn du die Tagesfrage schon beantwortet hast. Der Text entsteht auf deinem Gerät, der Server schickt nur ein leeres Signal. Im unauffälligen Aussehen bleibt der neutrale Text. An einem solchen Tag ersetzt die Tages-Mitteilung die Erinnerung an die Frage.

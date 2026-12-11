@@ -5,6 +5,7 @@ import { HousePage } from "./couple/House";
 import { DaysPage } from "./couple/Days";
 import { WishesPage } from "./couple/Wishes";
 import { StoryPage } from "./couple/Story";
+import { CoupleTimePage } from "./couple/CoupleTime";
 import { appName, isDisguised } from "./safety/disguise";
 import { CONTENT_EVENT } from "./content/overlay";
 import { useTranslation } from "react-i18next";
@@ -234,5 +235,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
       return <WishesPage />;
     case "story":
       return <StoryPage />;
+    case "coupletime":
+      return <CoupleTimePage />;
   }
 }

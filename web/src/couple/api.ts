@@ -120,6 +120,18 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M29 (F-22): own free times; of the other person only the overlap. */
+export interface CouplePattern {
+  a: boolean[];
+  b?: boolean[];
+  anchor?: string;
+}
+export interface CoupleTimeView {
+  mine: CouplePattern | null;
+  partnerSet: boolean;
+  together: { date: string; parts: ("morning" | "afternoon" | "evening")[] }[];
+}
+
 /** M27 (F-24): timeline; only dates and counts of what both share. */
 export interface StoryView {
   pairedOn: string | null;
@@ -200,6 +212,7 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  coupleTime?: CouplePattern | null;
   wishes?: { mine: string[]; reservedForPartner: string[] };
   specialDays?: { title: string; date: string; agreed: boolean }[];
   household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
@@ -285,6 +298,8 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  coupleTime: () => call<CoupleTimeView>("GET", "/api/coupletime"),
+  coupleTimeSet: (pattern: CouplePattern | null) => call<CoupleTimeView>("PUT", "/api/coupletime", { pattern }),
   story: () => call<StoryView>("GET", "/api/story"),
   wishes: () => call<WishesView>("GET", "/api/wishes"),
   wishAdd: (text: string) => call<WishesView>("POST", "/api/wishes", { text }),

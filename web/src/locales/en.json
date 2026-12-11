@@ -271,7 +271,8 @@
     "house": "Household and mental load",
     "days": "Important days",
     "wishes": "Wish list",
-    "story": "Our story"
+    "story": "Our story",
+    "coupletime": "Couple time"
   },
   "config": {
     "youFallback": "You",
@@ -2180,5 +2181,32 @@
     "revealed_other": "So far {{count}} questions revealed together.",
     "daysHint": "Your own days with a year show up here once you have both agreed.",
     "list": "Timeline"
+  },
+  "coupletime": {
+    "title": "Couple time",
+    "intro": "When do you have time just for the two of you? Each person enters their own free times of a usual week. You see the times when you are both free.",
+    "open": "Plan couple time",
+    "notPaired": "Couple time is available once you are paired.",
+    "mineTitle": "My free times",
+    "onlyTimes": "Only times, no reason and no names. Nothing about other people is stored.",
+    "alternating": "Alternating: week A and week B differ",
+    "weekA": "Week A",
+    "weekB": "Week B",
+    "anchor": "Monday of a week A",
+    "save": "Save",
+    "saved": "Saved.",
+    "clear": "Remove my times",
+    "togetherTitle": "Your shared times",
+    "togetherHint": "The next two weeks. Propose an evening from it as a date night in the calendar.",
+    "toPlan": "To the calendar",
+    "none": "There is no time in the next two weeks when you are both free.",
+    "waitMine": "Enter your free times first.",
+    "waitPartner": "Once {{name}} enters free times, you will see your shared times here.",
+    "plus": "Couple time belongs to the calendar and is part of Plus.",
+    "part": {
+      "morning": "morning",
+      "afternoon": "afternoon",
+      "evening": "evening"
+    }
   }
 }

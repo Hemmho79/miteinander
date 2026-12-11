@@ -17,6 +17,7 @@ import { HouseEntry, HouseToday } from "./couple/House";
 import { DaysEntry, DaysToday } from "./couple/Days";
 import { WishesEntry } from "./couple/Wishes";
 import { StoryEntry } from "./couple/Story";
+import { CoupleTimeEntry } from "./couple/CoupleTime";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -277,6 +278,7 @@ function More() {
       {couple && <DaysEntry />}
       {couple && <WishesEntry />}
       {couple && <StoryEntry />}
+      {couple && <CoupleTimeEntry />}
       {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />

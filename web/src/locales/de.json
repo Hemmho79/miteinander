@@ -271,7 +271,8 @@
     "house": "Haushalt und Denkarbeit",
     "days": "Wichtige Tage",
     "wishes": "Wunschliste",
-    "story": "Unsere Geschichte"
+    "story": "Unsere Geschichte",
+    "coupletime": "Paarzeit"
   },
   "config": {
     "youFallback": "Du",
@@ -2180,5 +2181,32 @@
     "revealed_other": "Bisher {{count}} gemeinsam aufgedeckte Fragen.",
     "daysHint": "Eigene Tage mit Jahr erscheinen hier, sobald ihr beide zugestimmt habt.",
     "list": "Zeitleiste"
+  },
+  "coupletime": {
+    "title": "Paarzeit",
+    "intro": "Wann habt ihr Zeit nur für euch zwei? Jede Person trägt ihre eigenen freien Zeiten einer üblichen Woche ein. Ihr seht die Zeiten, in denen ihr beide frei habt.",
+    "open": "Paarzeit planen",
+    "notPaired": "Die Paarzeit gibt es, sobald ihr gekoppelt seid.",
+    "mineTitle": "Meine freien Zeiten",
+    "onlyTimes": "Nur Zeiten, kein Grund und keine Namen. Gespeichert wird nichts über andere Menschen.",
+    "alternating": "Im Wechsel: Woche A und Woche B sind verschieden",
+    "weekA": "Woche A",
+    "weekB": "Woche B",
+    "anchor": "Montag einer Woche A",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "clear": "Meine Zeiten entfernen",
+    "togetherTitle": "Eure gemeinsamen Zeiten",
+    "togetherHint": "Die nächsten zwei Wochen. Einen Abend daraus schlagt ihr im Kalender als Date Night vor.",
+    "toPlan": "Zum Kalender",
+    "none": "In den nächsten zwei Wochen gibt es keine Zeit, in der ihr beide frei habt.",
+    "waitMine": "Trag zuerst deine freien Zeiten ein.",
+    "waitPartner": "Sobald {{name}} freie Zeiten einträgt, seht ihr hier eure gemeinsamen Zeiten.",
+    "plus": "Die Paarzeit gehört zum Kalender und ist Teil von Plus.",
+    "part": {
+      "morning": "morgens",
+      "afternoon": "nachmittags",
+      "evening": "abends"
+    }
   }
 }

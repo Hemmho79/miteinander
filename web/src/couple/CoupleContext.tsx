@@ -58,6 +58,8 @@ export interface CoupleState {
   daysTick: number;
   /** M27: a wish list changed (never on a reservation). */
   wishesTick: number;
+  /** M29: a couple time pattern changed. */
+  coupleTimeTick: number;
   /** M18e: the remote quiz round of the couple; undefined until loaded, null when there is none. */
   quiz: RemoteQuizRound | null | undefined;
   setQuiz: (r: RemoteQuizRound | null) => void;
@@ -88,6 +90,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [houseTick, setHouseTick] = useState(0);
   const [daysTick, setDaysTick] = useState(0);
   const [wishesTick, setWishesTick] = useState(0);
+  const [coupleTimeTick, setCoupleTimeTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -167,6 +170,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
       else if (event === "house") setHouseTick((n) => n + 1);
       else if (event === "days") setDaysTick((n) => n + 1);
       else if (event === "wishes") setWishesTick((n) => n + 1);
+      else if (event === "coupletime") setCoupleTimeTick((n) => n + 1);
       else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
@@ -287,10 +291,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
       houseTick,
       daysTick,
       wishesTick,
+      coupleTimeTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, ownTick, checkinTick, houseTick, daysTick, wishesTick, quiz],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, ownTick, checkinTick, houseTick, daysTick, wishesTick, coupleTimeTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

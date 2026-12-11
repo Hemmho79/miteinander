@@ -271,7 +271,8 @@
     "house": "Ménage et charge mentale",
     "days": "Dates importantes",
     "wishes": "Liste d’envies",
-    "story": "Notre histoire"
+    "story": "Notre histoire",
+    "coupletime": "Temps à deux"
   },
   "config": {
     "youFallback": "Toi",
@@ -2180,5 +2181,32 @@
     "revealed_other": "Jusqu’ici {{count}} questions révélées ensemble.",
     "daysHint": "Vos propres dates avec une année apparaissent ici dès que vous avez accepté tous les deux.",
     "list": "Frise"
+  },
+  "coupletime": {
+    "title": "Temps à deux",
+    "intro": "Quand avez-vous du temps rien que pour vous deux ? Chaque personne indique ses propres moments libres d’une semaine habituelle. Vous voyez les moments où vous êtes libres tous les deux.",
+    "open": "Planifier du temps à deux",
+    "notPaired": "Le temps à deux est disponible dès que vous êtes associés.",
+    "mineTitle": "Mes moments libres",
+    "onlyTimes": "Uniquement des horaires, sans raison ni noms. Rien n’est enregistré sur d’autres personnes.",
+    "alternating": "En alternance : la semaine A et la semaine B diffèrent",
+    "weekA": "Semaine A",
+    "weekB": "Semaine B",
+    "anchor": "Lundi d’une semaine A",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "clear": "Supprimer mes moments",
+    "togetherTitle": "Vos moments communs",
+    "togetherHint": "Les deux prochaines semaines. Proposez une soirée comme date night dans le calendrier.",
+    "toPlan": "Vers le calendrier",
+    "none": "Aucun moment où vous êtes libres tous les deux dans les deux prochaines semaines.",
+    "waitMine": "Indique d’abord tes moments libres.",
+    "waitPartner": "Dès que {{name}} indique ses moments libres, vous voyez ici vos moments communs.",
+    "plus": "Le temps à deux fait partie du calendrier et de Plus.",
+    "part": {
+      "morning": "matin",
+      "afternoon": "après-midi",
+      "evening": "soir"
+    }
   }
 }
