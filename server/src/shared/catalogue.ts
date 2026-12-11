@@ -3,13 +3,30 @@
 // warnings are for the editorial review. The professional review of the content is a separate,
 // human step (Lastenheft 11, item 6): this only checks form, not whether a question is good.
 import { TOPICS } from "./config.js";
-import { PACKS, QUESTION_STATUS, type Pack, type Question } from "./logic.js";
+import { PACKS, QUESTION_STATUS, SEASONS, SEASON_DAYS, type Pack, type Question, type Season } from "./logic.js";
 
 /** Planned size per pool (Entscheidung M12-B): 400 base questions, 150 per pack. */
-export const TARGETS: Record<"base" | Pack, number> = { base: 400, distance: 150, queer: 150, patchwork: 150, longterm: 150, fresh: 150 };
+export const TARGETS: Record<"base" | Pack | Season, number> = {
+  base: 1132,
+  distance: 300,
+  queer: 300,
+  patchwork: 300,
+  longterm: 300,
+  fresh: 300,
+  ...SEASON_DAYS,
+};
 
 /** Id prefix per pool, so an id tells where a question belongs: q0001, dist0001, … */
-export const ID_PREFIX: Record<"base" | Pack, string> = { base: "q", distance: "dist", queer: "queer", patchwork: "patch", longterm: "long", fresh: "fresh" };
+export const ID_PREFIX: Record<"base" | Pack | Season, string> = {
+  base: "q",
+  distance: "dist",
+  queer: "queer",
+  patchwork: "patch",
+  longterm: "long",
+  fresh: "fresh",
+  advent: "adv",
+  valentine: "val",
+};
 
 export const LIMITS = { text: [12, 160], impulse: [8, 200], option: [1, 60], label: [1, 40], options: [2, 5] } as const;
 
@@ -35,6 +52,7 @@ export function checkCatalogue(questions: Question[]): CatalogueReport {
   const counts: CatalogueReport["counts"] = { pool: {}, status: {}, type: {}, tag: {} };
   const bump = (k: keyof CatalogueReport["counts"], v: string) => (counts[k]![v] = (counts[k]![v] ?? 0) + 1);
   const ids = new Set<string>();
+  const seasonDays = new Set<string>();
   const texts = new Map<string, string>();
 
   for (const q of questions as (Question & Record<string, unknown>)[]) {
@@ -44,9 +62,19 @@ export function checkCatalogue(questions: Question[]): CatalogueReport {
 
     if (ids.has(id)) err("duplicate id");
     ids.add(id);
-    const pool = q.pack ?? "base";
-    if (q.pack !== undefined && !(PACKS as readonly string[]).includes(q.pack)) err(`unknown pack "${String(q.pack)}"`);
-    else if (!new RegExp(`^${ID_PREFIX[pool]}\\d{4}$`).test(id)) err(`id must be ${ID_PREFIX[pool]} and four digits`);
+    const pool = q.season ?? q.pack ?? "base";
+    if (q.season !== undefined) {
+      if (!(SEASONS as readonly string[]).includes(q.season)) err(`unknown season "${String(q.season)}"`);
+      else if (q.pack !== undefined) err("a seasonal question has no pack");
+      else if (!Number.isInteger(q.day) || q.day! < 1 || q.day! > SEASON_DAYS[q.season]) err(`day must be 1 to ${SEASON_DAYS[q.season]}`);
+      else if (seasonDays.has(`${q.season}|${q.day}`)) err(`second question for ${q.season} day ${q.day}`);
+      else seasonDays.add(`${q.season}|${q.day}`);
+    } else if (q.day !== undefined) err("day only for seasonal questions");
+    const knownPool = q.season !== undefined ? (SEASONS as readonly string[]).includes(q.season) : q.pack === undefined || (PACKS as readonly string[]).includes(q.pack);
+    // An unknown season is reported above; the id is checked only for a known pool.
+    if (!knownPool) {
+      if (q.season === undefined) err(`unknown pack "${String(q.pack)}"`);
+    } else if (!new RegExp(`^${ID_PREFIX[pool]}\\d{4}$`).test(id)) err(`id must be ${ID_PREFIX[pool]} and four digits`);
     if (!["text", "choice", "scale"].includes(q.type)) err(`unknown type "${String(q.type)}"`);
     if (!(QUESTION_STATUS as readonly string[]).includes(q.status)) err(`unknown status "${String(q.status)}"`);
     if (!Array.isArray(q.tags) || q.tags.length === 0) err("needs at least one tag");
@@ -54,7 +82,7 @@ export function checkCatalogue(questions: Question[]): CatalogueReport {
       for (const t of q.tags) if (!(TOPICS as readonly string[]).includes(t)) err(`unknown tag "${t}"`);
       if (new Set(q.tags).size !== q.tags.length) err("repeated tag");
     }
-    const allowed = new Set(["id", "type", "tags", "status", "pack", "scale", "de", "en", "ab"]);
+    const allowed = new Set(["id", "type", "tags", "status", "pack", "season", "day", "scale", "de", "en", "ab"]);
     for (const k of Object.keys(q)) if (!allowed.has(k)) err(`unknown field "${k}"`);
 
     for (const lang of ["de", "en"] as const) {

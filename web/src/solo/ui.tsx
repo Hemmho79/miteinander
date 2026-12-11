@@ -1,3 +1,4 @@
+import { QuizHint } from "../quiz/QuizHint";
 import { ReportQuestion } from "../support/Report";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,7 @@ const REACTION_KEYS = ["heart", "laugh", "wow", "think", "thanks"] as const;
 
 export function useLang(): Lang {
   const { i18n } = useTranslation();
-  return i18n.language === "en" ? "en" : "de";
+  return i18n.language === "de" ? "de" : "en"; // content language: de or en
 }
 
 export function usePartnerName(): string {
@@ -326,6 +327,7 @@ export function DailyRitual() {
           )}
         </Card>
       )}
+      {today.mine && !editing && <QuizHint moment={today.revealedAt ? "revealed" : "waiting"} />}
     </div>
   );
 }

@@ -12,14 +12,14 @@ description.en = "Daily ritual app for couples: one question, separate answers, 
 description.de = "Tägliche Paar-App: eine Frage, getrennte Antworten, gemeinsames Aufdecken."
 
 # Kept in sync by tools/update_manifest.py (do not edit by hand after the first release).
-version = "0.1.0~ynh1"
+version = "0.19.0~ynh1"
 
 maintainers = ["Hemmho79"]
 
 [upstream]
 license = "Proprietary"  # Chosen on purpose (8 December 2026): code visible, not free to use. Legal review pending.
-website = "https://github.com/Hemmho79/miteinander"
-code = "https://github.com/Hemmho79/miteinander"
+website = "https://github.com/Hemmho79/miteinander_ynh"
+code = "https://github.com/Hemmho79/miteinander_ynh"
 
 [integration]
 yunohost = ">= 12.0.0"
@@ -56,8 +56,8 @@ ram.runtime = "150M"
 
     [resources.sources.main]
     # Built tarball of a GitHub release, written by tools/update_manifest.py after each release.
-    url = "https://github.com/Hemmho79/miteinander/releases/download/v0.1.0/miteinander-0.1.0.tar.gz"
-    sha256 = "TODO"
+    url = "https://github.com/Hemmho79/miteinander_ynh/releases/download/v0.19.0/miteinander-0.19.0.tar.gz"
+    sha256 = "00b03c54d8ddc041a3b97a0d28d720eb89715565f6551b737ec98786bd7875d9"
     format = "tar.gz"
     in_subdir = false
 

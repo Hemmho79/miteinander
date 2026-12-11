@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Card } from "../components/ui";
 import { useSolo } from "./SoloContext";
 import { Pairing, takeInviteFromUrl } from "../couple/Pairing";
-import { navigate } from "../router";
+import { navigate, PUBLIC_PATHS } from "../router";
 
 /** First start: age self-confirmation (N-07), then solo or couple (F-03). */
 export function Onboarding() {
@@ -61,16 +61,19 @@ export function Onboarding() {
                     {t("onboarding.ageError")}
                   </p>
                 )}
-                <p className="muted">
-                  <a
-                    href="/privacy"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigate("/privacy");
-                    }}
-                  >
-                    {t("pages.privacy")}
-                  </a>
+                <p className="muted onboarding-links">
+                  {(["privacy", "bridges", "quiz"] as const).map((k) => (
+                    <a
+                      key={k}
+                      href={PUBLIC_PATHS[k]}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(PUBLIC_PATHS[k]);
+                      }}
+                    >
+                      {t(`pages.${k}`)}
+                    </a>
+                  ))}
                 </p>
                 <div className="actions">
                   <button type="submit" className="button-primary">

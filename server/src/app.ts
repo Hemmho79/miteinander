@@ -14,10 +14,25 @@ import { FakePayments, type Payments } from "./payments.js";
 import { createPlay, FakePlay, type PlayConfig } from "./play.js";
 import { loadVapid, ReminderService, type PushMode, type PushSender } from "./push.js";
 import { MetricsService } from "./metrics.js";
-import { ShareService } from "./share.js";
+import { GiftService } from "./gifts.js";
+import { CardShareService, ShareService } from "./share.js";
+import { YearService } from "./year.js";
 import { PlusService } from "./plus.js";
 import { VacationService } from "./vacation.js";
+import { PreferencesService } from "./preferences.js";
+import { IdeasService } from "./ideas.js";
+import type { Idea } from "./shared/ideas.js";
 import { PasskeyService } from "./passkey.js";
+import { RemoteQuizService } from "./quiz.js";
+import { OwnQuestionService } from "./ownq.js";
+import { CheckinService } from "./checkin.js";
+import { HouseService } from "./house.js";
+import { SpecialDayService } from "./days.js";
+import { WishService } from "./wishes.js";
+import { StoryService } from "./story.js";
+import { CoupleTimeService } from "./coupletime.js";
+import type { QuizQuestion } from "./shared/quiz.js";
+import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
 export interface AppOptions {
   cfg: Pick<Config, "hashKey" | "dataKey" | "logLevel">;
@@ -49,6 +64,10 @@ export interface AppOptions {
   maxCouples?: number | null;
   /** M12: which questions are served (A-12); default "all" (tests, development). */
   content?: ContentMode;
+  /** M17a: idea catalogue (F-93); same content rule as the questions. */
+  ideas?: Idea[];
+  /** M18f: quiz catalogue, only for the review tool (the quiz itself runs on the device). */
+  quiz?: Entry[];
   /** Tests capture the log here to prove it holds no personal data. */
   logStream?: { write: (line: string) => void };
 }
@@ -120,9 +139,18 @@ export async function buildApp(
   const payments = opts.payments ?? null;
   const play = createPlay(opts.play ?? { mode: "off" }, now);
   const plus = new PlusService(opts.db, { hashKey: opts.cfg.hashKey, trialDays: opts.trialDays ?? 14 }, payments, hub, now, play);
-  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now);
+  const metrics = new MetricsService(opts.db, opts.cfg.hashKey, opts.questions, now, (opts.ideas ?? []).map((i) => i.id));
   const share = new ShareService(opts.db, hub, now);
   const vacation = new VacationService(opts.db, opts.cfg.dataKey, hub, now);
+  const year = new YearService(opts.db, vacation, now);
+  // M18c: a heart day can be shared while its kind is agreed; a year while it has numbers.
+  const cards = new CardShareService(opts.db, hub, now, (a, subject) => {
+    const [kind, x, day] = subject.split(":");
+    if (kind === "year") return year.get(a, Number(x)) !== null;
+    return !("error" in vacation.dayInfo(a, x, day));
+  });
+  const preferences = new PreferencesService(opts.db, opts.cfg.dataKey, hub, now);
+  const ideas = new IdeasService(opts.db, opts.cfg.dataKey, hub, preferences, vacation, opts.ideas ?? [], opts.content ?? "all", now);
   const google = new GoogleService(
     opts.db,
     opts.cfg,
@@ -140,6 +168,7 @@ export async function buildApp(
     opts.publicUrl?.startsWith("https://") ? opts.publicUrl : "https://miteinander.invalid",
     now,
     opts.push?.sender,
+    (groupId, memberId) => [...config.importantDates(groupId, memberId), ...days.agreedDates(groupId)],
   );
   const passkeys = new PasskeyService(opts.db, opts.cfg.hashKey, opts.publicUrl ?? "", now, (memberId) => couples.addDevice(memberId));
   const CSP = csp(payments?.mode === "stripe");
@@ -229,6 +258,148 @@ export async function buildApp(
     ];
   });
 
+  // M18f (A-12, F-61): the operator's review tool. Session in an HttpOnly cookie limited to
+  // /api/review; SameSite=Strict and JSON bodies keep other sites out. Sign-in codes are counted
+  // like passphrases (N-06). Texts, edits and notes are never logged.
+  const review = new ReviewService(
+    opts.db,
+    opts.cfg.hashKey,
+    { questions: opts.questions as unknown as Entry[], quiz: opts.quiz ?? [], ideas: (opts.ideas ?? []) as unknown as Entry[] },
+    now,
+  );
+  const reviewLimiter = new FailureLimiter({ perKey: 10, global: 100, windowMs: 15 * 60 * 1000, now });
+  const secureCookie = (opts.publicUrl ?? "").startsWith("https://") ? "; Secure" : "";
+  const withReview =
+    (handler: (req: FastifyRequest, reply: FastifyReply) => unknown) => async (req: FastifyRequest, reply: FastifyReply) => {
+      if (!review.valid(reviewToken(req.headers.cookie))) return reply.code(401).send({ error: "unauthorized" });
+      return handler(req, reply);
+    };
+  app.post("/api/review/login", async (req, reply) => {
+    if (reviewLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const token = review.signIn(body(req)["code"]);
+    if (!token) {
+      reviewLimiter.fail(req.ip);
+      return reply.code(401).send({ error: "invalid" });
+    }
+    reply.header("Set-Cookie", `${REVIEW_COOKIE}=${token}; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86_400}${secureCookie}`);
+    return { ok: true };
+  });
+  app.post("/api/review/logout", async (req, reply) => {
+    review.signOut(reviewToken(req.headers.cookie));
+    reply.header("Set-Cookie", `${REVIEW_COOKIE}=; Path=/api/review; HttpOnly; SameSite=Strict; Max-Age=0${secureCookie}`);
+    return { ok: true };
+  });
+  // The decisions for every device (questions, quiz, ideas): catalogue texts only, no sign-in.
+  app.get("/api/content/overlay", async () => review.overlay());
+  app.get("/api/review/session", async (req) => ({ signedIn: review.valid(reviewToken(req.headers.cookie)) }));
+  app.get("/api/review/counts", withReview(() => review.counts()));
+  app.get(
+    "/api/review/items/:catalogue",
+    withReview((req, reply) => {
+      const c = (req.params as { catalogue: string }).catalogue;
+      if (c !== "questions" && c !== "quiz" && c !== "ideas") return reply.code(404).send({ error: "not_found" });
+      return review.items(c);
+    }),
+  );
+  app.put(
+    "/api/review/decision",
+    withReview((req, reply) => {
+      const b = body(req);
+      return send(reply, review.decide(b["catalogue"], b["id"], b["decision"], b["edit"], b["note"]));
+    }),
+  );
+  app.delete(
+    "/api/review/decision",
+    withReview((req, reply) => {
+      const b = body(req);
+      return send(reply, review.undo(b["catalogue"], b["id"]));
+    }),
+  );
+  app.get(
+    "/api/review/export",
+    withReview((_req, reply) => {
+      const day = new Date(now()).toISOString().slice(0, 10);
+      reply.header("Content-Disposition", `attachment; filename="review-${day}.json"`);
+      return review.export();
+    }),
+  );
+
+  // M18e (F-100): the remote quiz. Starting and answering are Plus (usable in the trial); looking
+  // and ending stay free. The other person's choices only come with both done (A-02).
+  const remoteQuiz = new RemoteQuizService(opts.db, opts.cfg.dataKey, hub, (opts.quiz ?? []) as unknown as QuizQuestion[], opts.content ?? "all", now);
+  const Q_STATUS: Record<string, number> = { invalid: 400, exists: 409, not_paired: 409, not_found: 404, locked: 409 };
+  const sendQuiz = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(Q_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/quiz/remote", withAuth((a) => remoteQuiz.view(a)));
+  app.post("/api/quiz/remote", withPlus((a, req, reply) => sendQuiz(reply, remoteQuiz.start(a, body(req)["kind"]))));
+  app.put("/api/quiz/remote/answers", withPlus((a, req, reply) => sendQuiz(reply, remoteQuiz.answer(a, body(req)["answers"]))));
+  app.post("/api/quiz/remote/seen", withAuth((a) => remoteQuiz.seen(a)));
+  app.delete("/api/quiz/remote", withAuth((a) => remoteQuiz.cancel(a)));
+
+  // M24 (F-16): own questions. Asking and answering like the daily question (trial or Plus);
+  // reading and deleting stay free. The other person's answer only with both answered (A-02).
+  const own = new OwnQuestionService(opts.db, opts.cfg.dataKey, hub, now);
+  const O_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, locked: 409, too_many: 409 };
+  const sendOwn = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(O_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const oid = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/own", withAuth((a) => own.list(a)));
+  app.post("/api/own", withPlus((a, req, reply) => sendOwn(reply, own.ask(a, body(req)["text"]))));
+  app.put("/api/own/:id/answer", withPlus((a, req, reply) => sendOwn(reply, own.reply(a, oid(req), body(req)["value"]))));
+  app.delete("/api/own/:id", withAuth((a, req, reply) => sendOwn(reply, own.remove(a, oid(req)))));
+
+  // M25 (F-102): weekly check-in. Answering like the daily question (trial or Plus); reading free.
+  const checkin = new CheckinService(opts.db, opts.cfg.dataKey, hub, (g) => couples.config.checkinDay(g), now);
+  const C_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, locked: 409 };
+  app.get("/api/checkin", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return checkin.view(a);
+  }));
+  // M26 (F-103): household estimate. Changing is like answering (trial or Plus); reading,
+  // keeping and deleting stay free. The other estimate only once both are done (A-02).
+  const house = new HouseService(opts.db, opts.cfg.dataKey, hub, now);
+  const H_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, locked: 409, exists: 409, too_many: 409 };
+  const sendHouse = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(H_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const hid = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/house", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return house.view(a);
+  }));
+  app.post("/api/house", withPlus((a, _req, reply) => sendHouse(reply, house.start(a))));
+  app.post("/api/house/tasks", withPlus((a, req, reply) => sendHouse(reply, house.addTask(a, body(req)["text"]))));
+  app.delete("/api/house/tasks/:id", withAuth((a, req, reply) => sendHouse(reply, house.removeTask(a, hid(req)))));
+  app.put("/api/house/estimate", withPlus((a, req, reply) => sendHouse(reply, house.estimate(a, body(req)["answers"]))));
+  app.put("/api/house/keep", withAuth((a, req, reply) => sendHouse(reply, house.keep(a, body(req)["keep"]))));
+  app.delete("/api/house/:id", withAuth((a, req, reply) => sendHouse(reply, house.remove(a, hid(req)))));
+  // M27 (F-104): important shared days; a proposal applies once the other agrees (F-82). Free.
+  const days = new SpecialDayService(opts.db, opts.cfg.dataKey, hub, now);
+  const D_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, too_many: 409, locked: 409 };
+  const sendDays = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(D_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const did = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/days", withAuth((a) => days.list(a)));
+  app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
+  app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
+  app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
+  // M29 (F-22): couple time planner; part of the calendar, so Plus (usable in the trial).
+  const coupleTime = new CoupleTimeService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/coupletime", withAuth((a) => coupleTime.view(a)));
+  app.put("/api/coupletime", withPlus((a, req, reply) => sendDays(reply, coupleTime.set(a, body(req)["pattern"]))));
+  // M27 (F-24): timeline, only dates and counts of what both share.
+  const story = new StoryService(opts.db);
+  app.get("/api/story", withAuth((a) => story.view(a)));
+  // M27 (F-104): wish lists with covert reservation; the owner's view never shows it. Free.
+  const wishes = new WishService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/wishes", withAuth((a) => wishes.view(a)));
+  app.post("/api/wishes", withAuth((a, req, reply) => sendDays(reply, wishes.add(a, body(req)["text"]))));
+  app.delete("/api/wishes/:id", withAuth((a, req, reply) => sendDays(reply, wishes.remove(a, did(req)))));
+  app.put("/api/wishes/:id/reserve", withAuth((a, req, reply) => sendDays(reply, wishes.reserve(a, did(req), body(req)["reserved"]))));
+  app.put("/api/checkin", withPlus((a, req, reply) => {
+    const r = checkin.answer(a, body(req)["answers"]);
+    return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  }));
+
   const full = () => Boolean(opts.maxCouples && couples.activeCount() >= opts.maxCouples);
   app.get("/api/health", async () => ({ status: "ok", app: "miteinander", version: opts.version, support: opts.supportEmail ?? null, content: opts.content ?? "all", full: full() }));
 
@@ -242,11 +413,12 @@ export async function buildApp(
     return send(reply, result);
   });
   app.post("/api/pair/preview", guarded((b) => couples.preview(b["passphrase"])));
-  app.post("/api/pair/join", guarded((b) => couples.join({ passphrase: b["passphrase"], name: b["name"], personalAuth: b["personalAuth"] })));
+  app.post("/api/pair/join", guarded((b) => couples.join({ passphrase: b["passphrase"], name: b["name"], personalAuth: b["personalAuth"], first: b["first"] })));
   app.post("/api/pair/recover", guarded((b) => couples.recover({ passphrase: b["passphrase"], personalAuth: b["personalAuth"] })));
   app.post("/api/pair/renew", withAuth((a, _req, reply) => send(reply, couples.renewInvite(a))));
 
   app.get("/api/me", withAuth((a) => couples.me(a)));
+  app.put("/api/memorial", withAuth((a, req, reply) => send(reply, couples.setMemorial(a, body(req)["memorial"]))));
   app.delete("/api/device", withAuth((a, _req, reply) => {
     couples.logout(a);
     return reply.code(204).send();
@@ -254,6 +426,8 @@ export async function buildApp(
 
   app.get("/api/today", withAuth((a) => couples.todayView(a)));
   app.put("/api/today/answer", withPlus((a, req, reply) => send(reply, couples.answer(a, body(req)["value"]))));
+  // M18d: a seasonal day that stays open for the person who has not answered it yet.
+  app.put("/api/catchup/answer", withPlus((a, req, reply) => send(reply, couples.answerCatchUp(a, body(req)["date"], body(req)["value"]))));
   app.put("/api/today/reaction", withPlus((a, req, reply) => send(reply, couples.react(a, body(req)["emoji"] ?? null))));
   app.get("/api/history", withAuth((a) => couples.history(a)));
 
@@ -288,8 +462,13 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a), wishes: wishes.exportMine(a), coupleTime: coupleTime.exportMine(a) };
   }));
+
+  // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------
+  app.get("/api/preferences", withAuth((a) => preferences.view(a)));
+  app.put("/api/preferences", withAuth((a, req, reply) => send(reply, preferences.update(a, body(req)))));
+  app.delete("/api/preferences", withAuth((a) => preferences.withdraw(a)));
 
   // ---------- vacation planning (M7, F-88.8) ----------
   // Changing a plan is Plus after the trial (like answering); reading and deleting stay free.
@@ -302,10 +481,47 @@ export async function buildApp(
   }));
   app.post("/api/vacation", withPlus((a, req, reply) => vSend(reply, vacation.create(a, body(req)["from"], body(req)["to"]))));
   app.put("/api/vacation/:id/mine", withPlus((a, req, reply) => vSend(reply, vacation.setMine(a, planId(req), body(req)))));
-  app.put("/api/vacation/:id/done", withPlus((a, req, reply) => vSend(reply, vacation.setDone(a, planId(req), body(req)["done"]))));
-  app.put("/api/vacation/:id/proposal", withPlus((a, req, reply) => vSend(reply, vacation.propose(a, planId(req), body(req)["days"]))));
-  app.post("/api/vacation/:id/accept", withPlus((a, req, reply) => vSend(reply, vacation.accept(a, planId(req), body(req)["version"]))));
+  // Withdrawing is a safety function (E-02) and stays free; submitting needs Plus after the trial.
+  app.put("/api/vacation/:id/submit", withAuth((a, req, reply) => {
+    const on = body(req)["submitted"];
+    if (on !== false && !plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+    return vSend(reply, vacation.setSubmitted(a, planId(req), on));
+  }));
+  // M20 (F-101): the calendar and its events.
+  app.post("/api/vacation/main", withPlus((a, _req, reply) => vSend(reply, vacation.createMain(a))));
+  app.put("/api/vacation/:id/event", withPlus((a, req, reply) => vSend(reply, vacation.event(a, planId(req), body(req)))));
+  app.put("/api/vacation/:id/kind", withPlus((a, req, reply) => vSend(reply, vacation.setKind(a, planId(req), body(req)["day"], body(req)["kind"]))));
   app.delete("/api/vacation/:id", withAuth((a, req, reply) => vSend(reply, vacation.remove(a, planId(req)))));
+
+  // ---------- ideas (M17a, F-93): Plus, usable in the trial; never a "no" or a sender ----------
+  app.get("/api/vacation/:id/ideas", withPlus((a, req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    const q = req.query as Record<string, string>;
+    return vSend(reply, ideas.forDay(a, planId(req), q["day"], q["round"]));
+  }));
+  app.put("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.veto(a, body(req)["idea"]))));
+  app.delete("/api/ideas/veto", withPlus((a, req, reply) => vSend(reply, ideas.unveto(a, body(req)["idea"]))));
+  // M17b (F-97): hearts (only matches leave the server), own ideas, an idea as the plan of a day.
+  app.get("/api/ideas", withPlus((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return ideas.couple(a);
+  }));
+  app.put("/api/ideas/like", withPlus((a, req, reply) => vSend(reply, ideas.like(a, body(req)["idea"], true))));
+  app.delete("/api/ideas/like", withPlus((a, req, reply) => vSend(reply, ideas.like(a, body(req)["idea"], false))));
+  app.post("/api/ideas/own", withPlus((a, req, reply) => vSend(reply, ideas.ownCreate(a, body(req)))));
+  app.put("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownUpdate(a, planId(req), body(req)))));
+  app.delete("/api/ideas/own/:id", withPlus((a, req, reply) => vSend(reply, ideas.ownDelete(a, planId(req)))));
+  // M17c (F-99): budget per plan and "Wie war's?"; withdrawing the budget stays free (E-02).
+  app.put("/api/vacation/:id/budget", withAuth((a, req, reply) => {
+    const data = body(req)["budget"] ?? null;
+    const cur = vacation.ownBudget(a, planId(req));
+    const d = data as { amount?: unknown; shared?: unknown } | null;
+    const withdrawing = data === null || (cur !== null && d?.shared === false && d.amount === cur.amount);
+    if (!withdrawing && !plus.allowed(a)) return reply.code(402).send({ error: "plus_required" });
+    return vSend(reply, vacation.setBudget(a, planId(req), data));
+  }));
+  app.put("/api/vacation/:id/review", withPlus((a, req, reply) => vSend(reply, ideas.review(a, planId(req), body(req)["day"], body(req)["review"] ?? null))));
+  app.put("/api/vacation/:id/day-idea", withPlus((a, req, reply) => vSend(reply, ideas.assign(a, planId(req), body(req)["day"], body(req)["idea"] ?? null))));
   // ?account=1 is the account deletion (F-43): it also ends the payer's subscription at once.
   app.delete("/api/couple", withAuth(async (a, req, reply) => {
     await plus.beforeUnpair(a, (req.query as Record<string, string>)["account"] === "1");
@@ -319,6 +535,14 @@ export async function buildApp(
   app.get("/api/plus", withAuth((a) => plus.state(a)));
   app.post("/api/plus/claim", withAuth((a, req, reply) => plusSend(reply, plus.registerClaim(a, body(req)["claim"]))));
   app.post("/api/plus/checkout", withAuth(async (a, req, reply) => plusSend(reply, await plus.checkout(a, body(req)["plan"], body(req)["email"]))));
+  // M18b: redeem a gift code. Wrong codes count like wrong passphrases (per address, limited).
+  app.post("/api/plus/redeem", withAuth(async (a, req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = plus.redeemGift(a, body(req)["code"]);
+    if ("error" in r && r.error === "invalid") limiter.fail(req.ip);
+    if ("error" in r) return plusSend(reply, r);
+    return plus.state(a);
+  }));
   app.post("/api/plus/cancel", withAuth(async (a, req, reply) => plusSend(reply, await plus.setCancel(a, body(req)["cancel"] !== false))));
   app.post("/api/plus/play", withAuth(async (a, req, reply) => plusSend(reply, await plus.playPurchase(a, body(req)["productId"], body(req)["purchaseToken"]))));
   if (play instanceof FakePlay) {
@@ -345,6 +569,36 @@ export async function buildApp(
       return plus.state(a);
     }));
   }
+  // ---------- gifts (M18b, F-94): bought without an account ----------
+  const gifts = new GiftService(opts.db, { hashKey: opts.cfg.hashKey, dataKey: opts.cfg.dataKey }, payments, now);
+  const giftSend = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(({ invalid: 400, unavailable: 503, not_found: 404 } as Record<string, number>)[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  app.get("/api/gift/offer", async () => ({ offer: await gifts.offer() }));
+  app.post("/api/gift/checkout", async (req, reply) => {
+    // Counts purchases started per address, like creating a couple.
+    if (createLimiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "3600").send({ error: "rate_limited" });
+    const b = body(req);
+    const r = await gifts.checkout(b["plan"], b["email"]);
+    if (!isFail(r)) createLimiter.fail(req.ip);
+    return giftSend(reply, r);
+  });
+  app.post("/api/gift/status", async (req, reply) => {
+    if (limiter.blocked(req.ip)) return reply.code(429).header("Retry-After", "900").send({ error: "rate_limited" });
+    const r = gifts.status(body(req)["id"], body(req)["secret"]);
+    if (isFail(r)) limiter.fail(req.ip);
+    return giftSend(reply, r);
+  });
+  if (payments instanceof FakePayments) {
+    // Development and tests only: stands in for the payment form and Stripe's webhook.
+    app.post("/api/gift/fake-pay", async (req, reply) => {
+      const ref = gifts.refFor(body(req)["id"], body(req)["secret"]);
+      if (!ref) return reply.code(404).send({ error: "not_found" });
+      const ev = payments.payGift(ref);
+      plus.webhook(ev.body, ev.signature);
+      return gifts.status(body(req)["id"], body(req)["secret"]);
+    });
+  }
+
   // Provider webhook: raw body, signature checked before anything is read.
   await app.register(async (inst) => {
     inst.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, raw, done) => done(null, raw));
@@ -363,6 +617,7 @@ export async function buildApp(
   app.get("/api/passkeys", withAuth((a) => passkeys.list(a)));
   app.post("/api/passkeys/register/options", withAuth(async (a, _req, reply) => pSend(reply, await passkeys.registerOptions(a))));
   app.post("/api/passkeys/register/verify", withAuth(async (a, req, reply) => pSend(reply, await passkeys.registerVerify(a, body(req)["response"]))));
+  app.put("/api/passkeys/:id/wrap", withAuth((a, req, reply) => pSend(reply, passkeys.setWrap(a, (req.params as Record<string, unknown>)["id"], body(req)["wrap"]))));
   app.delete("/api/passkeys/:id", withAuth((a, req, reply) => pSend(reply, passkeys.remove(a, (req.params as Record<string, unknown>)["id"]))));
   // Sign-in on a new device: counted like wrong passphrases (N-06).
   app.post("/api/passkeys/login/options", async (req, reply) => {
@@ -453,6 +708,19 @@ export async function buildApp(
   app.post("/api/share/:date/revoke", withAuth((a, req, reply) => send(reply, share.revoke(a, date(req)))));
   app.post("/api/share/:date/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, share.exported(a, date(req)))));
 
+  // ---------- date-match card and "Euer Jahr in Herzen" (M18c, F-94, F-30, F-31) ----------
+  const subject = (req: FastifyRequest) => body(req)["subject"];
+  app.get("/api/year", withAuth((a) => ({ years: year.list(a) })));
+  app.get("/api/months", withAuth((a) => ({ months: year.months(a) })));
+  app.get("/api/cards", withAuth((a) => cards.list(a)));
+  app.post("/api/cards/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.request(a, subject(req)))));
+  app.post("/api/cards/decide", withAuth((a, req, reply) => {
+    const approve = body(req)["approve"];
+    return (approve === true && paid(a, reply)) || send(reply, cards.decide(a, subject(req), approve));
+  }));
+  app.post("/api/cards/revoke", withAuth((a, req, reply) => send(reply, cards.revoke(a, subject(req)))));
+  app.post("/api/cards/export", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.exported(a, subject(req)))));
+
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   app.get("/api/metrics", withAuth((a) => metrics.view(a)));
   app.put("/api/metrics", withAuth((a, req, reply) => send(reply, metrics.set(a, body(req)["enabled"]))));
@@ -475,6 +743,7 @@ export async function buildApp(
 
   app.get("/api/vault", withAuth((a) => couples.vaultGet(a)));
   app.put("/api/vault", withAuth((a, req, reply) => send(reply, couples.vaultPut(a, body(req)["data"]))));
+  app.put("/api/vault/wrap", withAuth((a, req, reply) => send(reply, couples.vaultWrapPut(a, body(req)["wrap"], body(req)["personalAuth"]))));
 
   // Live signals (server-sent events). Content-free: clients re-fetch /api/today.
   app.get("/api/events", withAuth((a, req, reply) => {

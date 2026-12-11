@@ -1,5 +1,6 @@
 // Counting vacation days and finding bridge days (F-88.8). Pure functions, no I/O.
 import { addDays, holidaysBetween, parse, weekday, type Region } from "../../../server/src/shared/holidays";
+import { leaveCandidates, type DayKindView } from "../../../server/src/shared/vacation";
 
 export interface WorkSettings {
   region: Region;
@@ -42,6 +43,19 @@ export function leaveDays(selected: Iterable<string>, s: WorkSettings): number {
   if (list.length === 0) return 0;
   const hol = new Set(holidaysBetween([s.region], list[0]!, list[list.length - 1]!).keys());
   return list.reduce((sum, d) => sum + costOf(d, s, hol), 0);
+}
+
+/**
+ * M20 (F-101): the own leave already planned: whole days off (an agreed date night on a shared
+ * day costs nothing, F-91) and half days off. Days off without leave (overtime) cost nothing.
+ */
+export function plannedLeave(wishes: string[], halves: string[], kinds: DayKindView[], s: WorkSettings, comp: string[] = []): number {
+  const free = new Set(comp);
+  const whole = leaveDays(leaveCandidates(wishes, kinds).filter((d) => !free.has(d)), s);
+  const list = halves.filter((d) => !free.has(d)).sort();
+  if (list.length === 0) return whole;
+  const hol = new Set(holidaysBetween([s.region], list[0]!, list[list.length - 1]!).keys());
+  return whole + list.reduce((sum, d) => sum + costOf(d, s, hol) * 0.5, 0);
 }
 
 /** Consecutive days grouped into ranges. */

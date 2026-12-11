@@ -1,5 +1,6 @@
-// Shared vacation planning (F-88.8, A-25): private marking, reveal at the same moment, proposal
-// confirmed by both, own quota never shared, Plus after the trial, nothing in logs or events.
+// Shared vacation planning (F-88.8, F-91, A-25): private until "submit", then live; matches are
+// shared at once; the kind of a day applies after both agreed (F-82); withdrawing is one-sided
+// and free (E-02); own quota never shared; Plus after the trial; nothing in logs or events.
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -64,65 +65,110 @@ async function planned() {
   return { a, b, id };
 }
 
+const submit = (t: string, id: string, on = true) => call("PUT", `/api/vacation/${id}/submit`, t, { submitted: on });
+const kind = (t: string, id: string, day: string, k: string | null) => call("PUT", `/api/vacation/${id}/kind`, t, { day, kind: k });
+
 describe("vacation planning", () => {
-  it("wishes stay hidden until both are done, then are revealed at the same moment (A-02 rule)", async () => {
+  it("own days stay private until submitted, then show live; matches apply at once (A-02 rule, F-91)", async () => {
     const { a, b, id } = await planned();
     expect((await call("PUT", `/api/vacation/${id}/mine`, a, { settings: BY, quota: { total: 30, used: 2.5 }, wishes: WISH_A })).statusCode).toBe(200);
-    expect((await call("PUT", `/api/vacation/${id}/done`, a, { done: true })).statusCode).toBe(200);
 
-    // B sees only that A is done, nothing else: not in the view, not in the raw response.
-    const raw = (await call("GET", "/api/vacation", b)).body;
+    // Before A submits, B gets nothing of it: not in the view, not in the raw response.
+    let raw = (await call("GET", "/api/vacation", b)).body;
     for (const d of WISH_A) expect(raw).not.toContain(d);
     expect(raw).not.toContain("DE-BY");
-    const vb = await view(b, id);
-    expect(vb.partner).toEqual({ done: true, settings: null, wishes: null, acked: false });
-    expect(vb.proposal).toBeNull();
+    expect((await view(b, id)).partner).toEqual({ submitted: false, settings: null, wishes: null, free: [] });
 
+    expect((await submit(a, id)).statusCode).toBe(200);
+    let vb = await view(b, id);
+    expect(vb.partner).toEqual({ submitted: true, settings: BY, wishes: WISH_A, free: [] });
+    // B has not submitted: no matches yet, and A sees nothing of B.
     await call("PUT", `/api/vacation/${id}/mine`, b, { settings: BE, quota: { total: 28, used: 0 }, wishes: WISH_B });
-    const done = (await call("PUT", `/api/vacation/${id}/done`, b, { done: true })).json() as VacationPlanView;
-    expect(done.phase).toBe("revealed");
-    expect(done.partner.wishes).toEqual(WISH_A);
-    expect(done.partner.settings).toEqual(BY);
-    expect(done.proposal).toEqual(["2027-08-04", "2027-08-05"]);
-    const va = await view(a, id);
-    expect(va.partner.wishes).toEqual(WISH_B);
+    expect(vb.matches).toEqual([]);
+    raw = (await call("GET", "/api/vacation", a)).body;
+    expect(raw).not.toContain("2027-08-06");
+    expect(raw).not.toContain("DE-BE");
 
-    // A-25: the quota never reaches the other person, also not after the reveal.
+    // Both submitted: matches at once, without a confirmation.
+    vb = (await submit(b, id)).json() as VacationPlanView;
+    expect(vb.matches).toEqual(["2027-08-04", "2027-08-05"]);
+    expect((await view(a, id)).matches).toEqual(vb.matches);
+
+    // Live: a later change of A shows to B immediately; a removed day is no longer shared.
+    await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: [...WISH_A.filter((d) => d !== "2027-08-05"), "2027-08-06"] });
+    vb = await view(b, id);
+    expect(vb.partner.wishes).toContain("2027-08-06");
+    expect(vb.matches).toEqual(["2027-08-04", "2027-08-06"]);
+
+    // A-25: the quota never reaches the other person.
     const rawA = (await call("GET", "/api/vacation", a)).body;
     expect(rawA).not.toContain('"total":28');
-    expect(va.me.quota).toEqual({ total: 30, used: 2.5 });
-    // Wishes are fixed after the reveal.
-    expect((await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: [] })).statusCode).toBe(409);
-    expect((await call("PUT", `/api/vacation/${id}/mine`, a, { quota: { total: 31, used: 2.5 } })).statusCode).toBe(200);
+    expect((await view(a, id)).me.quota).toEqual({ total: 30, used: 2.5 });
 
-    // A new plan starts with each person's last settings (not the quota).
+    // A new plan starts with each person's last settings (not the quota), private.
     const next = ((await call("POST", "/api/vacation", b, { from: "2028-01", to: "2028-12" })).json() as VacationPlanView).id;
-    expect((await view(b, next)).me).toMatchObject({ settings: BE, quota: null, wishes: [] });
+    expect((await view(b, next)).me).toMatchObject({ settings: BE, quota: null, wishes: [], submitted: false });
     expect((await view(a, next)).me.settings).toEqual(BY);
   });
 
-  it("the proposal applies only after both confirmed; a change resets the other's consent (F-82)", async () => {
+  it("withdrawing hides the own days again, one-sided and also without Plus (E-02)", async () => {
+    const { a, b, id } = await planned();
+    for (const [t, w] of [
+      [a, WISH_A],
+      [b, WISH_B],
+    ] as const) {
+      await call("PUT", `/api/vacation/${id}/mine`, t, { settings: BY, wishes: w });
+      await submit(t, id);
+    }
+    await kind(a, id, "2027-08-04", "trip");
+    clock += 15 * DAY; // trial over
+    expect((await submit(a, id, false)).statusCode).toBe(200);
+    const raw = (await call("GET", "/api/vacation", b)).body;
+    for (const d of ["2027-08-02", "2027-08-03"]) expect(raw).not.toContain(d);
+    const vb = await view(b, id);
+    expect(vb.partner).toEqual({ submitted: false, settings: null, wishes: null, free: [] });
+    expect(vb.matches).toEqual([]);
+    expect(vb.kinds).toEqual([]);
+    // The kind is gone, not just hidden.
+    expect((db.prepare("SELECT kinds_enc FROM vacation_plan WHERE id = ?").get(id) as { kinds_enc: Buffer | null }).kinds_enc).toBeNull();
+    // Submitting again needs Plus after the trial.
+    expect((await submit(a, id)).statusCode).toBe(402);
+  });
+
+  it("the kind of a shared day applies only after the other agreed; either may change or decline (F-82)", async () => {
     const { a, b, id } = await planned();
     for (const [t, w] of [
       [a, WISH_A],
       [b, WISH_B],
     ] as const) {
       await call("PUT", `/api/vacation/${id}/mine`, t, { wishes: w });
-      await call("PUT", `/api/vacation/${id}/done`, t, { done: true });
+      await submit(t, id);
     }
-    let v = await view(a, id);
-    expect(v.confirmed).toBeNull();
-    // A confirmed version 1, but B changed it before confirming: A's consent no longer counts.
-    await call("POST", `/api/vacation/${id}/accept`, a, { version: v.proposalVersion });
-    const changed = (await call("PUT", `/api/vacation/${id}/proposal`, b, { days: ["2027-08-04", "2027-08-05", "2027-08-06"] })).json() as VacationPlanView;
-    expect(changed.me.acked).toBe(true);
-    expect(changed.partner.acked).toBe(false);
-    expect(changed.confirmed).toBeNull();
-    // Confirming an outdated version is refused.
-    expect((await call("POST", `/api/vacation/${id}/accept`, a, { version: 1 })).statusCode).toBe(400);
-    v = (await call("POST", `/api/vacation/${id}/accept`, a, { version: changed.proposalVersion })).json() as VacationPlanView;
-    expect(v.confirmed).toEqual(["2027-08-04", "2027-08-05", "2027-08-06"]);
-    expect((await view(b, id)).confirmed).toEqual(v.confirmed);
+    // Only shared days get a kind.
+    expect((await kind(a, id, "2027-08-02", "trip")).statusCode).toBe(409);
+    expect((await kind(a, id, "2027-08-04", "party")).statusCode).toBe(400);
+
+    let va = (await kind(a, id, "2027-08-04", "date")).json() as VacationPlanView;
+    expect(va.kinds).toEqual([{ day: "2027-08-04", kind: "date", byMe: true, agreed: false }]);
+    // A cannot agree to the own proposal.
+    va = (await kind(a, id, "2027-08-04", "date")).json() as VacationPlanView;
+    expect(va.kinds[0]!.agreed).toBe(false);
+    expect((await view(b, id)).kinds).toEqual([{ day: "2027-08-04", kind: "date", byMe: false, agreed: false }]);
+    // B proposes something else instead: a new proposal by B.
+    let vb = (await kind(b, id, "2027-08-04", "outing")).json() as VacationPlanView;
+    expect(vb.kinds).toEqual([{ day: "2027-08-04", kind: "outing", byMe: true, agreed: false }]);
+    va = (await kind(a, id, "2027-08-04", "outing")).json() as VacationPlanView;
+    expect(va.kinds).toEqual([{ day: "2027-08-04", kind: "outing", byMe: false, agreed: true }]);
+    // Either person may decline it again.
+    vb = (await kind(b, id, "2027-08-04", null)).json() as VacationPlanView;
+    expect(vb.kinds).toEqual([]);
+
+    // A day that is no longer shared loses its kind for good.
+    await kind(a, id, "2027-08-05", "trip");
+    await kind(b, id, "2027-08-05", "trip");
+    await call("PUT", `/api/vacation/${id}/mine`, b, { wishes: ["2027-08-04"] });
+    await call("PUT", `/api/vacation/${id}/mine`, b, { wishes: WISH_B });
+    expect((await view(a, id)).kinds).toEqual([]);
   });
 
   it("checks input and keeps everything inside the couple", async () => {
@@ -138,11 +184,14 @@ describe("vacation planning", () => {
       { other: 1 },
     ];
     for (const p of bad) expect((await call("PUT", `/api/vacation/${id}/mine`, a, p)).statusCode, JSON.stringify(p)).toBe(400);
+    expect((await call("PUT", `/api/vacation/${id}/submit`, a, { submitted: "yes" })).statusCode).toBe(400);
     expect((await call("POST", "/api/vacation", a, { from: "2027-01", to: "2029-02" })).statusCode).toBe(400);
     expect((await call("POST", "/api/vacation", a, { from: "2027-05", to: "2027-01" })).statusCode).toBe(400);
     // Another couple cannot see or touch the plan.
     const other = await pair();
     expect((await call("PUT", `/api/vacation/${id}/mine`, other.a, { wishes: [] })).statusCode).toBe(404);
+    expect((await submit(other.a, id)).statusCode).toBe(404);
+    expect((await kind(other.a, id, "2027-08-04", "trip")).statusCode).toBe(404);
     expect((await call("GET", "/api/vacation", other.a)).json()).toEqual({ plans: [] });
     // Either person may delete it.
     expect((await call("DELETE", `/api/vacation/${id}`, b)).statusCode).toBe(200);
@@ -157,28 +206,38 @@ describe("vacation planning", () => {
     const { a, id } = await planned();
     clock += 15 * DAY;
     expect((await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: WISH_A })).statusCode).toBe(402);
+    expect((await kind(a, id, "2027-08-04", "trip")).statusCode).toBe(402);
     expect((await call("POST", "/api/vacation", a, { from: "2027-01", to: "2027-12" })).statusCode).toBe(402);
     expect((await call("GET", "/api/vacation", a)).statusCode).toBe(200);
     expect((await call("DELETE", `/api/vacation/${id}`, a)).statusCode).toBe(200);
   });
 
-  it("events carry no content; logs hold no wishes, quota or region; unpairing deletes the plans (F-42)", async () => {
+  it("events carry no content and none while private; logs hold no days, quota or region; unpairing deletes the plans (F-42)", async () => {
     const { a, b, id } = await planned();
     const groupId = (db.prepare("SELECT grp_id FROM vacation_plan WHERE id = ?").get(id) as { grp_id: string }).grp_id;
     const events: string[] = [];
     hub.subscribe(groupId, (e) => events.push(e));
+    // Private planning sends no signal at all (not even "something changed").
     await call("PUT", `/api/vacation/${id}/mine`, a, { settings: BY, quota: { total: 30, used: 0 }, wishes: WISH_A });
-    await call("PUT", `/api/vacation/${id}/done`, a, { done: true });
-    expect(events).toEqual(["vacation"]); // only "done", never the wishes themselves
+    expect(events).toEqual([]);
+    await submit(a, id);
+    await call("PUT", `/api/vacation/${id}/mine`, a, { wishes: WISH_A.slice(1) });
+    await call("PUT", `/api/vacation/${id}/mine`, a, { quota: { total: 31, used: 0 } });
+    expect(events).toEqual(["vacation", "vacation"]); // submit and the live change, never the quota
+    await call("PUT", `/api/vacation/${id}/mine`, b, { wishes: WISH_B });
+    await submit(b, id);
+    await kind(a, id, "2027-08-04", "date");
     const all = log.join("\n");
-    for (const s of [...WISH_A, "DE-BY", '"total"']) expect(all).not.toContain(s);
+    for (const s of [...WISH_A, ...WISH_B, "DE-BY", '"total"', "date"]) expect(all).not.toContain(s);
     // Stored encrypted.
     const row = db.prepare("SELECT wishes_enc FROM vacation_member WHERE plan_id = ?").get(id) as { wishes_enc: Buffer };
     expect(row.wishes_enc.toString("latin1")).not.toContain("2027-08");
-    // Own data in the export, never the other person's.
-    await call("PUT", `/api/vacation/${id}/mine`, b, { wishes: WISH_B });
-    const exp = (await call("GET", "/api/export", a)).json() as { vacation: { wishes: string[]; quota: unknown }[] };
-    expect(exp.vacation[0]!.wishes).toEqual(WISH_A);
+    const plan = db.prepare("SELECT kinds_enc FROM vacation_plan WHERE id = ?").get(id) as { kinds_enc: Buffer };
+    expect(plan.kinds_enc.toString("latin1")).not.toMatch(/date|2027/);
+    // Own data in the export with the shared days, never the other person's own days.
+    const exp = (await call("GET", "/api/export", a)).json() as { vacation: { wishes: string[]; confirmed: string[] | null }[] };
+    expect(exp.vacation[0]!.wishes).toEqual(WISH_A.slice(1));
+    expect(exp.vacation[0]!.confirmed).toEqual(["2027-08-04", "2027-08-05"]);
     expect(JSON.stringify(exp)).not.toContain("2027-08-06");
 
     expect((await call("DELETE", "/api/couple", a)).statusCode).toBe(204);

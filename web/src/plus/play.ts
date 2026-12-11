@@ -48,3 +48,17 @@ export async function playBuy(plan: Plan, label: string): Promise<{ token: strin
   }
   return { token, done: (ok) => res.complete(ok ? "success" : "fail") };
 }
+
+/**
+ * Inside the Android app (Trusted Web Activity), whether or not Play Billing is on. The app opens
+ * the page with an android-app:// referrer; the answer is kept for this tab only.
+ */
+export async function inAndroidApp(): Promise<boolean> {
+  try {
+    if (document.referrer.startsWith("android-app://")) sessionStorage.setItem("mt.androidApp", "1");
+    if (sessionStorage.getItem("mt.androidApp") === "1") return true;
+  } catch {
+    // storage blocked: fall back to the billing check
+  }
+  return (await playService()) !== null;
+}

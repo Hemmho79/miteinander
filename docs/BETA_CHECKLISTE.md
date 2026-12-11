@@ -6,16 +6,17 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 
 - [ ] Testserver oder VM mit YunoHost 12 oder neuer, eigene Testdomain mit Zertifikat (Passkeys und Push brauchen HTTPS und einen Domainnamen).
 - [x] Lizenz in `manifest.toml`: `Proprietary`, bewusst gewählt am 8. Dezember 2026 (rechtlich zu prüfen).
-- [ ] Release `v0.1.0` erstellt (Tag pushen, Schritt 7). Die Aktion schreibt Adresse und Prüfsumme in `manifest.toml` auf `main`. Vorher den Arbeitszweig nach `main` übernehmen, sonst installiert YunoHost den alten Stand.
+- [ ] Release `v0.2.0` im Repository `miteinander_ynh` erstellt: *Actions → release → Run workflow*, Version `0.2.0` (oder Tag pushen, Schritt 7). Die Aktion schreibt Adresse und Prüfsumme in `manifest.toml` auf `main`. YunoHost installiert nur Adressen, die auf `_ynh` enden. `v0.1.0` dort ist noch das Gerüst vom 6. Dezember.
 
 ## Installation
 
-- [ ] `sudo yunohost app install https://github.com/Hemmho79/miteinander --debug` läuft ohne Fehler. Bei der Frage nach der Support-Adresse die Support-Adresse eintragen.
+- [ ] `sudo yunohost app install https://github.com/Hemmho79/miteinander_ynh --debug` läuft ohne Fehler. Bei der Frage nach der Support-Adresse die Support-Adresse eintragen.
 - [ ] `sudo systemctl status miteinander` ist „active“.
 - [ ] `https://<domain>/api/health` antwortet mit `"status":"ok"`, `"content":"all"` und `"full":false`.
 - [ ] `$data_dir/secrets.env` existiert, Rechte 600, enthält `MT_DATA_KEY`, `MT_CONTENT=all`, `MT_MAX_COUPLES=100` und `MT_SUPPORT_EMAIL=…`. Nichts davon liegt im Programmordner.
 - [ ] Startseite lädt, Sprache Deutsch und Englisch, helles und dunkles Design.
 - [ ] Im Browser (Entwicklerwerkzeuge, Netzwerk): keine Aufrufe an fremde Adressen außer Stripe, falls Zahlung an ist.
+- [ ] `curl -sI https://<domain>/` zeigt die Header der App: `content-security-policy: default-src 'self'; …`, `x-frame-options: DENY`, `permissions-policy: camera=(), …` (nicht die YunoHost-Werte `upgrade-insecure-requests`, `SAMEORIGIN`).
 
 ## Funktion auf der Instanz
 
@@ -30,9 +31,15 @@ Stand 8. Dezember 2026. Das Paket ist bisher auf keiner YunoHost-Instanz gelaufe
 
 ## Aktualisieren
 
-- [ ] Eine zweite Version (zum Beispiel `v0.1.1`) taggen und `sudo yunohost app upgrade miteinander -u https://github.com/Hemmho79/miteinander --debug` ausführen.
+- [ ] Eine zweite Version (zum Beispiel `v0.2.1`) taggen und `sudo yunohost app upgrade miteinander -u https://github.com/Hemmho79/miteinander_ynh --debug` ausführen.
 - [ ] Gekoppelte Geräte bleiben angemeldet, Antworten und Einstellungen sind noch da.
 - [ ] `secrets.env` ist unverändert; vorhandene Zeilen werden nicht doppelt angehängt.
+
+## Gutschein-Testcode (M18b)
+
+- [ ] Testcode anlegen (`doc/ADMIN.md`, „Gift codes for testing“), in einem gekoppelten Paar unter „Plus“ einlösen: beide sehen Plus.
+- [ ] `remove-test` ausführen: der Testcode und das damit eingelöste Plus sind weg. Vor der Beta keine Testcodes übrig lassen (`list`).
+- [ ] Mit Stripe-Testschlüsseln unter `/schenken` einen Gutschein kaufen (Karte und eine Zahlart mit Bestätigung der Bank): Code erscheint, nach Neuladen im selben Tab wieder, nach dem Einlösen nicht mehr. Webhook-Ereignis `payment_intent.succeeded` ist im Stripe-Dashboard aktiviert.
 
 ## Sichern und Wiederherstellen
 

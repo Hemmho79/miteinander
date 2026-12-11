@@ -183,6 +183,7 @@ test("solo: try the profile with the test partner, who agrees at once (F-03, F-8
   await page.getByRole("button", { name: "Zum Abschlussritual" }).click();
   await expect(page.getByRole("img", { name: /Robin und Testperson/ })).toBeVisible();
   await page.goto("/profile");
-  await expect(page.getByText("Gilt für euch beide")).toBeVisible();
+  // The relationship form agreed in the dialog is stored (before the fix of 8 Dec 2026 it was lost).
+  await expect(page.getByText("Gilt für euch beide", { exact: true })).toBeVisible();
   await expect(page.getByText("Offene Beziehung").first()).toBeVisible();
 });

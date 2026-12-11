@@ -1,6 +1,6 @@
 {
   "name": "miteinander",
-  "version": "0.1.0",
+  "version": "0.19.1",
   "description": "miteinander - daily ritual app for couples (working title)",
   "private": true,
   "type": "module",
@@ -12,6 +12,8 @@
     "build": "tsc -p server/tsconfig.json && vite build",
     "start": "node dist/server/index.js",
     "metrics": "node dist/server/metrics-cli.js",
+    "gift": "node dist/server/gift-cli.js",
+    "review": "node dist/server/review-cli.js",
     "typecheck": "tsc -p server/tsconfig.test.json && tsc -p web/tsconfig.json && tsc -p tests/tsconfig.json",
     "check:contrast": "node tools/check-contrast.mjs",
     "release": "bash tools/release.sh",

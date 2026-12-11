@@ -8,6 +8,10 @@ import { Card } from "../components/ui";
 import { ApiFailure, api, type ApiError } from "./api";
 import { useCouple } from "./CoupleContext";
 import { newPersonalPassphrase, normalize, personalAuth, wordCount } from "./personal";
+import { offerPersonal } from "./vault";
+import { questionText, type AnswerValue } from "../solo/logic";
+import { questionById } from "../solo/questions";
+import { AnswerForm, AnswerText, useLang } from "../solo/ui";
 
 export type PairStep = "choose" | "create" | "join" | "recover";
 
@@ -206,7 +210,13 @@ function CreateFlow(props: { onBack: () => void }) {
   if (done) {
     return (
       <Frame title={t("couple.personalStepTitle")}>
-        <PersonalPassphrase words={done.personal} onDone={() => void signIn(done.token, done.invite)} />
+        <PersonalPassphrase
+          words={done.personal}
+          onDone={() => {
+            offerPersonal(done.personal.join(" "));
+            void signIn(done.token, done.invite);
+          }}
+        />
       </Frame>
     );
   }
@@ -249,12 +259,14 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
   const errorText = useErrorText();
   const { signIn } = useCouple();
   const [phrase, setPhrase] = useState(props.initial);
-  const [preview, setPreview] = useState<{ creatorName: string } | null>(null);
+  const [preview, setPreview] = useState<JoinPreview | null>(null);
   const [name, setName] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ token: string; personal: string[] } | null>(null);
+  const [done, setDone] = useState<{ token: string; personal: string[]; stale: boolean } | null>(null);
+  // F-94: an answer to the couple's question of today, kept in memory until the join (A-02).
+  const [first, setFirst] = useState<AnswerValue | null>(null);
 
   async function check(e?: FormEvent) {
     e?.preventDefault();
@@ -289,8 +301,14 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
     setError(null);
     try {
       const personal = await newPersonalPassphrase();
-      const r = await api.join(normalize(phrase), name.trim(), await personalAuth(personal.join(" ")));
-      setDone({ token: r.token, personal });
+      const today = preview?.today;
+      const r = await api.join(
+        normalize(phrase),
+        name.trim(),
+        await personalAuth(personal.join(" ")),
+        first && today ? { date: today.date, questionId: today.questionId, value: first } : undefined,
+      );
+      setDone({ token: r.token, personal, stale: r.first === "stale" });
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -301,7 +319,18 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
   if (done) {
     return (
       <Frame title={t("couple.personalStepTitle")}>
-        <PersonalPassphrase words={done.personal} onDone={() => void signIn(done.token)} />
+        {done.stale && (
+          <p role="status" className="first-stale">
+            {t("couple.first.stale")}
+          </p>
+        )}
+        <PersonalPassphrase
+          words={done.personal}
+          onDone={() => {
+            offerPersonal(done.personal.join(" "));
+            void signIn(done.token);
+          }}
+        />
       </Frame>
     );
   }
@@ -309,6 +338,7 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
   if (preview) {
     return (
       <Frame title={t("couple.confirmTitle", { name: preview.creatorName })}>
+        <FirstQuestion preview={preview} value={first} onChange={setFirst} />
         <Card title={t("couple.nameTitle")} icon="💞">
           <p>{t("couple.confirmBody", { name: preview.creatorName })}</p>
           <form className="answer-form" noValidate onSubmit={join}>
@@ -334,6 +364,7 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
               label={t("couple.joinSubmit")}
               onBack={() => {
                 setPreview(null);
+                setFirst(null);
                 setError(null);
               }}
             />
@@ -371,29 +402,77 @@ function JoinFlow(props: { onBack: () => void; initial: string }) {
   );
 }
 
+type JoinPreview = Awaited<ReturnType<typeof api.preview>>;
+
+/**
+ * F-94: the invited person may answer the couple's question of today before joining. The answer
+ * stays in memory on this device and goes to the server only with the join; the other person sees
+ * it once both answered (A-02). Optional: joining works without it.
+ */
+function FirstQuestion(props: { preview: JoinPreview; value: AnswerValue | null; onChange: (v: AnswerValue | null) => void }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const [editing, setEditing] = useState(false);
+  const today = props.preview.today;
+  const q = today ? questionById(today.questionId) : undefined;
+  if (!today || !q) return null;
+  const name = props.preview.creatorName;
+  return (
+    <Card title={t("couple.first.title")} icon="💭" chip={t("couple.first.chip")}>
+      <p className="question-hero">{questionText(q, lang, today.variant)}</p>
+      {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
+      <p className="muted">{t("couple.first.body", { name })}</p>
+      {props.value && !editing ? (
+        <>
+          <p role="status">{t("couple.first.ready", { name })}</p>
+          <p className="first-answer">
+            <AnswerText q={q} value={props.value} />
+          </p>
+          <div className="actions">
+            <button type="button" className="button-text" onClick={() => setEditing(true)}>
+              {t("couple.first.change")}
+            </button>
+            <button type="button" className="button-text" onClick={() => props.onChange(null)}>
+              {t("couple.first.remove")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <AnswerForm
+          key={String(editing)}
+          q={q}
+          initial={props.value ?? undefined}
+          onSubmit={(v) => {
+            props.onChange(v);
+            setEditing(false);
+          }}
+          onCancel={editing ? () => setEditing(false) : undefined}
+        />
+      )}
+    </Card>
+  );
+}
+
 function RecoverFlow(props: { onBack: () => void }) {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const { signIn } = useCouple();
-  const [shared, setShared] = useState("");
   const [personal, setPersonal] = useState("");
-  const [errors, setErrors] = useState<{ shared?: string; personal?: string }>({});
+  const [fieldError, setFieldError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const next = {
-      shared: wordCount(shared) === 6 ? undefined : t("couple.phraseError"),
-      personal: wordCount(personal) === 6 ? undefined : t("couple.phraseError"),
-    };
-    setErrors(next);
+    const invalid = wordCount(personal) === 6 ? undefined : t("couple.phraseError");
+    setFieldError(invalid);
     setError(null);
-    if (next.shared || next.personal) return;
+    if (invalid) return;
     setBusy(true);
-    setError(null);
     try {
-      const r = await api.recover(normalize(shared), await personalAuth(personal));
+      // M21: the personal passphrase alone is enough; the shared one is not needed any more.
+      const r = await api.recover(await personalAuth(personal));
+      offerPersonal(personal);
       await signIn(r.token);
     } catch (err) {
       setError(errorText(err));
@@ -403,11 +482,11 @@ function RecoverFlow(props: { onBack: () => void }) {
 
   return (
     <Frame title={t("couple.recoverTitle")}>
+      <PasskeySignInCard />
       <Card title={t("couple.recoverCardTitle")} icon="📱">
         <p>{t("couple.recoverBody")}</p>
         <form className="answer-form" noValidate onSubmit={submit}>
-          <Field label={t("couple.phraseLabel")} value={shared} multiline error={errors.shared} onChange={setShared} />
-          <Field label={t("couple.personalLabel")} value={personal} multiline error={errors.personal} onChange={setPersonal} />
+          <Field label={t("couple.personalLabel")} value={personal} multiline error={fieldError} onChange={setPersonal} />
           {error && (
             <p className="field-error" role="alert">
               {error}
@@ -416,7 +495,6 @@ function RecoverFlow(props: { onBack: () => void }) {
           <SubmitRow busy={busy} label={t("couple.recoverSubmit")} onBack={props.onBack} />
         </form>
       </Card>
-      <PasskeySignInCard />
       <GoogleSignInCard />
     </Frame>
   );

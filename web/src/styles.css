@@ -1513,6 +1513,13 @@ button[disabled] {
 .input-num {
   max-width: 10ch;
 }
+.tradition-list {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
 .weekday-list {
   border: 0;
   margin: 0;
@@ -1636,6 +1643,13 @@ button[disabled] {
 button.cal-day {
   cursor: pointer;
 }
+/* Today: the number underlined in the accent colour, not by colour alone. */
+.cal-day.is-today .cal-num {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-primary);
+}
 .cal-day.is-off {
   background: transparent;
   color: var(--color-text-muted);
@@ -1646,6 +1660,15 @@ button.cal-day {
   border-style: dashed;
   color: var(--color-plum);
   font-weight: 750;
+}
+/* F-95: a feast day of a further tradition: a small star in the corner, named in the label. */
+.cal-feast {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-plum);
 }
 /* School holidays: a bar along the bottom. */
 .cal-day.is-school::after {
@@ -1662,8 +1685,55 @@ button.cal-day {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-.cal-day.is-shared {
-  box-shadow: inset 0 0 0 3px var(--color-plum);
+/* F-91: shared days are hearts, not squares. Filled: planned by both; outlined: proposed. */
+.cal-day.has-heart {
+  background: transparent;
+  color: var(--color-text);
+}
+.cal-day.has-heart:not(.is-holiday) {
+  border-color: transparent;
+}
+.cal-heart {
+  position: absolute;
+  inset: -1px;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cal-day.has-heart > :not(.cal-heart) {
+  position: relative;
+}
+/* The heart says it all; dot and diamond would crowd its tip (the accessible name keeps them). */
+.cal-day.has-heart .cal-marks {
+  display: none;
+}
+.cal-day.has-heart .cal-num {
+  margin-top: 2px;
+}
+.cal-day.is-proposed .cal-heart path {
+  fill: var(--color-surface);
+  stroke: var(--color-plum);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.cal-day.is-planned {
+  color: var(--color-on-primary);
+}
+.cal-day.is-planned .cal-heart path {
+  fill: var(--color-primary);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.cal-day.is-planned .mark-partner {
+  border-color: var(--color-on-primary);
+}
+.cal-day.is-proposed.is-holiday {
+  color: var(--color-plum);
+}
+.cal-day.is-planned.is-holiday {
+  color: var(--color-on-primary);
 }
 .cal-day.is-mine.is-holiday {
   border-color: var(--color-on-primary);
@@ -1905,4 +1975,865 @@ button.cal-day {
   padding-left: 1.25rem;
   display: grid;
   gap: 0.25rem;
+}
+
+/* M15 (F-91): what a heart becomes. A small mark in the corner, faint while only proposed. */
+.cal-kind {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  font-size: 0.65rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.cal-kind {
+  border-radius: 50%;
+}
+.cal-kind.is-pending {
+  padding: 1px;
+  background: var(--color-surface);
+  outline: 1.5px dashed var(--color-plum);
+}
+.legend-kinds {
+  position: relative;
+  background: transparent;
+}
+.legend-kinds {
+  outline: 1.5px dashed var(--color-plum);
+  outline-offset: -4px;
+}
+.day-card {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: var(--radius-ctrl);
+  border: 2px solid var(--color-primary);
+  background: var(--color-surface);
+  display: grid;
+  gap: 10px;
+}
+.day-card:focus {
+  outline: none;
+}
+.day-card:focus-visible {
+  outline: 3px solid var(--color-focus, var(--color-primary));
+  outline-offset: 2px;
+}
+.day-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: var(--color-plum);
+}
+.day-card p {
+  margin: 0;
+}
+.kind-choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.kind-choice legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.kind-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kind-option {
+  flex: 1 1 120px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.kind-option[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.cal-day.has-heart > .cal-kind {
+  position: absolute;
+}
+
+/* M16 (F-92): preferences. Three choices per question as pills; a native radio group underneath
+   (arrow keys, no choice = not answered). */
+.pref-list {
+  display: grid;
+  gap: 14px;
+}
+.pref-area {
+  margin-top: 8px;
+}
+.pref-q {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pref-q-label {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+.pref-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pref-option {
+  position: relative;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pref-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pref-option.is-checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.pref-option:focus-within {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.pref-q:disabled .pref-option {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pref-together {
+  margin-top: 16px;
+}
+.pref-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pref-chips li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-chip-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* M17a (F-93): ideas on an agreed heart day; travel and home town in the preferences. */
+.day-ideas {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.day-ideas .sub-title {
+  margin: 0;
+}
+.idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .idea-list {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+}
+.idea-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.idea-card .actions {
+  margin-top: auto;
+}
+.idea-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.idea-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.idea-meta span {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.idea-why {
+  color: var(--color-plum);
+  font-weight: 650;
+}
+.idea-place p + p {
+  margin-top: 2px;
+}
+.idea-place a,
+.idea-place .button-text {
+  font-size: inherit;
+}
+.idea-place a {
+  color: var(--color-text);
+  font-weight: 650;
+}
+.idea-place-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.idea-place-links a,
+.idea-place-links .button-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 0;
+}
+/* M17b: plan of the day, hearts, the couple's own ideas */
+.day-plan,
+.our-ideas {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.day-plan .sub-title,
+.our-ideas .sub-title {
+  margin: 0;
+}
+.day-plan-idea {
+  font-weight: 700;
+}
+.idea-actions {
+  align-items: center;
+}
+.idea-heart[aria-pressed="true"] {
+  color: var(--color-plum);
+}
+.our-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.our-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.own-idea-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+}
+/* M17c: budget per plan, "Wie war's?", your days */
+.budget-status {
+  font-weight: 700;
+}
+.budget-form {
+  display: grid;
+  gap: 10px;
+}
+.budget-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 16rem;
+}
+.budget-amount .input {
+  flex: 1;
+}
+.budget-overview {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.budget-overview .sub-title {
+  margin: 0;
+}
+.budget-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.budget-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.budget-cost {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.budget-sum {
+  font-weight: 700;
+}
+.day-review {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.day-review .sub-title {
+  margin: 0;
+}
+.review-form {
+  display: grid;
+  gap: 10px;
+}
+.review-both,
+.our-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.our-days > li + li {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.review-both q {
+  display: block;
+  margin-top: 2px;
+  font-style: italic;
+}
+.review-who {
+  font-weight: 700;
+}
+.our-day-what {
+  font-weight: 650;
+}
+.idea-hidden {
+  padding: 8px 12px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-surface-2);
+}
+.pref-travel {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+.pref-option input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* M18a: first question as invitation, public bridge days, couple quiz */
+.onboarding-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.first-answer {
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.first-stale {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.bridges-sum {
+  font-weight: 700;
+}
+.quiz-result,
+.quiz-pair {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.quiz-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.quiz-item p {
+  margin: 0;
+}
+.quiz-q {
+  font-weight: 700;
+}
+.quiz-pair {
+  gap: 2px;
+}
+.quiz-form .draft-note {
+  margin: 4px 0 12px;
+}
+
+/* M18b: Plus as a gift */
+.gift-code {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-ctrl);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.steps-list {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 6px;
+}
+@media print {
+  .gift-code {
+    border-color: #000;
+    color: #000;
+  }
+}
+
+/* M18c: cards to share */
+.image-share {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.day-share {
+  margin-top: 16px;
+}
+.year-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+.year-figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ctrl);
+}
+.year-figure dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+.year-figure dt {
+  color: var(--color-text-muted);
+}
+
+/* Quiz hints: an offer, not a task; hiding them stays quiet. */
+.quiz-hint-hide {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.quiz-kind {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
+.quiz-fact {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-text-muted);
+  border-radius: 12px;
+}
+.quiz-fact p {
+  margin: 0;
+}
+.quiz-fact p + p {
+  margin-top: 4px;
+}
+
+/* Seasonal packs (M18d): a quiet line above the question. */
+.season-line {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
+
+/* M18d: the season as a calendar. Doors in reading order, 6 per row (Advent) or 7 (Valentine's week). */
+.season-doors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.season-doors-valentine {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.season-door {
+  width: 100%;
+  min-height: 48px;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1.5px solid var(--color-plum);
+  background: var(--color-plum-soft);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.season-door.is-closed,
+.season-door.is-missed {
+  cursor: default;
+  border-style: dashed;
+  border-color: var(--color-text-muted);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.season-door.is-today {
+  background: linear-gradient(135deg, var(--color-primary-grad-a), var(--color-primary-grad-b));
+  border-color: transparent;
+  color: var(--color-on-primary);
+}
+.season-door.is-open {
+  position: relative;
+  border: 2.5px solid var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+/* A dot, so the open door does not rely on colour alone. */
+.season-door.is-open::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.season-door.is-opened[aria-pressed="true"] {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.season-legend {
+  margin: 10px 0 0;
+}
+.season-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+/* M18f: the review tool (operator only). Both languages side by side where there is room. */
+.page-wide {
+  max-width: 1120px;
+}
+.review.grid-single {
+  max-width: none;
+}
+.review-field + .review-field {
+  margin-top: 12px;
+}
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: end;
+  margin: 14px 0 6px;
+}
+.review-filters .field {
+  margin: 0;
+  min-width: 220px;
+}
+.review-command {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctrl);
+  background: var(--color-plum-soft);
+  color: var(--color-text);
+  overflow-x: auto;
+}
+.review-meta {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.review-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.review-decided {
+  margin: 0 0 10px;
+  font-weight: 700;
+  color: var(--color-plum);
+}
+.review-langs {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 14px;
+}
+@media (min-width: 900px) {
+  .review-langs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.review-lang {
+  padding: 12px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--color-border);
+}
+.review-lang-title {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+.review-row {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.review-row-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.review-row-text {
+  color: var(--color-text);
+}
+.review-row-text.is-main {
+  font-weight: 750;
+  font-size: 1.1rem;
+}
+.review-source {
+  overflow-wrap: anywhere;
+}
+.review-nav {
+  margin-top: 4px;
+}
+
+/* M20 (F-101): the plan as a calendar. */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.month-nav .button-secondary {
+  min-width: 48px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.quota-line {
+  font-weight: 700;
+}
+/* Half a day off: the lower half filled, plus the mark; the label says it in words. */
+.cal-day.is-half {
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-primary) 35%, var(--color-surface-2)) 50%, var(--color-surface-2) 50%);
+}
+.sheet-facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sheet-facts li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 0.875rem;
+}
+.event-form {
+  display: grid;
+  gap: 12px;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+/* Plan: "Coming up" under the calendar; each entry opens its day. */
+.upcoming {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.upcoming-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.upcoming-icon {
+  font-size: 1.4rem;
+}
+.upcoming-text {
+  display: grid;
+  gap: 2px;
+}
+.input-time {
+  max-width: 10rem;
+}
+.cal-swipe {
+  touch-action: pan-y;
+}
+
+/* M25: weekly check-in answers */
+.checkin-answers {
+  margin: 0;
+  display: grid;
+  gap: var(--space-4, 1rem);
+}
+.checkin-answers dt {
+  font-weight: 600;
+}
+.checkin-answers dd {
+  margin: 0.25rem 0 0;
+}
+.checkin-week + .checkin-week {
+  margin-top: 0.75rem;
+}
+.checkin-week summary {
+  cursor: pointer;
+  min-height: 24px;
+  padding: 0.25rem 0;
+}
+
+/* M26: household estimate */
+.house-task {
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  padding: 0.75rem 1rem 1rem;
+  margin: 0 0 0.75rem;
+  min-width: 0;
+}
+.house-task legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+.house-task .input {
+  width: 100%;
+}
+.house-talk {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* M27: timeline "Unsere Geschichte" */
+.story {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--color-border, rgba(0, 0, 0, 0.12));
+  display: grid;
+  gap: 1rem;
+}
+.story li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.story li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.story time {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+/* M29: couple time week */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+.week-day {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-ctrl);
+  padding: 0.5rem 0.75rem 0.75rem;
+  margin: 0;
+  min-width: 0;
+}
+.week-day legend {
+  font-weight: 600;
+  padding: 0 0.25rem;
 }

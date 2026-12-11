@@ -165,8 +165,9 @@ test("what is shared lists the real data; delete account removes everything on d
   // Back to the very start: age confirmation, nothing left on the device.
   await expect(a.getByLabel("Ich bestätige, dass ich 18 Jahre oder älter bin.")).toBeVisible();
   // Left out: the test setup's ritual flag, and the server's content mode (A-12), which the fresh
-  // start reads again from /api/health. Neither says anything about the person.
-  expect(await a.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mt.") && k !== "mt.ritualSeen" && k !== "mt.content"))).toEqual([]);
+  // start reads again from /api/health. Neither says anything about the person. Same for the review
+  // tool's decisions (M18f, catalogue texts from /api/content/overlay).
+  expect(await a.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mt.") && k !== "mt.ritualSeen" && k !== "mt.content" && k !== "mt.overlay"))).toEqual([]);
   expect(await a.evaluate(() => localStorage.getItem("mt.content"))).toMatch(/^(all|approved)$/);
   expect(await status(a, ta)).toBe(401);
   await expect(b.getByRole("heading", { name: "Die Kopplung besteht nicht mehr" })).toBeVisible();

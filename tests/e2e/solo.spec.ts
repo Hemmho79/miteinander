@@ -121,7 +121,7 @@ test("test partner name is set by the person and used everywhere (F-03)", async 
   await page.getByLabel("Name der Testperson").fill("Robin");
   await page.getByLabel("Pronomen (optional)").fill("they/them");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await expect(page.getByText("Gespeichert")).toBeVisible();
+  await expect(page.getByText("Gespeichert", { exact: true })).toBeVisible();
   await page.getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link", { name: "Heute" }).click();
   await expect(page.getByText("Du übst gerade mit Robin.")).toBeVisible();
 });
@@ -144,7 +144,7 @@ test("solo mode sends nothing to the server", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
-    if (r.method() !== "GET" || (u.pathname.startsWith("/api/") && u.pathname !== "/api/health")) requests.push(`${r.method()} ${u.pathname}`);
+    if (r.method() !== "GET" || (u.pathname.startsWith("/api/") && u.pathname !== "/api/health" && u.pathname !== "/api/content/overlay")) requests.push(`${r.method()} ${u.pathname}`);
   });
   await onboard(page, "/question");
   await answerToday(page);

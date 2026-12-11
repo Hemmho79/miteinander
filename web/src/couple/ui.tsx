@@ -1,3 +1,5 @@
+import { QuizHint } from "../quiz/QuizHint";
+import { CatchUpCard, SeasonLine } from "./Seasons";
 import { ReportQuestion } from "../support/Report";
 import { ShareBox, useShares } from "../share/ShareBox";
 import { useEffect, useState } from "react";
@@ -29,7 +31,7 @@ export function toEntry(d: DayView): DayEntry {
   };
 }
 
-function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | null } {
+export function voices(d: DayView): { mine: VoiceSource | null; partner: VoiceSource | null } {
   return {
     mine: d.myVoiceMs ? { durationMs: d.myVoiceMs, load: () => api.voiceGet(d.date, "mine") } : null,
     partner: d.partnerVoiceMs ? { durationMs: d.partnerVoiceMs, load: () => api.voiceGet(d.date, "partner") } : null,
@@ -80,6 +82,7 @@ export function CoupleRitual() {
   return (
     <div className="grid grid-single">
       <Card title={t("today.dailyTitle")} icon="💭" chip={t(`solo.${dayStatus(today)}`)}>
+        <SeasonLine season={today.season} />
         <p className="question-hero">{questionText(q, lang, today.variant)}</p>
         {q.status !== "approved" && <p className="draft-note">{t("solo.draftNote")}</p>}
         {today.revealed ? (
@@ -153,6 +156,8 @@ export function CoupleRitual() {
           </p>
         </Card>
       )}
+      <CatchUpCard />
+      {today.mine && !editing && <QuizHint moment={today.revealed ? "revealed" : "waiting"} />}
     </div>
   );
 }

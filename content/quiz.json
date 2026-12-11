@@ -1,0 +1,1467 @@
+{
+  "version": 2,
+  "note": "Paar-Quiz (F-94). Arten: pick (Auswahl), who (wer von euch eher, Antworten sind die beiden Namen), fact (kurioser Fakt mit einer richtigen Antwort und Quelle zur Prüfung). Entwürfe, fachliche Prüfung und Freigabe durch den Auftraggeber (A-12).",
+  "questions": [
+    {
+      "id": "quiz001",
+      "status": "draft",
+      "de": {
+        "text": "Ein freier Sonntag: Was wäre dir am liebsten?",
+        "options": [
+          "Ausschlafen und lange frühstücken",
+          "Früh raus in die Natur",
+          "Spontan entscheiden"
+        ]
+      },
+      "en": {
+        "text": "A free Sunday: what would you like most?",
+        "options": [
+          "Sleep in and a long breakfast",
+          "Out into nature early",
+          "Decide on the spot"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz002",
+      "status": "draft",
+      "de": {
+        "text": "Regen am Wochenende. Und jetzt?",
+        "options": [
+          "Filmabend auf dem Sofa",
+          "Museum oder Ausstellung",
+          "Trotzdem raus, mit Regenjacke"
+        ]
+      },
+      "en": {
+        "text": "Rain at the weekend. Now what?",
+        "options": [
+          "Film night on the sofa",
+          "Museum or exhibition",
+          "Out anyway, with a rain jacket"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz003",
+      "status": "draft",
+      "de": {
+        "text": "Welcher Urlaub reizt dich gerade am meisten?",
+        "options": [
+          "Meer und Ruhe",
+          "Eine Stadt entdecken",
+          "Berge und Wandern"
+        ]
+      },
+      "en": {
+        "text": "Which holiday appeals to you most right now?",
+        "options": [
+          "Sea and quiet",
+          "Exploring a city",
+          "Mountains and hiking"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz004",
+      "status": "draft",
+      "de": {
+        "text": "Essen gehen: Was wählst du?",
+        "options": [
+          "Das Lieblingsrestaurant",
+          "Etwas ganz Neues probieren",
+          "Lieber zu Hause kochen"
+        ]
+      },
+      "en": {
+        "text": "Eating out: what do you choose?",
+        "options": [
+          "The favourite restaurant",
+          "Try something completely new",
+          "Rather cook at home"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz005",
+      "status": "draft",
+      "de": {
+        "text": "Welche kleine Aufmerksamkeit freut dich am meisten?",
+        "options": [
+          "Ein lieber Zettel",
+          "Zeit zusammen ohne Handy",
+          "Etwas Leckeres"
+        ]
+      },
+      "en": {
+        "text": "Which small gesture makes you happiest?",
+        "options": [
+          "A kind note",
+          "Time together without phones",
+          "Something tasty"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz006",
+      "status": "draft",
+      "de": {
+        "text": "Nach einem langen Tag hilft dir am meisten …",
+        "options": [
+          "… darüber zu reden",
+          "… etwas Leichtes zusammen zu schauen",
+          "… erst kurz Zeit für mich"
+        ]
+      },
+      "en": {
+        "text": "After a long day, what helps you most is …",
+        "options": [
+          "… talking about it",
+          "… watching something light together",
+          "… a little time to myself first"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz007",
+      "status": "draft",
+      "de": {
+        "text": "Ein Ausflug steht an. Wie planst du?",
+        "options": [
+          "Alles vorher festlegen",
+          "Grober Plan, der Rest spontan",
+          "Einfach losfahren"
+        ]
+      },
+      "en": {
+        "text": "A day trip is coming up. How do you plan?",
+        "options": [
+          "Fix everything in advance",
+          "Rough plan, the rest on the spot",
+          "Just set off"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz008",
+      "status": "draft",
+      "de": {
+        "text": "Lange Fahrt: Was läuft?",
+        "options": [
+          "Eine gemeinsame Playlist",
+          "Ein Podcast",
+          "Reden statt Musik"
+        ]
+      },
+      "en": {
+        "text": "A long drive: what's on?",
+        "options": [
+          "A shared playlist",
+          "A podcast",
+          "Talking instead of music"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz009",
+      "status": "draft",
+      "de": {
+        "text": "Dein Geburtstag: Wie feierst du am liebsten?",
+        "options": [
+          "Große Feier",
+          "Kleiner Kreis",
+          "Ruhig zu zweit"
+        ]
+      },
+      "en": {
+        "text": "Your birthday: how do you like to celebrate?",
+        "options": [
+          "A big party",
+          "A small circle",
+          "Quietly, just the two of us"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz010",
+      "status": "draft",
+      "de": {
+        "text": "Frühstück: Was darf nicht fehlen?",
+        "options": [
+          "Etwas Süßes",
+          "Etwas Herzhaftes",
+          "Nur Kaffee oder Tee"
+        ]
+      },
+      "en": {
+        "text": "Breakfast: what must be there?",
+        "options": [
+          "Something sweet",
+          "Something savoury",
+          "Just coffee or tea"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz011",
+      "status": "draft",
+      "de": {
+        "text": "Etwas Neues zusammen ausprobieren: Was reizt dich?",
+        "options": [
+          "Einen Kurs, um etwas zu lernen",
+          "Etwas Sportliches",
+          "Etwas Kreatives"
+        ]
+      },
+      "en": {
+        "text": "Trying something new together: what appeals to you?",
+        "options": [
+          "A class to learn something",
+          "Something sporty",
+          "Something creative"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz012",
+      "status": "draft",
+      "de": {
+        "text": "Wenn ihr euch uneinig seid, hilft dir am meisten …",
+        "options": [
+          "… kurz Abstand, dann reden",
+          "… gleich darüber reden",
+          "… erst mal darüber schlafen"
+        ]
+      },
+      "en": {
+        "text": "When you disagree, what helps you most is …",
+        "options": [
+          "… a short break, then talking",
+          "… talking about it right away",
+          "… sleeping on it first"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz013",
+      "status": "draft",
+      "de": {
+        "text": "Deine liebste Jahreszeit?",
+        "options": [
+          "Frühling",
+          "Sommer",
+          "Herbst",
+          "Winter"
+        ]
+      },
+      "en": {
+        "text": "Your favourite season?",
+        "options": [
+          "Spring",
+          "Summer",
+          "Autumn",
+          "Winter"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz014",
+      "status": "draft",
+      "de": {
+        "text": "Spieleabend: Was kommt auf den Tisch?",
+        "options": [
+          "Ein Brettspiel",
+          "Ein Videospiel",
+          "Ein Kartenspiel",
+          "Ein Quiz"
+        ]
+      },
+      "en": {
+        "text": "Games night: what's on the table?",
+        "options": [
+          "A board game",
+          "A video game",
+          "A card game",
+          "A quiz"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz015",
+      "status": "draft",
+      "de": {
+        "text": "Fotos im Urlaub?",
+        "options": [
+          "Viele, alles festhalten",
+          "Ein paar besondere",
+          "Kaum, lieber erleben"
+        ]
+      },
+      "en": {
+        "text": "Photos on holiday?",
+        "options": [
+          "Lots, capture everything",
+          "A few special ones",
+          "Hardly any, rather live it"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz016",
+      "status": "draft",
+      "de": {
+        "text": "Überraschungen findest du …",
+        "options": [
+          "… wunderbar",
+          "… schön, wenn sie klein sind",
+          "… schwierig, ich weiß es lieber vorher"
+        ]
+      },
+      "en": {
+        "text": "Surprises are …",
+        "options": [
+          "… wonderful",
+          "… nice when they are small",
+          "… hard, I'd rather know beforehand"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz017",
+      "status": "draft",
+      "de": {
+        "text": "Ein Abend daheim: Was klingt gut?",
+        "options": [
+          "Zusammen kochen",
+          "Etwas bestellen",
+          "Jede Person macht ihr Ding, im selben Raum"
+        ]
+      },
+      "en": {
+        "text": "An evening at home: what sounds good?",
+        "options": [
+          "Cooking together",
+          "Ordering something",
+          "Each doing our own thing, in the same room"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz018",
+      "status": "draft",
+      "de": {
+        "text": "Wohin geht die Traumreise?",
+        "options": [
+          "Nicht weit, aber schön",
+          "Irgendwo in Europa",
+          "Weit weg"
+        ]
+      },
+      "en": {
+        "text": "Where does the dream trip go?",
+        "options": [
+          "Not far, but lovely",
+          "Somewhere in Europe",
+          "Far away"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz019",
+      "status": "draft",
+      "de": {
+        "text": "Wie startest du am liebsten in den Tag?",
+        "options": [
+          "Früh wach und munter",
+          "Langsam und gemütlich",
+          "Das hängt ganz vom Tag ab"
+        ]
+      },
+      "en": {
+        "text": "How do you like to start the day?",
+        "options": [
+          "Up early and lively",
+          "Slowly and cosily",
+          "It depends on the day"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz020",
+      "status": "draft",
+      "de": {
+        "text": "Welches gemeinsame Hobby würde dich reizen?",
+        "options": [
+          "Bewegung",
+          "Kultur",
+          "Natur",
+          "Kochen und Essen"
+        ]
+      },
+      "en": {
+        "text": "Which shared hobby would appeal to you?",
+        "options": [
+          "Exercise",
+          "Culture",
+          "Nature",
+          "Cooking and food"
+        ]
+      },
+      "kind": "pick"
+    },
+    {
+      "id": "quiz021",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Eine Superkraft für einen Tag?",
+        "options": [
+          "Gedanken lesen",
+          "Unsichtbar sein",
+          "Fliegen",
+          "Die Zeit anhalten"
+        ]
+      },
+      "en": {
+        "text": "A superpower for one day?",
+        "options": [
+          "Reading minds",
+          "Being invisible",
+          "Flying",
+          "Stopping time"
+        ]
+      }
+    },
+    {
+      "id": "quiz022",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Für den Rest des Lebens nur noch eine Soße. Welche?",
+        "options": [
+          "Ketchup",
+          "Mayo",
+          "Senf",
+          "Knoblauchsoße"
+        ]
+      },
+      "en": {
+        "text": "Only one sauce for the rest of your life. Which one?",
+        "options": [
+          "Ketchup",
+          "Mayo",
+          "Mustard",
+          "Garlic sauce"
+        ]
+      }
+    },
+    {
+      "id": "quiz023",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Pizza mit Ananas?",
+        "options": [
+          "Unbedingt",
+          "Niemals",
+          "Nur, wenn es niemand sieht"
+        ]
+      },
+      "en": {
+        "text": "Pineapple on pizza?",
+        "options": [
+          "Absolutely",
+          "Never",
+          "Only when nobody is looking"
+        ]
+      }
+    },
+    {
+      "id": "quiz024",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Socken im Bett?",
+        "options": [
+          "Immer",
+          "Niemals",
+          "Nur im Winter"
+        ]
+      },
+      "en": {
+        "text": "Socks in bed?",
+        "options": [
+          "Always",
+          "Never",
+          "Only in winter"
+        ]
+      }
+    },
+    {
+      "id": "quiz025",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Euer gemeinsames Leben als Film: Welches Genre?",
+        "options": [
+          "Romantische Komödie",
+          "Abenteuerfilm",
+          "Chaos-Komödie",
+          "Doku über Snacks"
+        ]
+      },
+      "en": {
+        "text": "Your life together as a film: which genre?",
+        "options": [
+          "Romantic comedy",
+          "Adventure",
+          "Chaotic comedy",
+          "Documentary about snacks"
+        ]
+      }
+    },
+    {
+      "id": "quiz026",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Ein Tag Zeitreise: Wohin?",
+        "options": [
+          "100 Jahre zurück",
+          "100 Jahre nach vorn",
+          "Zu einem eigenen Lieblingstag"
+        ]
+      },
+      "en": {
+        "text": "Time travel for one day: where to?",
+        "options": [
+          "100 years back",
+          "100 years ahead",
+          "To one of my favourite days"
+        ]
+      }
+    },
+    {
+      "id": "quiz027",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Ihr gewinnt im Lotto. Der erste Gedanke?",
+        "options": [
+          "Weltreise",
+          "Niemandem davon erzählen",
+          "Erst mal Pizza bestellen",
+          "Alles gut anlegen"
+        ]
+      },
+      "en": {
+        "text": "You win the lottery. First thought?",
+        "options": [
+          "Trip around the world",
+          "Tell no one",
+          "Order pizza first",
+          "Invest it wisely"
+        ]
+      }
+    },
+    {
+      "id": "quiz028",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Wenn Haustiere sprechen könnten: Welches würde am meisten lästern?",
+        "options": [
+          "Die Katze",
+          "Der Hund",
+          "Der Goldfisch",
+          "Der Wellensittich"
+        ]
+      },
+      "en": {
+        "text": "If pets could talk: which would gossip the most?",
+        "options": [
+          "The cat",
+          "The dog",
+          "The goldfish",
+          "The budgie"
+        ]
+      }
+    },
+    {
+      "id": "quiz029",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Welche Rolle hättest du in einer Abenteuergruppe?",
+        "options": [
+          "Plant alles",
+          "Kocht für alle",
+          "Macht die Witze",
+          "Findet immer den Weg"
+        ]
+      },
+      "en": {
+        "text": "Which role would you have in an adventure group?",
+        "options": [
+          "Plans everything",
+          "Cooks for everyone",
+          "Makes the jokes",
+          "Always finds the way"
+        ]
+      }
+    },
+    {
+      "id": "quiz030",
+      "status": "draft",
+      "kind": "pick",
+      "de": {
+        "text": "Wie lange darf eine Nachricht unbeantwortet bleiben?",
+        "options": [
+          "Ein paar Minuten",
+          "Ein paar Stunden",
+          "Tage, wer es eilig hat, ruft an"
+        ]
+      },
+      "en": {
+        "text": "How long may a message stay unanswered?",
+        "options": [
+          "A few minutes",
+          "A few hours",
+          "Days, urgent things get a call"
+        ]
+      }
+    },
+    {
+      "id": "quiz031",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schläft eher beim Film ein?"
+      },
+      "en": {
+        "text": "Which of you is more likely to fall asleep during a film?"
+      }
+    },
+    {
+      "id": "quiz032",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch redet eher mit Pflanzen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to talk to plants?"
+      }
+    },
+    {
+      "id": "quiz033",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch geht beim Karaoke eher zuerst auf die Bühne?"
+      },
+      "en": {
+        "text": "Which of you is more likely to take the karaoke stage first?"
+      }
+    },
+    {
+      "id": "quiz034",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch isst eher heimlich das letzte Stück Kuchen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to secretly eat the last piece of cake?"
+      }
+    },
+    {
+      "id": "quiz035",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch trägt eher eine Spinne vorsichtig nach draußen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to carry a spider outside gently?"
+      }
+    },
+    {
+      "id": "quiz036",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch freundet sich eher mit einem fremden Hund an?"
+      },
+      "en": {
+        "text": "Which of you is more likely to befriend a stranger's dog?"
+      }
+    },
+    {
+      "id": "quiz037",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch holt sich eher nachts um drei noch einen Snack?"
+      },
+      "en": {
+        "text": "Which of you is more likely to grab a snack at 3 a.m.?"
+      }
+    },
+    {
+      "id": "quiz038",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch verfährt sich eher und nennt es Abkürzung?"
+      },
+      "en": {
+        "text": "Which of you is more likely to get lost and call it a shortcut?"
+      }
+    },
+    {
+      "id": "quiz039",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch erfindet beim Spielen eher neue Regeln?"
+      },
+      "en": {
+        "text": "Which of you is more likely to invent new rules during a game?"
+      }
+    },
+    {
+      "id": "quiz040",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hat eher zu viele Tabs offen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to have too many tabs open?"
+      }
+    },
+    {
+      "id": "quiz041",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Wombat",
+      "de": {
+        "text": "Welche Form hat der Kot von Wombats?",
+        "options": [
+          "Würfelförmig",
+          "Sternförmig",
+          "Spiralförmig"
+        ],
+        "note": "Der Darm formt sie so. Wombats markieren damit ihr Revier, und Würfel rollen vermutlich nicht so leicht weg."
+      },
+      "en": {
+        "text": "What shape is wombat poo?",
+        "options": [
+          "Cubes",
+          "Stars",
+          "Spirals"
+        ],
+        "note": "Their gut shapes them. Wombats mark their territory with them, and cubes probably don't roll away as easily."
+      }
+    },
+    {
+      "id": "quiz042",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Venus",
+      "de": {
+        "text": "Was dauert auf der Venus länger?",
+        "options": [
+          "Ein Tag",
+          "Ein Jahr",
+          "Beides gleich lang"
+        ],
+        "note": "Die Venus dreht sich in etwa 243 Erdtagen einmal um sich selbst, umrundet die Sonne aber in etwa 225."
+      },
+      "en": {
+        "text": "What lasts longer on Venus?",
+        "options": [
+          "A day",
+          "A year",
+          "Both the same"
+        ],
+        "note": "Venus turns once in about 243 Earth days but goes around the sun in about 225."
+      }
+    },
+    {
+      "id": "quiz043",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Octopus",
+      "de": {
+        "text": "Wie viele Herzen hat ein Oktopus?",
+        "options": [
+          "Eins",
+          "Drei",
+          "Fünf"
+        ],
+        "note": "Zwei pumpen Blut durch die Kiemen, eins durch den restlichen Körper."
+      },
+      "en": {
+        "text": "How many hearts does an octopus have?",
+        "options": [
+          "One",
+          "Three",
+          "Five"
+        ],
+        "note": "Two pump blood through the gills, one through the rest of the body."
+      }
+    },
+    {
+      "id": "quiz044",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Banana",
+      "de": {
+        "text": "Was ist botanisch gesehen eine Beere?",
+        "options": [
+          "Die Erdbeere",
+          "Die Banane",
+          "Die Himbeere"
+        ],
+        "note": "Erdbeere und Himbeere sind botanisch keine Beeren, sondern Sammelfrüchte."
+      },
+      "en": {
+        "text": "Which one is a berry in botanical terms?",
+        "options": [
+          "The strawberry",
+          "The banana",
+          "The raspberry"
+        ],
+        "note": "Strawberries and raspberries are botanically not berries but aggregate fruits."
+      }
+    },
+    {
+      "id": "quiz045",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Kiss",
+      "de": {
+        "text": "Wie heißt die Wissenschaft vom Küssen?",
+        "options": [
+          "Philematologie",
+          "Osculistik",
+          "Labiologie"
+        ],
+        "note": "Der Name kommt vom griechischen Wort für Kuss."
+      },
+      "en": {
+        "text": "What is the science of kissing called?",
+        "options": [
+          "Philematology",
+          "Osculistics",
+          "Labiology"
+        ],
+        "note": "The name comes from the Greek word for kiss."
+      }
+    },
+    {
+      "id": "quiz046",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Flamingo",
+      "de": {
+        "text": "Warum sind Flamingos rosa?",
+        "options": [
+          "Wegen ihres Futters",
+          "Wegen der Sonne",
+          "Sie werden so geboren"
+        ],
+        "note": "Farbstoffe aus Algen und kleinen Krebsen färben das Gefieder. Küken sind grau."
+      },
+      "en": {
+        "text": "Why are flamingos pink?",
+        "options": [
+          "Because of their food",
+          "Because of the sun",
+          "They are born that way"
+        ],
+        "note": "Pigments from algae and small crustaceans colour the feathers. Chicks are grey."
+      }
+    },
+    {
+      "id": "quiz047",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Ad%C3%A9lie_penguin",
+      "de": {
+        "text": "Womit bauen Adeliepinguine ihr Nest?",
+        "options": [
+          "Mit Federn",
+          "Mit Steinen",
+          "Mit Seetang"
+        ],
+        "note": "Steine sind so begehrt, dass Pinguine sie auch aus Nachbarnestern stibitzen."
+      },
+      "en": {
+        "text": "What do Adélie penguins build their nests from?",
+        "options": [
+          "Feathers",
+          "Stones",
+          "Seaweed"
+        ],
+        "note": "Stones are so sought after that penguins also pinch them from neighbouring nests."
+      }
+    },
+    {
+      "id": "quiz048",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Hummingbird",
+      "de": {
+        "text": "Welcher Vogel kann auch rückwärts fliegen?",
+        "options": [
+          "Der Kolibri",
+          "Der Spatz",
+          "Der Adler"
+        ],
+        "note": "Er kann sogar in der Luft stehen."
+      },
+      "en": {
+        "text": "Which bird can also fly backwards?",
+        "options": [
+          "The hummingbird",
+          "The sparrow",
+          "The eagle"
+        ],
+        "note": "It can even hover in place."
+      }
+    },
+    {
+      "id": "quiz049",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War",
+      "de": {
+        "text": "Wie lange dauerte der kürzeste bekannte Krieg, 1896 zwischen Großbritannien und Sansibar?",
+        "options": [
+          "Unter einer Stunde",
+          "Drei Tage",
+          "Zwei Wochen"
+        ],
+        "note": "Je nach Quelle etwa 38 bis 45 Minuten."
+      },
+      "en": {
+        "text": "How long did the shortest known war, between Britain and Zanzibar in 1896, last?",
+        "options": [
+          "Under an hour",
+          "Three days",
+          "Two weeks"
+        ],
+        "note": "About 38 to 45 minutes, depending on the source."
+      }
+    },
+    {
+      "id": "quiz050",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Unicorn",
+      "de": {
+        "text": "Welches ist das Nationaltier Schottlands?",
+        "options": [
+          "Der Hirsch",
+          "Das Einhorn",
+          "Der Dudelsackfrosch"
+        ],
+        "note": "Es steht seit Jahrhunderten im schottischen Wappen."
+      },
+      "en": {
+        "text": "What is Scotland's national animal?",
+        "options": [
+          "The stag",
+          "The unicorn",
+          "The bagpipe frog"
+        ],
+        "note": "It has been on the Scottish coat of arms for centuries."
+      }
+    },
+    {
+      "id": "quiz051",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Seahorse",
+      "de": {
+        "text": "Wer trägt bei Seepferdchen den Nachwuchs aus?",
+        "options": [
+          "Das Weibchen",
+          "Das Männchen",
+          "Beide abwechselnd"
+        ],
+        "note": "Das Weibchen legt die Eier in seine Bruttasche."
+      },
+      "en": {
+        "text": "Which seahorse parent carries the young?",
+        "options": [
+          "The female",
+          "The male",
+          "Both, taking turns"
+        ],
+        "note": "The female lays the eggs in his brood pouch."
+      }
+    },
+    {
+      "id": "quiz052",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Butterfly",
+      "de": {
+        "text": "Womit schmecken Schmetterlinge?",
+        "options": [
+          "Mit den Füßen",
+          "Mit den Flügeln",
+          "Mit den Fühlern allein"
+        ],
+        "note": "An den Füßen sitzen Sinneszellen, die zum Beispiel eine Futterpflanze erkennen."
+      },
+      "en": {
+        "text": "What do butterflies taste with?",
+        "options": [
+          "Their feet",
+          "Their wings",
+          "Only their antennae"
+        ],
+        "note": "Sensory cells on their feet recognise, for example, a food plant."
+      }
+    },
+    {
+      "id": "quiz053",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Ketchup",
+      "de": {
+        "text": "Als was wurde Tomatenketchup in den 1830er-Jahren in den USA verkauft?",
+        "options": [
+          "Als Medizin",
+          "Als Haarfärbemittel",
+          "Als Klebstoff"
+        ],
+        "note": "Ein Arzt pries Tomaten als Heilmittel an, bald gab es Tomatenpillen."
+      },
+      "en": {
+        "text": "What was tomato ketchup sold as in the USA in the 1830s?",
+        "options": [
+          "Medicine",
+          "Hair dye",
+          "Glue"
+        ],
+        "note": "A doctor promoted tomatoes as a cure, and tomato pills soon followed."
+      }
+    },
+    {
+      "id": "quiz054",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 1,
+      "source": "https://en.wikipedia.org/wiki/Cleopatra",
+      "de": {
+        "text": "Wem lebte Kleopatra zeitlich näher?",
+        "options": [
+          "Dem Bau der Cheops-Pyramide",
+          "Der ersten Mondlandung"
+        ],
+        "note": "Kleopatra starb 30 v. Chr.; die Cheops-Pyramide ist rund 2.500 Jahre älter, die Mondlandung rund 2.000 Jahre jünger."
+      },
+      "en": {
+        "text": "Who did Cleopatra live closer to in time?",
+        "options": [
+          "The building of the Great Pyramid",
+          "The first Moon landing"
+        ],
+        "note": "Cleopatra died in 30 BC; the Great Pyramid is about 2,500 years older, the Moon landing about 2,000 years later."
+      }
+    },
+    {
+      "id": "quiz055",
+      "status": "draft",
+      "kind": "fact",
+      "answer": 0,
+      "source": "https://en.wikipedia.org/wiki/Sea_otter",
+      "de": {
+        "text": "Was tun Seeotter, damit sie beim Schlafen nicht abtreiben?",
+        "options": [
+          "Sie wickeln sich in Seetang",
+          "Sie schlafen an Land",
+          "Sie schlafen gar nicht"
+        ],
+        "note": "Manchmal halten sie sich auch an den Pfoten."
+      },
+      "en": {
+        "text": "What do sea otters do so they don't drift off while sleeping?",
+        "options": [
+          "Wrap themselves in kelp",
+          "Sleep on land",
+          "Never sleep"
+        ],
+        "note": "Sometimes they also hold paws."
+      }
+    },
+    {
+      "id": "quiz056",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch singt eher unter der Dusche?"
+      },
+      "en": {
+        "text": "Which of you is more likely to sing in the shower?"
+      }
+    },
+    {
+      "id": "quiz057",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch packt eher erst am Abend vor der Reise?"
+      },
+      "en": {
+        "text": "Which of you is more likely to pack the evening before a trip?"
+      }
+    },
+    {
+      "id": "quiz058",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch macht eher ein Foto vom Essen, bevor es losgeht?"
+      },
+      "en": {
+        "text": "Which of you is more likely to photograph the food before eating?"
+      }
+    },
+    {
+      "id": "quiz059",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch weint eher bei einem Film?"
+      },
+      "en": {
+        "text": "Which of you is more likely to cry during a film?"
+      }
+    },
+    {
+      "id": "quiz060",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch sagt eher „nur noch eine Folge“?"
+      },
+      "en": {
+        "text": "Which of you is more likely to say “just one more episode”?"
+      }
+    },
+    {
+      "id": "quiz061",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch probiert auf der Karte eher etwas völlig Unbekanntes?"
+      },
+      "en": {
+        "text": "Which of you is more likely to order something completely unknown from the menu?"
+      }
+    },
+    {
+      "id": "quiz062",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch drückt eher fünfmal auf Schlummern?"
+      },
+      "en": {
+        "text": "Which of you is more likely to hit snooze five times?"
+      }
+    },
+    {
+      "id": "quiz063",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch findet eher die verlorenen Schlüssel?"
+      },
+      "en": {
+        "text": "Which of you is more likely to find the lost keys?"
+      }
+    },
+    {
+      "id": "quiz064",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch fängt eher ein Gespräch mit Fremden im Zug an?"
+      },
+      "en": {
+        "text": "Which of you is more likely to start chatting with strangers on a train?"
+      }
+    },
+    {
+      "id": "quiz065",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch plant eher den Urlaub bis ins Detail?"
+      },
+      "en": {
+        "text": "Which of you is more likely to plan a holiday down to the last detail?"
+      }
+    },
+    {
+      "id": "quiz066",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch tanzt eher beim Kochen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to dance while cooking?"
+      }
+    },
+    {
+      "id": "quiz067",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch kauft eher etwas, nur weil es im Angebot ist?"
+      },
+      "en": {
+        "text": "Which of you is more likely to buy something just because it is on sale?"
+      }
+    },
+    {
+      "id": "quiz068",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch erzählt eher denselben Witz zweimal?"
+      },
+      "en": {
+        "text": "Which of you is more likely to tell the same joke twice?"
+      }
+    },
+    {
+      "id": "quiz069",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch merkt sich eher Geburtstage?"
+      },
+      "en": {
+        "text": "Which of you is more likely to remember birthdays?"
+      }
+    },
+    {
+      "id": "quiz070",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch verliert eher beim Brettspiel die Geduld?"
+      },
+      "en": {
+        "text": "Which of you is more likely to lose patience at a board game?"
+      }
+    },
+    {
+      "id": "quiz071",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schaut eher nachts noch auf das Handy?"
+      },
+      "en": {
+        "text": "Which of you is more likely to check the phone late at night?"
+      }
+    },
+    {
+      "id": "quiz072",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch stellt eher die Heizung höher?"
+      },
+      "en": {
+        "text": "Which of you is more likely to turn the heating up?"
+      }
+    },
+    {
+      "id": "quiz073",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch liest eher die Anleitung zuerst?"
+      },
+      "en": {
+        "text": "Which of you is more likely to read the instructions first?"
+      }
+    },
+    {
+      "id": "quiz074",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch singt eher den falschen Liedtext mit voller Überzeugung?"
+      },
+      "en": {
+        "text": "Which of you is more likely to sing the wrong lyrics with full conviction?"
+      }
+    },
+    {
+      "id": "quiz075",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hebt eher eine schöne Kastanie auf?"
+      },
+      "en": {
+        "text": "Which of you is more likely to pick up a nice chestnut?"
+      }
+    },
+    {
+      "id": "quiz076",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch sagt eher spontan „Lass uns wegfahren“?"
+      },
+      "en": {
+        "text": "Which of you is more likely to say “let's go away” on a whim?"
+      }
+    },
+    {
+      "id": "quiz077",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch ist eher zu früh am Bahnhof?"
+      },
+      "en": {
+        "text": "Which of you is more likely to be early at the station?"
+      }
+    },
+    {
+      "id": "quiz078",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch gibt Pflanzen eher Namen?"
+      },
+      "en": {
+        "text": "Which of you is more likely to give plants names?"
+      }
+    },
+    {
+      "id": "quiz079",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch lacht eher an der falschen Stelle?"
+      },
+      "en": {
+        "text": "Which of you is more likely to laugh at the wrong moment?"
+      }
+    },
+    {
+      "id": "quiz080",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch hat eher Snacks in der Tasche?"
+      },
+      "en": {
+        "text": "Which of you is more likely to have snacks in the bag?"
+      }
+    },
+    {
+      "id": "quiz081",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch fragt eher nach dem Weg?"
+      },
+      "en": {
+        "text": "Which of you is more likely to ask for directions?"
+      }
+    },
+    {
+      "id": "quiz082",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch schläft eher auf der Autofahrt ein?"
+      },
+      "en": {
+        "text": "Which of you is more likely to fall asleep on a car ride?"
+      }
+    },
+    {
+      "id": "quiz083",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch macht eher bei einem Quiz im Fernsehen laut mit?"
+      },
+      "en": {
+        "text": "Which of you is more likely to answer out loud during a TV quiz?"
+      }
+    },
+    {
+      "id": "quiz084",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch probiert eher ein neues Hobby aus?"
+      },
+      "en": {
+        "text": "Which of you is more likely to try out a new hobby?"
+      }
+    },
+    {
+      "id": "quiz085",
+      "status": "draft",
+      "kind": "who",
+      "de": {
+        "text": "Wer von euch findet eher im Sonnenuntergang den perfekten Fotomoment?"
+      },
+      "en": {
+        "text": "Which of you is more likely to find the perfect photo moment at sunset?"
+      }
+    }
+  ]
+}

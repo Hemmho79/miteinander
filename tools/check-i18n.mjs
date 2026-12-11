@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-const LOCALES = ["de", "en"];
+const LOCALES = ["de", "en", "fr"];
 const SRC = "web/src";
 const ALLOWED_JSX_TEXT = new Set(["mit", "einander"]); // brand wordmark, same in every language
 
@@ -49,7 +49,7 @@ for (const file of files) {
   const code = readFileSync(file, "utf8");
   for (const m of code.matchAll(/\bt\(\s*"([\w.-]+)"/g)) {
     used++;
-    if (!allKeys.has(m[1])) problems.push(`${file}: unknown key ${m[1]}`);
+    if (!allKeys.has(m[1]) && !allKeys.has(`${m[1]}_other`)) problems.push(`${file}: unknown key ${m[1]}`);
   }
   for (const m of code.matchAll(/\bt\(\s*`([\w.-]*)\$\{/g)) {
     used++;

@@ -1,0 +1,61 @@
+// Android app (A-06): a Trusted Web Activity around the web app, built with androidbrowserhelper.
+// Content, updates and data come from the server; the shell adds the launcher entry and lets web
+// push appear as this app's notifications. The server address is a build property (mtHost) or is
+// asked once at first start; the version comes from package.json. Signing: android/signing.properties if present (never in the
+// repository), otherwise the debug key of the build machine.
+import groovy.json.JsonSlurper
+
+plugins {
+    id "com.android.application"
+}
+
+def pkg = new JsonSlurper().parse(file("../../package.json"))
+def (major, minor, patch) = pkg.version.tokenize(".").collect { it.replaceAll(/\D.*/, "").toInteger() }
+// Without mtHost the app asks for the server address at first start (general test build).
+def host = (project.findProperty("mtHost") ?: "").trim()
+if (host && !(host ==~ /^[a-z0-9.-]+$/)) throw new GradleException("mtHost must be a plain host name, e.g. app.example.org")
+
+def signing = new Properties()
+def signingFile = rootProject.file("signing.properties")
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace "app.miteinander.twa"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.miteinander.twa"
+        minSdk 26
+        targetSdk 35
+        versionCode major * 10000 + minor * 100 + patch
+        versionName pkg.version
+        resValue "string", "host", host
+    }
+
+    signingConfigs {
+        if (signing.getProperty("storeFile")) {
+            upload {
+                storeFile rootProject.file(signing.getProperty("storeFile"))
+                storePassword signing.getProperty("storePassword")
+                keyAlias signing.getProperty("keyAlias")
+                keyPassword signing.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signing.getProperty("storeFile") ? signingConfigs.upload : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

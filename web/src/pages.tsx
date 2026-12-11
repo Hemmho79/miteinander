@@ -1,14 +1,27 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { YearCard } from "./share/YearCard";
+import { MonthCard } from "./share/MonthCard";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
-import { PasskeyCard } from "./couple/Passkey";
+import { PasskeyCard, PasskeyOffer } from "./couple/Passkey";
+import { VaultCard } from "./couple/VaultCard";
 import { DistanceToday } from "./config/Distance";
+import { PrefMiniQuestion } from "./prefs/Preferences";
 import { ReminderCard, ReminderHint } from "./couple/Reminder";
 import { Card, LinkButton, Skeleton } from "./components/ui";
 import { AppLockCard, SafetyCard } from "./safety/Pages";
+import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
+import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
+import { CheckinEntry, CheckinToday } from "./couple/Checkin";
+import { HouseEntry, HouseToday } from "./couple/House";
+import { DaysEntry, DaysToday } from "./couple/Days";
+import { WishesEntry } from "./couple/Wishes";
+import { StoryEntry } from "./couple/Story";
+import { CoupleTimeEntry } from "./couple/CoupleTime";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
+import { RemoteQuizCard } from "./quiz/RemoteQuiz";
 import { useSolo } from "./solo/SoloContext";
 import { DailyRitual, RevealedAnswers, useLang, usePartnerName } from "./solo/ui";
 import { PartnerSettings, ResetSolo } from "./solo/SoloSettingsCards";
@@ -18,6 +31,8 @@ import { useCouple } from "./couple/CoupleContext";
 import { CoupleReview, CoupleRitual, dayStatus, useCouplePartnerName } from "./couple/ui";
 import { CoupleSettings } from "./couple/CoupleSettings";
 import { MetricsCard } from "./support/Metrics";
+import { PlayTogether, QuizHint } from "./quiz/QuizHint";
+import { CatchUpCard, SeasonCalendar, SeasonLine, SeasonOffer } from "./couple/Seasons";
 
 
 function Strip() {
@@ -38,6 +53,7 @@ function CoupleToday() {
   const partner = useCouplePartnerName();
   const q = today ? questionById(today.questionId) : undefined;
   if (me?.status === "open") return <CoupleRitual />;
+  if (me?.memorial) return <MemorialToday />;
   return (
     <>
       <Strip />
@@ -47,6 +63,7 @@ function CoupleToday() {
         <Card title={t("today.dailyTitle")} icon="💭" chip={today && q ? t(`solo.${dayStatus(today)}`) : undefined}>
           {today && q ? (
             <>
+              <SeasonLine season={today.season} />
               <p className="question-preview">{questionText(q, lang, today.variant)}</p>
               <div className="actions">
                 <LinkButton href="/question" label={today.mine ? t("solo.view") : t("solo.answerNow")} />
@@ -56,10 +73,21 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <DaysToday />
+        <CheckinToday />
+        <HouseToday />
+        <OwnQuestionsToday />
+        <CatchUpCard />
+        <SeasonCalendar />
+        <SeasonOffer />
+        <RemoteQuizCard onToday onPlay={() => navigate("/quiz#fern")} />
         <Card title={t("couple.pairedTitle")} icon="💞">
           <p>{t("couple.pairedBody", { name: partner })}</p>
         </Card>
+        <PasskeyOffer />
         <DistanceToday />
+        {today && <PrefMiniQuestion date={today.date} revealed={today.revealed} />}
+        {today?.mine && <QuizHint moment="today" />}
       </div>
     </>
   );
@@ -95,13 +123,31 @@ function SoloToday() {
         <Card title={t("solo.soloModeTitle")} icon="🧘">
           <p>{t("solo.soloModeBody", { name: partner })}</p>
         </Card>
+        {today && <PrefMiniQuestion date={today.date} revealed={Boolean(today.revealedAt)} />}
+        {today?.mine && <QuizHint moment="today" />}
       </div>
     </>
   );
 }
 
+// M17c: rated heart days; the planning code loads only when there is something to show.
+const OurDays = lazy(() => import("./ideas/OurDays").then((m) => ({ default: m.OurDays })));
+
 function Review() {
-  return useCouple().active ? <CoupleReview /> : <SoloReview />;
+  const couple = useCouple();
+  const { t } = useTranslation();
+  const partner = usePartnerName();
+  const couplePartner = useCouplePartnerName();
+  return (
+    <>
+      <Suspense fallback={null}>
+        <OurDays partnerName={(couple.active ? couplePartner : partner) || t("solo.partnerDefault")} />
+      </Suspense>
+      {couple.active && <MonthCard />}
+      {couple.active && <YearCard partnerName={couplePartner || t("solo.partnerDefault")} />}
+      {couple.active ? <CoupleReview /> : <SoloReview />}
+    </>
+  );
 }
 
 export function SoloReview() {
@@ -137,7 +183,9 @@ export function SoloReview() {
 }
 
 function Question() {
-  return useCouple().active ? <CoupleRitual /> : <DailyRitual />;
+  const couple = useCouple();
+  if (couple.me?.memorial) return <MemorialToday />;
+  return couple.active ? <CoupleRitual /> : <DailyRitual />;
 }
 
 // The planning code and its data load only when "Plan" is opened.
@@ -177,6 +225,8 @@ function About() {
       <div className="actions">
         <LinkButton href="/privacy" label={t("pages.privacy")} secondary />
         <LinkButton href="/help" label={t("more.contact")} secondary />
+        <LinkButton href="/brueckentage" label={t("pages.bridges")} secondary />
+        <LinkButton href="/schenken" label={t("pages.gift")} secondary />
       </div>
     </Card>
   );
@@ -222,6 +272,14 @@ function More() {
   const couple = useCouple().active;
   return (
     <div className="grid">
+      <PlayTogether />
+      {couple && <CheckinEntry />}
+      {couple && <HouseEntry />}
+      {couple && <DaysEntry />}
+      {couple && <WishesEntry />}
+      {couple && <StoryEntry />}
+      {couple && <CoupleTimeEntry />}
+      {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />
       {couple ? <CoupleSettings /> : <PartnerSettings />}
@@ -229,10 +287,13 @@ function More() {
       {couple && <ReminderCard />}
       {couple && <PlusCard />}
       {couple && <PasskeyCard />}
+      {couple && <VaultCard />}
       {couple && <GoogleCard />}
       {couple && <MetricsCard />}
       <SafetyCard />
       <AppLockCard />
+      <DisguiseCard />
+      {couple && <MemorialCard />}
       <About />
       <ResetSolo />
     </div>

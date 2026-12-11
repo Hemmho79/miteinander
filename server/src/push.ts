@@ -8,6 +8,7 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, type KeyO
 import type { Auth } from "./couples.js";
 import { decrypt, encrypt } from "./crypto.js";
 import type { DB } from "./db.js";
+import { daysUntil, nextOccurrence } from "./shared/days.js";
 import { dateInZone } from "./shared/logic.js";
 
 export type PushMode = "on" | "off" | "fake";
@@ -17,6 +18,9 @@ const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla
 const MAX_ENDPOINT = 1024;
 /** Reminders that are late (restart, sleep) are still sent within this window, never later. */
 const CATCH_UP_MIN = 60;
+
+/** Days before an important day that bring a reminder (M27). */
+export const REMIND_BEFORE = [7, 1, 0];
 
 const b64url = (b: Buffer) => b.toString("base64url");
 
@@ -99,7 +103,14 @@ export class ReminderService {
     private subject: string,
     private now: () => number,
     private send: PushSender = (endpoint) => this.httpSend(endpoint),
+    /** M27 (F-104): dates ("MM-DD" or "YYYY-MM-DD") worth a reminder for this member, also after answering. */
+    private importantDates: (groupId: string, memberId: string) => string[] = () => [],
   ) {}
+
+  /** A week before, the day before and on the day itself. */
+  private dayDue(groupId: string, memberId: string, today: string): boolean {
+    return this.importantDates(groupId, memberId).some((d) => REMIND_BEFORE.includes(daysUntil(today, nextOccurrence(d, today))));
+  }
 
   private get available() {
     return this.mode !== "off" && this.vapid !== null;
@@ -154,7 +165,7 @@ export class ReminderService {
     const due = this.db
       .prepare(
         `SELECT m.id, m.grp_id, m.reminder_time, m.reminder_tz, m.reminder_last, g.tz AS gtz FROM member m JOIN grp g ON g.id = m.grp_id
-         WHERE m.reminder_time IS NOT NULL AND g.status = 'paired' AND EXISTS (SELECT 1 FROM push_sub s WHERE s.member_id = m.id)`,
+         WHERE m.reminder_time IS NOT NULL AND m.memorial_since IS NULL AND g.status = 'paired' AND EXISTS (SELECT 1 FROM push_sub s WHERE s.member_id = m.id)`,
       )
       .all() as { id: string; grp_id: string; reminder_time: string; reminder_tz: string; reminder_last: string | null; gtz: string }[];
     let count = 0;
@@ -167,7 +178,8 @@ export class ReminderService {
       // The couple's day follows the couple's zone; who already answered gets no reminder.
       const answered = this.db.prepare("SELECT 1 FROM answer WHERE grp_id = ? AND date = ? AND member_id = ?").get(m.grp_id, dateInZone(at, m.gtz), m.id);
       this.db.prepare("UPDATE member SET reminder_last = ? WHERE id = ?").run(day, m.id);
-      if (answered) continue;
+      // An important day is the one reason to come after answering; the push still carries nothing.
+      if (answered && !this.dayDue(m.grp_id, m.id, day)) continue;
       const subs = this.db.prepare("SELECT device_id, endpoint_enc FROM push_sub WHERE member_id = ?").all(m.id) as { device_id: string; endpoint_enc: Buffer }[];
       for (const s of subs) {
         const endpoint = decrypt(this.dataKey, s.endpoint_enc, `push:${s.device_id}`);
