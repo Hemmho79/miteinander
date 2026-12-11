@@ -166,14 +166,16 @@ export interface YearCardInput {
 export async function drawYearCard(input: YearCardInput): Promise<Blob> {
   const { el, ctx } = await canvas();
   let y = header(ctx, input.byline, input.title) + 10;
+  // Up to five figures (M28): from four on smaller, so all fit above the footer.
+  const compact = input.figures.length > 3;
   for (const [n, label] of input.figures) {
     ctx.fillStyle = C.primary;
-    ctx.font = `800 120px ${FONT}`;
+    ctx.font = `800 ${compact ? 84 : 120}px ${FONT}`;
     ctx.fillText(n, PAD, y);
     ctx.fillStyle = C.text;
-    ctx.font = `600 40px ${FONT}`;
-    ctx.fillText(wrap((s) => ctx.measureText(s).width, label, INNER, 1)[0]!, PAD, y + 132);
-    y += 220;
+    ctx.font = `600 ${compact ? 34 : 40}px ${FONT}`;
+    ctx.fillText(wrap((s) => ctx.measureText(s).width, label, INNER, 1)[0]!, PAD, y + (compact ? 96 : 132));
+    y += compact ? 160 : 220;
   }
   if (input.line) {
     ctx.fillStyle = C.plum;

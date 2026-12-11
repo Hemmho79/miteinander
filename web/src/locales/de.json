@@ -1721,9 +1721,19 @@
     "yearHearts_other": "gemeinsame Tage mit Herz",
     "yearTop": "Am häufigsten: {{kind}}",
     "yearIntro": "Nur die Zahlen dieses Jahres als Bild, keine Antworten und keine Namen. Teilen geht erst, wenn {{name}} zustimmt.",
-    "yearAlt": "Karte: Euer Jahr {{year}}, {{questions}} Fragen, {{hearts}} Tage mit Herz",
     "bridgeMain_one": "{{leave}} Urlaubstag, {{free}} Tage frei",
-    "bridgeMain_other": "{{leave}} Urlaubstage, {{free}} Tage frei"
+    "bridgeMain_other": "{{leave}} Urlaubstage, {{free}} Tage frei",
+    "figuresAlt": "Karte: {{title}}, {{list}}",
+    "yearCheckins_one": "Wochen-Check-in zusammen",
+    "yearCheckins_other": "Wochen-Check-ins zusammen",
+    "yearOwn_one": "eigene Frage beantwortet",
+    "yearOwn_other": "eigene Fragen beantwortet",
+    "yearHouse_one": "Haushaltsrunde zusammen",
+    "yearHouse_other": "Haushaltsrunden zusammen",
+    "monthTitle": "Euer {{month}}",
+    "monthIntro": "Was ihr im letzten Monat zusammen gemacht habt. Nur Zahlen, nur Gemeinsames.",
+    "monthPick": "Monat",
+    "monthNone": "Im {{month}} gab es nichts Gemeinsames zu zählen. Das ist in Ordnung."
   },
   "ideaPage": {
     "missingTitle": "Idee nicht gefunden",

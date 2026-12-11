@@ -1721,9 +1721,19 @@
     "yearHearts_other": "jours communs avec un cœur",
     "yearTop": "Le plus souvent : {{kind}}",
     "yearIntro": "Seulement les chiffres de cette année en image, sans réponses ni prénoms. Le partage ne fonctionne que si {{name}} est d'accord.",
-    "yearAlt": "Carte : votre {{year}}, {{questions}} questions, {{hearts}} jours avec un cœur",
     "bridgeMain_one": "{{leave}} jour de congé, {{free}} jours libres",
-    "bridgeMain_other": "{{leave}} jours de congé, {{free}} jours libres"
+    "bridgeMain_other": "{{leave}} jours de congé, {{free}} jours libres",
+    "figuresAlt": "Carte : {{title}}, {{list}}",
+    "yearCheckins_one": "point de la semaine ensemble",
+    "yearCheckins_other": "points de la semaine ensemble",
+    "yearOwn_one": "question personnelle répondue",
+    "yearOwn_other": "questions personnelles répondues",
+    "yearHouse_one": "tour du ménage ensemble",
+    "yearHouse_other": "tours du ménage ensemble",
+    "monthTitle": "Votre mois de {{month}}",
+    "monthIntro": "Ce que vous avez fait ensemble le mois dernier. Uniquement des chiffres, uniquement ce que vous avez partagé.",
+    "monthPick": "Mois",
+    "monthNone": "Rien de partagé à compter en {{month}}. Ce n’est pas grave."
   },
   "ideaPage": {
     "missingTitle": "Idée introuvable",

@@ -1721,9 +1721,19 @@
     "yearHearts_other": "shared days with a heart",
     "yearTop": "Most often: {{kind}}",
     "yearIntro": "Only this year's numbers as a picture, no answers and no names. Sharing works only once {{name}} agrees.",
-    "yearAlt": "Card: your {{year}}, {{questions}} questions, {{hearts}} days with a heart",
     "bridgeMain_one": "{{leave}} day of leave, {{free}} days off",
-    "bridgeMain_other": "{{leave}} days of leave, {{free}} days off"
+    "bridgeMain_other": "{{leave}} days of leave, {{free}} days off",
+    "figuresAlt": "Card: {{title}}, {{list}}",
+    "yearCheckins_one": "weekly check-in together",
+    "yearCheckins_other": "weekly check-ins together",
+    "yearOwn_one": "own question answered",
+    "yearOwn_other": "own questions answered",
+    "yearHouse_one": "household round together",
+    "yearHouse_other": "household rounds together",
+    "monthTitle": "Your {{month}}",
+    "monthIntro": "What you did together last month. Numbers only, only what you shared.",
+    "monthPick": "Month",
+    "monthNone": "Nothing shared to count in {{month}}. That’s fine."
   },
   "ideaPage": {
     "missingTitle": "Idea not found",

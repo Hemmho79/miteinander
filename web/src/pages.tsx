@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { YearCard } from "./share/YearCard";
+import { MonthCard } from "./share/MonthCard";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
 import { PasskeyCard, PasskeyOffer } from "./couple/Passkey";
@@ -141,6 +142,7 @@ function Review() {
       <Suspense fallback={null}>
         <OurDays partnerName={(couple.active ? couplePartner : partner) || t("solo.partnerDefault")} />
       </Suspense>
+      {couple.active && <MonthCard />}
       {couple.active && <YearCard partnerName={couplePartner || t("solo.partnerDefault")} />}
       {couple.active ? <CoupleReview /> : <SoloReview />}
     </>

@@ -706,6 +706,7 @@ export async function buildApp(
   // ---------- date-match card and "Euer Jahr in Herzen" (M18c, F-94, F-30, F-31) ----------
   const subject = (req: FastifyRequest) => body(req)["subject"];
   app.get("/api/year", withAuth((a) => ({ years: year.list(a) })));
+  app.get("/api/months", withAuth((a) => ({ months: year.months(a) })));
   app.get("/api/cards", withAuth((a) => cards.list(a)));
   app.post("/api/cards/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.request(a, subject(req)))));
   app.post("/api/cards/decide", withAuth((a, req, reply) => {

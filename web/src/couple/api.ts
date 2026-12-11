@@ -1,5 +1,5 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
-import type { YearStats } from "../../../server/src/shared/year";
+import type { MonthStats, YearStats } from "../../../server/src/shared/year";
 import type { HouseAssessment } from "../../../server/src/shared/house";
 import type {
   AuthenticationResponseJSON,
@@ -255,7 +255,7 @@ export interface CardShareView {
   status: "pending" | "approved" | "declined" | "revoked";
   mine: boolean;
 }
-export type { YearStats };
+export type { MonthStats, YearStats };
 
 export type GiftPlan = "year" | "lifetime";
 export interface GiftOffer {
@@ -375,6 +375,7 @@ export const api = {
   cardRevoke: (subject: string) => call<CardShareView>("POST", "/api/cards/revoke", { subject }),
   cardExport: (subject: string) => call<CardShareView>("POST", "/api/cards/export", { subject }),
   years: () => call<{ years: YearStats[] }>("GET", "/api/year"),
+  months: () => call<{ months: MonthStats[] }>("GET", "/api/months"),
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
   setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),

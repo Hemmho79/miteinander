@@ -35,6 +35,9 @@ export function YearCard(props: { partnerName: string }) {
   const figures: [string, string][] = [
     [s.questions, t("cards.yearQuestions", { count: s.questions })] as const,
     [s.hearts, t("cards.yearHearts", { count: s.hearts })] as const,
+    [s.checkins, t("cards.yearCheckins", { count: s.checkins })] as const,
+    [s.ownQuestions, t("cards.yearOwn", { count: s.ownQuestions })] as const,
+    [s.houseRounds, t("cards.yearHouse", { count: s.houseRounds })] as const,
   ]
     .filter(([n]) => n > 0)
     .map(([n, label]) => [num.format(n), label]);
@@ -68,7 +71,7 @@ export function YearCard(props: { partnerName: string }) {
           partner={props.partnerName}
           intro={t("cards.yearIntro", { name: props.partnerName })}
           fileName={`miteinander-${s.year}.png`}
-          alt={t("cards.yearAlt", { year: s.year, questions: s.questions, hearts: s.hearts })}
+          alt={t("cards.figuresAlt", { title, list: figures.map(([n, label]) => `${n} ${label}`).join(", ") })}
           draw={() => drawYearCard({ byline: t("cards.byline"), title, figures, line: kindLine, appName: t("app.name") })}
         />
       </Card>
