@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0 (11. Dezember 2026)
+
+- Doppelt so viele Fragen: 1132 Grundfragen statt 566, in den Paketen Auf Distanz, Queer, Patchwork, Lange zusammen und Frisch zusammen je 300 statt 150. Zusammen 2663 Fragen. Die saisonalen Pakete bleiben unverändert.
+- Alle neuen Fragen sind Entwürfe. Die fachliche Prüfung steht für sie wie für die bisherigen noch aus. Eine Instanz, die nur geprüfte Fragen ausliefert, zeigt sie erst nach der Freigabe.
+
 ## 0.18.1 (11. Dezember 2026)
 
 - Saisonale Pakete: Wählt ihr den Adventskalender oder die Valentinswoche, nachdem heute schon jemand die übliche Frage beantwortet hat, bleibt diese Frage für heute stehen. Neu zeigt „Heute“ den Kalender trotzdem sofort, mit dem Hinweis, dass er ab morgen läuft. Bisher war bis zum nächsten Tag nirgends etwas zu sehen.

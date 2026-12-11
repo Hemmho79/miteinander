@@ -7,12 +7,12 @@ import { PACKS, QUESTION_STATUS, SEASONS, SEASON_DAYS, type Pack, type Question,
 
 /** Planned size per pool (Entscheidung M12-B): 400 base questions, 150 per pack. */
 export const TARGETS: Record<"base" | Pack | Season, number> = {
-  base: 400,
-  distance: 150,
-  queer: 150,
-  patchwork: 150,
-  longterm: 150,
-  fresh: 150,
+  base: 1132,
+  distance: 300,
+  queer: 300,
+  patchwork: 300,
+  longterm: 300,
+  fresh: 300,
   ...SEASON_DAYS,
 };
 
