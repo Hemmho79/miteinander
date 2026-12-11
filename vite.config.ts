@@ -10,9 +10,11 @@ export default defineConfig({
     outDir: "../dist/web",
     emptyOutDir: true,
     assetsInlineLimit: 0, // no data: URLs, keeps the CSP simple
+    // The question chunk alone is about 900 kB raw (2663 questions, 210 kB gzip); the app code stays far below.
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        // The question catalogue (M12, about 1000 questions) in a chunk of its own: a content
+        // The question catalogue (M12, about 2700 questions) in a chunk of its own: a content
         // release does not change the app code's file and the other way round, so the service
         // worker downloads only what changed.
         manualChunks: (id) => (id.includes("/content/questions.json") ? "questions" : undefined),
