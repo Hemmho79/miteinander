@@ -463,6 +463,34 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (grp_id, period, member_id)
   );
   `,
+  // M26 (F-103): household estimate. One open round per couple; own task texts and assessments
+  // encrypted; the other person's assessment only once both are done (A-02). A revealed round is
+  // kept only if both want it; otherwise the next round deletes it.
+  `
+  CREATE TABLE house_round (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    started_at INTEGER NOT NULL,
+    kept INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX house_round_grp ON house_round (grp_id);
+  CREATE TABLE house_task (
+    id TEXT PRIMARY KEY,
+    round_id TEXT NOT NULL REFERENCES house_round(id) ON DELETE CASCADE,
+    key TEXT,
+    text_enc BLOB,
+    added_by TEXT REFERENCES member(id) ON DELETE CASCADE,
+    pos INTEGER NOT NULL
+  );
+  CREATE TABLE house_answer (
+    round_id TEXT NOT NULL REFERENCES house_round(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    value_enc BLOB NOT NULL,
+    done_at INTEGER NOT NULL,
+    keep INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (round_id, member_id)
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

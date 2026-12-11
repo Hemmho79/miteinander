@@ -26,6 +26,7 @@ import { PasskeyService } from "./passkey.js";
 import { RemoteQuizService } from "./quiz.js";
 import { OwnQuestionService } from "./ownq.js";
 import { CheckinService } from "./checkin.js";
+import { HouseService } from "./house.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -349,6 +350,23 @@ export async function buildApp(
     void reply.header("Cache-Control", "no-store");
     return checkin.view(a);
   }));
+  // M26 (F-103): household estimate. Changing is like answering (trial or Plus); reading,
+  // keeping and deleting stay free. The other estimate only once both are done (A-02).
+  const house = new HouseService(opts.db, opts.cfg.dataKey, hub, now);
+  const H_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, locked: 409, exists: 409, too_many: 409 };
+  const sendHouse = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(H_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const hid = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/house", withAuth((a, _req, reply) => {
+    void reply.header("Cache-Control", "no-store");
+    return house.view(a);
+  }));
+  app.post("/api/house", withPlus((a, _req, reply) => sendHouse(reply, house.start(a))));
+  app.post("/api/house/tasks", withPlus((a, req, reply) => sendHouse(reply, house.addTask(a, body(req)["text"]))));
+  app.delete("/api/house/tasks/:id", withAuth((a, req, reply) => sendHouse(reply, house.removeTask(a, hid(req)))));
+  app.put("/api/house/estimate", withPlus((a, req, reply) => sendHouse(reply, house.estimate(a, body(req)["answers"]))));
+  app.put("/api/house/keep", withAuth((a, req, reply) => sendHouse(reply, house.keep(a, body(req)["keep"]))));
+  app.delete("/api/house/:id", withAuth((a, req, reply) => sendHouse(reply, house.remove(a, hid(req)))));
   app.put("/api/checkin", withPlus((a, req, reply) => {
     const r = checkin.answer(a, body(req)["answers"]);
     return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
@@ -416,7 +434,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

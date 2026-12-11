@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useReducer, useRef, type ReactNode } from "react";
 import { OwnQuestionsPage } from "./couple/OwnQuestions";
 import { CheckinPage } from "./couple/Checkin";
+import { HousePage } from "./couple/House";
 import { appName, isDisguised } from "./safety/disguise";
 import { CONTENT_EVENT } from "./content/overlay";
 import { useTranslation } from "react-i18next";
@@ -222,5 +223,7 @@ function ExtraView(props: { page: Exclude<ExtraPage, "setup"> }) {
       return <OwnQuestionsPage />;
     case "checkin":
       return <CheckinPage />;
+    case "house":
+      return <HousePage />;
   }
 }

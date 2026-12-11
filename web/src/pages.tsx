@@ -12,6 +12,7 @@ import { AppLockCard, SafetyCard } from "./safety/Pages";
 import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
 import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
 import { CheckinEntry, CheckinToday } from "./couple/Checkin";
+import { HouseEntry, HouseToday } from "./couple/House";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -68,6 +69,7 @@ function CoupleToday() {
           )}
         </Card>
         <CheckinToday />
+        <HouseToday />
         <OwnQuestionsToday />
         <CatchUpCard />
         <SeasonCalendar />
@@ -265,6 +267,7 @@ function More() {
     <div className="grid">
       <PlayTogether />
       {couple && <CheckinEntry />}
+      {couple && <HouseEntry />}
       {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unveröffentlicht (M23 bis M25)
+## Unveröffentlicht (M23 bis M26)
 
+- Haushalt und Denkarbeit (F-103): 16 typische Aufgaben, sichtbare wie Putzen und unsichtbare wie Termine im Kopf, dazu eigene Einträge. Jede Person schätzt für sich ein, wer was übernimmt und wie es sich anfühlt; aufgedeckt wird, wenn beide fertig sind. Danach Gesprächsanstöße zu den größten Unterschieden. Keine Punkte, keine Strichliste. Eine Runde bleibt nach der nächsten nur, wenn beide sie aufheben möchten.
 - Wochen-Check-in (F-102): Einmal pro Woche vier feste Fragen. Jede Person antwortet für sich; aufgedeckt wird, wenn beide geantwortet haben. Auslassen hat keine Folgen, es gibt keine Serien. Der Tag ist Sonntag, ein anderer gilt, sobald beide zustimmen. Frühere Wochen bleiben unter „Frühere Wochen“, bis ihr entkoppelt.
 - Eigene Fragen (F-16): Unter „Mehr“ stellst du der anderen Person eine eigene Frage. Ihr beantwortet sie beide; die andere Antwort siehst du erst, wenn beide geantwortet haben. Wer gefragt wird, kann mit „Lieber nicht“ die Frage für beide entfernen. Höchstens drei offene Fragen pro Person. Wartet eine Frage auf dich, zeigt „Heute“ einen Hinweis.
 - „Wer von uns?“-Runde (F-15): Im Paar-Quiz gibt es eine Runde nur mit „Wer von euch eher …?“-Fragen, auf einem Gerät oder jede Person auf ihrem eigenen. 30 neue Fragen dazu, als Entwurf zur Prüfung.

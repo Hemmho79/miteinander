@@ -1,5 +1,6 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
 import type { YearStats } from "../../../server/src/shared/year";
+import type { HouseAssessment } from "../../../server/src/shared/house";
 import type {
   AuthenticationResponseJSON,
   PublicKeyCredentialCreationOptionsJSON,
@@ -119,6 +120,22 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M26 (F-103): household estimate; partner only once both are done (A-02), in my words. */
+export interface HouseRound {
+  id: string;
+  startedAt: number;
+  tasks: { id: string; key: string | null; text: string | null; byMe: boolean }[];
+  mine: HouseAssessment[] | null;
+  partnerDone: boolean;
+  partner: HouseAssessment[] | null;
+  keepMine: boolean;
+  keepPartner: boolean;
+}
+export interface HouseView {
+  round: HouseRound | null;
+  kept: HouseRound[];
+}
+
 /** M25 (F-102): the weekly check-in; partner only once both answered (A-02). */
 export interface CheckinWeek {
   period: string;
@@ -161,6 +178,7 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
   checkins?: { period: string; answers: string[] }[];
   ownQuestions?: { question: string; askedByMe: boolean; myAnswer: string | null; askedAt: string }[];
   vacation: { from: string; to: string; settings: WorkSettingsData | null; quota: Quota | null; wishes: string[]; confirmed: string[] | null; kinds?: { day: string; kind: DayKind }[] }[];
@@ -243,6 +261,13 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  house: () => call<HouseView>("GET", "/api/house"),
+  houseStart: () => call<HouseView>("POST", "/api/house"),
+  houseAddTask: (text: string) => call<HouseView>("POST", "/api/house/tasks", { text }),
+  houseRemoveTask: (id: string) => call<HouseView>("DELETE", `/api/house/tasks/${encodeURIComponent(id)}`),
+  houseEstimate: (answers: HouseAssessment[]) => call<HouseView>("PUT", "/api/house/estimate", { answers }),
+  houseKeep: (keep: boolean) => call<HouseView>("PUT", "/api/house/keep", { keep }),
+  houseDelete: (id: string) => call<HouseView>("DELETE", `/api/house/${encodeURIComponent(id)}`),
   checkin: () => call<CheckinView>("GET", "/api/checkin"),
   checkinAnswer: (answers: string[]) => call<CheckinView>("PUT", "/api/checkin", { answers }),
   ownQuestions: () => call<{ questions: OwnQuestion[] }>("GET", "/api/own"),
