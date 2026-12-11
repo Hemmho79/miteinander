@@ -39,6 +39,8 @@ export interface OwnProfile {
   timeZone?: string;
   reachableFrom?: string;
   reachableTo?: string;
+  /** Own birthday (F-104, M27), "MM-DD" or with the year "YYYY-MM-DD"; the other person sees it. */
+  birthday?: string;
 }
 
 /** What the other person sees of my profile. */
@@ -100,6 +102,7 @@ export const OWN_FIELD_STEP: Record<keyof OwnProfile, ConsentStep | null> = {
   timeZone: null,
   reachableFrom: null,
   reachableTo: null,
+  birthday: null,
 };
 export const SHARED_FIELD_STEP: Record<SharedField, ConsentStep | null> = {
   relationship: "relationship",
@@ -176,6 +179,11 @@ export function validateProfilePatch(patch: unknown): Partial<Record<keyof OwnPr
           else if (validTime(v)) out[key as "reachableFrom"] = v;
           else return null;
           break;
+        case "birthday":
+          if (v === null || v === "") out.birthday = null;
+          else if (validDayOfYear(v)) out.birthday = v as string;
+          else return null;
+          break;
         case "excludedTopics": {
           if (v === null) {
             out.excludedTopics = null;
@@ -192,6 +200,19 @@ export function validateProfilePatch(patch: unknown): Partial<Record<keyof OwnPr
     return null;
   }
   return out;
+}
+
+/** "MM-DD" (any year, 29 February allowed) or a real "YYYY-MM-DD" not in the future-far. */
+export function validDayOfYear(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return false;
+  const year = m[1] ? Number(m[1]) : 2024; // a leap year, so 29 February counts without a year
+  if (m[1] && (year < 1900 || year > 2100)) return false;
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return d.getUTCMonth() === month - 1 && d.getUTCDate() === day;
 }
 
 export function applyProfilePatch(profile: OwnProfile, patch: Partial<Record<keyof OwnProfile, unknown>>): OwnProfile {

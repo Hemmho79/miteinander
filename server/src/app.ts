@@ -27,6 +27,7 @@ import { RemoteQuizService } from "./quiz.js";
 import { OwnQuestionService } from "./ownq.js";
 import { CheckinService } from "./checkin.js";
 import { HouseService } from "./house.js";
+import { SpecialDayService } from "./days.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -367,6 +368,16 @@ export async function buildApp(
   app.put("/api/house/estimate", withPlus((a, req, reply) => sendHouse(reply, house.estimate(a, body(req)["answers"]))));
   app.put("/api/house/keep", withAuth((a, req, reply) => sendHouse(reply, house.keep(a, body(req)["keep"]))));
   app.delete("/api/house/:id", withAuth((a, req, reply) => sendHouse(reply, house.remove(a, hid(req)))));
+  // M27 (F-104): important shared days; a proposal applies once the other agrees (F-82). Free.
+  const days = new SpecialDayService(opts.db, opts.cfg.dataKey, hub, now);
+  const D_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, too_many: 409, locked: 409 };
+  const sendDays = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(D_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const did = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/days", withAuth((a) => days.list(a)));
+  app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
+  app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
+  app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
   app.put("/api/checkin", withPlus((a, req, reply) => {
     const r = checkin.answer(a, body(req)["answers"]);
     return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
@@ -434,7 +445,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

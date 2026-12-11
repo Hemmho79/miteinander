@@ -13,6 +13,7 @@ import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
 import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
 import { CheckinEntry, CheckinToday } from "./couple/Checkin";
 import { HouseEntry, HouseToday } from "./couple/House";
+import { DaysEntry, DaysToday } from "./couple/Days";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -68,6 +69,7 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <DaysToday />
         <CheckinToday />
         <HouseToday />
         <OwnQuestionsToday />
@@ -268,6 +270,7 @@ function More() {
       <PlayTogether />
       {couple && <CheckinEntry />}
       {couple && <HouseEntry />}
+      {couple && <DaysEntry />}
       {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />

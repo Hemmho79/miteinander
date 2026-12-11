@@ -491,6 +491,20 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (round_id, member_id)
   );
   `,
+  // M27 (F-104): important shared days. A proposal applies once the other person agrees (F-82);
+  // either person removes a day for both. Titles encrypted.
+  `
+  CREATE TABLE special_day (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    title_enc BLOB NOT NULL,
+    date TEXT NOT NULL,
+    proposed_by TEXT REFERENCES member(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    agreed_at INTEGER
+  );
+  CREATE INDEX special_day_grp ON special_day (grp_id);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

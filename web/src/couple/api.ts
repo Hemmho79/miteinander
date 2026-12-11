@@ -120,6 +120,15 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M27 (F-104): an important shared day; applies once both agreed (F-82). */
+export interface SpecialDay {
+  id: string;
+  title: string;
+  date: string;
+  agreed: boolean;
+  proposedByMe: boolean;
+}
+
 /** M26 (F-103): household estimate; partner only once both are done (A-02), in my words. */
 export interface HouseRound {
   id: string;
@@ -178,6 +187,7 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  specialDays?: { title: string; date: string; agreed: boolean }[];
   household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
   checkins?: { period: string; answers: string[] }[];
   ownQuestions?: { question: string; askedByMe: boolean; myAnswer: string | null; askedAt: string }[];
@@ -261,6 +271,10 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  days: () => call<{ days: SpecialDay[] }>("GET", "/api/days"),
+  dayPropose: (title: string, date: string) => call<{ days: SpecialDay[] }>("POST", "/api/days", { title, date }),
+  dayAgree: (id: string) => call<{ days: SpecialDay[] }>("POST", `/api/days/${encodeURIComponent(id)}/agree`),
+  dayRemove: (id: string) => call<{ days: SpecialDay[] }>("DELETE", `/api/days/${encodeURIComponent(id)}`),
   house: () => call<HouseView>("GET", "/api/house"),
   houseStart: () => call<HouseView>("POST", "/api/house"),
   houseAddTask: (text: string) => call<HouseView>("POST", "/api/house/tasks", { text }),
