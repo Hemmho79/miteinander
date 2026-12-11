@@ -4,7 +4,7 @@
 // themselves are covered with a fixed clock in server/src/seasons.test.ts.
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { pairedCouple } from "./helpers";
+import { answerToday, pairedCouple } from "./helpers";
 
 test.use({ locale: "de-DE" });
 
@@ -58,6 +58,23 @@ test("in Advent: Today offers the calendar, the other person agrees there, the q
   await expect(card(b, "Ein Adventskalender für euch zwei?")).toHaveCount(0);
   await b.goto("/question");
   await expect(b.getByText(`Adventskalender, Türchen ${day}`)).toBeVisible();
+  await axe(b);
+});
+
+test("in Advent, chosen after today's question was answered: the calendar shows at once and starts tomorrow", async ({ browser }) => {
+  const day = inAdvent();
+  test.skip(day === null || day === 24, "runs only from 1 to 23 December (no test clock on the server)");
+  const { a, b } = await pairedCouple(browser);
+  await a.goto("/question");
+  await answerToday(a, "Schon beantwortet");
+  await a.goto("/");
+  await card(a, "Ein Adventskalender für euch zwei?").getByRole("button", { name: "Adventskalender vorschlagen" }).click();
+  await b.goto("/");
+  await card(b, "Ein Adventskalender für euch zwei?").getByRole("button", { name: "Zustimmen" }).click();
+  const cal = card(b, "Euer Adventskalender");
+  await expect(cal.getByText("Euer Adventskalender läuft ab morgen.", { exact: false })).toBeVisible();
+  await expect(cal.getByRole("button", { name: `Türchen ${day}, noch zu` })).toBeVisible();
+  await expect(b.getByText(`Adventskalender, Türchen ${day}`)).toHaveCount(0);
   await axe(b);
 });
 

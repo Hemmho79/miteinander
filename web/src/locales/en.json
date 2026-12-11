@@ -1811,7 +1811,11 @@
       "closed": "Door {{day}}, still shut",
       "missed": "Door {{day}}, not opened"
     },
-    "doorLegend": "Opened doors show your day. Future and missed doors stay shut; a dot means you can still catch up."
+    "doorLegend": "Opened doors show your day. Future and missed doors stay shut; a dot means you can still catch up.",
+    "startsTomorrow": {
+      "advent": "Your Advent calendar starts tomorrow. Today’s usual question stays, because someone has already answered it.",
+      "valentine": "Your Valentine’s week starts tomorrow. Today’s usual question stays, because someone has already answered it."
+    }
   },
   "contentReview": {
     "pageTitle": "Review content",

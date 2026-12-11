@@ -1811,7 +1811,11 @@
       "closed": "Case {{day}}, encore fermée",
       "missed": "Case {{day}}, pas ouverte"
     },
-    "doorLegend": "Les cases ouvertes montrent votre jour. Les cases futures et manquées restent fermées ; un point signifie que tu peux encore rattraper."
+    "doorLegend": "Les cases ouvertes montrent votre jour. Les cases futures et manquées restent fermées ; un point signifie que tu peux encore rattraper.",
+    "startsTomorrow": {
+      "advent": "Votre calendrier de l’Avent commence demain. La question habituelle reste aujourd’hui, car quelqu’un y a déjà répondu.",
+      "valentine": "Votre semaine de la Saint-Valentin commence demain. La question habituelle reste aujourd’hui, car quelqu’un y a déjà répondu."
+    }
   },
   "contentReview": {
     "pageTitle": "Vérifier les contenus",

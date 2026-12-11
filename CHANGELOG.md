@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 (11. Dezember 2026)
+
+- Saisonale Pakete: Wählt ihr den Adventskalender oder die Valentinswoche, nachdem heute schon jemand die übliche Frage beantwortet hat, bleibt diese Frage für heute stehen. Neu zeigt „Heute“ den Kalender trotzdem sofort, mit dem Hinweis, dass er ab morgen läuft. Bisher war bis zum nächsten Tag nirgends etwas zu sehen.
+
 ## 0.18.0 (M27 bis M29, 11. Dezember 2026)
 
 - Paarzeit (F-22): Unter „Mehr“ trägt jede Person ihre freien Zeiten einer üblichen Woche ein (morgens, nachmittags, abends), auf Wunsch im Wechsel Woche A und Woche B. Ihr seht die Zeiten der nächsten zwei Wochen, in denen ihr beide frei habt. Nur Zeiten, kein Grund und keine Namen; über Kinder oder andere Menschen wird nichts gespeichert. Gehört zum Kalender und damit zu Plus, in der Testzeit nutzbar.

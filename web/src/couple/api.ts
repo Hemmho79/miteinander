@@ -239,6 +239,8 @@ export interface DayView {
   season?: SeasonDay | null;
   /** Today only, only for the person who has not answered it: an open seasonal day (M18d). */
   catchUp?: CatchUp | null;
+  /** Today only: a chosen season runs, but today's usual question was answered before; the season starts then. */
+  seasonStarts?: { name: SeasonDay["name"]; date: string } | null;
 }
 
 /** M18e (F-100): the remote quiz round; the other person's choices only once both are done. */
