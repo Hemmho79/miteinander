@@ -8,7 +8,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp, loadQuestions } from "./app.js";
 import { openDb, type DB } from "./db.js";
 import type { YearStats } from "./shared/year.js";
-import { topKind, yearOpen } from "./shared/year.js";
+import { monthDone, topKind, yearOpen } from "./shared/year.js";
 
 const questions = loadQuestions(path.resolve(__dirname, "../../content/questions.json"));
 const personal = () => randomBytes(32).toString("base64url");
@@ -149,7 +149,7 @@ describe("Euer Jahr in Herzen (F-94)", () => {
     const res = await call("GET", "/api/year", b);
     const years = (res.json() as { years: YearStats[] }).years;
     // 24 December is still ahead: it does not count yet. Only one revealed day.
-    expect(years).toEqual([{ year: 2026, questions: 1, hearts: 2, kinds: { trip: 0, outing: 0, date: 1 }, topKind: "date" }]);
+    expect(years).toEqual([{ year: 2026, questions: 1, hearts: 2, kinds: { trip: 0, outing: 0, date: 1 }, topKind: "date", checkins: 0, ownQuestions: 0, houseRounds: 0 }]);
     expect(res.body).not.toMatch(/GEHEIM|NUREINE|2026-11/);
     expect(log.join("\n")).not.toMatch(/GEHEIM|NUREINE/);
   });
@@ -167,6 +167,26 @@ describe("Euer Jahr in Herzen (F-94)", () => {
     expect((await cards(a, "export", { subject: "year:2026" })).statusCode).toBe(200);
   });
 
+  it("monthly review (F-33): completed months only, only what both did, never content", async () => {
+    clock = Date.UTC(2026, 10, 30, 10);
+    const { a, b } = await pair();
+    await hearts(a, b);
+    await answerToday(a, "GEHEIMA");
+    await answerToday(b, "GEHEIMB");
+    // An own question both answered; another one only its author answered.
+    const own = async (t: string, text: string) => ((await call("POST", "/api/own", t, { text })).json() as { questions: { id: string }[] }).questions.at(-1)!.id;
+    const q1 = await own(a, "Frage-geheim-1");
+    await call("PUT", `/api/own/${q1}/answer`, a, { value: "Antwort-geheim" });
+    await call("PUT", `/api/own/${q1}/answer`, b, { value: "Antwort-geheim" });
+    const q2 = await own(a, "Frage-geheim-2");
+    await call("PUT", `/api/own/${q2}/answer`, a, { value: "Antwort-geheim" });
+    expect((await call("GET", "/api/months", a)).json()).toEqual({ months: [] });
+    clock = Date.UTC(2026, 11, 1, 10);
+    const res = await call("GET", "/api/months", b);
+    expect(res.json()).toEqual({ months: [{ month: "2026-11", questions: 1, hearts: 2, checkins: 0, ownQuestions: 1, houseRounds: 0 }] });
+    expect(res.body).not.toMatch(/geheim|GEHEIM/);
+  });
+
   it("rules for the top kind and the opening date", () => {
     expect(topKind({ trip: 2, outing: 2, date: 1 })).toBeNull();
     expect(topKind({ trip: 0, outing: 0, date: 0 })).toBeNull();
@@ -175,5 +195,7 @@ describe("Euer Jahr in Herzen (F-94)", () => {
     expect(yearOpen(2026, "2026-12-01")).toBe(true);
     expect(yearOpen(2025, "2026-01-01")).toBe(true);
     expect(yearOpen(2027, "2026-12-31")).toBe(false);
+    expect(monthDone("2026-11", "2026-12-01")).toBe(true);
+    expect(monthDone("2026-12", "2026-12-31")).toBe(false);
   });
 });

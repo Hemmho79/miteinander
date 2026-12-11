@@ -1,5 +1,5 @@
 // Personal vault (M21, F-07): own details that otherwise live only on this device (preferences,
-// region, home, own ideas, vetoes, the solo vacation plan, chosen traditions) are backed up to our
+// region, home, own ideas, vetoes, the solo vacation plan, gift ideas, chosen traditions) are backed up to our
 // server, encrypted here with a random vault key K. The server never sees K. K is stored on this
 // device and, wrapped (AES-GCM) by this device, on the server:
 //   - with the key from the personal passphrase (the same key Google sign-in may keep, M8),
@@ -11,7 +11,7 @@ import { api, getToken } from "./api";
 import { dataKeyRaw, personalAuth } from "./personal";
 
 /** IndexedDB records (settings store) that the vault backs up. */
-export const VAULT_RECORDS = ["preferences", "prefRegion", "prefHome", "ideaLikes", "ownIdeas", "ideaVetoes", "vacation"] as const;
+export const VAULT_RECORDS = ["preferences", "prefRegion", "prefHome", "ideaLikes", "ownIdeas", "ideaVetoes", "vacation", "giftIdeas"] as const;
 /** localStorage keys that the vault backs up. */
 export const VAULT_LOCAL = ["mt.traditions"] as const;
 const KEY_RECORD = "vaultKey";

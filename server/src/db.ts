@@ -491,6 +491,43 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (round_id, member_id)
   );
   `,
+  // M27 (F-104): important shared days. A proposal applies once the other person agrees (F-82);
+  // either person removes a day for both. Titles encrypted.
+  `
+  CREATE TABLE special_day (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    title_enc BLOB NOT NULL,
+    date TEXT NOT NULL,
+    proposed_by TEXT REFERENCES member(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    agreed_at INTEGER
+  );
+  CREATE INDEX special_day_grp ON special_day (grp_id);
+  `,
+  // M27 (F-104): own wish lists. The other person may reserve a wish; the owner's view never
+  // includes reserved_by (the surprise stays). Texts encrypted.
+  `
+  CREATE TABLE wish (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    text_enc BLOB NOT NULL,
+    reserved_by TEXT REFERENCES member(id) ON DELETE SET NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX wish_grp ON wish (grp_id);
+  `,
+  // M29 (F-22): couple time planner. Per person the free times of a typical week, encrypted;
+  // only times, never who or why.
+  `
+  CREATE TABLE couple_time (
+    member_id TEXT PRIMARY KEY REFERENCES member(id) ON DELETE CASCADE,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    pattern_enc BLOB NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

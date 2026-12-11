@@ -27,6 +27,10 @@ import { RemoteQuizService } from "./quiz.js";
 import { OwnQuestionService } from "./ownq.js";
 import { CheckinService } from "./checkin.js";
 import { HouseService } from "./house.js";
+import { SpecialDayService } from "./days.js";
+import { WishService } from "./wishes.js";
+import { StoryService } from "./story.js";
+import { CoupleTimeService } from "./coupletime.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -164,6 +168,7 @@ export async function buildApp(
     opts.publicUrl?.startsWith("https://") ? opts.publicUrl : "https://miteinander.invalid",
     now,
     opts.push?.sender,
+    (groupId, memberId) => [...config.importantDates(groupId, memberId), ...days.agreedDates(groupId)],
   );
   const passkeys = new PasskeyService(opts.db, opts.cfg.hashKey, opts.publicUrl ?? "", now, (memberId) => couples.addDevice(memberId));
   const CSP = csp(payments?.mode === "stripe");
@@ -367,6 +372,29 @@ export async function buildApp(
   app.put("/api/house/estimate", withPlus((a, req, reply) => sendHouse(reply, house.estimate(a, body(req)["answers"]))));
   app.put("/api/house/keep", withAuth((a, req, reply) => sendHouse(reply, house.keep(a, body(req)["keep"]))));
   app.delete("/api/house/:id", withAuth((a, req, reply) => sendHouse(reply, house.remove(a, hid(req)))));
+  // M27 (F-104): important shared days; a proposal applies once the other agrees (F-82). Free.
+  const days = new SpecialDayService(opts.db, opts.cfg.dataKey, hub, now);
+  const D_STATUS: Record<string, number> = { invalid: 400, not_paired: 409, not_found: 404, too_many: 409, locked: 409 };
+  const sendDays = (reply: FastifyReply, r: unknown) =>
+    isFail(r) ? reply.code(D_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
+  const did = (req: FastifyRequest) => (req.params as { id?: string }).id;
+  app.get("/api/days", withAuth((a) => days.list(a)));
+  app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
+  app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
+  app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
+  // M29 (F-22): couple time planner; part of the calendar, so Plus (usable in the trial).
+  const coupleTime = new CoupleTimeService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/coupletime", withAuth((a) => coupleTime.view(a)));
+  app.put("/api/coupletime", withPlus((a, req, reply) => sendDays(reply, coupleTime.set(a, body(req)["pattern"]))));
+  // M27 (F-24): timeline, only dates and counts of what both share.
+  const story = new StoryService(opts.db);
+  app.get("/api/story", withAuth((a) => story.view(a)));
+  // M27 (F-104): wish lists with covert reservation; the owner's view never shows it. Free.
+  const wishes = new WishService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/wishes", withAuth((a) => wishes.view(a)));
+  app.post("/api/wishes", withAuth((a, req, reply) => sendDays(reply, wishes.add(a, body(req)["text"]))));
+  app.delete("/api/wishes/:id", withAuth((a, req, reply) => sendDays(reply, wishes.remove(a, did(req)))));
+  app.put("/api/wishes/:id/reserve", withAuth((a, req, reply) => sendDays(reply, wishes.reserve(a, did(req), body(req)["reserved"]))));
   app.put("/api/checkin", withPlus((a, req, reply) => {
     const r = checkin.answer(a, body(req)["answers"]);
     return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
@@ -434,7 +462,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a), wishes: wishes.exportMine(a), coupleTime: coupleTime.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------
@@ -683,6 +711,7 @@ export async function buildApp(
   // ---------- date-match card and "Euer Jahr in Herzen" (M18c, F-94, F-30, F-31) ----------
   const subject = (req: FastifyRequest) => body(req)["subject"];
   app.get("/api/year", withAuth((a) => ({ years: year.list(a) })));
+  app.get("/api/months", withAuth((a) => ({ months: year.months(a) })));
   app.get("/api/cards", withAuth((a) => cards.list(a)));
   app.post("/api/cards/request", withAuth((a, req, reply) => paid(a, reply) ?? send(reply, cards.request(a, subject(req)))));
   app.post("/api/cards/decide", withAuth((a, req, reply) => {

@@ -1,5 +1,5 @@
 // Client for the couple API. The device token lives in localStorage on this device only.
-import type { YearStats } from "../../../server/src/shared/year";
+import type { MonthStats, YearStats } from "../../../server/src/shared/year";
 import type { HouseAssessment } from "../../../server/src/shared/house";
 import type {
   AuthenticationResponseJSON,
@@ -120,6 +120,40 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M29 (F-22): own free times; of the other person only the overlap. */
+export interface CouplePattern {
+  a: boolean[];
+  b?: boolean[];
+  anchor?: string;
+}
+export interface CoupleTimeView {
+  mine: CouplePattern | null;
+  partnerSet: boolean;
+  together: { date: string; parts: ("morning" | "afternoon" | "evening")[] }[];
+}
+
+/** M27 (F-24): timeline; only dates and counts of what both share. */
+export interface StoryView {
+  pairedOn: string | null;
+  revealed: number;
+  milestones: { n: number; date: string }[];
+}
+
+/** M27 (F-104): wish lists; the own list never says whether a wish is reserved. */
+export interface WishesView {
+  mine: { id: string; text: string }[];
+  partner: { id: string; text: string; reserved: boolean }[];
+}
+
+/** M27 (F-104): an important shared day; applies once both agreed (F-82). */
+export interface SpecialDay {
+  id: string;
+  title: string;
+  date: string;
+  agreed: boolean;
+  proposedByMe: boolean;
+}
+
 /** M26 (F-103): household estimate; partner only once both are done (A-02), in my words. */
 export interface HouseRound {
   id: string;
@@ -178,6 +212,9 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  coupleTime?: CouplePattern | null;
+  wishes?: { mine: string[]; reservedForPartner: string[] };
+  specialDays?: { title: string; date: string; agreed: boolean }[];
   household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
   checkins?: { period: string; answers: string[] }[];
   ownQuestions?: { question: string; askedByMe: boolean; myAnswer: string | null; askedAt: string }[];
@@ -231,7 +268,7 @@ export interface CardShareView {
   status: "pending" | "approved" | "declined" | "revoked";
   mine: boolean;
 }
-export type { YearStats };
+export type { MonthStats, YearStats };
 
 export type GiftPlan = "year" | "lifetime";
 export interface GiftOffer {
@@ -261,6 +298,17 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  coupleTime: () => call<CoupleTimeView>("GET", "/api/coupletime"),
+  coupleTimeSet: (pattern: CouplePattern | null) => call<CoupleTimeView>("PUT", "/api/coupletime", { pattern }),
+  story: () => call<StoryView>("GET", "/api/story"),
+  wishes: () => call<WishesView>("GET", "/api/wishes"),
+  wishAdd: (text: string) => call<WishesView>("POST", "/api/wishes", { text }),
+  wishRemove: (id: string) => call<WishesView>("DELETE", `/api/wishes/${encodeURIComponent(id)}`),
+  wishReserve: (id: string, reserved: boolean) => call<WishesView>("PUT", `/api/wishes/${encodeURIComponent(id)}/reserve`, { reserved }),
+  days: () => call<{ days: SpecialDay[] }>("GET", "/api/days"),
+  dayPropose: (title: string, date: string) => call<{ days: SpecialDay[] }>("POST", "/api/days", { title, date }),
+  dayAgree: (id: string) => call<{ days: SpecialDay[] }>("POST", `/api/days/${encodeURIComponent(id)}/agree`),
+  dayRemove: (id: string) => call<{ days: SpecialDay[] }>("DELETE", `/api/days/${encodeURIComponent(id)}`),
   house: () => call<HouseView>("GET", "/api/house"),
   houseStart: () => call<HouseView>("POST", "/api/house"),
   houseAddTask: (text: string) => call<HouseView>("POST", "/api/house/tasks", { text }),
@@ -342,6 +390,7 @@ export const api = {
   cardRevoke: (subject: string) => call<CardShareView>("POST", "/api/cards/revoke", { subject }),
   cardExport: (subject: string) => call<CardShareView>("POST", "/api/cards/export", { subject }),
   years: () => call<{ years: YearStats[] }>("GET", "/api/year"),
+  months: () => call<{ months: MonthStats[] }>("GET", "/api/months"),
   // ---------- evaluation and reports (M10, F-64, F-62) ----------
   metrics: () => call<{ enabled: boolean }>("GET", "/api/metrics"),
   setMetrics: (enabled: boolean) => call<{ enabled: boolean }>("PUT", "/api/metrics", { enabled }),

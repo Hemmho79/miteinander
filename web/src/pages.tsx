@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { YearCard } from "./share/YearCard";
+import { MonthCard } from "./share/MonthCard";
 import { useTranslation } from "react-i18next";
 import { GoogleCard } from "./couple/Google";
 import { PasskeyCard, PasskeyOffer } from "./couple/Passkey";
@@ -13,6 +14,10 @@ import { DisguiseCard, MemorialCard, MemorialToday } from "./safety/Everyday";
 import { OwnQuestionsEntry, OwnQuestionsToday } from "./couple/OwnQuestions";
 import { CheckinEntry, CheckinToday } from "./couple/Checkin";
 import { HouseEntry, HouseToday } from "./couple/House";
+import { DaysEntry, DaysToday } from "./couple/Days";
+import { WishesEntry } from "./couple/Wishes";
+import { StoryEntry } from "./couple/Story";
+import { CoupleTimeEntry } from "./couple/CoupleTime";
 import { PlusCard, PlusReminder } from "./plus/Plus";
 import { Settings } from "./components/Settings";
 import { navigate, type TabId } from "./router";
@@ -68,6 +73,7 @@ function CoupleToday() {
             <Skeleton lines={2} label={t("common.loading")} />
           )}
         </Card>
+        <DaysToday />
         <CheckinToday />
         <HouseToday />
         <OwnQuestionsToday />
@@ -137,6 +143,7 @@ function Review() {
       <Suspense fallback={null}>
         <OurDays partnerName={(couple.active ? couplePartner : partner) || t("solo.partnerDefault")} />
       </Suspense>
+      {couple.active && <MonthCard />}
       {couple.active && <YearCard partnerName={couplePartner || t("solo.partnerDefault")} />}
       {couple.active ? <CoupleReview /> : <SoloReview />}
     </>
@@ -268,6 +275,10 @@ function More() {
       <PlayTogether />
       {couple && <CheckinEntry />}
       {couple && <HouseEntry />}
+      {couple && <DaysEntry />}
+      {couple && <WishesEntry />}
+      {couple && <StoryEntry />}
+      {couple && <CoupleTimeEntry />}
       {couple && <OwnQuestionsEntry />}
       <Settings />
       <ProfileLink />

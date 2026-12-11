@@ -77,6 +77,19 @@ export class CoupleConfig {
     return (this.db.prepare("SELECT status FROM grp WHERE id = ?").get(groupId) as { status: string }).status;
   }
 
+  /** Days worth a reminder for this person (M27, F-104): the other members' birthdays and the
+   *  agreed anniversary, never the own birthday. Dates only. */
+  importantDates(groupId: string, memberId: string): string[] {
+    const out: string[] = [];
+    for (const m of this.members(groupId)) {
+      const b = m.id === memberId ? undefined : this.profile(m).birthday;
+      if (b) out.push(b);
+    }
+    const since = this.sharedValues(groupId).rituals?.since;
+    if (since) out.push(since);
+    return out;
+  }
+
   /** Seasonal packs both agreed on (M18d); [] if none. */
   /** Weekday the weekly check-in opens (F-102): agreed by both, else Sunday. */
   checkinDay(groupId: string): number {

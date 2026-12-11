@@ -509,6 +509,8 @@ interface ExportData {
   /** M17b: own hearts and own ideas in the solo mode. */
   soloIdeaLikes: string[];
   soloOwnIdeas: OwnIdeaView[];
+  /** M27: private gift ideas, only on this device and in the personal vault. */
+  giftIdeas: string[];
 }
 
 const blobToBase64 = (b: Blob) =>
@@ -534,6 +536,7 @@ function useCollect() {
       soloTravel: prefs?.consent ? (prefs.travel ?? null) : null,
       soloIdeaVetoes: couple.active ? [] : ((await getRecord<string[]>("ideaVetoes").catch(() => undefined)) ?? []),
       soloIdeaLikes: couple.active ? [] : ((await getRecord<string[]>("ideaLikes").catch(() => undefined)) ?? []),
+      giftIdeas: ((await getRecord<{ text: string }[]>("giftIdeas").catch(() => undefined)) ?? []).map((g) => g.text),
       soloOwnIdeas: couple.active ? [] : ((await getRecord<OwnIdeaView[]>("ownIdeas").catch(() => undefined)) ?? []),
       soloVacation: (vacation ? soloViews(vacation) : []).map((p) => ({ from: p.from, to: p.to, settings: p.me.settings, quota: p.me.quota, wishes: p.me.wishes, confirmed: p.matches.length ? p.matches : null, kinds: p.kinds.map((k) => ({ day: k.day, kind: k.kind, ...(k.idea ? { idea: k.idea.id } : {}) })), budget: p.budget.mine, reviews: p.reviews.filter((r) => r.mine).map((r) => ({ day: r.day, mine: r.mine })) })),
       app: "miteinander",

@@ -11,6 +11,28 @@ export interface YearStats {
   kinds: Record<DayKind, number>;
   /** The most frequent agreed kind; null without one or on a tie. */
   topKind: DayKind | null;
+  /** M28: weekly check-ins both answered. */
+  checkins: number;
+  /** M28: own questions both answered. */
+  ownQuestions: number;
+  /** M28: household rounds both finished. */
+  houseRounds: number;
+}
+
+/** Monthly review (M28, F-33): counts of a completed month, only what both did together. */
+export interface MonthStats {
+  /** "YYYY-MM" */
+  month: string;
+  questions: number;
+  hearts: number;
+  checkins: number;
+  ownQuestions: number;
+  houseRounds: number;
+}
+
+/** Completed months only: the current month opens on the first of the next one. */
+export function monthDone(month: string, today: string): boolean {
+  return month < today.slice(0, 7);
 }
 
 export function topKind(kinds: Record<DayKind, number>): DayKind | null {
