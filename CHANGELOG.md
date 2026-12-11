@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht (M23 bis M26)
+## 0.17.0 (M23 bis M26, 11. Dezember 2026)
 
 - Haushalt und Denkarbeit (F-103): 16 typische Aufgaben, sichtbare wie Putzen und unsichtbare wie Termine im Kopf, dazu eigene Einträge. Jede Person schätzt für sich ein, wer was übernimmt und wie es sich anfühlt; aufgedeckt wird, wenn beide fertig sind. Danach Gesprächsanstöße zu den größten Unterschieden. Keine Punkte, keine Strichliste. Eine Runde bleibt nach der nächsten nur, wenn beide sie aufheben möchten.
 - Wochen-Check-in (F-102): Einmal pro Woche vier feste Fragen. Jede Person antwortet für sich; aufgedeckt wird, wenn beide geantwortet haben. Auslassen hat keine Folgen, es gibt keine Serien. Der Tag ist Sonntag, ein anderer gilt, sobald beide zustimmen. Frühere Wochen bleiben unter „Frühere Wochen“, bis ihr entkoppelt.
