@@ -2125,5 +2125,30 @@
     "ownTitle": "Eure Tage",
     "remove": "Entfernen",
     "removeThis": "„{{title}}“ für euch beide entfernen"
+  },
+  "wishes": {
+    "title": "Wunschliste",
+    "intro": "Eure Wünsche, füreinander sichtbar. Reservieren bleibt verdeckt, die Überraschung bleibt.",
+    "open": "Wunschliste öffnen",
+    "notPaired": "Die Wunschliste gibt es, sobald ihr gekoppelt seid.",
+    "mineTitle": "Meine Wünsche",
+    "mineHint": "{{name}} sieht deine Liste. Ob {{name}} etwas davon reserviert, siehst du nie.",
+    "mineEmpty": "Noch keine Wünsche.",
+    "wishLabel": "Was wünschst du dir?",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "removeThis": "„{{text}}“ entfernen",
+    "tooMany": "Höchstens 50 Wünsche. Entferne zuerst einen.",
+    "partnerTitle": "Wünsche von {{name}}",
+    "partnerHint": "Reservierst du einen Wunsch, sieht {{name}} das nicht.",
+    "partnerEmpty": "{{name}} hat noch keine Wünsche eingetragen.",
+    "reserve": "Reservieren",
+    "reserveThis": "„{{text}}“ reservieren",
+    "release": "Reservierung lösen",
+    "releaseThis": "Reservierung lösen: „{{text}}“",
+    "reservedByMe": "Von dir reserviert",
+    "giftsTitle": "Meine Geschenkideen für {{name}}",
+    "giftsHint": "Nur für dich: auf diesem Gerät und verschlüsselt in deinem persönlichen Tresor. {{name}} sieht sie nie.",
+    "giftLabel": "Idee"
   }
 }

@@ -28,6 +28,7 @@ import { OwnQuestionService } from "./ownq.js";
 import { CheckinService } from "./checkin.js";
 import { HouseService } from "./house.js";
 import { SpecialDayService } from "./days.js";
+import { WishService } from "./wishes.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -378,6 +379,12 @@ export async function buildApp(
   app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
   app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
   app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
+  // M27 (F-104): wish lists with covert reservation; the owner's view never shows it. Free.
+  const wishes = new WishService(opts.db, opts.cfg.dataKey, hub, now);
+  app.get("/api/wishes", withAuth((a) => wishes.view(a)));
+  app.post("/api/wishes", withAuth((a, req, reply) => sendDays(reply, wishes.add(a, body(req)["text"]))));
+  app.delete("/api/wishes/:id", withAuth((a, req, reply) => sendDays(reply, wishes.remove(a, did(req)))));
+  app.put("/api/wishes/:id/reserve", withAuth((a, req, reply) => sendDays(reply, wishes.reserve(a, did(req), body(req)["reserved"]))));
   app.put("/api/checkin", withPlus((a, req, reply) => {
     const r = checkin.answer(a, body(req)["answers"]);
     return isFail(r) ? reply.code(C_STATUS[(r as { error: string }).error] ?? 400).send(r) : reply.send(r);
@@ -445,7 +452,7 @@ export async function buildApp(
   app.get("/api/export", withAuth((a, _req, reply) => {
     void reply.header("Cache-Control", "no-store");
     const g = google.status(a);
-    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a) };
+    return { ...couples.exportMine(a), vacation: vacation.exportMine(a), preferences: preferences.exportMine(a), travel: preferences.exportTravel(a), ideas: ideas.exportCouple(a), google: { linked: g.linked, keyStored: g.escrow }, reminder: reminderExport(reminders.view(a)), metrics: metrics.view(a), ownQuestions: own.exportMine(a), checkins: checkin.exportMine(a), household: house.exportMine(a), specialDays: days.exportCouple(a), wishes: wishes.exportMine(a) };
   }));
 
   // ---------- preferences (M16, F-92): free, own consent, the other person sees only "both like" ----------

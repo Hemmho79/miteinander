@@ -2125,5 +2125,30 @@
     "ownTitle": "Your days",
     "remove": "Remove",
     "removeThis": "Remove “{{title}}” for both of you"
+  },
+  "wishes": {
+    "title": "Wish list",
+    "intro": "Your wishes, visible to each other. Reserving stays hidden, so the surprise stays.",
+    "open": "Open wish list",
+    "notPaired": "The wish list is available once you are paired.",
+    "mineTitle": "My wishes",
+    "mineHint": "{{name}} sees your list. You never see whether {{name}} reserves anything on it.",
+    "mineEmpty": "No wishes yet.",
+    "wishLabel": "What would you like?",
+    "add": "Add",
+    "remove": "Remove",
+    "removeThis": "Remove “{{text}}”",
+    "tooMany": "At most 50 wishes. Remove one first.",
+    "partnerTitle": "{{name}}’s wishes",
+    "partnerHint": "If you reserve a wish, {{name}} does not see it.",
+    "partnerEmpty": "{{name}} has not added any wishes yet.",
+    "reserve": "Reserve",
+    "reserveThis": "Reserve “{{text}}”",
+    "release": "Release reservation",
+    "releaseThis": "Release reservation: “{{text}}”",
+    "reservedByMe": "Reserved by you",
+    "giftsTitle": "My gift ideas for {{name}}",
+    "giftsHint": "Only for you: on this device and encrypted in your personal vault. {{name}} never sees them.",
+    "giftLabel": "Idea"
   }
 }

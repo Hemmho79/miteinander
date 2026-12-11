@@ -120,6 +120,12 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M27 (F-104): wish lists; the own list never says whether a wish is reserved. */
+export interface WishesView {
+  mine: { id: string; text: string }[];
+  partner: { id: string; text: string; reserved: boolean }[];
+}
+
 /** M27 (F-104): an important shared day; applies once both agreed (F-82). */
 export interface SpecialDay {
   id: string;
@@ -187,6 +193,7 @@ export interface ServerExport {
   travel?: Travel | null;
   ideas?: { vetoed: string[]; liked?: string[]; matched?: string[]; own?: OwnIdeaView[] };
   /** M24: own questions, with the own answers only. */
+  wishes?: { mine: string[]; reservedForPartner: string[] };
   specialDays?: { title: string; date: string; agreed: boolean }[];
   household?: { startedAt: string; tasks: string[]; mine: HouseAssessment[] | null }[];
   checkins?: { period: string; answers: string[] }[];
@@ -271,6 +278,10 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  wishes: () => call<WishesView>("GET", "/api/wishes"),
+  wishAdd: (text: string) => call<WishesView>("POST", "/api/wishes", { text }),
+  wishRemove: (id: string) => call<WishesView>("DELETE", `/api/wishes/${encodeURIComponent(id)}`),
+  wishReserve: (id: string, reserved: boolean) => call<WishesView>("PUT", `/api/wishes/${encodeURIComponent(id)}/reserve`, { reserved }),
   days: () => call<{ days: SpecialDay[] }>("GET", "/api/days"),
   dayPropose: (title: string, date: string) => call<{ days: SpecialDay[] }>("POST", "/api/days", { title, date }),
   dayAgree: (id: string) => call<{ days: SpecialDay[] }>("POST", `/api/days/${encodeURIComponent(id)}/agree`),

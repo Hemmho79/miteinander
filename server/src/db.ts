@@ -505,6 +505,19 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX special_day_grp ON special_day (grp_id);
   `,
+  // M27 (F-104): own wish lists. The other person may reserve a wish; the owner's view never
+  // includes reserved_by (the surprise stays). Texts encrypted.
+  `
+  CREATE TABLE wish (
+    id TEXT PRIMARY KEY,
+    grp_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE,
+    owner_id TEXT NOT NULL REFERENCES member(id) ON DELETE CASCADE,
+    text_enc BLOB NOT NULL,
+    reserved_by TEXT REFERENCES member(id) ON DELETE SET NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX wish_grp ON wish (grp_id);
+  `,
 ];
 
 export function openDb(dataDir: string | ":memory:"): DB {

@@ -2125,5 +2125,30 @@
     "ownTitle": "Vos dates",
     "remove": "Supprimer",
     "removeThis": "Supprimer « {{title}} » pour vous deux"
+  },
+  "wishes": {
+    "title": "Liste d’envies",
+    "intro": "Vos envies, visibles l’un·e pour l’autre. Les réservations restent cachées, la surprise aussi.",
+    "open": "Ouvrir la liste d’envies",
+    "notPaired": "La liste d’envies est disponible dès que vous êtes associés.",
+    "mineTitle": "Mes envies",
+    "mineHint": "{{name}} voit ta liste. Tu ne vois jamais si {{name}} en réserve quelque chose.",
+    "mineEmpty": "Aucune envie pour l’instant.",
+    "wishLabel": "Qu’est-ce qui te ferait plaisir ?",
+    "add": "Ajouter",
+    "remove": "Supprimer",
+    "removeThis": "Supprimer « {{text}} »",
+    "tooMany": "50 envies au maximum. Supprimes-en une d’abord.",
+    "partnerTitle": "Envies de {{name}}",
+    "partnerHint": "Si tu réserves une envie, {{name}} ne le voit pas.",
+    "partnerEmpty": "{{name}} n’a pas encore ajouté d’envies.",
+    "reserve": "Réserver",
+    "reserveThis": "Réserver « {{text}} »",
+    "release": "Annuler la réservation",
+    "releaseThis": "Annuler la réservation : « {{text}} »",
+    "reservedByMe": "Réservé par toi",
+    "giftsTitle": "Mes idées de cadeaux pour {{name}}",
+    "giftsHint": "Rien que pour toi : sur cet appareil et chiffrées dans ton coffre personnel. {{name}} ne les voit jamais.",
+    "giftLabel": "Idée"
   }
 }
