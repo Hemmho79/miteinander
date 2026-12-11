@@ -44,7 +44,10 @@ Die Zuordnung der Anforderungen ist ein Vorschlag. Maßgeblich bleiben Prioritä
 | M27 | Wichtige Tage, Wunschliste, Zeitleiste | F-104, F-24 | Gemeinsame Tage erst nach Zustimmung beider (F-82), Erinnerung ohne Inhalt im Push; Wunschliste mit verdeckter Reservierung, die eigene Liste zeigt sie nie (Test); private Geschenkideen im Tresor; Zeitleiste „Unsere Geschichte“. |
 | M28 | Monats- und Jahresrückblick | F-33, F-34 | Nur Zahlen und gemeinsam Aufgedecktes, nichts Einseitiges; Teilen nur mit Plus (F-30). |
 | M29 | Paarzeit für Patchwork | F-22 | Paarzeit-Planer im Kalender, Kinder sind nie Nutzer, keine Kinderdaten (Test). |
-| M30 | Widget | F-23 | Mit der Android-Hülle: Zähler und Countdown, ohne Inhalte der Antworten. |
+| M30 | Android-App zum Testen | A-06 | Eigenes Android-Projekt (androidbrowserhelper, kein Bubblewrap mehr), gebaut von GitHub Actions, APK am Release zum Installieren ohne Store; Serveradresse beim ersten Start, nur auf dem Gerät; fester Signaturschlüssel nur als GitHub-Secret; Asset Links auf dem Server; Benachrichtigungen im Namen der App. Fertig, wenn die APK auf einem echten Gerät startet, ohne Adressleiste läuft und eine Erinnerung ankommt. |
+| M31 | Android im Alltag | F-46, A-10 | Unauffälliges Symbol auch auf dem Android-Startbildschirm (zweites App-Symbol, umgeschaltet über einen App-Link aus der Web-App); Zurück-Taste, Teilen und Benachrichtigungs-Erlaubnis geprüft; Erinnerung auf mehreren Geräten verschiedener Hersteller (A-10). |
+| M32 | Play Store | F-52, A-06 | Play Billing in der App (Billing-Modul), Store-Build mit fester Serveradresse, Datensicherheits-Formular, Einstufung 18+, interner Test-Track. Rechtliches zu prüfen. |
+| M33 | Widget | F-23 | Zähler und Countdown, ohne Inhalte der Antworten. Vorher klären (`/bedenken`): Ein Widget zeigt etwas auf dem Startbildschirm, auch wenn die App unauffällig sein soll (F-46) oder der Gedenkmodus läuft (F-47), und braucht einen eigenen, nur lesenden Zugang, weil das Widget das Token der Web-App nicht sieht. |
 
 Phase 2: Doppel-Date mit einem befreundeten Paar (F-96), Überraschungs-Date, „Spontan heute Abend“ und Treffpunkt in der Mitte (F-98).
 

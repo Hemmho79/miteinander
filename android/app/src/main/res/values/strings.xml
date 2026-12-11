@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">miteinander</string>
+    <string name="start_title">Welcome</string>
+    <string name="start_body">This app opens your miteinander server. Enter its address once; it stays on this device only.</string>
+    <string name="start_label">Server address</string>
+    <string name="start_hint">e.g. app.example.org</string>
+    <string name="start_error">Please enter an address like app.example.org.</string>
+    <string name="start_go">Open</string>
+</resources>
