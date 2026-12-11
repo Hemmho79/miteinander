@@ -41,6 +41,15 @@ test("important days: own birthday, a proposed day applies once the other agrees
   await expect(today.getByText("morgen", { exact: false })).toBeVisible();
   await expect(today.getByText("Kennenlerntag")).toHaveCount(0);
   await expect(today.getByText("1 Tag wartet auf deine Zustimmung.")).toBeVisible();
+  // The day reminder's text lies on Sam's device only, ready for a push without payload.
+  await expect
+    .poll(() =>
+      b.evaluate(async () => {
+        const r = await (await caches.open("mt-push")).match("/push-days");
+        return r ? ((await r.json()) as { on: string; title: string; body: string }[]) : [];
+      }),
+    )
+    .toContainEqual({ on: iso(new Date()), title: "Geburtstag von Alex", body: "Morgen ist es so weit." });
   await today.getByRole("link", { name: "Tage ansehen" }).click();
   if (info.project.name === "phone" || info.project.name === "desktop") await axe(b);
   await b.getByRole("button", { name: "„Kennenlerntag“ zustimmen" }).click();

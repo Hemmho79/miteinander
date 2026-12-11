@@ -1099,7 +1099,7 @@
   },
   "reminder": {
     "title": "Rappel quotidien",
-    "body": "Si tu veux, l'app te rappelle ta question une fois par jour, à l'heure que tu choisis. Si tu as déjà répondu, aucun rappel n'arrive.",
+    "body": "Si tu veux, l'app te rappelle ta question une fois par jour, à l'heure que tu choisis. Si tu as déjà répondu, aucun rappel n'arrive, sauf avant les dates importantes.",
     "enabled": "Activer le rappel",
     "time": "Heure",
     "timeHint": "Dans ton fuseau horaire ({{zone}}). L'autre personne choisit sa propre heure.",
@@ -2092,7 +2092,6 @@
     "birthdayOf": "Anniversaire de {{name}}",
     "anniversary": "Notre anniversaire de couple",
     "anniversaryHint": "Votre anniversaire de couple apparaît ici dès que vous avez indiqué dans les rituels depuis quand vous êtes ensemble.",
-    "noPush": "Il n’y a pas encore de rappel par notification pour ces dates.",
     "today": "aujourd’hui",
     "tomorrow": "demain",
     "inDays_one": "dans {{count}} jour",
@@ -2127,7 +2126,11 @@
     "tooMany": "Vous avez déjà 30 dates. Supprimez-en une d’abord.",
     "ownTitle": "Vos dates",
     "remove": "Supprimer",
-    "removeThis": "Supprimer « {{title}} » pour vous deux"
+    "removeThis": "Supprimer « {{title}} » pour vous deux",
+    "pushToday": "C’est aujourd’hui.",
+    "pushTomorrow": "C’est demain.",
+    "pushInWeek": "C’est dans une semaine.",
+    "pushHint": "Avec le rappel quotidien activé, une notification arrive une semaine avant, la veille et le jour même. Le texte est créé sur ton appareil ; notre serveur n’envoie qu’un signal vide."
   },
   "wishes": {
     "title": "Liste d’envies",

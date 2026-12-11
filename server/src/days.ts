@@ -85,6 +85,11 @@ export class SpecialDayService {
     return this.list(auth);
   }
 
+  /** Dates of the agreed days (for the reminder); titles stay encrypted. */
+  agreedDates(groupId: string): string[] {
+    return (this.db.prepare("SELECT date FROM special_day WHERE grp_id = ? AND agreed_at IS NOT NULL").all(groupId) as { date: string }[]).map((r) => r.date);
+  }
+
   exportCouple(auth: Auth): { title: string; date: string; agreed: boolean }[] {
     return this.list(auth).days.map((d) => ({ title: d.title, date: d.date, agreed: d.agreed }));
   }

@@ -65,6 +65,8 @@ export function setDisguised(on: boolean): void {
 export async function restylePushText(): Promise<void> {
   try {
     const cache = await caches.open("mt-push");
+    // Day reminders (M27) name people and days: none in the disguised look.
+    if (isDisguised()) await cache.delete("/push-days");
     const old = await cache.match("/push-text");
     if (!old) return;
     const prev = (await old.json()) as { silent?: boolean };

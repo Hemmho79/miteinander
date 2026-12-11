@@ -1099,7 +1099,7 @@
   },
   "reminder": {
     "title": "Tägliche Erinnerung",
-    "body": "Auf Wunsch erinnert dich die App einmal am Tag an eure Frage, zu deiner Uhrzeit. Hast du schon geantwortet, kommt keine Erinnerung.",
+    "body": "Auf Wunsch erinnert dich die App einmal am Tag an eure Frage, zu deiner Uhrzeit. Hast du schon geantwortet, kommt keine Erinnerung, außer vor wichtigen Tagen.",
     "enabled": "Erinnerung einschalten",
     "time": "Uhrzeit",
     "timeHint": "In deiner Zeitzone ({{zone}}). Die andere Person wählt ihre eigene Uhrzeit.",
@@ -2092,7 +2092,6 @@
     "birthdayOf": "Geburtstag von {{name}}",
     "anniversary": "Unser Jahrestag",
     "anniversaryHint": "Euer Jahrestag erscheint hier, wenn ihr in den Ritualen eingetragen habt, seit wann ihr zusammen seid.",
-    "noPush": "Eine Erinnerung per Mitteilung gibt es für diese Tage noch nicht.",
     "today": "heute",
     "tomorrow": "morgen",
     "inDays_one": "in {{count}} Tag",
@@ -2127,7 +2126,11 @@
     "tooMany": "Ihr habt schon 30 Tage eingetragen. Entfernt zuerst einen.",
     "ownTitle": "Eure Tage",
     "remove": "Entfernen",
-    "removeThis": "„{{title}}“ für euch beide entfernen"
+    "removeThis": "„{{title}}“ für euch beide entfernen",
+    "pushToday": "Heute ist es so weit.",
+    "pushTomorrow": "Morgen ist es so weit.",
+    "pushInWeek": "In einer Woche ist es so weit.",
+    "pushHint": "Mit eingeschalteter täglicher Erinnerung kommt eine Mitteilung eine Woche vorher, am Vortag und am Tag selbst. Der Text entsteht auf deinem Gerät; unser Server schickt nur ein leeres Signal."
   },
   "wishes": {
     "title": "Wunschliste",

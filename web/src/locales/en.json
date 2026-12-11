@@ -1099,7 +1099,7 @@
   },
   "reminder": {
     "title": "Daily reminder",
-    "body": "If you like, the app reminds you of your question once a day, at your time. If you have already answered, no reminder comes.",
+    "body": "If you like, the app reminds you of your question once a day, at your time. If you have already answered, no reminder comes, except before important days.",
     "enabled": "Turn on reminder",
     "time": "Time",
     "timeHint": "In your time zone ({{zone}}). The other person chooses their own time.",
@@ -2092,7 +2092,6 @@
     "birthdayOf": "{{name}}’s birthday",
     "anniversary": "Our anniversary",
     "anniversaryHint": "Your anniversary shows up here once you have entered in the rituals since when you have been together.",
-    "noPush": "There are no notification reminders for these days yet.",
     "today": "today",
     "tomorrow": "tomorrow",
     "inDays_one": "in {{count}} day",
@@ -2127,7 +2126,11 @@
     "tooMany": "You already have 30 days. Remove one first.",
     "ownTitle": "Your days",
     "remove": "Remove",
-    "removeThis": "Remove “{{title}}” for both of you"
+    "removeThis": "Remove “{{title}}” for both of you",
+    "pushToday": "It’s today.",
+    "pushTomorrow": "It’s tomorrow.",
+    "pushInWeek": "It’s a week from today.",
+    "pushHint": "With the daily reminder on, a notification comes a week before, the day before and on the day itself. The text is made on your device; our server only sends an empty signal."
   },
   "wishes": {
     "title": "Wish list",

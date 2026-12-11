@@ -167,6 +167,7 @@ export async function buildApp(
     opts.publicUrl?.startsWith("https://") ? opts.publicUrl : "https://miteinander.invalid",
     now,
     opts.push?.sender,
+    (groupId, memberId) => [...config.importantDates(groupId, memberId), ...days.agreedDates(groupId)],
   );
   const passkeys = new PasskeyService(opts.db, opts.cfg.hashKey, opts.publicUrl ?? "", now, (memberId) => couples.addDevice(memberId));
   const CSP = csp(payments?.mode === "stripe");

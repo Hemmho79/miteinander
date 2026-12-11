@@ -1,12 +1,16 @@
 // Important days (M27, F-104): own birthday (each person sets only their own), the anniversary
 // from the shared rituals, and own days of the couple. A proposed day applies once the other
-// person agrees (F-82); either person removes it for both. No reminders by push (open point).
+// person agrees (F-82); either person removes it for both. The server sends a push without any
+// payload a week before, the day before and on the day; the text comes from this device, written
+// here into the push cache (never in the disguised look, where the neutral text stays).
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, LinkButton, Skeleton } from "../components/ui";
 import { TextField } from "../config/fields";
 import { useConfig } from "../config/useConfig";
 import { daysUntil, nextOccurrence, yearsSince } from "../../../server/src/shared/days";
+import { addDays } from "../../../server/src/shared/logic";
+import { isDisguised } from "../safety/disguise";
 import { api, ApiFailure, type SpecialDay } from "./api";
 import { useCouple } from "./CoupleContext";
 import { useCouplePartnerName } from "./ui";
@@ -68,6 +72,34 @@ function useUpcoming(days: SpecialDay[] | null): Upcoming[] {
     .sort((a, b) => a.in - b.in);
 }
 
+const REMIND_BEFORE = [7, 1, 0];
+
+/** Notification texts for the coming days, by device date; read by push-sw.js. */
+function usePushDays(upcoming: Upcoming[]) {
+  const { t } = useTranslation();
+  const entries = upcoming
+    .filter((u) => u.key !== "me")
+    .flatMap((u) =>
+      REMIND_BEFORE.filter((n) => n <= u.in).map((n) => ({
+        on: addDays(u.next, -n),
+        title: u.label,
+        body: n === 0 ? t("days.pushToday") : n === 1 ? t("days.pushTomorrow") : t("days.pushInWeek"),
+      })),
+    );
+  const json = JSON.stringify(entries);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const cache = await caches.open("mt-push");
+        if (isDisguised()) await cache.delete("/push-days");
+        else await cache.put("/push-days", new Response(json, { headers: { "Content-Type": "application/json" } }));
+      } catch {
+        /* no cache storage */
+      }
+    })();
+  }, [json]);
+}
+
 function useWhen() {
   const { t, i18n } = useTranslation();
   return (u: Upcoming) => {
@@ -82,7 +114,9 @@ function useWhen() {
 export function DaysToday() {
   const { t } = useTranslation();
   const [days] = useDays();
-  const upcoming = useUpcoming(days).filter((u) => u.in <= SOON_DAYS);
+  const all = useUpcoming(days);
+  usePushDays(days ? all : []);
+  const upcoming = all.filter((u) => u.in <= SOON_DAYS);
   const when = useWhen();
   const waiting = (days ?? []).filter((d) => !d.agreed && !d.proposedByMe).length;
   if (!upcoming.length && !waiting) return null;
@@ -145,6 +179,7 @@ export function DaysPage() {
   const errorText = useErrorText();
   const [days, setDays] = useDays();
   const upcoming = useUpcoming(days);
+  usePushDays(days ? upcoming : []);
   const when = useWhen();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -242,7 +277,7 @@ export function DaysPage() {
           <p className="muted">{t("days.none")}</p>
         )}
         {!(cfg.view.shared.rituals as { since?: string } | undefined)?.since && <p className="muted">{t("days.anniversaryHint")}</p>}
-        <p className="muted">{t("days.noPush")}</p>
+        <p className="muted">{t("days.pushHint")}</p>
       </Card>
 
       <Card title={t("days.myBirthday")} icon="🎈">
