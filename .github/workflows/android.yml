@@ -1,0 +1,90 @@
+name: android
+
+# Builds the Android app (Trusted Web Activity) as an APK to install without a store, and attaches
+# it to the release of the current version. Started by hand only (Actions → android → Run workflow).
+# The general build asks for the server address at first start, so no address ends up in a
+# public file. Signing: with the repository secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD the app keeps the same key across builds (updates
+# install over the old app); without them a throwaway key is used and every update needs the old
+# app removed first. The keystore never enters the repository.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Android SDK on the runner
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > android/upload.keystore
+            printf 'storeFile=upload.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/signing.properties
+            echo "Signing with the stored key." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No stored key: throwaway key. Remove the old app before installing this one." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build
+        run: gradle -p android assembleRelease --no-daemon
+      - name: Check the APK
+        id: apk
+        run: |
+          version=$(node -p "require('./package.json').version")
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          out=android/app/build/outputs/apk/release/app-release.apk
+          apk="miteinander-$version.apk"
+          cp "$out" "$apk"
+          "$bt/aapt2" dump badging "$apk" | head -5
+          "$bt/aapt2" dump permissions "$apk"
+          certs=$("$bt/apksigner" verify --print-certs "$apk")
+          echo "$certs"
+          sha=$(echo "$certs" | sed -n 's/.*SHA-256 digest: //p' | head -1 | sed 's/../&:/g; s/:$//' | tr a-f A-F)
+          {
+            echo "### APK $version"
+            echo
+            echo "For the server's secrets.env (assetlinks, removes the address bar):"
+            echo
+            echo '```'
+            echo "MT_ANDROID_PACKAGE=app.miteinander.twa"
+            echo "MT_ANDROID_CERT_SHA256=$sha"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "file=$apk" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK: ${{ steps.apk.outputs.file }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          SHA: ${{ steps.apk.outputs.sha }}
+        run: |
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            tag="android-v$VERSION"
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --prerelease --title "Android $VERSION (test)" --notes "Test build of the Android app."
+          fi
+          gh release upload "$tag" "$APK" --clobber
+          echo "Attached to $tag. Signing certificate SHA-256: $SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f android/upload.keystore android/signing.properties
