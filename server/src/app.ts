@@ -29,6 +29,7 @@ import { CheckinService } from "./checkin.js";
 import { HouseService } from "./house.js";
 import { SpecialDayService } from "./days.js";
 import { WishService } from "./wishes.js";
+import { StoryService } from "./story.js";
 import type { QuizQuestion } from "./shared/quiz.js";
 import { REVIEW_COOKIE, ReviewService, reviewToken, SESSION_DAYS, type Entry } from "./review.js";
 
@@ -379,6 +380,9 @@ export async function buildApp(
   app.post("/api/days", withAuth((a, req, reply) => sendDays(reply, days.propose(a, body(req)["title"], body(req)["date"]))));
   app.post("/api/days/:id/agree", withAuth((a, req, reply) => sendDays(reply, days.agree(a, did(req)))));
   app.delete("/api/days/:id", withAuth((a, req, reply) => sendDays(reply, days.remove(a, did(req)))));
+  // M27 (F-24): timeline, only dates and counts of what both share.
+  const story = new StoryService(opts.db);
+  app.get("/api/story", withAuth((a) => story.view(a)));
   // M27 (F-104): wish lists with covert reservation; the owner's view never shows it. Free.
   const wishes = new WishService(opts.db, opts.cfg.dataKey, hub, now);
   app.get("/api/wishes", withAuth((a) => wishes.view(a)));

@@ -268,7 +268,10 @@
     "idea": "Idée",
     "own": "Vos propres questions",
     "checkin": "Point de la semaine",
-    "house": "Ménage et charge mentale"
+    "house": "Ménage et charge mentale",
+    "days": "Dates importantes",
+    "wishes": "Liste d’envies",
+    "story": "Notre histoire"
   },
   "config": {
     "youFallback": "Toi",
@@ -2150,5 +2153,19 @@
     "giftsTitle": "Mes idées de cadeaux pour {{name}}",
     "giftsHint": "Rien que pour toi : sur cet appareil et chiffrées dans ton coffre personnel. {{name}} ne les voit jamais.",
     "giftLabel": "Idée"
+  },
+  "story": {
+    "title": "Notre histoire",
+    "intro": "Vos étapes communes sur une frise : uniquement ce que vous partagez tous les deux.",
+    "open": "Voir notre histoire",
+    "notPaired": "Votre histoire est disponible dès que vous êtes associés.",
+    "since": "Nous sommes ensemble",
+    "paired": "Nous nous sommes associés dans {{app}}",
+    "first": "Notre première question révélée ensemble",
+    "milestone": "{{count}} questions révélées ensemble",
+    "revealed_one": "Jusqu’ici {{count}} question révélée ensemble.",
+    "revealed_other": "Jusqu’ici {{count}} questions révélées ensemble.",
+    "daysHint": "Vos propres dates avec une année apparaissent ici dès que vous avez accepté tous les deux.",
+    "list": "Frise"
   }
 }

@@ -120,6 +120,13 @@ export interface PlusState {
 }
 
 /** Own content from the server (F-44); never the other person's. */
+/** M27 (F-24): timeline; only dates and counts of what both share. */
+export interface StoryView {
+  pairedOn: string | null;
+  revealed: number;
+  milestones: { n: number; date: string }[];
+}
+
 /** M27 (F-104): wish lists; the own list never says whether a wish is reserved. */
 export interface WishesView {
   mine: { id: string; text: string }[];
@@ -278,6 +285,7 @@ export const api = {
   today: () => call<DayView>("GET", "/api/today"),
   answer: (value: AnswerValue) => call<DayView>("PUT", "/api/today/answer", { value }),
   answerCatchUp: (date: string, value: AnswerValue) => call<DayView>("PUT", "/api/catchup/answer", { date, value }),
+  story: () => call<StoryView>("GET", "/api/story"),
   wishes: () => call<WishesView>("GET", "/api/wishes"),
   wishAdd: (text: string) => call<WishesView>("POST", "/api/wishes", { text }),
   wishRemove: (id: string) => call<WishesView>("DELETE", `/api/wishes/${encodeURIComponent(id)}`),

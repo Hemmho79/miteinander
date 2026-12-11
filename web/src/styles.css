@@ -2790,3 +2790,32 @@ button.cal-day {
   display: grid;
   gap: 0.5rem;
 }
+
+/* M27: timeline "Unsere Geschichte" */
+.story {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--color-border, rgba(0, 0, 0, 0.12));
+  display: grid;
+  gap: 1rem;
+}
+.story li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.story li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.story time {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

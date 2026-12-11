@@ -268,7 +268,10 @@
     "idea": "Idea",
     "own": "Own questions",
     "checkin": "Weekly check-in",
-    "house": "Household and mental load"
+    "house": "Household and mental load",
+    "days": "Important days",
+    "wishes": "Wish list",
+    "story": "Our story"
   },
   "config": {
     "youFallback": "You",
@@ -2150,5 +2153,19 @@
     "giftsTitle": "My gift ideas for {{name}}",
     "giftsHint": "Only for you: on this device and encrypted in your personal vault. {{name}} never sees them.",
     "giftLabel": "Idea"
+  },
+  "story": {
+    "title": "Our story",
+    "intro": "Your shared milestones on a timeline: only what you both share.",
+    "open": "See our story",
+    "notPaired": "Your story is available once you are paired.",
+    "since": "We got together",
+    "paired": "We paired in {{app}}",
+    "first": "Our first question revealed together",
+    "milestone": "{{count}} questions revealed together",
+    "revealed_one": "So far {{count}} question revealed together.",
+    "revealed_other": "So far {{count}} questions revealed together.",
+    "daysHint": "Your own days with a year show up here once you have both agreed.",
+    "list": "Timeline"
   }
 }
