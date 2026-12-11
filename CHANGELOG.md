@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 (11. Dezember 2026)
+
+- Zwölf neue Fragen umformuliert: Patchwork-Fragen fragen wieder nur nach euch als Paar, nicht nach einzelnen Kindern oder deren Worten. Je eine neue Frage zu Glaube, Körpergefühl und Gesundheit ist durch eine unverfängliche ersetzt, weil der allgemeine Fragenpool keine Einwilligung für solche Themen einholt.
+
 ## 0.19.0 (11. Dezember 2026)
 
 - Doppelt so viele Fragen: 1132 Grundfragen statt 566, in den Paketen Auf Distanz, Queer, Patchwork, Lange zusammen und Frisch zusammen je 300 statt 150. Zusammen 2663 Fragen. Die saisonalen Pakete bleiben unverändert.
