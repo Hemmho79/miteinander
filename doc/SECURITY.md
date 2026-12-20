@@ -31,6 +31,7 @@ Status: self-review by the developer, 8 December 2026. This is not a penetration
 | Payments | Stripe webhook signature, license bound to the paying person's claim | `server/src/plus.ts`, `server/src/payments.ts` |
 | Headers | CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` without geolocation and camera; `Cache-Control: no-store` for the API | `server/src/app.ts` |
 | HSTS | Set by YunoHost for the domain, not by the app | YunoHost nginx |
+| Headers behind YunoHost | YunoHost's `security.conf.inc` overwrote CSP, `X-Frame-Options` and `Permissions-Policy` (S4); the app's location sets them back from the upstream response (`$upstream_http_…`), so the app's values pass and YunoHost's HSTS stays | `conf/nginx.conf` |
 | Logs | Method, path and status only; no query string, no body, no IP | `logReq` in `server/src/app.ts` |
 | Live updates | Server-sent events without content, at most 8 open per person | `/api/events` |
 | Deletion | Unpairing deletes everything shared (`ON DELETE CASCADE`), `secure_delete`, WAL truncated | `Couples.unpair` |
@@ -43,6 +44,7 @@ Status: self-review by the developer, 8 December 2026. This is not a penetration
 | S1 | The development stand-ins could be switched on in production; `fake-pay` would grant Plus | Start refused under `NODE_ENV=production` (`fakeModesInProduction`) |
 | S2 | Passkey challenges without sign-in were unlimited and could push out real ones | Own limit per IP |
 | S3 | Open live streams per person were unlimited | At most 8, the ninth gets 429 |
+| S4 | On the test instance (0.2.0) YunoHost replaced the app's CSP with `upgrade-insecure-requests`, `X-Frame-Options` with `SAMEORIGIN` and the `Permissions-Policy` | `conf/nginx.conf` (0.2.1); to be confirmed on the instance |
 
 ## Known limits and open points (to be checked)
 

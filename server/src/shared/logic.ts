@@ -19,6 +19,25 @@ export type QuestionStatus = (typeof QUESTION_STATUS)[number];
 export const PACKS = ["distance", "queer", "patchwork", "longterm", "fresh"] as const;
 export type Pack = (typeof PACKS)[number];
 
+/**
+ * Seasonal packs (F-94, M18d): one fixed question per day of the season, only when both chose the
+ * pack (F-82). Advent: 1 to 24 December. Valentine's week: 8 to 14 February.
+ */
+export const SEASONS = ["advent", "valentine"] as const;
+export type Season = (typeof SEASONS)[number];
+export const SEASON_DAYS: Record<Season, number> = { advent: 24, valentine: 7 };
+
+/** The day of the season for a date (1 = first day), or null outside the season. */
+export function seasonDay(season: Season, date: string): number | null {
+  const m = Number(date.slice(5, 7));
+  const d = Number(date.slice(8, 10));
+  if (season === "advent") return m === 12 && d >= 1 && d <= 24 ? d : null;
+  return m === 2 && d >= 8 && d <= 14 ? d - 7 : null;
+}
+
+/** Days a seasonal question stays open for the person who has not answered yet (M18d). */
+export const CATCH_UP_DAYS = 3;
+
 /** "approved": production (A-12). "all": test and beta, drafts shown with their label. */
 export type ContentMode = "approved" | "all";
 
@@ -28,6 +47,9 @@ export interface Question {
   tags: string[];
   status: QuestionStatus;
   pack?: Pack;
+  /** Seasonal packs (M18d): the season and its day; never in the normal pool. */
+  season?: Season;
+  day?: number;
   scale?: { min: number; max: number };
   de: LocalizedQuestion;
   en: LocalizedQuestion;
@@ -51,9 +73,24 @@ export function questionText(q: Question, lang: "de" | "en", variant: Variant = 
  * The questions a couple can get (F-13, F-20, A-12): served status, base pool plus chosen packs.
  * Excluded topics are applied afterwards (withoutTopics). Never empty if the pool is not.
  */
-export function servablePool<Q extends Pick<Question, "status" | "pack">>(pool: Q[], mode: ContentMode, packs: readonly string[]): Q[] {
+export function servablePool<Q extends Pick<Question, "status" | "pack"> & { season?: string }>(pool: Q[], mode: ContentMode, packs: readonly string[]): Q[] {
   const served = pool.filter((q) => (mode === "approved" ? q.status === "approved" : q.status !== "retired"));
-  return served.filter((q) => !q.pack || packs.includes(q.pack));
+  return served.filter((q) => !q.season && (!q.pack || packs.includes(q.pack)));
+}
+
+/**
+ * The seasonal question for a date (M18d), if a chosen season is running and its question is
+ * served (A-12). The caller applies excluded topics and falls back to the normal pool.
+ */
+export function seasonalQuestion(pool: Question[], mode: ContentMode, seasons: readonly string[], date: string): Question | null {
+  for (const season of SEASONS) {
+    if (!seasons.includes(season)) continue;
+    const day = seasonDay(season, date);
+    if (day === null) continue;
+    const q = pool.find((x) => x.season === season && x.day === day);
+    if (q && (mode === "approved" ? q.status === "approved" : q.status !== "retired")) return q;
+  }
+  return null;
 }
 
 export const REPEAT_AFTER_DAYS = 365; // F-13: repeat at the earliest after 12 months
@@ -64,6 +101,12 @@ export function localDate(d: Date = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+/** The date `n` days after `date` (negative: before), as YYYY-MM-DD. */
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n)).toISOString().slice(0, 10);
 }
 
 export function daysBetween(a: string, b: string): number {

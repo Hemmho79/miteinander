@@ -10,6 +10,25 @@ import { navigate } from "../router";
 import { api, ApiFailure, type PasskeyView } from "./api";
 import { useCouple } from "./CoupleContext";
 import { useErrorText } from "./Pairing";
+import { offerPrf, takePrf, withPrf, wrapForPasskey } from "./vault";
+
+/** Registers a passkey and, where the device supports PRF, wraps the vault key with it (M21).
+ *  Some authenticators give the PRF output only at a sign-in: then they are asked once more. */
+async function registerPasskey(): Promise<void> {
+  const optionsJSON = withPrf(await api.passkeyRegisterOptions(), true);
+  const response = await startRegistration({ optionsJSON });
+  let prf = takePrf(response);
+  const { id } = await api.passkeyRegisterVerify(response);
+  if (!prf.output && prf.enabled) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const challenge = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const assertion = await startAuthentication({
+      optionsJSON: withPrf({ challenge, rpId: location.hostname, allowCredentials: [{ id: response.id, type: "public-key" as const }], userVerification: "preferred" as const }),
+    }).catch(() => null);
+    if (assertion) prf = takePrf(assertion);
+  }
+  await wrapForPasskey(id, prf.output).catch(() => undefined);
+}
 
 let available: Promise<boolean> | null = null;
 /** Whether this browser and the server both support passkeys. Asked once per page load. */
@@ -53,9 +72,12 @@ export function PasskeySignInCard() {
     setBusy(true);
     setError(null);
     try {
-      const optionsJSON = await api.passkeyLoginOptions();
+      const optionsJSON = withPrf(await api.passkeyLoginOptions());
       const response = await startAuthentication({ optionsJSON });
-      const { token } = await api.passkeyLoginVerify(response);
+      // M21: the PRF output opens the vault key; it stays on this device.
+      const prf = takePrf(response);
+      const { token, wrap } = await api.passkeyLoginVerify(response);
+      offerPrf(prf.output, wrap);
       await signIn(token);
       navigate("/");
     } catch (e) {
@@ -111,9 +133,7 @@ export function PasskeyCard() {
     setError(null);
     setDone(null);
     try {
-      const optionsJSON = await api.passkeyRegisterOptions();
-      const response = await startRegistration({ optionsJSON });
-      await api.passkeyRegisterVerify(response);
+      await registerPasskey();
       setList((await api.passkeys()).passkeys);
       setDone(t("passkey.added"));
     } catch (e) {
@@ -172,6 +192,91 @@ export function PasskeyCard() {
       <div className="actions">
         <button type="button" className="button-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => void add()}>
           {t("passkey.add")}
+        </button>
+      </div>
+    </Card>
+  );
+}
+
+const OFFER_KEY = "mt.passkeyOffer";
+
+function offerHidden(): boolean {
+  try {
+    return localStorage.getItem(OFFER_KEY) === "off";
+  } catch {
+    return false;
+  }
+}
+
+/** M21: right after pairing, both people are offered a passkey on the start page, so a new phone or
+ *  cleared browser data never needs a passphrase. Shown until set up or put off on this device. */
+export function PasskeyOffer() {
+  const { t } = useTranslation();
+  const failText = useFailText();
+  const on = usePasskeyAvailable();
+  const [hidden, setHidden] = useState(offerHidden);
+  const [needed, setNeeded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    if (!on || hidden) return;
+    let alive = true;
+    void api.passkeys().then(
+      (r) => alive && setNeeded(r.passkeys.length === 0),
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, [on, hidden]);
+
+  if (!on || hidden || (!needed && !done)) return null;
+
+  const later = () => {
+    try {
+      localStorage.setItem(OFFER_KEY, "off");
+    } catch {
+      /* storage unavailable: hide for this view only */
+    }
+    setHidden(true);
+  };
+
+  async function add() {
+    setBusy(true);
+    setError(null);
+    try {
+      await registerPasskey();
+      setDone(true);
+    } catch (e) {
+      setError(failText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done)
+    return (
+      <Card title={t("passkey.offerTitle")} icon="🔑">
+        <p role="status">{t("passkey.offerDone")}</p>
+      </Card>
+    );
+
+  return (
+    <Card title={t("passkey.offerTitle")} icon="🔑">
+      <p>{t("passkey.offerBody")}</p>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" disabled={busy} aria-busy={busy || undefined} onClick={() => void add()}>
+          {t("passkey.add")}
+        </button>
+        <button type="button" className="button-text" onClick={later}>
+          {t("passkey.offerLater")}
         </button>
       </div>
     </Card>

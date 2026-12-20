@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_title">Willkommen</string>
+    <string name="start_body">Diese App öffnet euren miteinander-Server. Gib seine Adresse einmal ein; sie bleibt nur auf diesem Gerät.</string>
+    <string name="start_label">Adresse des Servers</string>
+    <string name="start_hint">z. B. app.example.org</string>
+    <string name="start_error">Bitte gib eine Adresse wie app.example.org ein.</string>
+    <string name="start_go">Öffnen</string>
+</resources>

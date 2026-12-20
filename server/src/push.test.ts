@@ -95,6 +95,28 @@ describe("reminder", () => {
     expect(await tick()).toBe(2);
   });
 
+  it("memorial mode (F-47): one person alone stops their own reminders, the other never sees it, ending restores them", async () => {
+    const { a, b } = await pair();
+    await call("PUT", "/api/push/subscription", a, { endpoint: `${EP}a` });
+    await call("PUT", "/api/push/subscription", b, { endpoint: `${EP}b` });
+    await remind(a);
+    await remind(b);
+    expect((await call("PUT", "/api/memorial", a, { memorial: "yes" })).statusCode).toBe(400);
+    expect((await call("PUT", "/api/memorial", a, { memorial: true })).json()).toEqual({ memorial: true });
+    expect((await call("GET", "/api/me", a)).json()).toMatchObject({ memorial: true });
+    // The other person: no trace, and their own reminder still comes.
+    const meB = (await call("GET", "/api/me", b)).body;
+    expect(meB).toContain('"memorial":false');
+    expect(await tick()).toBe(1);
+    expect(sent).toEqual([`${EP}b`]);
+    // Data stays: the reminder settings are kept and apply again once it ends.
+    expect((await call("GET", "/api/reminder", a)).json()).toMatchObject({ enabled: true, time: "18:00" });
+    expect((await call("PUT", "/api/memorial", a, { memorial: false })).json()).toEqual({ memorial: false });
+    clock += 24 * 3600_000;
+    sent = [];
+    expect(await tick()).toBe(2);
+  });
+
   it("does not remind who already answered, and not after the catch-up window", async () => {
     const { a, b } = await pair();
     await call("PUT", "/api/push/subscription", a, { endpoint: `${EP}a` });
@@ -107,6 +129,42 @@ describe("reminder", () => {
     await call("PUT", "/api/today/answer", a, { value });
     expect(await tick()).toBe(0); // a answered, b's time is two hours ago
     expect(sent).toEqual([]);
+  });
+
+  it("reminds of an important day also after answering: a week before, the day before, on the day; never of the own birthday (F-104)", async () => {
+    const { a, b } = await pair();
+    await call("PUT", "/api/push/subscription", a, { endpoint: `${EP}a` });
+    await remind(a, "18:00");
+    const today = (await call("GET", "/api/today", a)).json() as { questionId: string };
+    const q = questions.find((x) => x.id === today.questionId)!;
+    const value = q.type === "text" ? { kind: "text", text: "x" } : q.type === "choice" ? { kind: "choice", index: 1 } : { kind: "scale", value: 3 };
+    await call("PUT", "/api/today/answer", a, { value });
+    // Today is 7 December. Alex's own birthday tomorrow brings nothing.
+    await call("PUT", "/api/config/profile", a, { patch: { birthday: "12-08" } });
+    expect(await tick()).toBe(0);
+    // Sam's birthday a week ahead (14 December) does, once a day, without payload.
+    await call("PUT", "/api/config/profile", b, { patch: { birthday: "1992-12-14" } });
+    await remind(a, "18:01");
+    clock += 60_000;
+    expect(await tick()).toBe(1);
+    expect(await tick()).toBe(0);
+    // 9 December: 5 days before; a proposed but not yet agreed day on 10 December brings nothing.
+    const answer = async () => {
+      const t = (await call("GET", "/api/today", a)).json() as { questionId: string };
+      const qq = questions.find((x) => x.id === t.questionId)!;
+      const v = qq.type === "text" ? { kind: "text", text: "x" } : qq.type === "choice" ? { kind: "choice", index: 1 } : { kind: "scale", value: 3 };
+      expect((await call("PUT", "/api/today/answer", a, { value: v })).statusCode).toBe(200);
+    };
+    const id = ((await call("POST", "/api/days", b, { title: "Tag-geheim", date: "12-10" })).json() as { days: { id: string }[] }).days[0]!.id;
+    clock += 2 * 86_400_000;
+    await answer();
+    expect(await tick()).toBe(0);
+    // 10 December: agreed, on the day itself.
+    clock += 86_400_000;
+    await call("POST", `/api/days/${id}/agree`, a);
+    await answer();
+    expect(await tick()).toBe(1);
+    expect(sent.length).toBe(2);
   });
 
   it("each device decides for itself; signing out and unpairing remove subscriptions", async () => {

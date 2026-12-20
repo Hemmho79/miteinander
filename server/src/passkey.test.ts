@@ -113,7 +113,7 @@ afterEach(async () => {
   }
 });
 
-const call = (method: "GET" | "POST" | "DELETE", url: string, token?: string, payload?: unknown, ip = "203.0.113.5") =>
+const call = (method: "GET" | "POST" | "PUT" | "DELETE", url: string, token?: string, payload?: unknown, ip = "203.0.113.5") =>
   app!.inject({ method, url, payload: payload as object, remoteAddress: ip, headers: token ? { authorization: `Bearer ${token}` } : {} });
 
 async function pair() {
@@ -152,13 +152,14 @@ describe("passkeys (F-01)", () => {
 
     const r = await login(dev);
     expect(r.statusCode).toBe(200);
-    const token = (r.json() as { token: string }).token;
+    const token = (r.json() as { token: string; wrap: string | null }).token;
+    expect((r.json() as { wrap: string | null }).wrap).toBeNull();
     expect(token).not.toBe(a);
     const me = (await call("GET", "/api/me", token)).json() as { name: string; partnerName: string };
     expect(me.name).toBe("Alex");
     // Only the id and the public key are kept; no name in the table and nothing in the log.
     const row = db.prepare("SELECT * FROM passkey").get() as Record<string, unknown>;
-    expect(Object.keys(row).sort()).toEqual(["counter", "created_at", "credential_id", "id", "last_used_at", "member_id", "public_key", "transports"]);
+    expect(Object.keys(row).sort()).toEqual(["counter", "created_at", "credential_id", "id", "last_used_at", "member_id", "public_key", "transports", "vault_wrap"]);
     expect(logs.join("\n")).not.toMatch(/Alex|Sam|clientDataJSON|signature/);
   });
 
@@ -194,6 +195,11 @@ describe("passkeys (F-01)", () => {
     await register(a);
     const id = ((await call("GET", "/api/passkeys", a)).json() as { passkeys: { id: string }[] }).passkeys[0]!.id;
     expect(((await call("GET", "/api/passkeys", b)).json() as { passkeys: unknown[] }).passkeys).toHaveLength(0);
+    // M21: only the owner can store a wrapped vault key on a passkey; sign-in hands it back.
+    const wrap = Buffer.alloc(60, 7).toString("base64");
+    expect((await call("PUT", `/api/passkeys/${id}/wrap`, b, { wrap })).statusCode).toBe(404);
+    expect((await call("PUT", `/api/passkeys/${id}/wrap`, a, { wrap: "short" })).statusCode).toBe(400);
+    expect((await call("PUT", `/api/passkeys/${id}/wrap`, a, { wrap })).statusCode).toBe(200);
     expect((await call("DELETE", `/api/passkeys/${id}`, b)).statusCode).toBe(404);
     expect((await call("DELETE", `/api/passkeys/${id}`, a)).statusCode).toBe(200);
     expect(((await call("GET", "/api/passkeys", a)).json() as { passkeys: unknown[] }).passkeys).toHaveLength(0);

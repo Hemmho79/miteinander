@@ -2,7 +2,8 @@
 // Everything comes from the server; the partner's answer only arrives after the reveal (A-02).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AnswerValue } from "../solo/logic";
-import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState } from "./api";
+import { api, ApiFailure, getToken, listen, setToken, type DayView, type Me, type PlusState, type RemoteQuizRound } from "./api";
+import { forgetVault, settleVault, startVault } from "./vault";
 import { deviceClaim } from "./claim";
 import type { ConfigView } from "../../../server/src/shared/config";
 import { setNotice } from "../safety/notice";
@@ -27,18 +28,41 @@ export interface CoupleState {
   refresh: () => Promise<void>;
   loadHistory: () => Promise<void>;
   answer: (value: AnswerValue) => Promise<void>;
+  /** Answers the open seasonal day (M18d). */
+  answerCatchUp: (date: string, value: AnswerValue) => Promise<void>;
   react: (emoji: string | null) => Promise<void>;
   setVoice: (voice: { blob: Blob; mime: string; durationMs: number } | null) => Promise<void>;
   renew: () => Promise<void>;
   /** Plus per couple (M6); null until loaded. */
   plus: PlusState | null;
   setPlus: (p: PlusState) => void;
+  /** Starts or ends the own memorial mode (F-47). */
+  setMemorial: (on: boolean) => Promise<void>;
   /** Unpairs at once, for both (F-42). Throws on network errors, so nothing is half done. */
   unpair: () => Promise<void>;
   /** Counts content-free "vacation" signals, so the plan page fetches again (M7). */
   vacationTick: number;
+  /** Counts content-free "preferences" signals (M16). */
+  prefTick: number;
+  /** Counts content-free "ideas" signals (M17a). */
+  ideasTick: number;
   /** Counts content-free "share" signals, so share boxes fetch again (M11). */
   shareTick: number;
+  /** M24: own questions changed. */
+  ownTick: number;
+  /** M25: weekly check-in changed. */
+  checkinTick: number;
+  /** M26: household estimate changed. */
+  houseTick: number;
+  /** M27: important days changed. */
+  daysTick: number;
+  /** M27: a wish list changed (never on a reservation). */
+  wishesTick: number;
+  /** M29: a couple time pattern changed. */
+  coupleTimeTick: number;
+  /** M18e: the remote quiz round of the couple; undefined until loaded, null when there is none. */
+  quiz: RemoteQuizRound | null | undefined;
+  setQuiz: (r: RemoteQuizRound | null) => void;
 }
 
 export interface Invite {
@@ -57,7 +81,16 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const [config, setConfig] = useState<ConfigView | null>(null);
   const [plus, setPlus] = useState<PlusState | null>(null);
   const [vacationTick, setVacationTick] = useState(0);
+  const [prefTick, setPrefTick] = useState(0);
+  const [ideasTick, setIdeasTick] = useState(0);
+  const [quiz, setQuiz] = useState<RemoteQuizRound | null | undefined>(undefined);
   const [shareTick, setShareTick] = useState(0);
+  const [ownTick, setOwnTick] = useState(0);
+  const [checkinTick, setCheckinTick] = useState(0);
+  const [houseTick, setHouseTick] = useState(0);
+  const [daysTick, setDaysTick] = useState(0);
+  const [wishesTick, setWishesTick] = useState(0);
+  const [coupleTimeTick, setCoupleTimeTick] = useState(0);
   const historyWanted = useRef(false);
   const leaving = useRef(false);
   const solo = useSolo();
@@ -65,6 +98,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   soloRef.current = solo;
 
   const drop = useCallback(() => {
+    void forgetVault();
     setToken(null);
     setTok(null);
     setMe(null);
@@ -106,6 +140,8 @@ export function CoupleProvider(props: { children: ReactNode }) {
       setMe(m);
       setToday(d);
       if (m.status === "paired") setInvite(null);
+      // The remote quiz only for a paired couple; a failure here never ends the session.
+      if (m.status === "paired") setQuiz(await api.remoteQuiz().then((r) => r.round, () => null));
       if (historyWanted.current) setHistory(await api.history());
     } catch (e) {
       // A revoked or unknown token ends the session on this device; network errors keep it.
@@ -119,12 +155,22 @@ export function CoupleProvider(props: { children: ReactNode }) {
   useEffect(() => {
     if (!token) return;
     void refresh();
+    // M21: get the vault key, restore on a new device, back up own details.
+    void startVault();
     // Content-free live signals: any of them means "fetch again".
     const stop = listen((event) => {
       if (event === "unpaired") {
         if (!leaving.current) end("ended");
       } else if (event === "vacation") setVacationTick((n) => n + 1);
+      else if (event === "preferences") setPrefTick((n) => n + 1);
+      else if (event === "ideas") setIdeasTick((n) => n + 1);
       else if (event === "share") setShareTick((n) => n + 1);
+      else if (event === "own") setOwnTick((n) => n + 1);
+      else if (event === "checkin") setCheckinTick((n) => n + 1);
+      else if (event === "house") setHouseTick((n) => n + 1);
+      else if (event === "days") setDaysTick((n) => n + 1);
+      else if (event === "wishes") setWishesTick((n) => n + 1);
+      else if (event === "coupletime") setCoupleTimeTick((n) => n + 1);
       else if (event !== "ping") void refresh();
     });
     const onVisible = () => document.visibilityState === "visible" && void refresh();
@@ -141,6 +187,7 @@ export function CoupleProvider(props: { children: ReactNode }) {
   const signIn = useCallback(async (t: string, inv?: Invite) => {
     setInvite(inv ?? null);
     setToken(t);
+    await settleVault();
     setTok(t);
   }, []);
 
@@ -166,6 +213,12 @@ export function CoupleProvider(props: { children: ReactNode }) {
     setToday(await api.answer(value));
   }, []);
 
+  const answerCatchUp = useCallback(async (date: string, value: AnswerValue) => {
+    setToday(await api.answerCatchUp(date, value));
+    // The day may be revealed now: the look back shows it.
+    if (historyWanted.current) setHistory(await api.history());
+  }, []);
+
   const react = useCallback(async (emoji: string | null) => {
     setToday(await api.react(emoji));
   }, []);
@@ -184,6 +237,11 @@ export function CoupleProvider(props: { children: ReactNode }) {
     const r = await api.renew();
     setInvite(r);
     setMe((m) => (m ? { ...m, inviteExpiresAt: r.expiresAt } : m));
+  }, []);
+
+  const setMemorial = useCallback(async (on: boolean) => {
+    const r = await api.setMemorial(on);
+    setMe((m) => (m ? { ...m, memorial: r.memorial } : m));
   }, []);
 
   const unpair = useCallback(async () => {
@@ -216,16 +274,28 @@ export function CoupleProvider(props: { children: ReactNode }) {
       refresh,
       loadHistory,
       answer,
+      answerCatchUp,
       react,
       setVoice,
       renew,
       unpair,
+      setMemorial,
       vacationTick,
+      prefTick,
+      ideasTick,
+      quiz,
+      setQuiz,
       shareTick,
+      ownTick,
+      checkinTick,
+      houseTick,
+      daysTick,
+      wishesTick,
+      coupleTimeTick,
       plus,
       setPlus,
     }),
-    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, react, setVoice, renew, unpair, plus, vacationTick, shareTick],
+    [token, me, today, history, config, applyConfig, invite, signIn, signOut, refresh, loadHistory, answer, answerCatchUp, react, setVoice, renew, unpair, setMemorial, plus, vacationTick, prefTick, ideasTick, shareTick, ownTick, checkinTick, houseTick, daysTick, wishesTick, coupleTimeTick, quiz],
   );
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>;
 }

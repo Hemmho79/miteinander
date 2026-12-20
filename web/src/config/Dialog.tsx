@@ -1,5 +1,6 @@
 // First-start dialog after pairing (F-81): up to five steps, only the name is required.
 // Skipping stores nothing, locks nothing and is never brought up again (A-23).
+import { PreferencesCard } from "../prefs/Preferences";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "../components/ui";
@@ -7,6 +8,7 @@ import { navigate } from "../router";
 import { useBusy } from "./fields";
 import { LockHistory } from "./Ritual";
 import { PacksCard } from "./Packs";
+import { SeasonsCard } from "../couple/Seasons";
 import { DistanceCard } from "./Distance";
 import { STEP_COMPONENTS, STEP_KEYS, type StepMode } from "./Steps";
 import { useConfig, useNames } from "./useConfig";
@@ -154,7 +156,9 @@ export function ProfilePage() {
         return <Step key={k} mode={{ kind: "settings" }} />;
       })}
       <PacksCard />
+      <SeasonsCard />
       <DistanceCard />
+      <PreferencesCard />
       <LockHistory />
     </div>
   );

@@ -1,0 +1,2495 @@
+{
+ "_comment": "Ideas for heart days (F-93). Drafts by Claude Code after the inclusivity checklist; the client approves them (A-12). Texts are gender-neutral (F-85).",
+ "ideas": [
+  {
+   "id": "date01",
+   "area": "date",
+   "tags": [
+    "atHome",
+    "cookTogether"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Kochabend mit einer Zutat, die keine Person kennt",
+    "text": "Kauft eine Zutat, die ihr noch nie verwendet habt, und baut gemeinsam ein Gericht darum."
+   },
+   "en": {
+    "title": "Cooking night with an ingredient neither of you knows",
+    "text": "Buy an ingredient you have never used and build a dish around it together."
+   }
+  },
+  {
+   "id": "date02",
+   "area": "date",
+   "tags": [
+    "atHome",
+    "cozy",
+    "cinema"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Filmabend mit Losverfahren",
+    "text": "Jede Person schreibt drei Filme auf Zettel, ihr zieht einen. Wer den Film vorgeschlagen hat, bleibt geheim."
+   },
+   "en": {
+    "title": "Movie night by lottery",
+    "text": "Each of you writes three films on slips of paper and you draw one. Who suggested it stays secret."
+   }
+  },
+  {
+   "id": "date03",
+   "area": "date",
+   "tags": [
+    "atHome",
+    "games"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Spieleabend mit eigenen Regeln",
+    "text": "Nehmt ein Spiel, das ihr kennt, und erfindet zu Beginn eine neue Regel, die den ganzen Abend gilt."
+   },
+   "en": {
+    "title": "Game night with your own rules",
+    "text": "Pick a game you know and invent one new rule at the start that applies all evening."
+   }
+  },
+  {
+   "id": "date04",
+   "area": "date",
+   "tags": [
+    "eatingOut"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Essen gehen in einer Küche, die neu für euch ist",
+    "text": "Sucht euch ein Restaurant mit einer Küche aus, die ihr beide noch nicht probiert habt."
+   },
+   "en": {
+    "title": "Dinner in a cuisine new to you",
+    "text": "Choose a restaurant serving a cuisine neither of you has tried yet."
+   }
+  },
+  {
+   "id": "date05",
+   "area": "date",
+   "tags": [
+    "eatingOut",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "park",
+    "lake"
+   ],
+   "planB": "date02",
+   "status": "draft",
+   "de": {
+    "title": "Picknick zum Sonnenuntergang",
+    "text": "Packt Brot, Obst und etwas zu trinken ein und sucht euch einen Platz mit Blick nach Westen."
+   },
+   "en": {
+    "title": "Sunset picnic",
+    "text": "Pack bread, fruit and something to drink and find a spot facing west."
+   }
+  },
+  {
+   "id": "date06",
+   "area": "date",
+   "tags": [
+    "cozy",
+    "atHome"
+   ],
+   "budget": 0,
+   "seasons": [
+    "autumn",
+    "winter"
+   ],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Lesestunde zu zweit",
+    "text": "Jede Person liest der anderen ein Lieblingskapitel oder ein Gedicht vor. Tee dazu, Handys weg."
+   },
+   "en": {
+    "title": "Reading hour for two",
+    "text": "Read a favourite chapter or poem to each other. Tea on the side, phones away."
+   }
+  },
+  {
+   "id": "date07",
+   "area": "date",
+   "tags": [
+    "creative",
+    "atHome"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Malt euch gegenseitig",
+    "text": "Zehn Minuten Zeit, ein Blatt Papier, ein Stift: Porträtiert euch gegenseitig. Lachen ausdrücklich erlaubt."
+   },
+   "en": {
+    "title": "Draw each other",
+    "text": "Ten minutes, one sheet of paper, one pen: draw portraits of each other. Laughing is explicitly allowed."
+   }
+  },
+  {
+   "id": "date08",
+   "area": "date",
+   "tags": [
+    "dancing",
+    "atHome"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Wohnzimmer-Tanzabend",
+    "text": "Jede Person bringt fünf Lieder mit, die ihr etwas bedeuten. Ihr tanzt, wie ihr wollt, auch im Sitzen."
+   },
+   "en": {
+    "title": "Living room dance night",
+    "text": "Each of you brings five songs that mean something to you. Dance however you like, seated is fine too."
+   }
+  },
+  {
+   "id": "date09",
+   "area": "date",
+   "tags": [
+    "dancing",
+    "lateNight"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "status": "draft",
+   "de": {
+    "title": "Tanzkurs zum Ausprobieren",
+    "text": "Viele Tanzschulen bieten eine Schnupperstunde für Paare an, ohne feste Rollen beim Führen."
+   },
+   "en": {
+    "title": "Try a dance class",
+    "text": "Many dance schools offer a taster lesson for couples, with no fixed leading roles."
+   }
+  },
+  {
+   "id": "date10",
+   "area": "date",
+   "tags": [
+    "cinema"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "places": [
+    "cinema"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Kino ohne Vorwissen",
+    "text": "Geht in den Film, der als Nächstes anfängt, ohne vorher den Trailer zu sehen."
+   },
+   "en": {
+    "title": "Cinema without spoilers",
+    "text": "Go to whichever film starts next, without watching the trailer first."
+   }
+  },
+  {
+   "id": "date11",
+   "area": "date",
+   "tags": [
+    "concert"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "places": [
+    "theatre"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Theater- oder Konzertabend",
+    "text": "Schaut ins Programm des nächsten Hauses und wählt etwas, das keine Person von euch kennt."
+   },
+   "en": {
+    "title": "Theatre or concert night",
+    "text": "Check the programme of a venue nearby and choose something neither of you knows."
+   }
+  },
+  {
+   "id": "date12",
+   "area": "date",
+   "tags": [
+    "lateNight",
+    "outdoors",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "viewpoint"
+   ],
+   "planB": "date06",
+   "status": "draft",
+   "de": {
+    "title": "Sterne schauen",
+    "text": "Fahrt aus der Stadt heraus, nehmt eine Decke mit und zählt Sternschnuppen. Eine App für Sternbilder hilft."
+   },
+   "en": {
+    "title": "Stargazing",
+    "text": "Leave the city lights behind, bring a blanket and count shooting stars. A star map app helps."
+   }
+  },
+  {
+   "id": "date13",
+   "area": "date",
+   "tags": [
+    "cookTogether",
+    "vegetarian"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Gemüse-Challenge",
+    "text": "Kocht ein Drei-Gänge-Menü, in dem jeder Gang ein anderes Gemüse in den Mittelpunkt stellt."
+   },
+   "en": {
+    "title": "Vegetable challenge",
+    "text": "Cook a three-course meal where each course puts a different vegetable centre stage."
+   }
+  },
+  {
+   "id": "date14",
+   "area": "date",
+   "tags": [
+    "cozy",
+    "noAlcohol"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Mocktail-Bar zu Hause",
+    "text": "Mischt euch gegenseitig ein Getränk ohne Alkohol und gebt ihm einen Namen, der zu euch passt."
+   },
+   "en": {
+    "title": "Mocktail bar at home",
+    "text": "Mix each other an alcohol-free drink and give it a name that suits you."
+   }
+  },
+  {
+   "id": "date15",
+   "area": "date",
+   "tags": [
+    "games",
+    "creative"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Quizabend über euch",
+    "text": "Jede Person schreibt zehn Fragen über gemeinsame Erlebnisse. Punkte gibt es auch für schöne falsche Antworten."
+   },
+   "en": {
+    "title": "Quiz night about you",
+    "text": "Each of you writes ten questions about things you experienced together. Points for lovely wrong answers too."
+   }
+  },
+  {
+   "id": "date16",
+   "area": "date",
+   "tags": [
+    "eatingOut",
+    "markets"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "oldTown"
+   ],
+   "planB": "date04",
+   "status": "draft",
+   "de": {
+    "title": "Streetfood-Tour",
+    "text": "Jede Person sucht einen Stand aus, ihr teilt alles. Am Ende kürt ihr euren Favoriten."
+   },
+   "en": {
+    "title": "Street food tour",
+    "text": "Each of you picks a stall and you share everything. Crown your favourite at the end."
+   }
+  },
+  {
+   "id": "date17",
+   "area": "date",
+   "tags": [
+    "cozy",
+    "wellness"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Wellness-Abend zu Hause",
+    "text": "Warmes Licht, ruhige Musik, Gesichtsmasken oder Fußbad. Wer möchte, massiert die Schultern der anderen Person."
+   },
+   "en": {
+    "title": "Spa night at home",
+    "text": "Warm light, calm music, face masks or a foot bath. If you like, give each other a shoulder massage."
+   }
+  },
+  {
+   "id": "date18",
+   "area": "date",
+   "tags": [
+    "creative",
+    "atHome"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Gemeinsame Playlist",
+    "text": "Baut eine Playlist für euer nächstes Jahr. Jedes Lied bekommt einen Satz, warum es dabei ist."
+   },
+   "en": {
+    "title": "A shared playlist",
+    "text": "Build a playlist for your next year. Every song gets one sentence on why it is in."
+   }
+  },
+  {
+   "id": "date19",
+   "area": "date",
+   "tags": [
+    "museum",
+    "culture"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "places": [
+    "museum"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Lange Nacht im Museum",
+    "text": "Viele Museen haben einen Abend mit längeren Öffnungszeiten. Jede Person führt die andere zu einem Lieblingsstück."
+   },
+   "en": {
+    "title": "Late night at the museum",
+    "text": "Many museums open late one evening. Each of you guides the other to a favourite piece."
+   }
+  },
+  {
+   "id": "date20",
+   "area": "date",
+   "tags": [
+    "games",
+    "lateNight"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "status": "draft",
+   "de": {
+    "title": "Escape Room",
+    "text": "Löst gemeinsam ein Rätsel unter Zeitdruck. Danach wisst ihr mehr darüber, wie ihr als Team funktioniert."
+   },
+   "en": {
+    "title": "Escape room",
+    "text": "Solve a puzzle together against the clock. Afterwards you know more about how you work as a team."
+   }
+  },
+  {
+   "id": "date21",
+   "area": "date",
+   "tags": [
+    "cookTogether",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Resteküche-Wettbewerb",
+    "text": "Was ist im Kühlschrank? Jede Person kocht eine kleine Speise daraus, die andere bewertet mit Herzen."
+   },
+   "en": {
+    "title": "Leftovers contest",
+    "text": "What is in the fridge? Each of you cooks a small dish from it and the other rates it in hearts."
+   }
+  },
+  {
+   "id": "date22",
+   "area": "date",
+   "tags": [
+    "cozy",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "winter"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "oldTown"
+   ],
+   "planB": "date06",
+   "status": "draft",
+   "de": {
+    "title": "Lichterspaziergang",
+    "text": "Geht abends durch die beleuchteten Straßen, nehmt Tee in der Thermoskanne mit."
+   },
+   "en": {
+    "title": "Walk among the lights",
+    "text": "Walk through the lit-up streets in the evening, with tea in a flask."
+   }
+  },
+  {
+   "id": "date23",
+   "area": "date",
+   "tags": [
+    "creative"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Workshop für zwei",
+    "text": "Töpfern, Siebdruck oder Kerzenziehen: Probiert gemeinsam ein Handwerk, das neu für euch beide ist."
+   },
+   "en": {
+    "title": "A workshop for two",
+    "text": "Pottery, screen printing or candle making: try a craft together that is new to both of you."
+   }
+  },
+  {
+   "id": "date24",
+   "area": "date",
+   "tags": [
+    "atHome",
+    "cozy"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Fotos von früher",
+    "text": "Schaut alte Fotos an, aus der Zeit, bevor ihr euch kanntet. Jede Person erzählt zu drei Bildern eine Geschichte."
+   },
+   "en": {
+    "title": "Photos from before",
+    "text": "Look at old photos from before you met. Each of you tells a story about three of them."
+   }
+  },
+  {
+   "id": "date25",
+   "area": "date",
+   "tags": [
+    "eatingOut",
+    "treat"
+   ],
+   "budget": 3,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Menü mit Weinbegleitung oder Saftbegleitung",
+    "text": "Gönnt euch ein Menü in mehreren Gängen. Fragt nach einer Begleitung ohne Alkohol, wenn ihr mögt."
+   },
+   "en": {
+    "title": "Tasting menu with pairing",
+    "text": "Treat yourselves to a multi-course menu. Ask for an alcohol-free pairing if you like."
+   }
+  },
+  {
+   "id": "date26",
+   "area": "date",
+   "tags": [
+    "games",
+    "atHome"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Online gemeinsam spielen",
+    "text": "Ein kooperatives Spiel, bei dem ihr nur gemeinsam weiterkommt. Funktioniert auch auf Distanz."
+   },
+   "en": {
+    "title": "Play together online",
+    "text": "A cooperative game where you only progress together. Works at a distance too."
+   }
+  },
+  {
+   "id": "date27",
+   "area": "date",
+   "tags": [
+    "cinema",
+    "cozy"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Synchron-Filmabend auf Distanz",
+    "text": "Startet denselben Film zur selben Sekunde und telefoniert dabei. Popcorn auf beiden Seiten."
+   },
+   "en": {
+    "title": "Synced movie night at a distance",
+    "text": "Start the same film at the same second and stay on a call. Popcorn on both ends."
+   }
+  },
+  {
+   "id": "date28",
+   "area": "date",
+   "tags": [
+    "cookTogether",
+    "cozy"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Gleiches Rezept, zwei Küchen",
+    "text": "Kocht dasselbe Rezept zur selben Zeit, per Video verbunden, und esst dann zusammen."
+   },
+   "en": {
+    "title": "Same recipe, two kitchens",
+    "text": "Cook the same recipe at the same time, connected by video, then eat together."
+   }
+  },
+  {
+   "id": "date29",
+   "area": "date",
+   "tags": [
+    "spontaneous",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "planB": "date03",
+   "status": "draft",
+   "de": {
+    "title": "Würfelspaziergang",
+    "text": "An jeder Kreuzung entscheidet ein Würfel: gerade links, ungerade rechts. Mal sehen, wo ihr landet."
+   },
+   "en": {
+    "title": "Dice walk",
+    "text": "At every crossing a die decides: even left, odd right. See where you end up."
+   }
+  },
+  {
+   "id": "date30",
+   "area": "date",
+   "tags": [
+    "dancing",
+    "concert",
+    "lateNight"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "status": "draft",
+   "de": {
+    "title": "Live-Musik in einer kleinen Bar",
+    "text": "Sucht einen Abend mit offener Bühne oder einer Band, die ihr nicht kennt."
+   },
+   "en": {
+    "title": "Live music in a small bar",
+    "text": "Find an open-mic night or a band you do not know."
+   }
+  },
+  {
+   "id": "date31",
+   "area": "date",
+   "tags": [
+    "creative",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Briefe an euch in einem Jahr",
+    "text": "Jede Person schreibt einen Brief an euch beide, den ihr erst in einem Jahr öffnet."
+   },
+   "en": {
+    "title": "Letters to yourselves in a year",
+    "text": "Each of you writes a letter to the two of you, to be opened in a year."
+   }
+  },
+  {
+   "id": "date32",
+   "area": "date",
+   "tags": [
+    "culture",
+    "cozy"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "places": [
+    "planetarium"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Abend im Planetarium",
+    "text": "Zurücklehnen und gemeinsam unter einen künstlichen Sternenhimmel schauen."
+   },
+   "en": {
+    "title": "Evening at the planetarium",
+    "text": "Lean back and look up at an artificial night sky together."
+   }
+  },
+  {
+   "id": "date33",
+   "area": "date",
+   "tags": [
+    "wellness",
+    "treat"
+   ],
+   "budget": 3,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "places": [
+    "thermalBath"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Abend in der Therme",
+    "text": "Warmes Wasser, Ruhe, vielleicht eine Sauna: ein Abend nur fürs Ankommen."
+   },
+   "en": {
+    "title": "Evening at the thermal baths",
+    "text": "Warm water, quiet, maybe a sauna: an evening just for arriving."
+   }
+  },
+  {
+   "id": "date34",
+   "area": "date",
+   "tags": [
+    "games",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Fragenabend",
+    "text": "Zieht abwechselnd Fragen aus einem Kartenspiel oder der App und antwortet ehrlich, so weit ihr mögt."
+   },
+   "en": {
+    "title": "Question night",
+    "text": "Take turns drawing questions from a card deck or the app and answer honestly, as far as you like."
+   }
+  },
+  {
+   "id": "date35",
+   "area": "date",
+   "tags": [
+    "eatingOut",
+    "noAlcohol"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Café-Abend mit Kuchenvergleich",
+    "text": "Teilt euch drei Stücke Kuchen und führt eine ernsthafte Bewertung durch."
+   },
+   "en": {
+    "title": "Café evening with a cake comparison",
+    "text": "Share three slices of cake and hold a serious tasting."
+   }
+  },
+  {
+   "id": "date36",
+   "area": "date",
+   "tags": [
+    "outdoors",
+    "active"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "park"
+   ],
+   "planB": "date03",
+   "status": "draft",
+   "de": {
+    "title": "Abendrunde mit Ziel",
+    "text": "Lauft, rollt oder radelt zu einem Ort, an dem ihr noch nie wart, und zurück."
+   },
+   "en": {
+    "title": "Evening round with a goal",
+    "text": "Walk, roll or cycle to a place you have never been, and back."
+   }
+  },
+  {
+   "id": "date37",
+   "area": "date",
+   "tags": [
+    "creative",
+    "cozy"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Puzzleabend",
+    "text": "Ein Puzzle mit 500 Teilen, Musik und Snacks. Ihr müsst nicht fertig werden."
+   },
+   "en": {
+    "title": "Puzzle night",
+    "text": "A 500-piece jigsaw, music and snacks. You do not have to finish."
+   }
+  },
+  {
+   "id": "date38",
+   "area": "date",
+   "tags": [
+    "eatingOut",
+    "spontaneous"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Essen nach Anfangsbuchstaben",
+    "text": "Würfelt einen Buchstaben aus und esst bei dem ersten Ort, dessen Name damit beginnt."
+   },
+   "en": {
+    "title": "Dinner by first letter",
+    "text": "Pick a random letter and eat at the first place whose name starts with it."
+   }
+  },
+  {
+   "id": "date39",
+   "area": "date",
+   "tags": [
+    "cozy",
+    "atHome"
+   ],
+   "budget": 0,
+   "seasons": [
+    "winter"
+   ],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Deckenburg",
+    "text": "Baut aus Decken und Kissen eine Höhle und verbringt den Abend darin."
+   },
+   "en": {
+    "title": "Blanket fort",
+    "text": "Build a cave from blankets and cushions and spend the evening inside."
+   }
+  },
+  {
+   "id": "date40",
+   "area": "date",
+   "tags": [
+    "culture",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Lesung oder Vortrag",
+    "text": "Bibliotheken und Volkshochschulen haben oft kostenlose Abende. Wählt ein Thema, das keine Person kennt."
+   },
+   "en": {
+    "title": "Reading or talk",
+    "text": "Libraries and adult education centres often host free evenings. Pick a topic new to both of you."
+   }
+  },
+  {
+   "id": "date41",
+   "area": "date",
+   "tags": [
+    "water",
+    "outdoors"
+   ],
+   "budget": 1,
+   "seasons": [
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "evening",
+   "places": [
+    "lake",
+    "pool"
+   ],
+   "planB": "date17",
+   "status": "draft",
+   "de": {
+    "title": "Abendschwimmen",
+    "text": "Ein See oder ein Freibad mit Abendöffnung: noch eine Runde schwimmen, dann ans Ufer setzen."
+   },
+   "en": {
+    "title": "Evening swim",
+    "text": "A lake or an outdoor pool open late: one more swim, then sit by the water."
+   }
+  },
+  {
+   "id": "date42",
+   "area": "date",
+   "tags": [
+    "cookTogether",
+    "treat"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Kochkurs",
+    "text": "Lernt gemeinsam eine Technik: Pasta, Sushi, Dumplings. Danach esst ihr, was ihr gemacht habt."
+   },
+   "en": {
+    "title": "Cooking class",
+    "text": "Learn a technique together: pasta, sushi, dumplings. Then eat what you made."
+   }
+  },
+  {
+   "id": "date43",
+   "area": "date",
+   "tags": [
+    "games",
+    "lateNight"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Kneipenquiz",
+    "text": "Viele Bars haben einen Quizabend. Ihr seid ein Team, Name inklusive."
+   },
+   "en": {
+    "title": "Pub quiz",
+    "text": "Many bars run a quiz night. You are a team, name included."
+   }
+  },
+  {
+   "id": "date44",
+   "area": "date",
+   "tags": [
+    "creative",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "evening",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Fotospaziergang mit Aufgabe",
+    "text": "Jede Person gibt der anderen drei Motive vor, etwa „etwas Rundes“ oder „etwas Altes“."
+   },
+   "en": {
+    "title": "Photo walk with tasks",
+    "text": "Each of you gives the other three subjects, like 'something round' or 'something old'."
+   }
+  },
+  {
+   "id": "date45",
+   "area": "date",
+   "tags": [
+    "atHome",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "evening",
+   "stepFree": true,
+   "remote": true,
+   "status": "draft",
+   "de": {
+    "title": "Zukunftsabend",
+    "text": "Malt oder schreibt, wie ein ganz normaler Tag in fünf Jahren für euch aussehen könnte."
+   },
+   "en": {
+    "title": "Future evening",
+    "text": "Draw or write what an ordinary day in five years could look like for you."
+   }
+  },
+  {
+   "id": "out01",
+   "area": "outing",
+   "tags": [
+    "hiking",
+    "nature",
+    "outdoors"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "waterfall",
+    "gorge"
+   ],
+   "planB": "out20",
+   "status": "draft",
+   "de": {
+    "title": "Wanderung zu einem Wasserfall",
+    "text": "Sucht eine Rundtour mit einem Wasserfall als Ziel und plant eine lange Pause dort ein."
+   },
+   "en": {
+    "title": "Hike to a waterfall",
+    "text": "Find a loop with a waterfall as its goal and plan a long break there."
+   }
+  },
+  {
+   "id": "out02",
+   "area": "outing",
+   "tags": [
+    "museum",
+    "culture"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "museum"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Museum mit Mission",
+    "text": "Jede Person sucht im Museum ein Stück, das die andere überraschen wird, und erzählt davon."
+   },
+   "en": {
+    "title": "Museum with a mission",
+    "text": "Each of you finds a piece in the museum that will surprise the other and tells its story."
+   }
+  },
+  {
+   "id": "out03",
+   "area": "outing",
+   "tags": [
+    "culture",
+    "nature"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "mixed",
+   "duration": "day",
+   "places": [
+    "castle"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Burg oder Schloss erkunden",
+    "text": "Führung, Turm, Garten: Nehmt euch Zeit und stellt euch vor, wer hier früher gelebt hat."
+   },
+   "en": {
+    "title": "Explore a castle or palace",
+    "text": "Tour, tower, gardens: take your time and imagine who lived here."
+   }
+  },
+  {
+   "id": "out04",
+   "area": "outing",
+   "tags": [
+    "animals",
+    "nature"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "halfDay",
+   "places": [
+    "zoo",
+    "aquarium"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Tierpark-Tag",
+    "text": "Wählt vorab drei Tiere, die ihr unbedingt sehen wollt, und lest an Ort und Stelle über sie nach."
+   },
+   "en": {
+    "title": "Zoo day",
+    "text": "Choose three animals you really want to see and read about them on the spot."
+   }
+  },
+  {
+   "id": "out05",
+   "area": "outing",
+   "tags": [
+    "water",
+    "nature",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "lake",
+    "beach"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Badetag am See",
+    "text": "Decke, Proviant, Buch. Wer nicht schwimmen mag, hält die Füße ins Wasser."
+   },
+   "en": {
+    "title": "Lake day",
+    "text": "Blanket, food, a book. Whoever does not want to swim can dip their feet."
+   }
+  },
+  {
+   "id": "out06",
+   "area": "outing",
+   "tags": [
+    "themePark",
+    "adventure"
+   ],
+   "budget": 3,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "themePark"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Freizeitpark",
+    "text": "Ein ganzer Tag Achterbahn, Karussell und Zuckerwatte. Jede Person wählt eine Fahrt für beide."
+   },
+   "en": {
+    "title": "Theme park",
+    "text": "A whole day of rides and candy floss. Each of you picks one ride for both."
+   }
+  },
+  {
+   "id": "out07",
+   "area": "outing",
+   "tags": [
+    "wellness",
+    "slowPace"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "thermalBath"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Thermentag",
+    "text": "Ein halber Tag nur für warmes Wasser und Ruhe. Handys bleiben im Schrank."
+   },
+   "en": {
+    "title": "Thermal bath day",
+    "text": "Half a day just for warm water and quiet. Phones stay in the locker."
+   }
+  },
+  {
+   "id": "out08",
+   "area": "outing",
+   "tags": [
+    "cycling",
+    "active",
+    "nature"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "lake",
+    "viewpoint"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Radtour mit Einkehr",
+    "text": "Eine Strecke von 30 bis 50 Kilometern mit einem Café oder Biergarten auf halbem Weg."
+   },
+   "en": {
+    "title": "Bike tour with a stop",
+    "text": "A route of 30 to 50 kilometres with a café or beer garden halfway."
+   }
+  },
+  {
+   "id": "out09",
+   "area": "outing",
+   "tags": [
+    "hiking",
+    "mountains",
+    "active"
+   ],
+   "budget": 0,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "mountain",
+    "viewpoint"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Gipfeltour",
+    "text": "Ein Berg, der zu eurer Kondition passt. Oben gibt es den Proviant, den ihr euch verdient habt."
+   },
+   "en": {
+    "title": "Summit hike",
+    "text": "A mountain that suits your fitness. The summit snack is your reward."
+   }
+  },
+  {
+   "id": "out10",
+   "area": "outing",
+   "tags": [
+    "markets",
+    "city"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "halfDay",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Flohmarkt-Challenge",
+    "text": "Jede Person hat fünf Euro und sucht ein Geschenk für die andere. Wer findet das schönere?"
+   },
+   "en": {
+    "title": "Flea market challenge",
+    "text": "Each of you has five euros to find a present for the other. Who finds the better one?"
+   }
+  },
+  {
+   "id": "out11",
+   "area": "outing",
+   "tags": [
+    "culture",
+    "city",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "oldTown"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Stadtführung auf eigene Faust",
+    "text": "Lest euch vorher drei Geschichten über die Altstadt an und erzählt sie euch vor Ort."
+   },
+   "en": {
+    "title": "Self-guided city tour",
+    "text": "Read up on three stories about the old town and tell them to each other on site."
+   }
+  },
+  {
+   "id": "out12",
+   "area": "outing",
+   "tags": [
+    "nature",
+    "slowPace",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "garden"
+   ],
+   "planB": "out02",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Botanischer Garten",
+    "text": "Sucht die seltsamste Pflanze und gebt ihr einen eigenen Namen."
+   },
+   "en": {
+    "title": "Botanical garden",
+    "text": "Find the strangest plant and give it a name of your own."
+   }
+  },
+  {
+   "id": "out13",
+   "area": "outing",
+   "tags": [
+    "adventure",
+    "nature"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "showCave"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Ab in die Höhle",
+    "text": "Eine Schauhöhle mit Führung: kühl, still und ein bisschen geheimnisvoll, auch im Sommer."
+   },
+   "en": {
+    "title": "Into the cave",
+    "text": "A show cave with a guided tour: cool, quiet and a little mysterious, even in summer."
+   }
+  },
+  {
+   "id": "out14",
+   "area": "outing",
+   "tags": [
+    "active",
+    "adventure"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "climbing"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Bouldern zum ersten Mal",
+    "text": "Viele Hallen bieten Schnupperkurse an. Ihr sichert euch gegenseitig mit Zurufen."
+   },
+   "en": {
+    "title": "Bouldering for the first time",
+    "text": "Many gyms offer taster courses. You cheer each other on."
+   }
+  },
+  {
+   "id": "out15",
+   "area": "outing",
+   "tags": [
+    "water",
+    "active"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "pool"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Schwimmbad mit Rutsche",
+    "text": "Wer rutscht schneller? Danach eine Pommes am Beckenrand."
+   },
+   "en": {
+    "title": "Pool with a slide",
+    "text": "Who slides faster? Then chips by the pool."
+   }
+  },
+  {
+   "id": "out16",
+   "area": "outing",
+   "tags": [
+    "culture",
+    "slowPace"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "halfDay",
+   "places": [
+    "monastery"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Kloster und Klostergarten",
+    "text": "Ruhige Orte mit Geschichte. Oft gibt es einen Laden mit Selbstgemachtem."
+   },
+   "en": {
+    "title": "Monastery and its garden",
+    "text": "Quiet places with history. Often there is a shop with homemade goods."
+   }
+  },
+  {
+   "id": "out17",
+   "area": "outing",
+   "tags": [
+    "treat",
+    "nature"
+   ],
+   "budget": 2,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "winery"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Weingut besuchen",
+    "text": "Ein Spaziergang durch die Reben, dann eine Verkostung. Traubensaft gibt es meist auch."
+   },
+   "en": {
+    "title": "Visit a winery",
+    "text": "A walk through the vines, then a tasting. Grape juice is usually on offer too."
+   }
+  },
+  {
+   "id": "out18",
+   "area": "outing",
+   "tags": [
+    "nature",
+    "hiking",
+    "outdoors"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "nationalPark"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Tag im Nationalpark",
+    "text": "Folgt einem ausgeschilderten Rundweg und sucht ein Tier, das ihr noch nie in freier Natur gesehen habt."
+   },
+   "en": {
+    "title": "A day in a national park",
+    "text": "Follow a marked loop and look for an animal you have never seen in the wild."
+   }
+  },
+  {
+   "id": "out19",
+   "area": "outing",
+   "tags": [
+    "culture",
+    "museum"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "openAirMuseum"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Freilichtmuseum",
+    "text": "Alte Häuser, alte Handwerke. Stellt euch vor, wie euer Alltag vor 200 Jahren ausgesehen hätte."
+   },
+   "en": {
+    "title": "Open-air museum",
+    "text": "Old houses, old crafts. Imagine what your everyday life would have looked like 200 years ago."
+   }
+  },
+  {
+   "id": "out20",
+   "area": "outing",
+   "tags": [
+    "museum",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "museum"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Museum am Gratistag",
+    "text": "Viele Museen haben einen Tag mit freiem Eintritt. Ein Blick auf die Webseite lohnt sich."
+   },
+   "en": {
+    "title": "Museum on a free day",
+    "text": "Many museums have a day with free entry. Worth checking their website."
+   }
+  },
+  {
+   "id": "out21",
+   "area": "outing",
+   "tags": [
+    "markets",
+    "eatingOut"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Markthalle",
+    "text": "Probiert euch von Stand zu Stand und kauft Zutaten für ein gemeinsames Abendessen."
+   },
+   "en": {
+    "title": "Market hall",
+    "text": "Taste your way from stall to stall and buy ingredients for dinner together."
+   }
+  },
+  {
+   "id": "out22",
+   "area": "outing",
+   "tags": [
+    "longRide",
+    "byTrain",
+    "slowPace"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "day",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Mit dem Zug ins Blaue",
+    "text": "Nehmt den nächsten Regionalzug und steigt dort aus, wo euch der Name gefällt."
+   },
+   "en": {
+    "title": "Train into the unknown",
+    "text": "Take the next regional train and get off where you like the name."
+   }
+  },
+  {
+   "id": "out23",
+   "area": "outing",
+   "tags": [
+    "nature",
+    "outdoors",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "park",
+    "garden"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Herbstfarben sammeln",
+    "text": "Sammelt Blätter in allen Farben und legt daraus zu Hause ein Bild."
+   },
+   "en": {
+    "title": "Collect autumn colours",
+    "text": "Collect leaves in every colour and make a picture with them at home."
+   }
+  },
+  {
+   "id": "out24",
+   "area": "outing",
+   "tags": [
+    "active",
+    "outdoors"
+   ],
+   "budget": 2,
+   "seasons": [
+    "winter"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "skiResort"
+   ],
+   "planB": "out07",
+   "status": "draft",
+   "de": {
+    "title": "Schnee-Tag",
+    "text": "Ski, Schlitten oder Schneeschuh: Wählt, was für euch beide passt, und wärmt euch danach in einer Hütte auf."
+   },
+   "en": {
+    "title": "Snow day",
+    "text": "Skis, sledge or snowshoes: pick what suits you both and warm up in a hut afterwards."
+   }
+  },
+  {
+   "id": "out25",
+   "area": "outing",
+   "tags": [
+    "nature",
+    "slowPace"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "viewpoint"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Aussicht mit Thermoskanne",
+    "text": "Ein Aussichtspunkt, ein warmes Getränk und eine Stunde ohne Plan."
+   },
+   "en": {
+    "title": "A view and a flask",
+    "text": "A viewpoint, a warm drink and an hour with no plan."
+   }
+  },
+  {
+   "id": "out26",
+   "area": "outing",
+   "tags": [
+    "culture",
+    "adventure"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "archaeology"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Spuren der Geschichte",
+    "text": "Eine Ausgrabungsstätte oder alte Mauern. Lest vorher nach, wer dort gelebt hat."
+   },
+   "en": {
+    "title": "Traces of history",
+    "text": "An archaeological site or old walls. Read up beforehand on who lived there."
+   }
+  },
+  {
+   "id": "out27",
+   "area": "outing",
+   "tags": [
+    "water",
+    "nature"
+   ],
+   "budget": 1,
+   "seasons": [
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "day",
+   "places": [
+    "island"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Ausflug auf eine Insel",
+    "text": "Mit Fähre oder Brücke hinüber und den Tag am Wasser verbringen."
+   },
+   "en": {
+    "title": "A trip to an island",
+    "text": "Over by ferry or bridge and spend the day by the water."
+   }
+  },
+  {
+   "id": "out28",
+   "area": "outing",
+   "tags": [
+    "concert",
+    "culture"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "halfDay",
+   "places": [
+    "theatre"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Nachmittagsvorstellung",
+    "text": "Matinee oder Familienvorstellung: Kultur am Tag, danach noch Zeit für ein Café."
+   },
+   "en": {
+    "title": "Afternoon performance",
+    "text": "A matinee: culture by day, with time for a café afterwards."
+   }
+  },
+  {
+   "id": "out29",
+   "area": "outing",
+   "tags": [
+    "animals",
+    "free",
+    "outdoors"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "zoo"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Wildpark",
+    "text": "Viele Wildparks sind kostenlos oder günstig. Nehmt Geduld mit, die Tiere kommen von selbst."
+   },
+   "en": {
+    "title": "Wildlife park",
+    "text": "Many wildlife parks are free or cheap. Bring patience, the animals come on their own."
+   }
+  },
+  {
+   "id": "out30",
+   "area": "outing",
+   "tags": [
+    "withPet",
+    "hiking",
+    "outdoors"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "lake",
+    "park"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Runde mit Haustier",
+    "text": "Eine längere Tour, bei der euer Tier mitkommen darf, mit Wasserstelle unterwegs."
+   },
+   "en": {
+    "title": "A walk with your pet",
+    "text": "A longer walk your pet can join, with water along the way."
+   }
+  },
+  {
+   "id": "out31",
+   "area": "outing",
+   "tags": [
+    "spontaneous",
+    "city"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "halfDay",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Touri in der eigenen Stadt",
+    "text": "Macht alles, was Besuch bei euch machen würde, und tut so, als wärt ihr zum ersten Mal da."
+   },
+   "en": {
+    "title": "Tourists in your own town",
+    "text": "Do everything visitors would do and act as if it is your first time."
+   }
+  },
+  {
+   "id": "out32",
+   "area": "outing",
+   "tags": [
+    "creative",
+    "free"
+   ],
+   "budget": 0,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "park"
+   ],
+   "planB": "out02",
+   "status": "draft",
+   "de": {
+    "title": "Skizzenspaziergang",
+    "text": "Nehmt Stift und Block mit und zeichnet an drei Orten je fünf Minuten."
+   },
+   "en": {
+    "title": "Sketch walk",
+    "text": "Take a pencil and pad and draw for five minutes at three spots."
+   }
+  },
+  {
+   "id": "out33",
+   "area": "outing",
+   "tags": [
+    "wellness",
+    "nature"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "park",
+    "garden"
+   ],
+   "planB": "out07",
+   "status": "draft",
+   "de": {
+    "title": "Waldbaden",
+    "text": "Langsam gehen, still sein, hinhören. Eine Stunde reicht schon."
+   },
+   "en": {
+    "title": "Forest bathing",
+    "text": "Walk slowly, stay quiet, listen. An hour is enough."
+   }
+  },
+  {
+   "id": "out34",
+   "area": "outing",
+   "tags": [
+    "games",
+    "adventure"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "park"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Geocaching",
+    "text": "Eine App, ein paar Koordinaten und eine kleine Schatzsuche. Hinterlasst ein Zeichen von euch."
+   },
+   "en": {
+    "title": "Geocaching",
+    "text": "An app, some coordinates and a small treasure hunt. Leave a sign of yourselves."
+   }
+  },
+  {
+   "id": "out35",
+   "area": "outing",
+   "tags": [
+    "eatingOut",
+    "nature"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "halfDay",
+   "places": [
+    "lake"
+   ],
+   "planB": "out21",
+   "status": "draft",
+   "de": {
+    "title": "Frühstück am Wasser",
+    "text": "Früh los, Brötchen mitnehmen, den Tag an einem See beginnen."
+   },
+   "en": {
+    "title": "Breakfast by the water",
+    "text": "Leave early, bring rolls, start the day by a lake."
+   }
+  },
+  {
+   "id": "trip01",
+   "area": "trip",
+   "tags": [
+    "beach",
+    "nature",
+    "byTrain"
+   ],
+   "budget": 2,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "beach",
+    "island"
+   ],
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Ein paar Tage an der Küste",
+    "text": "Ostsee, Nordsee oder ein großer See: Wind, Weite und lange Spaziergänge. Viele Orte sind mit dem Zug erreichbar."
+   },
+   "en": {
+    "title": "A few days on the coast",
+    "text": "Baltic, North Sea or a big lake: wind, wide views and long walks. Many places can be reached by train."
+   }
+  },
+  {
+   "id": "trip02",
+   "area": "trip",
+   "tags": [
+    "mountains",
+    "hiking",
+    "nature"
+   ],
+   "budget": 2,
+   "seasons": [
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "mountain",
+    "nationalPark"
+   ],
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Hüttentage in den Bergen",
+    "text": "Von Hütte zu Hütte oder fest an einem Ort: Wandern, essen, früh schlafen."
+   },
+   "en": {
+    "title": "Mountain hut days",
+    "text": "Hut to hut or staying in one place: hike, eat, sleep early."
+   }
+  },
+  {
+   "id": "trip03",
+   "area": "trip",
+   "tags": [
+    "city",
+    "culture"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "days",
+   "places": [
+    "oldTown",
+    "museum"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Städtereise",
+    "text": "Eine Stadt, die keine Person von euch kennt. Jede Person plant einen halben Tag für beide."
+   },
+   "en": {
+    "title": "City break",
+    "text": "A city neither of you knows. Each of you plans half a day for both."
+   }
+  },
+  {
+   "id": "trip04",
+   "area": "trip",
+   "tags": [
+    "wellness",
+    "slowPace"
+   ],
+   "budget": 3,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "days",
+   "places": [
+    "spaTown",
+    "thermalBath"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Wellness-Wochenende",
+    "text": "Ein Kurort oder ein Hotel mit Spa. Kein Programm außer Ausruhen."
+   },
+   "en": {
+    "title": "Spa weekend",
+    "text": "A spa town or a hotel with a spa. No programme except resting."
+   }
+  },
+  {
+   "id": "trip05",
+   "area": "trip",
+   "tags": [
+    "culture",
+    "slowPace"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "days",
+   "places": [
+    "museum",
+    "castle"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Kulturtage",
+    "text": "Museen, Schlösser und Konzerte in einer Region. Abends sprecht ihr über das Schönste des Tages."
+   },
+   "en": {
+    "title": "Culture days",
+    "text": "Museums, castles and concerts in one region. In the evening, talk about the best moment of the day."
+   }
+  },
+  {
+   "id": "trip06",
+   "area": "trip",
+   "tags": [
+    "camping",
+    "nature",
+    "free"
+   ],
+   "budget": 1,
+   "seasons": [
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "lake",
+    "nationalPark"
+   ],
+   "planB": "trip09",
+   "status": "draft",
+   "de": {
+    "title": "Zelten am See",
+    "text": "Ein Campingplatz am Wasser, Kocher und Stirnlampen. Ein Zelt für zwei reicht."
+   },
+   "en": {
+    "title": "Camping by a lake",
+    "text": "A campsite by the water, a stove and head torches. One tent for two is enough."
+   }
+  },
+  {
+   "id": "trip07",
+   "area": "trip",
+   "tags": [
+    "roadtrip",
+    "byCar",
+    "spontaneous"
+   ],
+   "budget": 2,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Roadtrip ohne festes Ziel",
+    "text": "Grobe Richtung, keine Buchung vorab. Jede Person darf einen Halt bestimmen."
+   },
+   "en": {
+    "title": "Road trip with no fixed goal",
+    "text": "A rough direction and no bookings. Each of you gets to choose a stop."
+   }
+  },
+  {
+   "id": "trip08",
+   "area": "trip",
+   "tags": [
+    "cycling",
+    "active",
+    "byTrain"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "lake",
+    "oldTown"
+   ],
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Radreise entlang eines Flusses",
+    "text": "Flussradwege sind flach und gut ausgeschildert. Gepäck kann oft mitreisen."
+   },
+   "en": {
+    "title": "Cycling along a river",
+    "text": "River cycle routes are flat and well signposted. Luggage transfer is often available."
+   }
+  },
+  {
+   "id": "trip09",
+   "area": "trip",
+   "tags": [
+    "holidayHome",
+    "cozy",
+    "slowPace"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "indoor",
+   "duration": "days",
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Ferienhaus für zwei",
+    "text": "Ein kleines Haus mit Küche und Sofa. Kochen, lesen, spazieren, sonst nichts."
+   },
+   "en": {
+    "title": "A holiday cottage for two",
+    "text": "A small house with a kitchen and a sofa. Cook, read, walk, nothing else."
+   }
+  },
+  {
+   "id": "trip10",
+   "area": "trip",
+   "tags": [
+    "warm",
+    "beach",
+    "byPlane"
+   ],
+   "budget": 3,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "days",
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Ab in den Süden",
+    "text": "Sonne, Meer und lange Abende draußen. Überlegt, ob ein Nachtzug eine Alternative zum Flug ist."
+   },
+   "en": {
+    "title": "Off to the south",
+    "text": "Sun, sea and long evenings outside. Consider whether a night train could replace the flight."
+   }
+  },
+  {
+   "id": "trip11",
+   "area": "trip",
+   "tags": [
+    "adventure",
+    "nature",
+    "active"
+   ],
+   "budget": 2,
+   "seasons": [
+    "summer"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "gorge",
+    "waterfall"
+   ],
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Abenteuertage",
+    "text": "Kanu, Klettersteig oder Hochseilgarten. Wählt, was euch beide reizt, nicht nur eine Person."
+   },
+   "en": {
+    "title": "Adventure days",
+    "text": "Canoe, via ferrata or rope course. Choose what excites both of you, not just one."
+   }
+  },
+  {
+   "id": "trip12",
+   "area": "trip",
+   "tags": [
+    "byTrain",
+    "slowPace",
+    "longRide"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "days",
+   "places": [
+    "oldTown"
+   ],
+   "stepFree": true,
+   "status": "draft",
+   "de": {
+    "title": "Mit der Bahn durch eine Region",
+    "text": "Ein Regionalticket und jeden Tag eine andere Stadt. Gepäck klein halten."
+   },
+   "en": {
+    "title": "By train through a region",
+    "text": "A regional pass and a different town every day. Keep the luggage small."
+   }
+  },
+  {
+   "id": "trip13",
+   "area": "trip",
+   "tags": [
+    "withPet",
+    "nature",
+    "holidayHome"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "lake",
+    "nationalPark"
+   ],
+   "planB": "trip09",
+   "status": "draft",
+   "de": {
+    "title": "Urlaub mit Haustier",
+    "text": "Eine Unterkunft, in der euer Tier willkommen ist, mit Wald oder Wasser vor der Tür."
+   },
+   "en": {
+    "title": "A holiday with your pet",
+    "text": "A place where your pet is welcome, with woods or water on the doorstep."
+   }
+  },
+  {
+   "id": "trip14",
+   "area": "trip",
+   "tags": [
+    "culture",
+    "eatingOut",
+    "city"
+   ],
+   "budget": 2,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "days",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Kulinarische Reise",
+    "text": "Eine Region, ein Gericht, das dort typisch ist, und eine Liste von Orten, an denen ihr es probiert."
+   },
+   "en": {
+    "title": "A food trip",
+    "text": "One region, a dish that is typical there and a list of places to try it."
+   }
+  },
+  {
+   "id": "trip15",
+   "area": "trip",
+   "tags": [
+    "nature",
+    "free",
+    "slowPace"
+   ],
+   "budget": 0,
+   "seasons": [
+    "spring",
+    "summer",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "nationalPark",
+    "lake"
+   ],
+   "planB": "trip09",
+   "status": "draft",
+   "de": {
+    "title": "Urlaub zu Hause",
+    "text": "Ein paar Tage frei, aber kein Koffer: Jeden Tag ein Ausflug in eurer Gegend, abends Essen auf dem Balkon oder im Park."
+   },
+   "en": {
+    "title": "A holiday at home",
+    "text": "A few days off, no suitcase: a trip in your area every day, dinner on the balcony or in the park in the evening."
+   }
+  },
+  {
+   "id": "trip16",
+   "area": "trip",
+   "tags": [
+    "active",
+    "outdoors",
+    "mountains"
+   ],
+   "budget": 3,
+   "seasons": [
+    "winter"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "skiResort"
+   ],
+   "planB": "trip04",
+   "status": "draft",
+   "de": {
+    "title": "Wintertage im Schnee",
+    "text": "Ski, Langlauf oder einfach Winterwandern. Abends Sauna oder Kakao."
+   },
+   "en": {
+    "title": "Winter days in the snow",
+    "text": "Downhill, cross-country or just winter walks. Sauna or cocoa in the evening."
+   }
+  },
+  {
+   "id": "trip17",
+   "area": "trip",
+   "tags": [
+    "culture",
+    "spontaneous"
+   ],
+   "budget": 1,
+   "seasons": [],
+   "setting": "mixed",
+   "duration": "days",
+   "places": [
+    "oldTown"
+   ],
+   "status": "draft",
+   "de": {
+    "title": "Ziel per Los",
+    "text": "Jede Person schreibt drei Ziele auf, ihr zieht eins. Wer es aufgeschrieben hat, bleibt geheim."
+   },
+   "en": {
+    "title": "Destination by lottery",
+    "text": "Each of you writes down three destinations and you draw one. Who wrote it stays secret."
+   }
+  },
+  {
+   "id": "trip18",
+   "area": "trip",
+   "tags": [
+    "nature",
+    "slowPace",
+    "hiking"
+   ],
+   "budget": 1,
+   "seasons": [
+    "spring",
+    "autumn"
+   ],
+   "setting": "outdoor",
+   "duration": "days",
+   "places": [
+    "monastery",
+    "nationalPark"
+   ],
+   "planB": "trip05",
+   "status": "draft",
+   "de": {
+    "title": "Wandern auf einem Pilgerweg",
+    "text": "Ohne religiösen Anspruch: einfach Etappe für Etappe gehen und unterwegs übernachten."
+   },
+   "en": {
+    "title": "Walking a pilgrim route",
+    "text": "No religious angle needed: walk stage by stage and stay overnight along the way."
+   }
+  }
+ ]
+}

@@ -8,7 +8,7 @@ import { Card, Segmented } from "./ui";
 export function Settings(props: { headingLevel?: 2 | 3 }) {
   const { t, i18n } = useTranslation();
   const [theme, setTheme] = useState<ThemePref>(getThemePref());
-  const lang = (i18n.language === "en" ? "en" : "de") as Lang;
+  const lang: Lang = i18n.language === "en" || i18n.language === "fr" ? i18n.language : "de";
 
   return (
     <>
@@ -19,9 +19,11 @@ export function Settings(props: { headingLevel?: 2 | 3 }) {
           options={[
             { value: "de", label: t("more.languageDe") },
             { value: "en", label: t("more.languageEn") },
+            { value: "fr", label: t("more.languageFr") },
           ]}
           onChange={(v) => setLang(v)}
         />
+        {lang === "fr" && <p className="muted small">{t("more.languageContentNote")}</p>}
       </Card>
       <Card title={t("more.themeTitle")} icon="🌗" headingLevel={props.headingLevel}>
         <Segmented<ThemePref>

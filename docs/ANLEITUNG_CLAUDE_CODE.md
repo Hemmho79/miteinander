@@ -23,7 +23,7 @@ Das Lastenheft (`docs/LASTENHEFT.md`) steht in `.gitignore` und kommt nie ins Re
 Repository anlegen: auf github.com ein leeres Repository `miteinander` erstellen (ohne README, ohne `.gitignore`, ohne Lizenz), dann:
 
 ```bash
-git remote add origin https://github.com/Hemmho79/miteinander.git
+git remote add origin https://github.com/Hemmho79/miteinander_ynh.git
 git push -u origin main
 ```
 
@@ -81,7 +81,7 @@ Das Paket ist nach der Paketdokumentation geschrieben, aber nie gelaufen. Erwart
 3. Installieren:
 
    ```bash
-   sudo yunohost app install https://github.com/<owner>/miteinander --debug
+   sudo yunohost app install https://github.com/<owner>/miteinander_ynh --debug
    ```
 
    Ein Paket im lokalen Ordner lässt sich ebenfalls installieren (`sudo yunohost app install /pfad/zum/ordner`). Das Archiv aus `[resources.sources.main]` wird dabei trotzdem von seiner Adresse geladen.
@@ -90,7 +90,7 @@ Das Paket ist nach der Paketdokumentation geschrieben, aber nie gelaufen. Erwart
 5. Prüfen, ob Aktualisieren, Sichern und Wiederherstellen laufen:
 
    ```bash
-   sudo yunohost app upgrade miteinander -u https://github.com/<owner>/miteinander --debug
+   sudo yunohost app upgrade miteinander -u https://github.com/<owner>/miteinander_ynh --debug
    sudo yunohost backup create --apps miteinander
    sudo yunohost app remove miteinander
    sudo yunohost backup restore <archivname> --apps miteinander
@@ -103,6 +103,16 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
 
 ## 7. Veröffentlichen und von GitHub installieren
 
+**Vor einem Release: Ortsdaten erneuern (F-93).** Die Regionspakete unter `web/public/places/` stammen aus Wikidata und werden mitgeliefert, die App fragt nie live. Bei Bedarf (etwa einmal im Quartal) neu erzeugen, das dauert rund eine Stunde:
+
+```bash
+python3 -u tools/update_places.py          # Orte je Ortsart, schreibt alle Pakete neu
+python3 -u tools/update_places.py --towns  # Orte für die Heimatauswahl ergänzen
+python3 -u tools/update_places.py --websites  # nur Webseiten von Kinos, Theatern, Planetarien neu holen
+```
+
+Danach Größe und Stichproben prüfen und die Dateien mit committen.
+
 **Variante A: Release auf GitHub (Standard).**
 
 1. Repository öffentlich (siehe Schritt 2).
@@ -113,11 +123,13 @@ Offene Punkte im Paket (Claude soll sie beim ersten Test prüfen): Namen der Hel
    git push origin v0.1.0
    ```
 
+   Ohne Befehlszeile (zum Beispiel vom Handy): auf github.com im Repository *Actions → release → Run workflow* öffnen und die Version ohne „v“ eintragen (`0.1.0`). Die Aktion legt Tag und Release selbst an.
+
 3. Die Aktion `.github/workflows/release.yml` baut das Archiv, legt es als Release an und schreibt Version, Adresse und Prüfsumme in `manifest.toml` auf dem Hauptzweig. Prüfe nach dem ersten Lauf, ob das funktioniert hat (Reiter „Actions“).
 4. Installation auf jedem YunoHost-Server:
 
    ```bash
-   sudo yunohost app install https://github.com/<owner>/miteinander
+   sudo yunohost app install https://github.com/<owner>/miteinander_ynh
    ```
 
    Oder in der Verwaltungsoberfläche unter Anwendungen den Eintrag „Eigene Anwendung installieren“ nutzen und dieselbe Adresse eintragen.

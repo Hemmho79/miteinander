@@ -74,7 +74,8 @@ export async function joinCouple(page: Page, shared: string[], name: string, cre
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Du koppelst dich mit ${creatorName}`);
   await page.getByLabel("Dein Name").fill(name);
   await page.getByRole("button", { name: "Koppeln" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deine persönliche Passphrase");
+  // Joining derives keys on the device; under a full parallel run this can take longer than 5 s.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deine persönliche Passphrase", { timeout: 15_000 });
   const personal = await readWords(page);
   await page.getByLabel("Ich habe meine persönliche Passphrase notiert.").check();
   await page.getByRole("button", { name: "Weiter" }).click();
@@ -101,4 +102,30 @@ export async function pairedCouple(browser: Browser, viewport?: { width: number;
   await skipDialog(a);
   await skipDialog(b);
   return { a, b, shared, personal };
+}
+
+/**
+ * M20 (F-101): "Plan" first sets up the calendar (skipped here); a plan for a period with
+ * hidden wish days sits below it. Starts such a plan, or opens the existing one (second person).
+ */
+export async function periodPlan(p: Page, from: string | null, to?: string): Promise<void> {
+  await p.goto("/plan");
+  const skip = p.getByRole("button", { name: "Überspringen" });
+  const setup = p.getByRole("button", { name: "Einrichten" });
+  const ready = p.getByRole("heading", { name: "Euer Kalender" });
+  await skip.or(setup).or(ready).first().waitFor();
+  if (await setup.isVisible()) {
+    await setup.click();
+    await skip.waitFor();
+  }
+  if (await skip.isVisible()) await skip.click();
+  await ready.waitFor();
+  if (from === null) {
+    await p.getByRole("button", { name: "Öffnen", exact: true }).click();
+    return;
+  }
+  await p.getByText("Zeitraum mit verdeckten Wunschtagen planen").click();
+  await p.getByLabel("Von (Monat)").fill(from);
+  await p.getByLabel("Bis (Monat)").fill(to ?? from);
+  await p.getByRole("button", { name: "Planung starten" }).click();
 }

@@ -51,7 +51,7 @@ test("turn on, allow this device, get one push at the time, quiet mode, turn off
 
   // The text for the notification is on the device, with the quiet flag; nothing comes from the server.
   const text = await a.evaluate(async () => (await (await caches.open("mt-push")).match("/push-text"))?.json());
-  expect(text).toEqual({ title: "Eure Frage wartet", body: "Nimm dir einen Moment für die Frage von heute.", silent: true });
+  expect(text).toEqual({ title: "Eure Frage wartet", body: "Nimm dir einen Moment für die Frage von heute.", silent: true, icon: "/icons/icon-192.png" });
 
   const tick = async () => (await a.request.post("/api/push/fake-tick")).json() as Promise<{ endpoints: string[] }>;
   const mine = (r: { endpoints: string[] }) => r.endpoints.filter((e) => e.endsWith(id));

@@ -43,6 +43,18 @@ test("language switch changes texts and lang attribute and persists", async ({ p
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
+test("French: switch, persist, note that content stays English for now (M22)", async ({ page }) => {
+  await onboard(page, "/more");
+  await page.getByRole("radio", { name: "Français" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plus");
+  await expect(page.locator("#main").getByText(/pas encore disponibles en français/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  // No horizontal overflow with the longer French texts.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("theme switch: dark, light, system; persists", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await onboard(page, "/more");

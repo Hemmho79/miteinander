@@ -5,17 +5,35 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useTranslation } from "react-i18next";
 import { addDays, parse, weekday } from "../../../server/src/shared/holidays";
 import { days, monthEnd, monthStart } from "./calc";
+import { localToday } from "../ideas/DayReview";
+import type { DayKind } from "../../../server/src/shared/vacation";
 
 export interface DayInfo {
   /** Holiday names for this day (own region and, after the reveal, the other person's). */
   holidays: string[];
+  /** F-95: feast days of further traditions this person shows; only on this device. */
+  traditions?: string[];
   school: boolean;
   mine: boolean;
   partner: boolean;
-  /** In the proposal or the confirmed plan. */
-  shared: boolean;
+  /** M20 (F-101), calendar: the own day off, whole or half. */
+  off?: "full" | "half";
+  /** M20, calendar: the other person has the day off. */
+  partnerFree?: boolean;
+  /**
+   * F-91: a shared day is a heart, not a square. "planned": confirmed by both (filled);
+   * "proposed": in the current proposal (outlined).
+   */
+  heart: Heart;
+  /** F-91: what a shared day becomes; "agreed" once both agreed. */
+  kind: { kind: DayKind; agreed: boolean; time?: string } | null;
   workday: boolean;
 }
+
+/** Decorative marks for the kinds; the accessible name says the kind in words. */
+export const KIND_ICON: Record<DayKind, string> = { trip: "🏖️", outing: "🥾", date: "🌙" };
+
+export type Heart = "planned" | "proposed" | null;
 
 export function Calendar(props: {
   from: string; // YYYY-MM
@@ -23,13 +41,13 @@ export function Calendar(props: {
   info: (day: string) => DayInfo;
   /** What a tap toggles; null makes the calendar read-only. */
   onToggle: ((day: string) => void) | null;
-  /** Which mark the toggle sets, for the pressed state. */
-  pressed: (day: string) => boolean;
+  /** Which mark the toggle sets, for the pressed state; none when a tap opens the day (M20). */
+  pressed?: (day: string) => boolean;
   partnerName: string;
   label: string;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith("en") ? "en" : "de";
+  const lang = i18n.language;
   const first = monthStart(props.from);
   const last = monthEnd(props.to);
   const [focus, setFocus] = useState(() => first);
@@ -73,14 +91,25 @@ export function Calendar(props: {
     setFocus(next);
   }
 
+  const today = localToday();
   const label = (d: string, info: DayInfo) => {
     const parts = [fmtDay.format(parse(d))];
+    if (d === today) parts.unshift(t("vacation.cal.today"));
     for (const h of info.holidays) parts.push(t("vacation.cal.holiday", { name: h }));
+    for (const h of info.traditions ?? []) parts.push(t("vacation.cal.tradition", { name: h }));
     if (info.school) parts.push(t("vacation.cal.school"));
     if (!info.workday && info.holidays.length === 0) parts.push(t("vacation.cal.dayOff"));
     if (info.mine) parts.push(t("vacation.cal.mine"));
     if (info.partner) parts.push(t("vacation.cal.partner", { name: props.partnerName }));
-    if (info.shared) parts.push(t("vacation.cal.shared"));
+    if (info.off) parts.push(t(info.off === "full" ? "vacation.cal.offFull" : "vacation.cal.offHalf"));
+    if (info.partnerFree) parts.push(t("vacation.cal.partnerFree", { name: props.partnerName }));
+    if (info.heart === "planned") parts.push(t("vacation.cal.planned"));
+    else if (info.heart === "proposed") parts.push(t("vacation.cal.shared"));
+    if (info.kind) {
+      const kind = t(`vacation.kind.${info.kind.kind}`);
+      parts.push(info.kind.agreed ? kind : t("vacation.cal.kindPending", { kind }));
+      if (info.kind.time) parts.push(t("vacation.cal.at", { time: info.kind.time }));
+    }
     return parts.join(", ");
   };
 
@@ -107,22 +136,24 @@ export function Calendar(props: {
                 const info = props.info(d);
                 const cls = [
                   "cal-day",
+                  d === today ? "is-today" : "",
                   info.workday ? "" : "is-off",
                   info.holidays.length ? "is-holiday" : "",
                   info.school ? "is-school" : "",
-                  info.mine ? "is-mine" : "",
-                  info.partner ? "is-partner" : "",
-                  info.shared ? "is-shared" : "",
+                  info.mine || info.off === "full" ? "is-mine" : "",
+                  info.off === "half" ? "is-half" : "",
+                  info.partner || info.partnerFree ? "is-partner" : "",
+                  info.heart ? `has-heart is-${info.heart}` : "",
                 ]
                   .filter(Boolean)
                   .join(" ");
-                const common = { "data-day": d, className: cls, "aria-label": label(d, info) };
+                const common = { "data-day": d, className: cls, "aria-label": label(d, info), "aria-current": d === today ? ("date" as const) : undefined };
                 return props.onToggle ? (
                   <button
                     key={d}
                     type="button"
                     {...common}
-                    aria-pressed={props.pressed(d)}
+                    aria-pressed={props.pressed?.(d)}
                     tabIndex={d === focus ? 0 : -1}
                     onFocus={() => setFocus(d)}
                     onClick={() => {
@@ -149,17 +180,37 @@ export function Calendar(props: {
 function DayInner(props: { d: string; info: DayInfo }) {
   return (
     <>
+      {props.info.heart && <HeartShape />}
+      {props.info.kind && (
+        <span className={`cal-kind${props.info.kind.agreed ? "" : " is-pending"}`} aria-hidden="true">
+          {KIND_ICON[props.info.kind.kind]}
+        </span>
+      )}
+      {props.info.traditions?.length ? (
+        <span className="cal-feast" aria-hidden="true">
+          ✦
+        </span>
+      ) : null}
       <span className="cal-num">{Number(props.d.slice(8))}</span>
       <span className="cal-marks" aria-hidden="true">
-        {props.info.mine && <span className="mark mark-mine" />}
-        {props.info.partner && <span className="mark mark-partner" />}
+        {(props.info.mine || props.info.off) && <span className="mark mark-mine" />}
+        {(props.info.partner || props.info.partnerFree) && <span className="mark mark-partner" />}
       </span>
     </>
   );
 }
 
+/** The heart behind the day number (decorative: the accessible name says it in words). */
+function HeartShape() {
+  return (
+    <svg className="cal-heart" viewBox="0 0 24 22" aria-hidden="true" focusable="false">
+      <path d="M12 20.5 3.1 12.1A5.6 5.6 0 0 1 12 4.6a5.6 5.6 0 0 1 8.9 7.5Z" />
+    </svg>
+  );
+}
+
 /** The legend explains every mark in words. */
-export function Legend(props: { partnerName: string; revealed: boolean; shared: boolean }) {
+export function Legend(props: { partnerName: string; revealed: boolean; proposed: boolean; planned: boolean; kinds?: boolean; traditions?: boolean; calendar?: boolean }) {
   const { t } = useTranslation();
   return (
     <ul className="cal-legend">
@@ -169,8 +220,18 @@ export function Legend(props: { partnerName: string; revealed: boolean; shared: 
             <span className="mark mark-mine" />
           </span>
         </span>
-        {t("vacation.legend.mine")}
+        {props.calendar ? t("vacation.legend.mineOff") : t("vacation.legend.mine")}
       </li>
+      {props.calendar && (
+        <li>
+          <span className="cal-day is-half legend-swatch" aria-hidden="true">
+            <span className="cal-marks">
+              <span className="mark mark-mine" />
+            </span>
+          </span>
+          {t("vacation.legend.half")}
+        </li>
+      )}
       {props.revealed && (
         <li>
           <span className="cal-day is-partner legend-swatch" aria-hidden="true">
@@ -178,19 +239,43 @@ export function Legend(props: { partnerName: string; revealed: boolean; shared: 
               <span className="mark mark-partner" />
             </span>
           </span>
-          {t("vacation.legend.partner", { name: props.partnerName })}
+          {props.calendar ? t("vacation.legend.partnerFree", { name: props.partnerName }) : t("vacation.legend.partner", { name: props.partnerName })}
         </li>
       )}
-      {props.shared && (
+      {props.proposed && (
         <li>
-          <span className="cal-day is-shared legend-swatch" aria-hidden="true" />
+          <span className="cal-day has-heart is-proposed legend-swatch" aria-hidden="true">
+            <HeartShape />
+          </span>
           {t("vacation.legend.shared")}
+        </li>
+      )}
+      {props.planned && (
+        <li>
+          <span className="cal-day has-heart is-planned legend-swatch" aria-hidden="true">
+            <HeartShape />
+          </span>
+          {t("vacation.legend.planned")}
+        </li>
+      )}
+      {props.kinds && (
+        <li>
+          <span className="cal-day legend-swatch legend-kinds" aria-hidden="true" />
+          {t("vacation.legend.kinds")}
         </li>
       )}
       <li>
         <span className="cal-day is-holiday legend-swatch" aria-hidden="true" />
         {t("vacation.legend.holiday")}
       </li>
+      {props.traditions && (
+        <li>
+          <span className="cal-day legend-swatch" aria-hidden="true">
+            <span className="cal-feast">✦</span>
+          </span>
+          {t("vacation.legend.tradition")}
+        </li>
+      )}
       <li>
         <span className="cal-day is-school legend-swatch" aria-hidden="true" />
         {t("vacation.legend.school")}

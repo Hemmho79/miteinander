@@ -133,6 +133,16 @@ describe("new device (F-07)", () => {
     expect((await get("/api/me", asB.token)).json()).toMatchObject({ name: "Sam Hiddenname" });
   });
 
+  it("signs in with the own personal passphrase alone (M21)", async () => {
+    const { aKey, bKey } = await pair();
+    const asA = (await post("/api/pair/recover", { personalAuth: aKey })).json() as { token: string };
+    expect((await get("/api/me", asA.token)).json()).toMatchObject({ name: "Alex Secretname" });
+    const asB = (await post("/api/pair/recover", { passphrase: "", personalAuth: bKey })).json() as { token: string };
+    expect((await get("/api/me", asB.token)).json()).toMatchObject({ name: "Sam Hiddenname" });
+    expect((await post("/api/pair/recover", { personalAuth: personal() })).statusCode).toBe(400);
+    expect((await post("/api/pair/recover", { personalAuth: "short" })).statusCode).toBe(400);
+  });
+
   it("logging out a device invalidates only that token", async () => {
     const { a, passphrase, aKey } = await pair();
     const second = ((await post("/api/pair/recover", { passphrase, personalAuth: aKey })).json() as { token: string }).token;
@@ -255,6 +265,19 @@ describe("personal vault (F-07)", () => {
     expect((await put("/api/vault", { data }, a)).statusCode).toBe(200);
     expect(((await get("/api/vault", a)).json() as { data: string }).data).toBe(data);
     expect(((await get("/api/vault", b)).json() as { data: string | null }).data).toBeNull();
+  });
+
+  it("keeps the vault key only as wrapped by the device, per member (M21)", async () => {
+    const { a, b, aKey, bKey } = await pair();
+    const wrap = randomBytes(60).toString("base64");
+    expect((await put("/api/vault/wrap", { wrap: randomBytes(20).toString("base64"), personalAuth: aKey }, a)).statusCode).toBe(400);
+    expect((await put("/api/vault/wrap", { wrap: "not base64!", personalAuth: aKey }, a)).statusCode).toBe(400);
+    // Only with the own personal passphrase: not without, not with the other person's.
+    expect((await put("/api/vault/wrap", { wrap }, a)).statusCode).toBe(400);
+    expect((await put("/api/vault/wrap", { wrap, personalAuth: bKey }, a)).statusCode).toBe(400);
+    expect((await put("/api/vault/wrap", { wrap, personalAuth: aKey }, a)).statusCode).toBe(200);
+    expect(((await get("/api/vault", a)).json() as { wrap: string }).wrap).toBe(wrap);
+    expect(((await get("/api/vault", b)).json() as { wrap: string | null }).wrap).toBeNull();
   });
 });
 

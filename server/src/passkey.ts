@@ -3,8 +3,8 @@
 // credential id and the public key. Verification runs here, with no call to any third party
 // (the library's metadata service is never used).
 //
-// A passkey replaces the shared passphrase, not the personal one: it hands out a device token, but
-// never a key for the personal data (decision A, 7 December 2026).
+// A passkey hands out a device token. Since M21 it can also carry the vault key, wrapped on the
+// device with the passkey's PRF output: the server stores it but can never unwrap it.
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -14,7 +14,7 @@ import {
   type AuthenticatorTransportFuture,
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
-import type { Auth } from "./couples.js";
+import { wrapBytes, type Auth } from "./couples.js";
 import { keyedHash, newId } from "./crypto.js";
 import type { DB } from "./db.js";
 
@@ -34,6 +34,7 @@ interface PasskeyRow {
   transports: string | null;
   created_at: number;
   last_used_at: number | null;
+  vault_wrap: Buffer | null;
 }
 
 export type PasskeyFail = { error: "invalid" | "unavailable" | "full" | "not_found" };
@@ -165,7 +166,7 @@ export class PasskeyService {
     return options as unknown as Record<string, unknown>;
   }
 
-  async loginVerify(response: unknown): Promise<PasskeyFail | { token: string }> {
+  async loginVerify(response: unknown): Promise<PasskeyFail | { token: string; wrap: string | null }> {
     if (!this.rpID) return { error: "unavailable" };
     if (!isObject(response) || typeof response["id"] !== "string" || response["id"].length > 1024) return { error: "invalid" };
     const taken = this.take(response);
@@ -188,7 +189,17 @@ export class PasskeyService {
       return { error: "invalid" };
     }
     this.db.prepare("UPDATE passkey SET counter = ?, last_used_at = ? WHERE id = ?").run(newCounter, this.now(), row.id);
-    return { token: this.addDevice(row.member_id) };
+    // M21: the vault key wrapped with this passkey's PRF output; only the device can unwrap it.
+    return { token: this.addDevice(row.member_id), wrap: row.vault_wrap ? row.vault_wrap.toString("base64") : null };
+  }
+
+  /** M21: stores the vault key as wrapped on the device with the PRF output of an own passkey. */
+  setWrap(auth: Auth, id: unknown, wrap: unknown): PasskeyFail | { ok: true } {
+    if (typeof id !== "string") return { error: "not_found" };
+    const bytes = wrapBytes(wrap);
+    if (!bytes) return { error: "invalid" };
+    const r = this.db.prepare("UPDATE passkey SET vault_wrap = ? WHERE id = ? AND member_id = ?").run(bytes, id, auth.memberId);
+    return r.changes ? { ok: true } : { error: "not_found" };
   }
 
   /** Only own passkeys can be removed; another person's id reads as unknown. */

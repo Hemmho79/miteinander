@@ -62,7 +62,7 @@ test("solo: reporting sends nothing and names the support address", async ({ pag
   const api: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
-    if (u.pathname.startsWith("/api/") && u.pathname !== "/api/health") api.push(u.pathname);
+    if (u.pathname.startsWith("/api/") && u.pathname !== "/api/health" && u.pathname !== "/api/content/overlay") api.push(u.pathname);
   });
   await onboard(page, "/question");
   await answerToday(page);

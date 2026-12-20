@@ -6,8 +6,8 @@ import type { AnswerValue, Question } from "../solo/logic";
 
 export const CARD = { width: 1080, height: 1350 };
 const MAX_ANSWER = 220;
-const FONT = '"Inter Variable", ui-sans-serif, system-ui, sans-serif';
-const C = { bg: "#fff8f5", surface: "#ffffff", text: "#2b1b2e", muted: "#6b5a6e", primary: "#c4432f", plum: "#5b2a5e", chip: "#fbe7e3", border: "#efe2e4" };
+export const FONT = '"Inter Variable", ui-sans-serif, system-ui, sans-serif';
+export const C = { bg: "#fff8f5", surface: "#ffffff", text: "#2b1b2e", muted: "#6b5a6e", primary: "#c4432f", plum: "#5b2a5e", chip: "#fbe7e3", border: "#efe2e4" };
 
 /** An answer as plain text; long text answers end with "…". */
 export function answerText(q: Question, v: AnswerValue, lang: "de" | "en", t: TFunction): string {
@@ -44,7 +44,7 @@ export function wrap(measure: (s: string) => number, text: string, width: number
   return cut;
 }
 
-function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }

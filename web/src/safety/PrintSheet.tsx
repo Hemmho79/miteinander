@@ -2,6 +2,7 @@
 // paper. The system print dialog saves it as PDF, so no PDF library and no server is involved
 // (decision C). Voice notes are listed only; their sound is in the JSON file. Nothing of the other
 // person is on the sheet, not even the name.
+import { PREF_ANSWERS, PREF_ITEMS, type PrefAnswers, type Travel } from "../../../server/src/shared/preferences";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { CONSENT_STEPS, SHARED_FIELDS, type ConsentStep, type OwnProfile } from "../../../server/src/shared/config";
@@ -32,6 +33,8 @@ export interface PrintData {
   couple: ServerExport | null;
   solo: { date: string; questionId: string; answer: AnswerValue; voice?: { durationMs: number } }[];
   soloVacation: { from: string; to: string; wishes: string[]; confirmed: string[] | null }[];
+  soloPreferences?: PrefAnswers | null;
+  soloTravel?: Travel | null;
 }
 
 export function PrintSheet(props: { data: PrintData }) {
@@ -50,6 +53,8 @@ export function PrintSheet(props: { data: PrintData }) {
   ].sort((x, y) => x.date.localeCompare(y.date));
   const shared = c ? SHARED_FIELDS.filter((f) => c.sharedAgreed[f] !== undefined) : [];
   const vacation = c?.vacation ?? d.soloVacation;
+  const prefs = (c ? c.preferences : d.soloPreferences) ?? null;
+  const travel = (c ? c.travel : d.soloTravel) ?? null;
 
   return (
     <section className="print-sheet" aria-hidden="true">
@@ -136,6 +141,27 @@ export function PrintSheet(props: { data: PrintData }) {
                 {v.confirmed ? ` · ${t("safety.export.printPlanDone", { days: v.confirmed.length })}` : ""}
               </li>
             ))}
+          </ul>
+        </section>
+      )}
+      {prefs && Object.keys(prefs).length > 0 && (
+        <section className="print-block">
+          <h3>{t("prefs.title")}</h3>
+          <ul>
+            {PREF_ANSWERS.map((a) => {
+              const list = PREF_ITEMS.filter((i) => prefs[i.id] === a).map((i) => t(`prefs.item.${i.id}`));
+              return list.length ? (
+                <li key={a}>
+                  {t(`prefs.answer.${a}`)}: {list.join(", ")}
+                </li>
+              ) : null;
+            })}
+            {travel && travel.modes.length > 0 && (
+              <li>
+                {t("prefs.travel.title")}: {travel.modes.map((m) => t(`prefs.travel.mode.${m}`)).join(", ")}
+                {travel.maxTime !== null && `, ${t(`prefs.travel.upTo${travel.maxTime}`)}`}
+              </li>
+            )}
           </ul>
         </section>
       )}

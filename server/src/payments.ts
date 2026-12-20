@@ -28,6 +28,7 @@ export type PaymentEvent =
   | { kind: "paid"; licenseId: string; ref: string; periodEnd: number | null; cancelAtPeriodEnd?: boolean }
   | { kind: "ended"; ref: string }
   | { kind: "failed"; licenseId: string | null; ref: string }
+  | { kind: "gift_paid"; giftId: string; ref: string }
   | { kind: "ignored" };
 
 export interface Payments {
@@ -35,6 +36,8 @@ export interface Payments {
   readonly publishableKey: string | null;
   prices(): Promise<Price[]>;
   checkout(plan: Plan, email: string, licenseId: string): Promise<Checkout>;
+  /** M18b: a one-time payment for a gift (the price of a year or of lifetime); no customer is created. */
+  giftCheckout(plan: "year" | "lifetime", email: string, giftId: string): Promise<{ ref: string; clientSecret: string }>;
   /** Cancels a subscription at the end of the paid period (or resumes it). */
   setCancelAtPeriodEnd(ref: string, cancel: boolean): Promise<{ periodEnd: number; cancelAtPeriodEnd: boolean }>;
   /** Ends a subscription at once (account deletion, F-43). */
@@ -110,6 +113,19 @@ export class StripePayments implements Payments {
     return { ref: sub.id, customer: customer.id, clientSecret: invoice?.confirmation_secret?.client_secret ?? "" };
   }
 
+  async giftCheckout(plan: "year" | "lifetime", email: string, giftId: string) {
+    const price = (await this.prices()).find((p) => p.plan === plan)!;
+    const pi = await this.stripe.paymentIntents.create({
+      amount: price.amount,
+      currency: price.currency,
+      receipt_email: email,
+      description: plan === "year" ? "miteinander Plus, gift for one year" : "miteinander Plus, gift without end",
+      automatic_payment_methods: { enabled: true },
+      metadata: { gift: giftId },
+    });
+    return { ref: pi.id, clientSecret: pi.client_secret ?? "" };
+  }
+
   async setCancelAtPeriodEnd(ref: string, cancel: boolean) {
     const sub = await this.stripe.subscriptions.update(ref, { cancel_at_period_end: cancel });
     return { periodEnd: (sub.items.data[0]?.current_period_end ?? 0) * 1000, cancelAtPeriodEnd: sub.cancel_at_period_end };
@@ -125,6 +141,7 @@ export class StripePayments implements Payments {
     switch (event.type) {
       case "payment_intent.succeeded": {
         const pi = o as unknown as Stripe.PaymentIntent;
+        if (pi.metadata?.["gift"]) return { kind: "gift_paid", giftId: pi.metadata["gift"], ref: pi.id };
         // Subscription invoices also create payment intents; only the one-time purchase carries our metadata.
         if (!pi.metadata?.["license"]) return { kind: "ignored" };
         return { kind: "paid", licenseId: pi.metadata["license"], ref: pi.id, periodEnd: null };
@@ -182,6 +199,22 @@ export class FakePayments implements Payments {
     const ref = `${plan === "lifetime" ? "pi" : "sub"}_fake_${randomBytes(6).toString("hex")}`;
     this.subs.set(ref, { plan, licenseId, periodEnd: null, cancelAtPeriodEnd: false, status: "incomplete" });
     return { ref, customer: `cus_fake_${randomBytes(4).toString("hex")}`, clientSecret: `${ref}_secret_fake` };
+  }
+
+  readonly gifts = new Map<string, string>(); // ref -> gift id
+
+  async giftCheckout(_plan: "year" | "lifetime", email: string, giftId: string) {
+    this.emails.push(email);
+    const ref = `pi_fake_gift_${randomBytes(6).toString("hex")}`;
+    this.gifts.set(ref, giftId);
+    return { ref, clientSecret: `${ref}_secret_fake` };
+  }
+
+  /** What Stripe would send after a gift was paid. */
+  payGift(ref: string): { body: Buffer; signature: string } {
+    const giftId = this.gifts.get(ref);
+    if (!giftId) throw new Error("unknown payment");
+    return this.sign({ kind: "gift_paid", giftId, ref });
   }
 
   async setCancelAtPeriodEnd(ref: string, cancel: boolean) {

@@ -7,8 +7,12 @@ import type { EventHub } from "./events.js";
 import { CoupleConfig } from "./config.service.js";
 import { withoutTopics } from "./shared/config.js";
 import {
+  addDays,
+  CATCH_UP_DAYS,
   dateInZone,
   REACTIONS,
+  seasonalQuestion,
+  seasonDay,
   selectQuestion,
   servablePool,
   validateAnswer,
@@ -16,8 +20,24 @@ import {
   type AnswerValue,
   type ContentMode,
   type Question,
+  type Season,
   type Variant,
 } from "./shared/logic.js";
+
+/** Which question an invitation shows (F-94): no answer, no name beyond the inviting person. */
+export interface InviteQuestion {
+  date: string;
+  questionId: string;
+  variant: Variant;
+}
+
+function parseFirst(v: unknown): { date: string; questionId: string; value: unknown } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o["date"] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o["date"])) return null;
+  if (typeof o["questionId"] !== "string" || o["questionId"].length > 40) return null;
+  return { date: o["date"], questionId: o["questionId"], value: o["value"] };
+}
 
 export const INVITE_TTL_MS = 24 * 60 * 60 * 1000; // F-02: invitation expires after 24 hours
 const NAME_MAX = 40;
@@ -47,6 +67,25 @@ export interface DayView {
   myVoiceMs: number | null;
   /** Only present when revealed (A-02). */
   partnerVoiceMs: number | null;
+  /** A day of a seasonal pack (M18d), e.g. Advent day 5. */
+  season: { name: Season; day: number } | null;
+  /**
+   * Only in today's view, only for the person who has not answered it: a seasonal day that stays
+   * open for a few days (M18d). Never says anything about the other person's answer (A-02).
+   */
+  catchUp?: CatchUp | null;
+  /**
+   * Only in today's view: a season both chose is running, but today's question was already
+   * answered before, so it stays; the season's questions start on this date (M18d).
+   */
+  seasonStarts?: { name: Season; date: string } | null;
+}
+
+export interface CatchUp {
+  date: string;
+  questionId: string;
+  variant: Variant;
+  season: { name: Season; day: number };
 }
 
 export const VOICE_MAX_BYTES = 2 * 1024 * 1024;
@@ -79,6 +118,7 @@ interface MemberRow {
   personal_hash: string;
   vault: Buffer | null;
   vault_updated_at: number | null;
+  memorial_since: number | null;
 }
 
 function cleanName(name: unknown): string | null {
@@ -201,16 +241,21 @@ export class Couples {
   }
 
   /** E-10: before joining, show who invited. Reveals nothing once the couple is complete. */
-  preview(passphrase: unknown): Fail | { creatorName: string; expiresAt: number } {
+  preview(passphrase: unknown): Fail | { creatorName: string; expiresAt: number; today: InviteQuestion } {
     const g = this.findByPassphrase(passphrase);
     if (!g) return { error: "invalid" };
     if (g.status === "paired") return { error: "full" };
     if (g.invite_expires_at < this.now()) return { error: "expired" };
     const creator = this.members(g.id)[0]!;
-    return { creatorName: this.decName(creator), expiresAt: g.invite_expires_at };
+    // F-94: the couple's question of today, so the invited person can answer before joining.
+    // Only which question it is: never whether or what the other person answered (A-02).
+    const date = this.today(g);
+    const questionId = this.ensureDaily(g, date);
+    const q = this.questions.find((x) => x.id === questionId);
+    return { creatorName: this.decName(creator), expiresAt: g.invite_expires_at, today: { date, questionId, variant: q ? variantFor(q, g.seed) : "a" } };
   }
 
-  join(input: { passphrase: unknown; name: unknown; personalAuth: unknown }): Fail | { token: string } {
+  join(input: { passphrase: unknown; name: unknown; personalAuth: unknown; first?: unknown }): Fail | { token: string; first?: "saved" | "stale" } {
     const name = cleanName(input.name);
     if (!name) return { error: "invalid_name" };
     if (!validPersonalAuth(input.personalAuth)) return { error: "invalid_key" };
@@ -218,21 +263,39 @@ export class Couples {
     if (!g) return { error: "invalid" };
     if (g.status === "paired") return { error: "full" };
     if (g.invite_expires_at < this.now()) return { error: "expired" };
+    // F-94: an answer to the invitation's question, kept on the device until now. It counts only
+    // for today's question; after midnight or a changed question the person answers again.
+    const firstIn = parseFirst(input.first);
+    if (input.first !== undefined && input.first !== null && !firstIn) return { error: "invalid_answer" };
     const memberId = newId();
+    const t = this.now();
     let token = "";
+    let first: "saved" | "stale" | undefined;
+    let revealed = false;
     const ok = this.db.transaction(() => {
       // Re-check inside the transaction: the seat can be taken only once.
       const updated = this.db.prepare("UPDATE grp SET status = 'paired' WHERE id = ? AND status = 'open'").run(g.id);
       if (updated.changes !== 1) return false;
       this.db
         .prepare("INSERT INTO member (id, grp_id, slot, name_enc, personal_hash, joined_at) VALUES (?, ?, 2, ?, ?, ?)")
-        .run(memberId, g.id, this.encName(memberId, name), this.personalHash(input.personalAuth as string), this.now());
+        .run(memberId, g.id, this.encName(memberId, name), this.personalHash(input.personalAuth as string), t);
       token = this.addDevice(memberId);
+      if (firstIn) {
+        const date = this.today(g);
+        const questionId = this.ensureDaily(g, date);
+        const q = this.questions.find((x) => x.id === questionId);
+        const valid = q && firstIn.date === date && firstIn.questionId === questionId ? validateAnswer(q, firstIn.value) : null;
+        if (valid) {
+          revealed = this.storeAnswer(g, date, memberId, valid, t) === "revealed";
+          first = "saved";
+        } else first = "stale";
+      }
       return true;
     })();
     if (!ok) return { error: "full" };
     this.hub.publish(g.id, "paired");
-    return { token };
+    if (revealed) this.hub.publish(g.id, "revealed");
+    return first ? { token, first } : { token };
   }
 
   /** Proves the personal passphrase of a person (M8: consent to the key escrow). */
@@ -242,15 +305,22 @@ export class Couples {
     return Boolean(m && sameHash(m.personal_hash, this.personalHash(personalAuth)));
   }
 
-  /** New device: shared passphrase plus own personal passphrase (F-07, Prüfpunkt 11). */
-  recover(input: { passphrase: unknown; personalAuth: unknown }): Fail | { token: string } {
+  /** New device with the own personal passphrase (F-07, M21). The shared passphrase is no longer
+   *  needed: the invited person never saw it, and only the person themselves knows the personal one.
+   *  A shared passphrase that is still sent must match, as before. */
+  recover(input: { passphrase?: unknown; personalAuth: unknown }): Fail | { token: string } {
     if (!validPersonalAuth(input.personalAuth)) return { error: "invalid" };
-    const g = this.findByPassphrase(input.passphrase);
-    if (!g) return { error: "invalid" };
     const hash = this.personalHash(input.personalAuth);
-    const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
-    if (!member) return { error: "invalid" };
-    return { token: this.addDevice(member.id) };
+    if (input.passphrase !== undefined && input.passphrase !== "") {
+      const g = this.findByPassphrase(input.passphrase);
+      if (!g) return { error: "invalid" };
+      const member = this.members(g.id).find((m) => sameHash(m.personal_hash, hash));
+      return member ? { token: this.addDevice(member.id) } : { error: "invalid" };
+    }
+    const rows = this.db.prepare("SELECT id FROM member WHERE personal_hash = ? LIMIT 2").all(hash) as { id: string }[];
+    // Two people with the same six random words is all but impossible; if it happens, ask for more.
+    if (rows.length !== 1) return { error: "invalid" };
+    return { token: this.addDevice(rows[0]!.id) };
   }
 
   /** New invitation while the second seat is still free (old passphrase stops working). */
@@ -296,13 +366,28 @@ export class Couples {
       status: g.status,
       inviteExpiresAt: g.status === "open" ? g.invite_expires_at : null,
       timeZone: g.tz,
+      // Only the person's own memorial mode (F-47); the other person never learns of it.
+      memorial: mine.memorial_since !== null,
     };
+  }
+
+  /** Memorial mode (F-47): one person alone starts or ends it, for themselves only. */
+  setMemorial(auth: Auth, on: unknown): Fail | { memorial: boolean } {
+    if (typeof on !== "boolean") return { error: "invalid" };
+    this.db.prepare("UPDATE member SET memorial_since = ? WHERE id = ?").run(on ? this.now() : null, auth.memberId);
+    return { memorial: on };
   }
 
   // ---------- daily ritual ----------
 
   private today(g: GroupRow): string {
     return dateInZone(new Date(this.now()), g.tz);
+  }
+
+  /** The seasonal question of a date (M18d) if both chose the season and its topic is not excluded. */
+  private seasonalFor(g: GroupRow, date: string, excluded: readonly string[]): Question | null {
+    const q = seasonalQuestion(this.questions, this.content, this.config.seasons(g.id), date);
+    return q && !q.tags.some((t) => excluded.includes(t)) ? q : null;
   }
 
   private ensureDaily(g: GroupRow, date: string): string {
@@ -312,16 +397,25 @@ export class Couples {
     const excluded = this.config.excludedTopics(g.id);
     // Served status (A-12), base pool plus the packs both chose (F-20), then excluded topics.
     const pool = servablePool(this.questions, this.content, this.config.packs(g.id));
+    // A running season both chose (M18d) gives the question of its day instead.
+    const seasonal = this.seasonalFor(g, date, excluded);
     if (row) {
       // A topic excluded after today's question was chosen (F-81): choose again while nobody answered.
-      // The same when the question is no longer served (retired, or a pack was turned off).
+      // The same when the question is no longer served (retired, or a pack or season was turned off).
       const q = this.questions.find((x) => x.id === row.question_id);
-      const hit = !q || q.tags.some((t) => excluded.includes(t)) || (pool.length > 0 && !pool.some((x) => x.id === q.id));
+      const hit = seasonal
+        ? q?.id !== seasonal.id
+        : !q || Boolean(q.season) || q.tags.some((t) => excluded.includes(t)) || (pool.length > 0 && !pool.some((x) => x.id === q.id));
       const untouched =
         !this.db.prepare("SELECT 1 FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) &&
         !this.db.prepare("SELECT 1 FROM voice WHERE grp_id = ? AND date = ?").get(g.id, date);
       if (!hit || !untouched) return row.question_id;
       this.db.prepare("DELETE FROM daily WHERE grp_id = ? AND date = ?").run(g.id, date);
+    }
+    if (seasonal) {
+      this.db.prepare("INSERT OR IGNORE INTO daily (grp_id, date, question_id) VALUES (?, ?, ?)").run(g.id, date, seasonal.id);
+      return (this.db.prepare("SELECT question_id FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { question_id: string })
+        .question_id;
     }
     const history = (
       this.db.prepare("SELECT date, question_id FROM daily WHERE grp_id = ?").all(g.id) as { date: string; question_id: string }[]
@@ -348,7 +442,8 @@ export class Couples {
     const mineRow = rows.find((r) => r.member_id === auth.memberId);
     const otherRow = rows.find((r) => r.member_id !== auth.memberId);
     const over = date < this.today(g);
-    const revealed = revealedAt !== null || (over && rows.length > 0);
+    // A seasonal day still open for the other person is not revealed by the end of the day (M18d).
+    const revealed = revealedAt !== null || (over && rows.length > 0 && !(rows.length === 1 && this.openCatchUp(g)?.date === date));
     const q = this.questions.find((x) => x.id === questionId);
     return {
       date,
@@ -363,7 +458,29 @@ export class Couples {
       partnerReaction: revealed ? (otherRow?.reaction ?? null) : null,
       myVoiceMs: voices.find((v) => v.member_id === auth.memberId)?.duration_ms ?? null,
       partnerVoiceMs: revealed ? (voices.find((v) => v.member_id !== auth.memberId)?.duration_ms ?? null) : null,
+      season: q?.season && q.day ? { name: q.season, day: q.day } : null,
     };
+  }
+
+  /**
+   * The one seasonal day that is still open (M18d): of the last CATCH_UP_DAYS days, the latest
+   * seasonal day with exactly one answer and no reveal. Older ones reveal as usual, so at most one
+   * day is ever open and nobody waits for long.
+   */
+  private openCatchUp(g: GroupRow): { date: string; questionId: string } | null {
+    const today = this.today(g);
+    const memberCount = (this.db.prepare("SELECT COUNT(*) AS n FROM member WHERE grp_id = ?").get(g.id) as { n: number }).n;
+    if (memberCount < 2) return null;
+    const rows = this.db
+      .prepare(
+        `SELECT d.date, d.question_id FROM daily d
+         WHERE d.grp_id = ? AND d.date < ? AND d.date >= ? AND d.revealed_at IS NULL
+           AND (SELECT COUNT(*) FROM answer a WHERE a.grp_id = d.grp_id AND a.date = d.date) = 1
+         ORDER BY d.date DESC`,
+      )
+      .all(g.id, today, addDays(today, -CATCH_UP_DAYS)) as { date: string; question_id: string }[];
+    const hit = rows.find((r) => this.questions.find((q) => q.id === r.question_id)?.season);
+    return hit ? { date: hit.date, questionId: hit.question_id } : null;
   }
 
   todayView(auth: Auth): DayView {
@@ -371,7 +488,42 @@ export class Couples {
     const date = this.today(g);
     const questionId = this.ensureDaily(g, date);
     const d = this.db.prepare("SELECT revealed_at FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { revealed_at: number | null };
-    return this.view(auth, g, date, questionId, d.revealed_at);
+    const view = this.view(auth, g, date, questionId, d.revealed_at);
+    return { ...view, catchUp: this.catchUpFor(auth, g), seasonStarts: view.season ? null : this.seasonStartsFor(g, date) };
+  }
+
+  /** A running season both chose, while today's question is still the usual one (chosen and answered before). */
+  private seasonStartsFor(g: GroupRow, date: string): { name: Season; date: string } | null {
+    const seasonal = this.seasonalFor(g, date, this.config.excludedTopics(g.id));
+    if (!seasonal?.season) return null;
+    const next = addDays(date, 1);
+    return seasonDay(seasonal.season, next) === null ? null : { name: seasonal.season, date: next };
+  }
+
+  /** The open seasonal day, only for the person who has not answered it (M18d). */
+  private catchUpFor(auth: Auth, g: GroupRow): CatchUp | null {
+    const open = this.openCatchUp(g);
+    if (!open) return null;
+    if (this.db.prepare("SELECT 1 FROM answer WHERE grp_id = ? AND date = ? AND member_id = ?").get(g.id, open.date, auth.memberId)) return null;
+    const q = this.questions.find((x) => x.id === open.questionId);
+    if (!q?.season || !q.day) return null;
+    return { date: open.date, questionId: q.id, variant: variantFor(q, g.seed), season: { name: q.season, day: q.day } };
+  }
+
+  /** Answers the open seasonal day (M18d); reveals it once both answered. */
+  answerCatchUp(auth: Auth, date: unknown, value: unknown): Fail | DayView {
+    const g = this.group(auth.groupId);
+    const result = this.db.transaction((): Fail | "answered" | "revealed" => {
+      const open = this.catchUpFor(auth, g);
+      if (!open || open.date !== date) return { error: "locked" };
+      const q = this.questions.find((x) => x.id === open.questionId);
+      const valid = q ? validateAnswer(q, value) : null;
+      if (!valid) return { error: "invalid_answer" };
+      return this.storeAnswer(g, open.date, auth.memberId, valid, this.now());
+    })();
+    if (typeof result === "object") return result;
+    this.hub.publish(g.id, result);
+    return this.todayView(auth);
   }
 
   answer(auth: Auth, value: unknown): Fail | DayView {
@@ -384,23 +536,28 @@ export class Couples {
     const result = this.db.transaction((): Fail | "answered" | "revealed" => {
       const d = this.db.prepare("SELECT revealed_at FROM daily WHERE grp_id = ? AND date = ?").get(g.id, date) as { revealed_at: number | null };
       if (d.revealed_at !== null) return { error: "locked" };
-      this.db
-        .prepare(
-          `INSERT INTO answer (grp_id, date, member_id, value_enc, answered_at) VALUES (?, ?, ?, ?, ?)
-           ON CONFLICT (grp_id, date, member_id) DO UPDATE SET value_enc = excluded.value_enc, answered_at = excluded.answered_at`,
-        )
-        .run(g.id, date, auth.memberId, encrypt(this.cfg.dataKey, JSON.stringify(valid), `answer:${g.id}:${date}:${auth.memberId}`), this.now());
-      const count = (this.db.prepare("SELECT COUNT(*) AS n FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) as { n: number }).n;
-      const memberCount = (this.db.prepare("SELECT COUNT(*) AS n FROM member WHERE grp_id = ?").get(g.id) as { n: number }).n;
-      if (memberCount >= 2 && count >= memberCount) {
-        this.db.prepare("UPDATE daily SET revealed_at = ? WHERE grp_id = ? AND date = ?").run(this.now(), g.id, date);
-        return "revealed";
-      }
-      return "answered";
+      return this.storeAnswer(g, date, auth.memberId, valid, this.now());
     })();
     if (typeof result === "object") return result;
     this.hub.publish(g.id, result);
     return this.todayView(auth);
+  }
+
+  /** Stores an answer and reveals the day once everybody answered. Runs inside a transaction. */
+  private storeAnswer(g: GroupRow, date: string, memberId: string, valid: AnswerValue, t: number): "answered" | "revealed" {
+    this.db
+      .prepare(
+        `INSERT INTO answer (grp_id, date, member_id, value_enc, answered_at) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT (grp_id, date, member_id) DO UPDATE SET value_enc = excluded.value_enc, answered_at = excluded.answered_at`,
+      )
+      .run(g.id, date, memberId, encrypt(this.cfg.dataKey, JSON.stringify(valid), `answer:${g.id}:${date}:${memberId}`), t);
+    const count = (this.db.prepare("SELECT COUNT(*) AS n FROM answer WHERE grp_id = ? AND date = ?").get(g.id, date) as { n: number }).n;
+    const memberCount = (this.db.prepare("SELECT COUNT(*) AS n FROM member WHERE grp_id = ?").get(g.id) as { n: number }).n;
+    if (memberCount >= 2 && count >= memberCount) {
+      this.db.prepare("UPDATE daily SET revealed_at = ? WHERE grp_id = ? AND date = ?").run(t, g.id, date);
+      return "revealed";
+    }
+    return "answered";
   }
 
   react(auth: Auth, emoji: unknown): Fail | DayView {
@@ -540,9 +697,20 @@ export class Couples {
 
   // ---------- personal vault (client-side encrypted, F-07) ----------
 
-  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null } {
-    const m = this.db.prepare("SELECT vault, vault_updated_at FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at">;
-    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at };
+  vaultGet(auth: Auth): { data: string | null; updatedAt: number | null; wrap: string | null } {
+    const m = this.db.prepare("SELECT vault, vault_updated_at, vault_wrap FROM member WHERE id = ?").get(auth.memberId) as Pick<MemberRow, "vault" | "vault_updated_at"> & {
+      vault_wrap: Buffer | null;
+    };
+    return { data: m.vault ? m.vault.toString("base64") : null, updatedAt: m.vault_updated_at, wrap: m.vault_wrap ? m.vault_wrap.toString("base64") : null };
+  }
+
+  /** M21: the vault key wrapped with the key from the personal passphrase, done on the device.
+   *  The passphrase is proven, so no device can store a wrap that the passphrase cannot open. */
+  vaultWrapPut(auth: Auth, wrap: unknown, personalAuth: unknown): Fail | { ok: true } {
+    const bytes = wrapBytes(wrap);
+    if (!bytes || !this.checkPersonal(auth.memberId, personalAuth)) return { error: "invalid" };
+    this.db.prepare("UPDATE member SET vault_wrap = ? WHERE id = ?").run(bytes, auth.memberId);
+    return { ok: true };
   }
 
   vaultPut(auth: Auth, data: unknown): Fail | { updatedAt: number } {
@@ -553,4 +721,11 @@ export class Couples {
     this.db.prepare("UPDATE member SET vault = ?, vault_updated_at = ? WHERE id = ?").run(bytes, t, auth.memberId);
     return { updatedAt: t };
   }
+}
+
+/** A wrapped vault key: base64 of iv (12) + 32-byte key + tag (16) = 60 bytes. */
+export function wrapBytes(wrap: unknown): Buffer | null {
+  if (typeof wrap !== "string" || wrap.length > 200 || !/^[A-Za-z0-9+/]+={0,2}$/.test(wrap)) return null;
+  const b = Buffer.from(wrap, "base64");
+  return b.length === 60 ? b : null;
 }

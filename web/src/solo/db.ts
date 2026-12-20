@@ -97,9 +97,25 @@ export async function getRecord<T>(key: string): Promise<T | undefined> {
   return v;
 }
 
-export async function putRecord(key: string, value: unknown): Promise<void> {
+type RecordListener = (key: string) => void;
+const recordListeners = new Set<RecordListener>();
+
+/** M21: the vault backs up some records; it listens for their changes. */
+export function onRecordChange(fn: RecordListener): () => void {
+  recordListeners.add(fn);
+  return () => recordListeners.delete(fn);
+}
+
+export async function putRecord(key: string, value: unknown, opts: { quiet?: boolean } = {}): Promise<void> {
   const db = await open();
   await done(db.transaction("settings", "readwrite").objectStore("settings").put(value, key));
+  db.close();
+  if (!opts.quiet) for (const fn of recordListeners) fn(key);
+}
+
+export async function deleteRecord(key: string): Promise<void> {
+  const db = await open();
+  await done(db.transaction("settings", "readwrite").objectStore("settings").delete(key));
   db.close();
 }
 

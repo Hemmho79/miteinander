@@ -2,11 +2,13 @@
 //   npm run content:review [-- file.csv] [-- --status draft]  writes a CSV for the reviewer
 //   npm run content:review -- beta.csv --beta                 120 base questions for the beta (M14)
 //   npm run content:import -- file.csv                        takes the reviewer's statuses back
+//   npm run content:import -- review-2026-12-09.json          takes the review tool's decisions (M18f)
 // The CSV uses ";" and a byte order mark, so spreadsheet programs open it directly. The reviewer
 // fills in "new_status" (draft, review, approved, retired) and may leave a note. Only the status
 // goes back into content/questions.json; notes are printed for the editor and stay out of git.
 import { readFileSync, writeFileSync } from "node:fs";
 import { QUESTION_STATUS, type Question, type QuestionStatus } from "../../server/src/shared/logic.js";
+import { importDecisions } from "./decisions.js";
 import { readCatalogue, writeCatalogue } from "./io.js";
 
 const COLUMNS = [
@@ -126,7 +128,9 @@ function main() {
     console.log(`${list.length} questions written to ${file}. Fill in "new_status" (${QUESTION_STATUS.join(", ")}).`);
   } else if (cmd === "import") {
     const file = args[0];
-    if (!file) throw new Error("usage: npm run content:import -- review.csv");
+    if (!file) throw new Error("usage: npm run content:import -- review.csv | review-YYYY-MM-DD.json");
+    // M18f: the export of the review tool on the server.
+    if (file.endsWith(".json")) return importDecisions(file);
     const r = applyReview(cat.questions, parseCsv(readFileSync(file, "utf8")));
     for (const n of r.notes) console.log(`note ${n}`);
     if (r.errors.length) {

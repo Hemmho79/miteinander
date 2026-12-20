@@ -102,8 +102,7 @@ test("new device needs shared and personal passphrase; sign out of a device (E-1
   await confirmAge(n);
   await n.getByRole("button", { name: /Zu zweit beginnen/ }).click();
   await n.getByRole("button", { name: /Auf neuem Gerät anmelden/ }).click();
-  await n.getByLabel("Gemeinsame Passphrase (6 Wörter)").fill(shared.join(" "));
-  // The other person's personal passphrase does not work, nor a wrong one.
+  // M21: the personal passphrase alone signs in; a wrong one (here reversed) does not.
   await n.getByLabel("Deine persönliche Passphrase (6 Wörter)").fill([...personal].reverse().join(" "));
   await n.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(n.getByRole("alert")).toHaveText("Diese Passphrase passt nicht. Prüfe die Wörter.");

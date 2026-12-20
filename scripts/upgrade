@@ -9,7 +9,7 @@ source /usr/share/yunohost/helpers
 
 ynh_script_progression "Stopping $app's systemd service..."
 
-ynh_systemd_action --service_name="$app" --action="stop" --log_path="/var/log/$app/$app.log"
+ynh_systemctl --service="$app" --action="stop"
 
 ynh_script_progression "Upgrading source files..."
 
@@ -33,6 +33,8 @@ chown "$app:$app" "$install_dir/.env"
 
 ensure_secrets_file
 
+ensure_log_dir
+
 ynh_config_add_systemd
 
 yunohost service add "$app" --description="miteinander couples app" --log="/var/log/$app/$app.log"
@@ -44,7 +46,7 @@ ynh_config_add_logrotate
 #=================================================
 ynh_script_progression "Starting $app's systemd service..."
 
-ynh_systemd_action --service_name="$app" --action="start" --log_path="/var/log/$app/$app.log"
+ynh_systemctl --service="$app" --action="start"
 
 #=================================================
 # END OF SCRIPT

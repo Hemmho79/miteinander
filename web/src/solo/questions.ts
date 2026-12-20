@@ -18,7 +18,7 @@ export function rememberContentMode(mode: unknown): void {
   if ((mode === "approved" || mode === "all") && typeof localStorage !== "undefined") localStorage.setItem(MODE_KEY, mode);
 }
 
-function contentMode(): ContentMode {
+export function contentMode(): ContentMode {
   const v = typeof localStorage !== "undefined" ? localStorage.getItem(MODE_KEY) : null;
   return v === "all" ? "all" : "approved";
 }
