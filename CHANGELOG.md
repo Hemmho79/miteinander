@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.2 (20. Dezember 2026)
+
+- Schnellerer erster Start: Der Server liefert die App jetzt komprimiert aus (Brotli oder gzip, je nach Browser). Beim ersten Öffnen sind das rund 0,9 MB statt 3,6 MB, der Fragenkatalog allein 146 kB statt 889 kB. Die Dateien werden einmal beim Bauen komprimiert; Antworten des Servers auf Anfragen der App bleiben unkomprimiert.
+- Die obere Leiste ist nicht mehr durchscheinend. Beim Scrollen war Text dahinter lesbar.
+- Solo-Modus: „Du übst gerade mit Testperson“ heißt jetzt „Du übst gerade mit einer simulierten Testperson“, solange die Testperson keinen eigenen Namen hat. Der Hinweis bei der Sprachnotiz lautet „Hörbar für … erst nach dem Aufdecken“.
+
+## 0.19.1 (11. Dezember 2026)
+
+- Zwölf neue Fragen umformuliert: Patchwork-Fragen fragen wieder nur nach euch als Paar, nicht nach einzelnen Kindern oder deren Worten. Je eine neue Frage zu Glaube, Körpergefühl und Gesundheit ist durch eine unverfängliche ersetzt, weil der allgemeine Fragenpool keine Einwilligung für solche Themen einholt.
+
 ## 0.19.0 (11. Dezember 2026)
 
 - Doppelt so viele Fragen: 1132 Grundfragen statt 566, in den Paketen Auf Distanz, Queer, Patchwork, Lange zusammen und Frisch zusammen je 300 statt 150. Zusammen 2663 Fragen. Die saisonalen Pakete bleiben unverändert.

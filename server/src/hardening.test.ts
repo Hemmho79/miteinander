@@ -1,6 +1,7 @@
 // M9 hardening: static files cannot leave the web folder, every response has the security
 // headers, made-up tokens and oversized bodies are refused, errors say nothing internal.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -18,6 +19,13 @@ beforeAll(async () => {
   writeFileSync(path.join(dir, "web", "index.html"), "<!doctype html><title>app</title>");
   writeFileSync(path.join(dir, "secrets.env"), "MT_DATA_KEY=topsecret");
   writeFileSync(path.join(dir, "web", ".hidden"), "hidden");
+  // Pre-compressed copies as tools/precompress.mjs writes them at build time.
+  mkdirSync(path.join(dir, "web", "assets"));
+  const js = "console.log('app');".repeat(100);
+  writeFileSync(path.join(dir, "web", "assets", "app.js"), js);
+  writeFileSync(path.join(dir, "web", "assets", "app.js.br"), brotliCompressSync(js));
+  writeFileSync(path.join(dir, "web", "assets", "app.js.gz"), gzipSync(js));
+  writeFileSync(path.join(dir, "web", "index.html.gz"), gzipSync("<!doctype html><title>app</title>"));
   ({ app } = await buildApp({
     cfg: { hashKey: randomBytes(32), dataKey: randomBytes(32), logLevel: "info" },
     db: openDb(":memory:"),
@@ -49,6 +57,24 @@ describe("hardening", () => {
       expect(h["referrer-policy"], url).toBe("no-referrer");
       expect(h["x-frame-options"], url).toBe("DENY");
     }
+  });
+
+  it("sends the pre-compressed copy the browser accepts, API answers stay uncompressed", async () => {
+    const br = await app.inject({ url: "/assets/app.js", headers: { "accept-encoding": "gzip, deflate, br" } });
+    expect(br.headers["content-encoding"]).toBe("br");
+    expect(br.headers["content-type"]).toContain("javascript");
+    expect(br.headers["cache-control"]).toContain("immutable");
+    expect(String(br.headers["vary"])).toMatch(/accept-encoding/i);
+    const gz = await app.inject({ url: "/assets/app.js", headers: { "accept-encoding": "gzip" } });
+    expect(gz.headers["content-encoding"]).toBe("gzip");
+    const plain = await app.inject({ url: "/assets/app.js", headers: { "accept-encoding": "identity" } });
+    expect(plain.headers["content-encoding"]).toBeUndefined();
+    expect(plain.body).toContain("console.log");
+    const page = await app.inject({ url: "/", headers: { "accept-encoding": "gzip" } });
+    expect(page.headers["content-encoding"]).toBe("gzip");
+    expect(page.headers["cache-control"]).toBe("no-cache");
+    const api = await app.inject({ url: "/api/health", headers: { "accept-encoding": "gzip, br" } });
+    expect(api.headers["content-encoding"]).toBeUndefined();
   });
 
   it("refuses made-up tokens and bad authorization headers", async () => {

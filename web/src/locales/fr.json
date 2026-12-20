@@ -105,7 +105,8 @@
     "answerNow": "Répondre",
     "view": "Voir",
     "soloModeTitle": "Mode solo",
-    "soloModeBody": "Tu t'entraînes avec {{name}}. Le ou la partenaire de test répond automatiquement. Tout reste sur cet appareil.",
+    "soloModeBody": "Tu t'entraînes avec une personne de test simulée, qui répond automatiquement. Tout reste sur cet appareil.",
+    "soloModeBodyNamed": "Tu t'entraînes avec {{name}}. La personne de test répond automatiquement. Tout reste sur cet appareil.",
     "yourAnswer": "Ta réponse",
     "textLabel": "Ta réponse",
     "textError": "Merci d'écrire une réponse.",
@@ -234,7 +235,7 @@
   "voice": {
     "title": "Message vocal",
     "optional": "Facultatif",
-    "body": "En plus de ta réponse, jusqu'à une minute. {{name}} ne l'entend qu'après la découverte.",
+    "body": "En plus de ta réponse, jusqu'à une minute. Audible pour {{name}} seulement après la découverte.",
     "record": "Démarrer l'enregistrement",
     "recordAgain": "Enregistrer à nouveau",
     "stop": "Arrêter l'enregistrement",

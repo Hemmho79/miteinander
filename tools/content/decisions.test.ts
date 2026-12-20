@@ -47,7 +47,7 @@ describe("content:import of a review export", () => {
     expect(diff(before.q, after.q)[0]).toContain('"status":"approved"');
     expect(diff(before.quiz, after.quiz).join("\n")).toMatch(/"status": "approved"[\s\S]*Neue Fassung|Neue Fassung[\s\S]*"status": "approved"/);
     expect(diff(before.ideas, after.ideas)).toEqual(['   "status": "retired",']);
-  });
+   }, 30_000); // works on the full catalogue (about 2700 questions): slow on shared CI runners
 
   it("changes nothing when one decision does not fit", () => {
     const lists = { questions: [{ id: "q1", status: "draft", de: { text: "a" }, en: { text: "b" } }], quiz: [], ideas: [] } as Record<"questions" | "quiz" | "ideas", Entry[]>;
