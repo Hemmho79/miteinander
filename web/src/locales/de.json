@@ -105,7 +105,8 @@
     "answerNow": "Jetzt antworten",
     "view": "Ansehen",
     "soloModeTitle": "Solo-Modus",
-    "soloModeBody": "Du übst gerade mit {{name}}. Die Testperson antwortet automatisch. Alles bleibt auf diesem Gerät.",
+    "soloModeBody": "Du übst gerade mit einer simulierten Testperson. Sie antwortet automatisch. Alles bleibt auf diesem Gerät.",
+    "soloModeBodyNamed": "Du übst gerade mit {{name}}. Die Testperson antwortet automatisch. Alles bleibt auf diesem Gerät.",
     "yourAnswer": "Deine Antwort",
     "textLabel": "Deine Antwort",
     "textError": "Bitte schreib eine Antwort.",
@@ -234,7 +235,7 @@
   "voice": {
     "title": "Sprachnotiz",
     "optional": "Optional",
-    "body": "Zusätzlich zu deiner Antwort, bis zu einer Minute. {{name}} hört sie erst nach dem Aufdecken.",
+    "body": "Zusätzlich zu deiner Antwort, bis zu einer Minute. Hörbar für {{name}} erst nach dem Aufdecken.",
     "record": "Aufnahme starten",
     "recordAgain": "Neu aufnehmen",
     "stop": "Aufnahme beenden",

@@ -121,7 +121,7 @@ function SoloToday() {
           )}
         </Card>
         <Card title={t("solo.soloModeTitle")} icon="🧘">
-          <p>{t("solo.soloModeBody", { name: partner })}</p>
+          <p>{partner === t("solo.partnerDefault") ? t("solo.soloModeBody") : t("solo.soloModeBodyNamed", { name: partner })}</p>
         </Card>
         {today && <PrefMiniQuestion date={today.date} revealed={Boolean(today.revealedAt)} />}
         {today?.mine && <QuizHint moment="today" />}

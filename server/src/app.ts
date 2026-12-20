@@ -775,7 +775,8 @@ export async function buildApp(
   }));
 
   if (opts.webRoot) {
-    await app.register(fastifyStatic, { root: opts.webRoot, cacheControl: false });
+    // Sends the .br/.gz copies written at build time (tools/precompress.mjs) when the browser accepts them.
+    await app.register(fastifyStatic, { root: opts.webRoot, cacheControl: false, preCompressed: true });
   }
 
   // Single-page app fallback; unknown API routes stay 404.

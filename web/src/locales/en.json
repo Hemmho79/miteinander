@@ -105,7 +105,8 @@
     "answerNow": "Answer now",
     "view": "View",
     "soloModeTitle": "Solo mode",
-    "soloModeBody": "You are practising with {{name}}. The test partner answers automatically. Everything stays on this device.",
+    "soloModeBody": "You are practising with a simulated test partner who answers automatically. Everything stays on this device.",
+    "soloModeBodyNamed": "You are practising with {{name}}. The test partner answers automatically. Everything stays on this device.",
     "yourAnswer": "Your answer",
     "textLabel": "Your answer",
     "textError": "Please write an answer.",
@@ -234,7 +235,7 @@
   "voice": {
     "title": "Voice note",
     "optional": "Optional",
-    "body": "In addition to your answer, up to one minute. {{name}} hears it only after the reveal.",
+    "body": "In addition to your answer, up to one minute. Audible to {{name}} only after the reveal.",
     "record": "Start recording",
     "recordAgain": "Record again",
     "stop": "Stop recording",

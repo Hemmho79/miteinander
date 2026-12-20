@@ -1,6 +1,6 @@
 {
   "name": "miteinander",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "miteinander - daily ritual app for couples (working title)",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "tsx watch server/src/index.ts",
-    "build": "tsc -p server/tsconfig.json && vite build",
+    "build": "tsc -p server/tsconfig.json && vite build && node tools/precompress.mjs",
     "start": "node dist/server/index.js",
     "metrics": "node dist/server/metrics-cli.js",
     "gift": "node dist/server/gift-cli.js",
